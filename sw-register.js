@@ -54,6 +54,39 @@
     );
   }
 
+  function onFirstRunOverlayMaybeAppeared() {
+    if (!isFirstRunPickerOpen()) return;
+    if (document.getElementById('app-update-banner')) {
+      hideBannerElement();
+    }
+    if (updatePending && !bannerDismissed) {
+      deferShowBannerUntilFirstRunClosed();
+    }
+  }
+
+  function watchFirstRunOverlayInsertion() {
+    if (typeof MutationObserver === 'undefined') return;
+    function start() {
+      if (!document.body) return;
+      var observer = new MutationObserver(function (records) {
+        for (var i = 0; i < records.length; i++) {
+          var added = records[i].addedNodes;
+          for (var j = 0; j < added.length; j++) {
+            var node = added[j];
+            if (node.nodeType !== 1) continue;
+            if (node.classList && node.classList.contains('game-first-run-overlay')) {
+              onFirstRunOverlayMaybeAppeared();
+              return;
+            }
+          }
+        }
+      });
+      observer.observe(document.body, { childList: true });
+    }
+    if (document.body) start();
+    else document.addEventListener('DOMContentLoaded', start);
+  }
+
   function isQuizActive() {
     return !!(window.QuizEngine && typeof window.QuizEngine.isQuizActive === 'function' && window.QuizEngine.isQuizActive());
   }
@@ -350,6 +383,7 @@
   }
 
   setupControllerChangeReload();
+  watchFirstRunOverlayInsertion();
 
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('/sw.js', { scope: '/' })

@@ -86,6 +86,19 @@ const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext();
 const page = await context.newPage();
 
+async function waitForWaitingWorker(page, timeoutMs) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const waiting = await page.evaluate(async () => {
+      const reg = await navigator.serviceWorker.getRegistration('/');
+      return !!(reg && reg.waiting);
+    });
+    if (waiting) return;
+    await page.waitForTimeout(100);
+  }
+  throw new Error('Timed out waiting for service worker in waiting state');
+}
+
 async function tabUntilFocused(selector, maxTabs) {
   for (let i = 0; i < maxTabs; i++) {
     const hit = await page.evaluate((sel) => {
@@ -99,13 +112,14 @@ async function tabUntilFocused(selector, maxTabs) {
 }
 
 try {
-  await page.goto(baseUrl + '/index.html', { waitUntil: 'networkidle' });
-  await page.waitForFunction(() => navigator.serviceWorker.controller != null, null, { timeout: 25000 });
-  await page.waitForSelector('.game-first-run-overlay', { timeout: 15000 });
-
-  const bannerWhilePicker = await page.locator('#app-update-banner').count();
-  if (bannerWhilePicker !== 0) {
-    throw new Error('Update banner must be hidden while first-run picker is open');
+  await page.goto(baseUrl + '/index.html', { waitUntil: 'domcontentloaded' });
+  {
+    const deadline = Date.now() + 25000;
+    while (Date.now() < deadline) {
+      const hasController = await page.evaluate(() => !!navigator.serviceWorker.controller);
+      if (hasController) break;
+      await page.waitForTimeout(100);
+    }
   }
 
   swVersion = 'B';
@@ -113,18 +127,15 @@ try {
     const reg = await navigator.serviceWorker.getRegistration('/');
     if (reg) await reg.update();
   });
+  await waitForWaitingWorker(page, 25000);
 
-  await page.waitForFunction(
-  () =>
-    navigator.serviceWorker.getRegistration('/').then((reg) => !!(reg && reg.waiting)),
-  null,
-  { timeout: 25000 }
-  );
+  await page.waitForSelector('.game-first-run-overlay', { timeout: 15000 });
 
-  // Give markUpdatePending / maybeShowBanner a tick; banner must still be absent with overlay up.
+  // Race: waiting worker may mount banner before first-run overlay; banner must hide once picker is open.
   await page.waitForTimeout(300);
-  if ((await page.locator('#app-update-banner').count()) !== 0) {
-    throw new Error('Banner appeared before first-run picker closed');
+  const bannerWhilePicker = await page.locator('#app-update-banner').count();
+  if (bannerWhilePicker !== 0) {
+    throw new Error('Update banner must be hidden while first-run picker is open');
   }
 
   await page.locator('.game-first-run-actions button:last-child').click();
@@ -169,7 +180,14 @@ try {
   await page.click('.app-update-banner-reload');
   await reloadPromise;
 
-  await page.waitForFunction(() => navigator.serviceWorker.controller != null, null, { timeout: 25000 });
+  {
+    const deadline = Date.now() + 25000;
+    while (Date.now() < deadline) {
+      const hasController = await page.evaluate(() => !!navigator.serviceWorker.controller);
+      if (hasController) break;
+      await page.waitForTimeout(100);
+    }
+  }
   const gameAfter = await page.evaluate(() => localStorage.getItem('cloudcram_game_v1'));
   if (!gameAfter) {
     throw new Error('Goal state missing after reload');

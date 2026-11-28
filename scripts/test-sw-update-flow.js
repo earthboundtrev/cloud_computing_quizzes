@@ -196,6 +196,8 @@ test('sw-register.js defers banner while first-run picker open (#145)', function
   const overlayIdx = body.indexOf('isFirstRunPickerOpen');
   const appendIdx = body.indexOf('document.body.appendChild(banner)');
   assert(overlayIdx !== -1 && appendIdx !== -1 && overlayIdx < appendIdx, 'first-run check must run before banner mount');
+  assert(/watchFirstRunOverlayInsertion/.test(reg), 'first-run overlay MutationObserver missing');
+  assert(/onFirstRunOverlayMaybeAppeared/.test(reg), 'hide banner when overlay appears missing');
 });
 
 test('gamification.js dispatches first-run-closed after goal saved (#145)', function () {
