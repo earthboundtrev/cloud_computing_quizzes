@@ -123,6 +123,9 @@ jobs:
     - name: Concurrent storage merge (#68, #79)
       run: node scripts/test-concurrent-storage.js
 
+    - name: Broadcast message validation (#90)
+      run: node scripts/test-broadcast-message-validation.js
+
     - name: Install Playwright (browser tests)
       run: |
         npm install --no-save playwright@1.49.1

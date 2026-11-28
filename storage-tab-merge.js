@@ -23,6 +23,13 @@
   var storagePeerListenerInstalled = false;
   var MAX_RMW_ATTEMPTS = 24;
   var RMW_YIELD_MS = 8;
+  var MAX_BROADCAST_MESSAGE_BYTES = 16384;
+  var ALLOWED_BROADCAST_TYPES = {
+    'game-answer': true,
+    'profile-attempt': true,
+    'import-batch': true
+  };
+  var ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
   function getReservedKeyApi() {
     if (typeof CloudCramReservedKeyNames !== 'undefined') {
@@ -179,20 +186,136 @@
     } catch (e) {}
   }
 
+  function isPlainObject(value) {
+    if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+      return false;
+    }
+    return Object.getPrototypeOf(value) === Object.prototype;
+  }
+
+  function isValidBroadcastId(value) {
+    return (
+      typeof value === 'string' &&
+      value.length > 0 &&
+      value.length <= 128 &&
+      !isReservedKeyName(value)
+    );
+  }
+
+  function isNonNegativeInteger(n) {
+    return typeof n === 'number' && isFinite(n) && n >= 0 && Math.floor(n) === n;
+  }
+
+  function broadcastMessageByteSize(msg) {
+    var json;
+    try {
+      json = JSON.stringify(msg);
+    } catch (e0) {
+      return Infinity;
+    }
+    if (typeof TextEncoder !== 'undefined') {
+      return new TextEncoder().encode(json).length;
+    }
+    return json.length;
+  }
+
+  function validateTopicStatsShape(stats) {
+    if (!isPlainObject(stats)) {
+      return false;
+    }
+    var topics = Object.keys(stats);
+    for (var i = 0; i < topics.length; i++) {
+      var topic = topics[i];
+      if (isReservedKeyName(topic)) {
+        return false;
+      }
+      var stat = stats[topic];
+      if (!isPlainObject(stat)) {
+        return false;
+      }
+      if (!isNonNegativeInteger(stat.total) || !isNonNegativeInteger(stat.correct)) {
+        return false;
+      }
+      if (stat.correct > stat.total) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function validateTopicMissShape(misses) {
+    if (!isPlainObject(misses)) {
+      return false;
+    }
+    var topics = Object.keys(misses);
+    for (var j = 0; j < topics.length; j++) {
+      var topicKey = topics[j];
+      if (isReservedKeyName(topicKey)) {
+        return false;
+      }
+      if (!isNonNegativeInteger(misses[topicKey])) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function validateProfileStorageKey(storageKey) {
+    return typeof storageKey === 'string' && storageKey.indexOf('study_sessions_profile_') === 0;
+  }
+
+  function validateMessage(msg) {
+    if (broadcastMessageByteSize(msg) > MAX_BROADCAST_MESSAGE_BYTES) {
+      return false;
+    }
+    if (!isPlainObject(msg)) {
+      return false;
+    }
+    if (!msg.type || !ALLOWED_BROADCAST_TYPES[msg.type]) {
+      return false;
+    }
+    if (msg.type === 'game-answer') {
+      return (
+        isValidBroadcastId(msg.today) &&
+        ISO_DATE_RE.test(msg.today) &&
+        isValidBroadcastId(msg.sessionId) &&
+        isValidBroadcastId(msg.questionId)
+      );
+    }
+    if (msg.type === 'profile-attempt') {
+      if (!validateProfileStorageKey(msg.storageKey) || !isPlainObject(msg.attempt)) {
+        return false;
+      }
+      return isValidBroadcastId(msg.attempt.id) && validateTopicStatsShape(msg.attempt.topicStats);
+    }
+    if (msg.type === 'import-batch') {
+      if (!validateProfileStorageKey(msg.storageKey) || !isPlainObject(msg.batch)) {
+        return false;
+      }
+      return isValidBroadcastId(msg.batch.id) && validateTopicMissShape(msg.batch.topicMisses);
+    }
+    return false;
+  }
+
   function ingestMessage(msg) {
-    if (!msg || !msg.type) return;
+    if (!validateMessage(msg)) {
+      if (typeof console !== 'undefined' && typeof console.debug === 'function') {
+        try {
+          console.debug('CloudCramStorageMerge: ignored invalid broadcast message');
+        } catch (e1) {}
+      }
+      return;
+    }
     if (msg.type === 'game-answer') {
       pendingGameAnswers.push(msg);
       return;
     }
-    if (msg.type === 'profile-attempt' && msg.storageKey && msg.attempt) {
-      if (!msg.attempt.id || isReservedKeyName(msg.attempt.id)) return;
+    if (msg.type === 'profile-attempt') {
       if (!pendingProfileAttempts[msg.storageKey]) pendingProfileAttempts[msg.storageKey] = [];
       pendingProfileAttempts[msg.storageKey].push(msg.attempt);
       return;
     }
-    if (msg.type === 'import-batch' && msg.storageKey && msg.batch) {
-      if (!msg.batch.id || isReservedKeyName(msg.batch.id)) return;
+    if (msg.type === 'import-batch') {
       if (!pendingImportBatches[msg.storageKey]) pendingImportBatches[msg.storageKey] = [];
       pendingImportBatches[msg.storageKey].push(msg.batch);
     }
@@ -836,6 +959,7 @@
     resetPendingForTests: resetPendingForTests,
     closeForTests: closeForTests,
     ingestMessage: ingestMessage,
+    validateMessage: validateMessage,
     notePeerRaw: notePeerRaw,
     readPeerRaw: readPeerRaw,
     readRawMerged: readRawMerged,
