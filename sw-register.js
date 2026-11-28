@@ -34,6 +34,25 @@
   var UPDATE_INTERVAL_MS = 60 * 60 * 1000;
   var DEFER_POLL_MS = 5000;
   var UPDATE_WAIT_TIMEOUT_MS = 15000;
+  var FIRST_RUN_CLOSED_EVENT = 'cloudcram:first-run-closed';
+  var firstRunBannerDeferScheduled = false;
+
+  function isFirstRunPickerOpen() {
+    return !!document.querySelector('.game-first-run-overlay');
+  }
+
+  function deferShowBannerUntilFirstRunClosed() {
+    if (firstRunBannerDeferScheduled) return;
+    firstRunBannerDeferScheduled = true;
+    document.addEventListener(
+      FIRST_RUN_CLOSED_EVENT,
+      function () {
+        firstRunBannerDeferScheduled = false;
+        showBanner();
+      },
+      { once: true }
+    );
+  }
 
   function isQuizActive() {
     return !!(window.QuizEngine && typeof window.QuizEngine.isQuizActive === 'function' && window.QuizEngine.isQuizActive());
@@ -108,6 +127,10 @@
     if (!updatePending || bannerDismissed) return;
     if (isQuizActive()) {
       maybeShowBanner();
+      return;
+    }
+    if (isFirstRunPickerOpen()) {
+      deferShowBannerUntilFirstRunClosed();
       return;
     }
     var existing = document.getElementById('app-update-banner');

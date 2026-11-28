@@ -131,6 +131,9 @@ jobs:
     - name: Gamification Playwright smoke (#68)
       run: node scripts/playwright-gamification-test.mjs
 
+    - name: Update banner defers for first-run picker Playwright (#145)
+      run: node scripts/playwright-update-banner-first-run.mjs
+
     - name: Rich-text browser check at 375px (#37)
       run: node scripts/playwright-rich-text-quiz.mjs
 
