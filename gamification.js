@@ -1660,6 +1660,11 @@
       document.removeEventListener('keydown', onKeyDown);
       overlay.remove();
       focusAfterFirstRunDismiss();
+      try {
+        document.dispatchEvent(new CustomEvent('cloudcram:first-run-closed'));
+      } catch (e) {
+        /* CustomEvent unavailable in very old browsers */
+      }
     }
 
     function finishFirstRun(options) {

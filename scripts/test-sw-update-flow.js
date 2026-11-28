@@ -185,6 +185,33 @@ test('sw-register.js update banner has role=status', function () {
   assert(/app-update-banner/.test(reg), 'app-update-banner class missing');
 });
 
+test('sw-register.js defers banner while first-run picker open (#145)', function () {
+  assert(/game-first-run-overlay/.test(reg), 'first-run overlay selector missing');
+  assert(/cloudcram:first-run-closed/.test(reg), 'first-run-closed event name missing');
+  assert(/deferShowBannerUntilFirstRunClosed/.test(reg), 'first-run defer helper missing');
+  assert(/isFirstRunPickerOpen/.test(reg), 'isFirstRunPickerOpen missing');
+  const showBlock = reg.match(/function showBanner\(\)[\s\S]*?^  \}/m);
+  assert(showBlock, 'showBanner not found');
+  const body = showBlock[0];
+  const overlayIdx = body.indexOf('isFirstRunPickerOpen');
+  const appendIdx = body.indexOf('document.body.appendChild(banner)');
+  assert(overlayIdx !== -1 && appendIdx !== -1 && overlayIdx < appendIdx, 'first-run check must run before banner mount');
+  assert(/watchFirstRunOverlayInsertion/.test(reg), 'first-run overlay MutationObserver missing');
+  assert(/onFirstRunOverlayMaybeAppeared/.test(reg), 'hide banner when overlay appears missing');
+});
+
+test('gamification.js dispatches first-run-closed after goal saved (#145)', function () {
+  const game = fs.readFileSync(path.join(ROOT, 'gamification.js'), 'utf8');
+  assert(/cloudcram:first-run-closed/.test(game), 'first-run-closed event missing');
+  const removeBlock = game.match(/function removeFirstRunOverlay\(\)[\s\S]*?^    \}/m);
+  assert(removeBlock, 'removeFirstRunOverlay not found');
+  const rb = removeBlock[0];
+  assert(/focusAfterFirstRunDismiss/.test(rb), 'focus before event dispatch');
+  const focusIdx = rb.indexOf('focusAfterFirstRunDismiss');
+  const eventIdx = rb.indexOf('cloudcram:first-run-closed');
+  assert(focusIdx !== -1 && eventIdx !== -1 && focusIdx < eventIdx, 'event after focus restore');
+});
+
 test('quiz-engine.js exposes isQuizActive and session flag', function () {
   assert(/quizSessionActive/.test(engine), 'quizSessionActive flag missing');
   assert(/isQuizActive:\s*isQuizActive/.test(engine), 'QuizEngine.isQuizActive export missing');

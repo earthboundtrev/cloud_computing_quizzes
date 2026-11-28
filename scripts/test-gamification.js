@@ -789,6 +789,7 @@ test('first-run goal picker exposes dialog a11y (#86)', function () {
   assert(/setFirstRunBackgroundInert/.test(src) && /setAttribute\('inert'/.test(src), 'background inert');
   assert(/focusAfterFirstRunDismiss/.test(src) && /game-start-btn/.test(src), 'focus returns to Start');
   assert(/goalButtons\[0\]\.focus\(\)/.test(src), 'initial focus on first goal');
+  assert(/cloudcram:first-run-closed/.test(src), 'first-run-closed event for update banner deferral (#145)');
 });
 
 async function runAll() {
