@@ -508,6 +508,12 @@
       var gotT = disk.tombstones && disk.tombstones[tk] ? disk.tombstones[tk] : 0;
       if (gotT < wantT) return false;
     }
+    var expMastered = expected.mastered || Object.create(null);
+    for (var mk in expMastered) {
+      if (!Object.prototype.hasOwnProperty.call(expMastered, mk)) continue;
+      if (expMastered[mk] !== true) continue;
+      if (disk.mastered[mk] !== true) return false;
+    }
     return true;
   }
 
@@ -919,9 +925,6 @@
       step: item.step,
       eventId: eventId(key, today, item.step, 'ok')
     };
-    if (item.step >= STEP_INTERVALS.length) {
-      /* next interval is mastered_check scheduling on following correct */
-    }
     return { state: state, cleared: cleared, hook: hook };
   }
 
@@ -937,6 +940,9 @@
             if (!next) return current;
             var pending = sanitizeState(next);
             var attempt = 0;
+            function writeVerifyFailed() {
+              return Promise.reject(new Error('CloudCramSrs persist verify failed'));
+            }
             function tryPersist() {
               if (attempt >= MAX_WRITE_VERIFY_ATTEMPTS) {
                 var rescue = readFreshStateForWrite();
@@ -948,10 +954,11 @@
                     publishSrsWrite(finalWrite, ackTok);
                     return waitForWriteAck(ackTok, WRITE_ACK_WAIT_MS).then(function () {
                       if (verifyPersistedState(finalWrite, rescue.items)) return finalWrite;
+                      return writeVerifyFailed();
                     });
                   });
                 }
-                return Promise.resolve(pending);
+                return writeVerifyFailed();
               }
               return waitForPeerWriteCatchUp(WRITE_PEER_WAIT_MS).then(function () {
                 var prePersist = readFreshStateForWrite();

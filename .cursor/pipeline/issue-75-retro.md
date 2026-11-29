@@ -92,6 +92,7 @@
 - **F2:** Mastered map merge after items/tombstones; tombstone vs mastered uses post-merge item rev.
 - **F1:** `writeSeq` in blob; wait for peer seq; BC `ackToken` + 50 ms hold inside lock; verify via `readFreshStateForWrite`.
 - **CI:** `playwright-srs-cross-tab-stress.mjs` (2 pages, 100 trials).
+- **Lead amend:** `verifyPersistedState` checks `mastered`; merge keeps flag at max ladder step; grad correct sets mastered same write; failed verify rejects (no silent `pending`); Node stress 100 trials.
 
 **Tester baseline `5249eb0` failures addressed:**
 

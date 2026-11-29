@@ -72,7 +72,7 @@ function wirePeerBroadcast(a, b) {
 }
 
 async function main() {
-  const TRIALS = 60;
+  const TRIALS = 100;
   let losses = 0;
 
   for (let trial = 0; trial < TRIALS; trial++) {

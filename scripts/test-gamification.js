@@ -1343,6 +1343,46 @@ test('SRS getDueItemsForQuiz sorts by exam-clamped due', function () {
   assert(due[0].questionId === 'far', 'exam-clamped mastered check ranks before later ladder due');
 });
 
+test('SRS step-5 correct sets mastered and verifyPersistedState keeps it', function () {
+  const ls = new LocalStorageMock();
+  const lock = { request: function (_n, fn) { return Promise.resolve(fn()); } };
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  const today = '2026-11-02';
+  srs.setDeps({
+    localStorage: ls,
+    locks: lock,
+    now: () => Date.parse('2026-11-02T12:00:00Z'),
+    fetchRetired: false,
+    knownQuizIds: srsTestKnownQuizIds()
+  });
+  ls.setItem(
+    'cloudcram_srs_v1',
+    JSON.stringify({
+      v: 1,
+      migratedAt: today,
+      items: {
+        't:top': {
+          step: 5,
+          due: today,
+          rev: 5,
+          phase: 'ladder',
+          lastReviewed: '2026-11-01'
+        }
+      },
+      mastered: {}
+    })
+  );
+  return srs.recordResult('t', 'top', true, {}).then(function () {
+    const st = srs.loadState();
+    assert(st.mastered['t:top'] === true, 'mastered on 30-day correct same write');
+    assert(st.items['t:top'] && st.items['t:top'].phase === 'mastered_check', 'mastered_check scheduled');
+    const raw = ls.getItem('cloudcram_srs_v1');
+    const disk = JSON.parse(raw);
+    assert(disk.mastered['t:top'] === true, 'mastered on disk after persist verify');
+  });
+});
+
 test('SRS mergeItems keeps mastered after check-pass tombstone', function () {
   const srs = loadSrs();
   srs.setDeps({ knownQuizIds: srsTestKnownQuizIds() });
