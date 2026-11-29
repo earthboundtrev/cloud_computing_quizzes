@@ -9,10 +9,10 @@
 | Stage | Status |
 |-------|--------|
 | IMPLEMENT | backfill script, lint, fixtures, CACHE_NAME v71 |
-| BUGBOT | pending |
-| TESTS | pending |
-| ARCHITECT | pending |
-| DEPLOY | PR with `Refs #76` |
+| BUGBOT | 2026-11-29 — Grok 4.6 High — **clean** (minors: build-meta v70 label, --bank-file needs --ci for missing id) |
+| TESTS | 2026-11-29 — lint-banks --ci, ramps, sw checks, smoke 16/16, test-question-id-lint |
+| ARCHITECT | 2026-11-29 — Grok 4.6 High — **merge-ready** |
+| DEPLOY | PR [#158](https://github.com/earthboundtrev/cloud_computing_quizzes/pull/158) `Refs #76`; head `e3d32a1` |
 
 ## Recount (72d93b1)
 
