@@ -21,6 +21,12 @@
 const fs = require('fs');
 const path = require('path');
 const RichText = require(path.join(__dirname, '..', 'rich-text.js'));
+const {
+  GENERAL_OBJ,
+  buildObjectiveIndex,
+  resolveDomainId,
+  validateDomainWeightsSum,
+} = require(path.join(__dirname, 'lib', 'exam-domain.js'));
 
 // ===========================
 // Configuration
@@ -50,6 +56,15 @@ const EXPECTED_EXAM_CODES = {
 
 // Longest-option thresholds (per-track ratchet, issue #6)
 // Initially report-only; gates turn on as tracks ramp up in issues #7-#22
+const GENERAL_SHARE_MAX = 0.05;
+
+/** Tracks deferred from #96 domain-map CI — follow-up issue (blueprint retag). */
+const DOMAIN_MAP_DEFERRED_TRACKS = new Set(['ai901', 'gcp_ace', 'oci']);
+
+function isDomainMapCoverageTrack(trackId) {
+  return !DOMAIN_MAP_DEFERRED_TRACKS.has(trackId);
+}
+
 const LONGEST_OPTION_THRESHOLDS = {
   // All tracks report-only until their ramp-up issue closes
   // Example: 'cissp': 0.40 would fail CI at >40% (turned on when #15 closes)
@@ -270,9 +285,12 @@ function validateSchema(questions, trackId, fileName) {
       }
     }
     
-    // Metadata fields (obj, level) - warn if missing for now
+    // Metadata fields (obj, level)
     if (!q.obj) {
       trackStats.missingFields.obj = (trackStats.missingFields.obj || 0) + 1;
+      if (CI_MODE && isDomainMapCoverageTrack(trackId)) {
+        error(`${qId}: missing required 'obj' field`);
+      }
     } else {
       trackStats.byObj[q.obj] = (trackStats.byObj[q.obj] || 0) + 1;
     }
@@ -439,7 +457,10 @@ function validateObjectiveWeights(trackId, objectivesFile, items) {
   }
 }
 
-function validateObjectives(questions, trackId, objectives) {
+function validateExamDomainMapping(questions, trackId, objectives, objectivesFile) {
+  if (!isDomainMapCoverageTrack(trackId)) {
+    return;
+  }
   if (!objectives) {
     return;
   }
@@ -449,16 +470,61 @@ function validateObjectives(questions, trackId, objectives) {
     return;
   }
 
+  const index = buildObjectiveIndex(list);
   const validObjIds = new Set();
-  list.forEach(obj => {
-    if (obj.id) validObjIds.add(obj.id);
-  });
-  
-  questions.forEach((q, idx) => {
-    if (q.obj && !validObjIds.has(q.obj)) {
-      error(`${trackId}[${idx}]: 'obj' value '${q.obj}' not found in objectives file`);
+  list.forEach(function (obj) {
+    if (obj.id) {
+      validObjIds.add(String(obj.id));
     }
   });
+  validObjIds.add(GENERAL_OBJ);
+
+  if (objectivesFile) {
+    validateDomainWeightsSum(index, trackId, objectivesFile).forEach(function (msg) {
+      error(msg);
+    });
+  }
+
+  const trackStats = stats[trackId] || { total: 0, byDomain: {}, generalCount: 0 };
+  trackStats.byDomain = trackStats.byDomain || {};
+  trackStats.generalCount = 0;
+
+  questions.forEach(function (q, idx) {
+    if (!q.obj) {
+      return;
+    }
+    const objStr = String(q.obj);
+    if (!validObjIds.has(objStr)) {
+      error(`${trackId}[${idx}]: 'obj' value '${q.obj}' not found in objectives file`);
+      return;
+    }
+    const domainId = resolveDomainId(objStr, index);
+    if (domainId == null) {
+      error(`${trackId}[${idx}]: cannot resolve domainId for obj '${q.obj}'`);
+      return;
+    }
+    if (domainId !== GENERAL_OBJ && !index.domainIds.has(domainId)) {
+      error(`${trackId}[${idx}]: unknown domainId '${domainId}' for obj '${q.obj}'`);
+    }
+    trackStats.byDomain[domainId] = (trackStats.byDomain[domainId] || 0) + 1;
+    if (domainId === GENERAL_OBJ) {
+      trackStats.generalCount += 1;
+    }
+  });
+
+  const total = questions.length;
+  trackStats.generalShare = total > 0 ? trackStats.generalCount / total : 0;
+  stats[trackId] = trackStats;
+
+  if (CI_MODE && total > 0 && trackStats.generalShare > GENERAL_SHARE_MAX + 1e-9) {
+    error(
+      `${trackId}: general domain share ${(trackStats.generalShare * 100).toFixed(2)}% exceeds ${GENERAL_SHARE_MAX * 100}% cap`
+    );
+  }
+}
+
+function validateObjectives(questions, trackId, objectives, objectivesFile) {
+  validateExamDomainMapping(questions, trackId, objectives, objectivesFile);
 }
 
 function checkUniqueIds(allQuestions, trackId) {
@@ -682,7 +748,7 @@ function main() {
 
     if (trackQuestions.length > 0) {
       checkDuplicateStems(trackQuestions, trackId);
-      validateObjectives(trackQuestions, trackId, objectives);
+      validateObjectives(trackQuestions, trackId, objectives, objectivesFile);
       checkUniqueIds(trackQuestions, trackId);
       const longestPct = analyzeLongestOption(trackQuestions, trackId);
       
@@ -726,6 +792,12 @@ function main() {
     }
     if (Object.keys(s.byObj).length > 0) {
       console.log(`  By objective: ${Object.keys(s.byObj).length} objectives covered`);
+    }
+    if (s.byDomain && Object.keys(s.byDomain).length > 0) {
+      console.log(`  By domain: ${JSON.stringify(s.byDomain)}`);
+    }
+    if (typeof s.generalShare === 'number') {
+      console.log(`  General share: ${(s.generalShare * 100).toFixed(2)}%`);
     }
     if (s.longestOption) {
       console.log(`  Longest-option leak: ${s.longestOption.longestIsCorrect}/${s.longestOption.total} (${s.longestOption.percentage}%)`);
@@ -789,6 +861,13 @@ if (require.main === module) {
     const baseName = path.basename(file, '.js');
     const varName = 'QUESTION_BANK_' + baseName.toUpperCase().replace(/-/g, '_');
     const questions = loadQuestionBank(path.resolve(file), varName);
+    const objPair = process.argv.indexOf('--objectives-file');
+    if (objPair !== -1) {
+      const objFile = process.argv[objPair + 1];
+      const objectives = loadObjectives(path.resolve(objFile));
+      stats[trackId] = { total: questions.length, byDomain: {}, generalCount: 0, byObj: {} };
+      validateExamDomainMapping(questions, trackId, objectives, objFile);
+    }
     checkUniqueIds(questions, trackId);
     if (errors.length > 0) {
       errors.forEach(function (err) {
@@ -826,8 +905,15 @@ module.exports = {
   loadObjectives,
   validateObjectiveWeights,
   validateObjectiveMetadata,
+  validateExamDomainMapping,
+  validateObjectives,
   objectiveItems,
   RichText,
   BANK_FILES,
+  OBJECTIVES_FILES,
   checkUniqueIds,
+  GENERAL_OBJ,
+  GENERAL_SHARE_MAX,
+  DOMAIN_MAP_DEFERRED_TRACKS,
+  isDomainMapCoverageTrack,
 };

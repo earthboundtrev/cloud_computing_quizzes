@@ -5,6 +5,7 @@
  */
 window.OBJECTIVES_SOURCE = 'https://developer.hashicorp.com/certifications/infrastructure-automation';
 window.OBJECTIVES_VERIFIED = '2026-11-02';
+window.OBJECTIVES_WEIGHTS_NOT_PUBLISHED = true;
 window.OBJECTIVES = [
   // Domain 1 — Infrastructure as Code (IaC) with Terraform
   { id: '1a', domain: 1, title: 'Explain what IaC is', weight: null },

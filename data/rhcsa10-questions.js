@@ -220,7 +220,7 @@ window.QUESTION_BANK_RHCSA10 = [
     ],
     "correct": 1,
     "explain": "chage -M 90 = max days between password changes. chage -l to list.",
-    "obj": "9.4",
+    "obj": "9.2",
     "level": 3
   },
   {
