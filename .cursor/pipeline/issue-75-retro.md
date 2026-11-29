@@ -11,8 +11,8 @@
 | IMPLEMENT | 2026-11-29 | composer (integration agent) | srs.js + integration files on branch |
 | BUGBOT | 2026-11-29 | cursor-grok-4.6-high-fast | Findings; fixes in 0b5b155+ (feedback preview, flush results, prune, cap, peer raw) |
 | TESTS | 2026-11-29 | — | Full CI set local green |
-| ARCHITECT | | | Pending |
-| DEPLOY | | | No PR opened per task |
+| ARCHITECT | 2026-11-29 | cursor-grok-4.6-high-fast | Merge-ready; gaps: delete tombstone, quota UI, #69 ends-on-correct |
+| DEPLOY | 2026-11-29 | — | PR open `Refs #75` |
 
 ## TODO / unset behaviors
 
