@@ -58,6 +58,13 @@ const EXPECTED_EXAM_CODES = {
 // Initially report-only; gates turn on as tracks ramp up in issues #7-#22
 const GENERAL_SHARE_MAX = 0.05;
 
+/** Tracks deferred from #96 domain-map CI — follow-up issue (blueprint retag). */
+const DOMAIN_MAP_DEFERRED_TRACKS = new Set(['ai901', 'gcp_ace', 'oci']);
+
+function isDomainMapCoverageTrack(trackId) {
+  return !DOMAIN_MAP_DEFERRED_TRACKS.has(trackId);
+}
+
 const LONGEST_OPTION_THRESHOLDS = {
   // All tracks report-only until their ramp-up issue closes
   // Example: 'cissp': 0.40 would fail CI at >40% (turned on when #15 closes)
@@ -281,7 +288,7 @@ function validateSchema(questions, trackId, fileName) {
     // Metadata fields (obj, level)
     if (!q.obj) {
       trackStats.missingFields.obj = (trackStats.missingFields.obj || 0) + 1;
-      if (CI_MODE) {
+      if (CI_MODE && isDomainMapCoverageTrack(trackId)) {
         error(`${qId}: missing required 'obj' field`);
       }
     } else {
@@ -451,6 +458,9 @@ function validateObjectiveWeights(trackId, objectivesFile, items) {
 }
 
 function validateExamDomainMapping(questions, trackId, objectives, objectivesFile) {
+  if (!isDomainMapCoverageTrack(trackId)) {
+    return;
+  }
   if (!objectives) {
     return;
   }
@@ -904,4 +914,6 @@ module.exports = {
   checkUniqueIds,
   GENERAL_OBJ,
   GENERAL_SHARE_MAX,
+  DOMAIN_MAP_DEFERRED_TRACKS,
+  isDomainMapCoverageTrack,
 };

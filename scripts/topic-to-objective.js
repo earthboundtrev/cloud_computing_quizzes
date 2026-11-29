@@ -407,6 +407,39 @@ function refreshOverrides() {
   Object.assign(OVERRIDES, next);
 }
 
+function isFallbackProposal(proposal) {
+  if (!proposal) {
+    return false;
+  }
+  if (proposal.source === 'general') {
+    return true;
+  }
+  if (proposal.source === 'heuristic') {
+    return /default |unmapped|missing topic|stem heuristic/i.test(proposal.reason || '');
+  }
+  return false;
+}
+
+function countFallbackTags(trackId, questions) {
+  let n = 0;
+  questions.forEach(function (q) {
+    if (!q.obj) {
+      return;
+    }
+    if (String(q.obj) === GENERAL_OBJ) {
+      n += 1;
+      return;
+    }
+    const stripped = Object.assign({}, q);
+    delete stripped.obj;
+    const proposal = proposeObjective(trackId, stripped);
+    if (isFallbackProposal(proposal) && String(proposal.obj) === String(q.obj)) {
+      n += 1;
+    }
+  });
+  return n;
+}
+
 module.exports = {
   GENERAL_OBJ,
   TRACK_TOPIC_TO_OBJ,
@@ -415,4 +448,6 @@ module.exports = {
   proposeObjective,
   refreshOverrides,
   loadOverrides,
+  isFallbackProposal,
+  countFallbackTags,
 };

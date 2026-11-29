@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 /**
  * #96 topic→domain map: fixture unknown obj + real banks via lint-banks.
+ * Domain-map coverage excludes DOMAIN_MAP_DEFERRED_TRACKS (ai901, gcp_ace, oci) — follow-up issue.
  */
 'use strict';
 
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { DOMAIN_MAP_DEFERRED_TRACKS } = require('./lint-banks.js');
 
 const root = path.join(__dirname, '..');
 const lint = path.join(__dirname, 'lint-banks.js');
@@ -52,4 +54,8 @@ if (real.status !== 0) {
   process.exit(1);
 }
 
-console.log('✓ topic-to-domain map tests passed (fixture + real banks)');
+console.log(
+  '✓ topic-to-domain map tests passed (fixture + real banks; deferred: ' +
+    [...DOMAIN_MAP_DEFERRED_TRACKS].join(', ') +
+    ')'
+);
