@@ -2790,7 +2790,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "topic": "Troubleshooting",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/quotas.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_InvokeModelWithResponseStream.html",
     "q": "Case genai-ramp-147: In a insurance AWS organization (initiative GENAI-147), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Streaming chat stalls mid-answer behind corporate proxies while CloudWatch shows model activity. (Track 147). Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
       "Client/proxy idle timeouts vs InvokeModelWithResponseStream duration and network path",
