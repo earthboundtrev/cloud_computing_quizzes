@@ -59,6 +59,11 @@
   var MAX_BC_ENVELOPE_CHARS = 512;
   var ACK_TOKEN_RE = /^[rw]-\d{1,12}-\d{1,3}$/;
   var writeQueue = Promise.resolve();
+  var coalescedRecords = [];
+  var coalesceFlushScheduled = false;
+  var peerWriteSeen = false;
+  var bcPeerRisk = false;
+  var FLUSH_CAP_MS = 150;
   var sessionClearedCounter = 0;
   var persistRequested = false;
   var reviewListeners = [];
@@ -389,6 +394,7 @@
     if (!parseSrsRawString(raw).ok) return;
     peerSrsRaw = raw;
     noteWriteSeqFromRaw(raw);
+    peerWriteSeen = true;
   }
 
   function readStateFromDiskOnly() {
@@ -438,9 +444,25 @@
 
   function envelopeWriteSeqOk(seq) {
     if (seq === undefined || seq === null) return true;
-    if (typeof seq !== 'number' || !isFinite(seq)) return false;
-    var s = Math.floor(seq);
-    return s >= 0 && s <= MAX_REV;
+    if (!Number.isInteger(seq)) return false;
+    return seq >= 0 && seq <= MAX_REV;
+  }
+
+  function nowMs() {
+    if (typeof performance !== 'undefined' && typeof performance.now === 'function') {
+      return performance.now();
+    }
+    return Date.now();
+  }
+
+  function effectivePeerWaitMs() {
+    if (bcPeerRisk || peerWriteSeen) return WRITE_PEER_WAIT_MS;
+    return 0;
+  }
+
+  function effectiveAckWaitMs() {
+    if (bcPeerRisk || peerWriteSeen) return WRITE_ACK_WAIT_MS;
+    return 0;
   }
 
   function broadcastAckEnvelopeSizeOk(data) {
@@ -512,27 +534,32 @@
   }
 
   function waitForPeerWriteCatchUp(deadlineMs) {
-    var start = Date.now();
+    if ((!bcPeerRisk && !peerWriteSeen) || deadlineMs <= 0) return Promise.resolve();
+    var start = nowMs();
     function diskSeq() {
       var d = readStateFromDiskOnly();
       return d && d.writeSeq ? d.writeSeq : 0;
     }
     return (function poll() {
       if (diskSeq() >= latestSeenWriteSeq) return Promise.resolve();
-      if (Date.now() - start >= deadlineMs) return Promise.resolve();
+      if (nowMs() - start >= deadlineMs) return Promise.resolve();
       return delayMs(5).then(poll);
     })();
   }
 
   function waitForWriteAck(token, deadlineMs) {
-    if (!token || !registerPendingAck(token)) return delayMs(0);
-    var start = Date.now();
+    if ((!bcPeerRisk && !peerWriteSeen) || deadlineMs <= 0) {
+      if (token) clearPendingAck(token);
+      return Promise.resolve();
+    }
+    if (!token || !registerPendingAck(token)) return Promise.resolve();
+    var start = nowMs();
     return (function poll() {
       if (pendingWriteAcks[token] === true) {
         clearPendingAck(token);
         return Promise.resolve();
       }
-      if (Date.now() - start >= deadlineMs) {
+      if (nowMs() - start >= deadlineMs) {
         clearPendingAck(token);
         return Promise.resolve();
       }
@@ -557,6 +584,7 @@
     }
     ingestPeerStorageValue(data.raw);
     peerBroadcastRaw = data.raw;
+    peerWriteSeen = true;
     if (data.ackToken && isValidAckToken(data.ackToken) && srsBroadcast) {
       try {
         srsBroadcast.postMessage({ kind: 'srs_ack', ackToken: data.ackToken });
@@ -611,6 +639,7 @@
         if (!ev || !ev.data) return;
         handleBroadcastMessage(ev.data);
       };
+      bcPeerRisk = true;
     } catch (eInit) {
       srsBroadcast = null;
     }
@@ -1018,11 +1047,11 @@
                 var rescue = readFreshStateForWrite();
                 if (rescue) {
                   var finalWrite = mergeItems(rescue, pending);
-                  return waitForPeerWriteCatchUp(WRITE_PEER_WAIT_MS).then(function () {
+                  return waitForPeerWriteCatchUp(effectivePeerWaitMs()).then(function () {
                     persistState(finalWrite);
                     var ackTok = 'r-' + (finalWrite.writeSeq || 0) + '-' + attempt;
                     publishSrsWrite(finalWrite, ackTok);
-                    return waitForWriteAck(ackTok, WRITE_ACK_WAIT_MS).then(function () {
+                    return waitForWriteAck(ackTok, effectiveAckWaitMs()).then(function () {
                       if (verifyPersistedState(finalWrite, rescue.items)) return finalWrite;
                       return writeVerifyFailed();
                     });
@@ -1030,13 +1059,13 @@
                 }
                 return writeVerifyFailed();
               }
-              return waitForPeerWriteCatchUp(WRITE_PEER_WAIT_MS).then(function () {
+              return waitForPeerWriteCatchUp(effectivePeerWaitMs()).then(function () {
                 var prePersist = readFreshStateForWrite();
                 var toWrite = mergeItems(prePersist, pending);
                 persistState(toWrite);
                 var ackTok = 'w-' + (toWrite.writeSeq || 0) + '-' + attempt;
                 publishSrsWrite(toWrite, ackTok);
-                return waitForWriteAck(ackTok, WRITE_ACK_WAIT_MS).then(function () {
+                return waitForWriteAck(ackTok, effectiveAckWaitMs()).then(function () {
                   if (verifyPersistedState(toWrite, prePersist.items)) return toWrite;
                   var reread = readRaw();
                   if (reread) ingestPeerStorageValue(reread);
@@ -1075,20 +1104,85 @@
     return defaultState();
   }
 
-  function recordResult(quizId, questionId, correct, opts) {
-    var hookOut = null;
-    var cleared = false;
+  function flushCoalescedRecords() {
+    var batch = coalescedRecords.splice(0);
+    coalesceFlushScheduled = false;
+    if (!batch.length) return Promise.resolve();
+    var hookOutcomes = [];
     return withLockedWrite(function (state) {
-      var res = applyRecord(state, quizId, questionId, correct, opts);
-      hookOut = res.hook;
-      cleared = res.cleared;
-      return res.state;
-    }).then(function () {
-      if (cleared) sessionClearedCounter++;
-      if (hookOut) emitReview(hookOut);
-      refreshUiSoon();
-      return hookOut;
+      for (var i = 0; i < batch.length; i++) {
+        var b = batch[i];
+        var res = applyRecord(state, b.quizId, b.questionId, b.correct, b.opts);
+        state = res.state;
+        hookOutcomes.push({
+          hook: res.hook,
+          cleared: res.cleared,
+          resolve: b.resolve,
+          reject: b.reject
+        });
+      }
+      return state;
+    })
+      .then(function () {
+        for (var j = 0; j < hookOutcomes.length; j++) {
+          var h = hookOutcomes[j];
+          if (h.cleared) sessionClearedCounter++;
+          if (h.hook) emitReview(h.hook);
+          h.resolve(h.hook);
+        }
+        refreshUiSoon();
+      })
+      .catch(function (err) {
+        for (var k = 0; k < hookOutcomes.length; k++) {
+          hookOutcomes[k].reject(err);
+        }
+        throw err;
+      })
+      .finally(function () {
+        if (coalescedRecords.length) scheduleCoalescedFlush();
+      });
+  }
+
+  function scheduleCoalescedFlush() {
+    if (coalesceFlushScheduled) return;
+    coalesceFlushScheduled = true;
+    var kick = typeof queueMicrotask === 'function'
+      ? function (fn) {
+          queueMicrotask(fn);
+        }
+      : function (fn) {
+          Promise.resolve().then(fn);
+        };
+    kick(function () {
+      flushCoalescedRecords();
     });
+  }
+
+  function recordResult(quizId, questionId, correct, opts) {
+    opts = opts || {};
+    return new Promise(function (resolve, reject) {
+      coalescedRecords.push({
+        quizId: quizId,
+        questionId: questionId,
+        correct: correct,
+        opts: opts,
+        resolve: resolve,
+        reject: reject
+      });
+      scheduleCoalescedFlush();
+    });
+  }
+
+  function previewDueCorrectReview(quizId, questionId, correct, opts) {
+    opts = opts || {};
+    if (!correct || opts.examMode) return false;
+    var state = loadState();
+    var today = effectiveToday(state);
+    var key = qKey(quizId, questionId);
+    var item = state.items[key];
+    if (!item || !isDue(item, today)) return false;
+    if (item.lastForwardDate === today && item.phase === 'ladder') return false;
+    return true;
   }
 
   function getFeedbackLine(quizId, questionId, correct) {
@@ -1550,7 +1644,21 @@
   }
 
   function flushPendingWrites() {
-    return writeQueue;
+    if (coalescedRecords.length) scheduleCoalescedFlush();
+    var kick =
+      typeof queueMicrotask === 'function'
+        ? new Promise(function (resolve) {
+            queueMicrotask(resolve);
+          })
+        : Promise.resolve();
+    return kick.then(function () {
+      return Promise.race([
+        writeQueue,
+        delayMs(FLUSH_CAP_MS).then(function () {
+          return undefined;
+        })
+      ]);
+    });
   }
 
   function initDom() {
@@ -1609,6 +1717,10 @@
     memoryState = null;
     writeQueue = Promise.resolve();
     latestSeenWriteSeq = 0;
+    peerWriteSeen = false;
+    bcPeerRisk = false;
+    coalescedRecords = [];
+    coalesceFlushScheduled = false;
     pendingWriteAcks = Object.create(null);
     pendingAckOrder = [];
     peerSrsRaw = null;
@@ -1635,6 +1747,7 @@
     applyExamDateToState: applyExamDateToState,
     onExamDateChanged: onExamDateChanged,
     recordResult: recordResult,
+    previewDueCorrectReview: previewDueCorrectReview,
     getFeedbackLine: getFeedbackLine,
     previewFeedbackLine: previewFeedbackLine,
     flushPendingWrites: flushPendingWrites,

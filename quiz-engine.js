@@ -323,9 +323,39 @@
     var q = sessionQuestions[pos];
     if (!q || !q.id || !window.CloudCramSrs || !window.CloudCramSrs.recordResult) return;
     var opts = { examMode: false, reviewFlag: !!q._srsReview };
-    window.CloudCramSrs.recordResult(QUIZ_ID, q.id, isCorrect, opts).then(function (hook) {
-      if (hook && hook.wasDue && hook.correct) srsSessionCleared++;
+    var previewCleared = false;
+    if (
+      isCorrect &&
+      window.CloudCramSrs.previewDueCorrectReview &&
+      window.CloudCramSrs.previewDueCorrectReview(QUIZ_ID, q.id, isCorrect, opts)
+    ) {
+      srsSessionCleared++;
+      previewCleared = true;
+    }
+    window.CloudCramSrs.recordResult(QUIZ_ID, q.id, isCorrect, opts).catch(function () {
+      if (previewCleared && srsSessionCleared > 0) srsSessionCleared--;
+      if (window.CloudCramSrs.markQuotaNoticePending) window.CloudCramSrs.markQuotaNoticePending();
+      if (window.CloudCramSrs.renderQuotaNotice) window.CloudCramSrs.renderQuotaNotice();
     });
+  }
+
+  function updateSrsResultsLine() {
+    if (selectedMode === 'exam') return;
+    var msgEl = document.getElementById('result-msg');
+    if (!msgEl || !window.CloudCramSrs || !window.CloudCramSrs.formatResultsLine) return;
+    var line = window.CloudCramSrs.formatResultsLine(srsSessionCleared, QUIZ_ID);
+    var el = document.getElementById('srs-results-line');
+    if (!line) {
+      if (el) el.remove();
+      return;
+    }
+    if (!el) {
+      msgEl.appendChild(document.createElement('br'));
+      el = document.createElement('span');
+      el.id = 'srs-results-line';
+      msgEl.appendChild(el);
+    }
+    el.textContent = line;
   }
 
   function isExamSession() {
@@ -1061,13 +1091,7 @@
       var gs = window.CloudCramGame.getSnapshot();
       msgEl.appendChild(document.createTextNode(' Longest: ' + gs.best));
     }
-    if (window.CloudCramSrs && window.CloudCramSrs.formatResultsLine && msgEl && selectedMode !== 'exam') {
-      var srsLine = window.CloudCramSrs.formatResultsLine(srsSessionCleared, QUIZ_ID);
-      if (srsLine) {
-        msgEl.appendChild(document.createElement('br'));
-        msgEl.appendChild(document.createTextNode(srsLine));
-      }
-    }
+    updateSrsResultsLine();
     if (
       window.CloudCramReminders &&
       typeof window.CloudCramReminders.onQuizResults === 'function'
@@ -1076,10 +1100,9 @@
     }
     document.getElementById('copy-toast').classList.add('hidden');
     }
+    paintResults();
     if (window.CloudCramSrs && window.CloudCramSrs.flushPendingWrites) {
-      window.CloudCramSrs.flushPendingWrites().then(paintResults);
-    } else {
-      paintResults();
+      window.CloudCramSrs.flushPendingWrites().then(updateSrsResultsLine);
     }
   }
 

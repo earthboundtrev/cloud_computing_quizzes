@@ -58,14 +58,22 @@ function wirePeerBroadcast(a, b) {
   a.setDeps({
     onSrsBroadcast: function (raw) {
       queueMicrotask(function () {
-        b.ingestPeerStorageValue(raw);
+        if (b.handleBroadcastMessageForTests) {
+          b.handleBroadcastMessageForTests({ kind: 'srs', raw: raw, writeSeq: 0 });
+        } else {
+          b.ingestPeerStorageValue(raw);
+        }
       });
     }
   });
   b.setDeps({
     onSrsBroadcast: function (raw) {
       queueMicrotask(function () {
-        a.ingestPeerStorageValue(raw);
+        if (a.handleBroadcastMessageForTests) {
+          a.handleBroadcastMessageForTests({ kind: 'srs', raw: raw, writeSeq: 0 });
+        } else {
+          a.ingestPeerStorageValue(raw);
+        }
       });
     }
   });

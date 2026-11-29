@@ -1597,6 +1597,93 @@ test('SRS eventId miss and ok differ same step and day', function () {
   assert(count === 2, 'both hooks delivered');
 });
 
+test('SRS formatResultsLine reviews cleared with sync due-correct count', function () {
+  const today = '2026-11-02';
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  const ls = new LocalStorageMock();
+  srs.setDeps({
+    localStorage: ls,
+    knownQuizIds: srsTestKnownQuizIds(),
+    now: () => Date.parse('2026-11-02T12:00:00Z'),
+    fetchRetired: false,
+    locks: null
+  });
+  ls.setItem(
+    'cloudcram_srs_v1',
+    JSON.stringify({
+      v: 1,
+      items: {
+        't:a': { step: 1, due: today, rev: 1, phase: 'ladder', lastReviewed: '2026-11-01' },
+        't:b': { step: 2, due: '2026-11-06', rev: 2, phase: 'ladder', lastReviewed: today }
+      },
+      mastered: {}
+    })
+  );
+  assert(srs.previewDueCorrectReview('t', 'a', true, {}), 'due correct preview');
+  const cleared = (srs.previewDueCorrectReview('t', 'a', true, {}) ? 1 : 0) +
+    (srs.previewDueCorrectReview('t', 'b', true, {}) ? 1 : 0);
+  const line = srs.formatResultsLine(cleared, 't');
+  assert(line.indexOf('1 review cleared') >= 0, 'shows cleared not only caught up');
+});
+
+test('SRS coalesced recordResult single-tab flush under cap', async function () {
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  const ls = new LocalStorageMock();
+  srs.setDeps({
+    localStorage: ls,
+    knownQuizIds: srsTestKnownQuizIds(),
+    now: () => Date.parse('2026-11-02T12:00:00Z'),
+    fetchRetired: false,
+    locks: null
+  });
+  const today = '2026-11-02';
+  ls.setItem(
+    'cloudcram_srs_v1',
+    JSON.stringify({
+      v: 1,
+      items: { 't:a': { step: 1, due: today, rev: 1, phase: 'ladder', lastReviewed: '2026-11-01' } },
+      mastered: {}
+    })
+  );
+  const t0 = Date.now();
+  const pending = [];
+  for (let i = 0; i < 8; i++) {
+    pending.push(srs.recordResult('t', 'a', i % 2 === 0, {}));
+  }
+  await Promise.all(pending);
+  await srs.flushPendingWrites();
+  const elapsed = Date.now() - t0;
+  assert(elapsed < 500, 'coalesced writes complete quickly without peer waits (' + elapsed + 'ms)');
+});
+
+test('quiz-engine recordSrs catches persist verify failure', function () {
+  const src = fs.readFileSync(path.join(ROOT, 'quiz-engine.js'), 'utf8');
+  assert(/recordResult\([^)]+\)\.catch\(function/.test(src), 'recordResult catch');
+  assert(/markQuotaNoticePending/.test(src), 'quota notice on srs save fail');
+  assert(/paintResults\(\)/.test(src) && /flushPendingWrites\(\)\.then\(updateSrsResultsLine\)/.test(src), 'paint before flush');
+});
+
+test('SRS BC envelope writeSeq must be integer', function () {
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  const ls = new LocalStorageMock();
+  srs.setDeps({
+    localStorage: ls,
+    knownQuizIds: srsTestKnownQuizIds(),
+    now: () => Date.parse('2026-11-02T12:00:00Z'),
+    fetchRetired: false,
+    locks: null
+  });
+  const base = JSON.stringify({ v: 1, items: {}, mastered: {}, writeSeq: 3 });
+  const before = srs.getLatestSeenWriteSeqForTests();
+  srs.handleBroadcastMessageForTests({ kind: 'srs', raw: base, writeSeq: 1.5 });
+  assert(srs.getLatestSeenWriteSeqForTests() === before, 'fractional writeSeq rejected');
+  srs.handleBroadcastMessageForTests({ kind: 'srs_ack', ackToken: 'tok-a', writeSeq: '2' });
+});
+
+
 test('quiz-engine clears reviewOnlyFromUrl after consume', function () {
   const src = fs.readFileSync(path.join(ROOT, 'quiz-engine.js'), 'utf8');
   assert(/function consumeReviewOnlyUrlMode/.test(src), 'consume helper');
