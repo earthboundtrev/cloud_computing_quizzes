@@ -1,7 +1,7 @@
 # Issue #66 retro — AIP-C01 audit (scoped round)
 
 **Issue:** https://github.com/earthboundtrev/cloud_computing_quizzes/issues/66  
-**PR:** (filled after open)  
+**PR:** https://github.com/earthboundtrev/cloud_computing_quizzes/pull/156  
 **Branch:** `cursor/aip-c01-audit-66-d4aa`  
 **Scope:** Wrong/off-objective fixes only (not 66a–66e gap-fill).  
 **Guide:** [AIP-C01 ai-professional-01](https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html)  
@@ -12,9 +12,9 @@
 | Stage | Date (UTC) | Model | Outcome |
 |-------|------------|-------|---------|
 | IMPLEMENT | 2026-11-28 | composer-2.5-fast | Metadata, factual keys, close13 ramp answers |
-| BUGBOT | 2026-11-28 | cursor-grok-4.6-high-fast | (see below) |
+| BUGBOT | 2026-11-28 | cursor-grok-4.6-high-fast | Findings on close13 keys; fixed in 27a9b93, 132f891 |
 | TESTS | 2026-11-28 | — | lint-banks --ci, lint-aws-genai-ramp --ci, objectives weight, check-sw-precache, check-sw-cache-name-bump, check-page-banks, smoke-test-quiz --all |
-| ARCHITECT | 2026-11-28 | cursor-grok-4.6-high-fast | (see below) |
+| ARCHITECT | 2026-11-28 | cursor-grok-4.6-high-fast | Merge-ready after close13 key fixes + build-meta v70 |
 | DEPLOY | | | PR opened, human merge pending |
 
 ## Change summary (by category)
