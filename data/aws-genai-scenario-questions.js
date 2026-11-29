@@ -14,7 +14,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "explain": "Per-tenant KB/index boundaries + IAM/KMS enforce isolation at scale.",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
     "id": "genai-scenario-0001"
   },
   {
@@ -32,7 +32,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "explain": "Incremental ingestion keeps embeddings current without full rebuilds.",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
     "id": "genai-scenario-0002"
   },
   {
@@ -68,7 +68,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "explain": "Cognito/federation provides tenant-aware identity for the assistant.",
     "obj": "3",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
+    "ref": "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools.html",
     "id": "genai-scenario-0004"
   },
   {
@@ -104,7 +104,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "explain": "Route requests to appropriate FMs/inference profiles per tier.",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
     "id": "genai-scenario-0006"
   },
   {
@@ -176,7 +176,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "explain": "API audit trails plus app-level query logs satisfy financial audit needs.",
     "obj": "3",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/logging-using-cloudtrail.html",
     "id": "genai-scenario-0010"
   },
   {
@@ -194,7 +194,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "explain": "Roles and short-lived credentials reduce secret sprawl.",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/security-iam.html",
     "id": "genai-scenario-0011"
   },
   {

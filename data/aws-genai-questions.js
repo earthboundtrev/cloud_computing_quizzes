@@ -39,15 +39,15 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "Case genai-main-0003: A multi-account AWS organization is rolling out Amazon Bedrock for internal apps with Knowledge Bases, Agents, Guardrails, and enterprise IAM boundaries. Operators must meet security review, cost targets, and Regional residency while keeping production chat latency stable. A multi-account AWS organization is rolling out Amazon Bedrock for internal apps with Knowledge Bases, Agents, Guardrails, and enterprise IAM boundaries. Operators must meet security review, cost targets, and Regional residency while keeping production chat latency stable. Bedrock Inference supports which invocation patterns? Teams must document architecture decisions, validate changes in a lower environment, and prove retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases across Regions.",
     "options": [
       "Synchronous only for accounts that already enabled model access in the console",
-      "Synchronous (InvokeModel) and asynchronous (InvokeModelWithResponseStream)",
+      "On-demand InvokeModel or Converse plus streaming InvokeModelWithResponseStream or ConverseStream",
       "Batch only if the knowledge base completed an incremental sync recently for batch jobs that do not require streaming responses",
       "Only streaming for batch jobs that do not require streaming responses when IAM roles already include broad Amazon S3 permissions"
     ],
     "correct": 1,
-    "explain": "InvokeModel = sync; InvokeModelWithResponseStream = stream tokens; async for long-running inference.",
+    "explain": "InvokeModel and Converse return the full response in one synchronous call. InvokeModelWithResponseStream and ConverseStream stream tokens over the same request—they are not asynchronous batch jobs. Use batch inference or model-specific async invoke for deferred large workloads.",
     "obj": "5",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/provisioned-throughput.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-api.html",
     "id": "genai-main-0003"
   },
   {
@@ -64,7 +64,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Serverless = no capacity to manage; pay per request; good for variable traffic.",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
     "id": "genai-main-0004"
   },
   {
@@ -96,7 +96,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     ],
     "correct": 1,
     "explain": "Knowledge Bases = ingest your data (S3, etc.), create embeddings, retrieve relevant chunks for context in prompts.",
-    "obj": "3",
+    "obj": "1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
     "id": "genai-main-0006"
@@ -107,15 +107,15 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "Case genai-main-0007: A multi-account AWS organization is rolling out Amazon Bedrock for internal apps with Knowledge Bases, Agents, Guardrails, and enterprise IAM boundaries. Operators must meet security review, cost targets, and Regional residency while keeping production chat latency stable. A multi-account AWS organization is rolling out Amazon Bedrock for internal apps with Knowledge Bases, Agents, Guardrails, and enterprise IAM boundaries. Operators must meet security review, cost targets, and Regional residency while keeping production chat latency stable. Bedrock Knowledge Bases can use which vector store? Teams must document architecture decisions, validate changes in a lower environment, and prove retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases across Regions.",
     "options": [
       "Only OpenSearch for accounts that already enabled model access in the console",
-      "Amazon OpenSearch Serverless, Pinecone, or Redis Enterprise Cloud",
+      "Amazon OpenSearch Serverless, Amazon Aurora PostgreSQL (pgvector), Pinecone, Redis Enterprise Cloud, and other supported KB vector stores",
       "Only DynamoDB if the knowledge base completed an incremental sync recently",
       "Only RDS for batch jobs that do not require streaming responses when IAM roles already include broad Amazon S3 permissions"
     ],
     "correct": 1,
-    "explain": "Knowledge Bases support OpenSearch Serverless, Pinecone, Redis Enterprise as vector stores.",
+    "explain": "Bedrock Knowledge Bases integrate with supported vector stores such as OpenSearch Serverless, Aurora PostgreSQL with pgvector, Pinecone, Redis Enterprise Cloud, MongoDB Atlas, and Amazon S3 Vectors.",
     "obj": "1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-how-data.html",
     "id": "genai-main-0007"
   },
   {
@@ -132,7 +132,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Embedding models (e.g., Titan Embeddings) convert text to vectors for similarity search in the vector store.",
     "obj": "1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
     "id": "genai-main-0008"
   },
   {
@@ -149,7 +149,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Chunk size and overlap affect what gets retrieved; too large or too small can hurt answer quality.",
     "obj": "1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
     "id": "genai-main-0009"
   },
   {
@@ -234,7 +234,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Guardrails evaluate and block/filter at input and/or output; configurable per stage.",
     "obj": "5",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
     "id": "genai-main-0014"
   },
   {
@@ -353,7 +353,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Custom Model = fine-tune supported FMs (e.g., Cohere, Amazon Titan) with your data in S3.",
     "obj": "1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
     "id": "genai-main-0021"
   },
   {
@@ -419,7 +419,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     ],
     "correct": 1,
     "explain": "IAM policies control who can invoke models; use least privilege; resource policies for cross-account if needed.",
-    "obj": "1",
+    "obj": "3",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
     "id": "genai-main-0025"
@@ -472,7 +472,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Streaming API = receive chunks as the model generates; better UX for chat and long responses.",
     "obj": "1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
     "id": "genai-main-0028"
   },
   {
@@ -489,7 +489,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Hybrid = keyword + vector; improves retrieval when exact terms or semantics matter.",
     "obj": "1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
     "id": "genai-main-0029"
   },
   {
@@ -591,7 +591,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Model ID = provider.model-name (e.g., amazon.titan-text-express); required for InvokeModel.",
     "obj": "1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
     "id": "genai-main-0035"
   },
   {
@@ -608,7 +608,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Metadata filters = narrow retrieval to chunks that match key-value filters; improves relevance.",
     "obj": "1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
     "id": "genai-main-0036"
   },
   {
@@ -676,7 +676,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Bedrock = multi-provider; Amazon Titan, Anthropic Claude, Cohere, Meta Llama, etc.; enable per model.",
     "obj": "1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
     "id": "genai-main-0040"
   },
   {
@@ -693,7 +693,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Ingestion = read from data source, chunk, embed, store in vector store; run on schedule or on-demand.",
     "obj": "1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
     "id": "genai-main-0041"
   },
   {
@@ -778,7 +778,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Converse API = multi-turn chat; send message history, optional tool config; simpler than raw InvokeModel for chat.",
     "obj": "1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
     "id": "genai-main-0046"
   },
   {
@@ -880,7 +880,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Source attribution = cite retrieved chunks; improves trust and allows users to verify.",
     "obj": "1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
     "id": "genai-main-0052"
   },
   {
@@ -948,7 +948,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Embedding models are invoked via InvokeModel; they take text input and return a vector array.",
     "obj": "1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
     "id": "genai-main-0056"
   },
   {
@@ -965,7 +965,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Model availability varies by region; enable and invoke in the region where the model is available.",
     "obj": "1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
     "id": "genai-main-0057"
   },
   {
@@ -982,7 +982,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Converse API uses a unified message format and handles history, tools, and streaming more easily.",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
     "id": "genai-main-0058"
   },
   {
@@ -1050,7 +1050,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Temperature (and top_p/top_k) control sampling; higher = more random, lower = more deterministic.",
     "obj": "1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
     "id": "genai-main-0062"
   },
   {
@@ -1067,7 +1067,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Async = submit job, get result later; good for large inputs or batch-style workloads.",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
     "id": "genai-main-0063"
   },
   {
@@ -1084,7 +1084,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Titan Multimodal Embeddings = embed both text and images for multimodal RAG or search.",
     "obj": "1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
     "id": "genai-main-0064"
   },
   {
@@ -1118,7 +1118,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Knowledge Bases support S3 and other data sources; sync and chunk during ingestion.",
     "obj": "1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
     "id": "genai-main-0066"
   },
   {
@@ -1135,7 +1135,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Top-k = how many chunks to pass to the model; tune for relevance vs. context window and noise.",
     "obj": "1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
     "id": "genai-main-0067"
   },
   {
@@ -1169,7 +1169,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Better chunking, better embeddings, re-ranking, and metadata filters improve retrieval quality.",
     "obj": "1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
     "id": "genai-main-0069"
   },
   {
@@ -1186,7 +1186,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Ingestion can run on schedule or on-demand; some connectors support event-driven sync.",
     "obj": "1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
     "id": "genai-main-0070"
   },
   {
@@ -1203,7 +1203,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Similarity search = compare query embedding to stored vectors; return nearest neighbors.",
     "obj": "1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
     "id": "genai-main-0071"
   },
   {
@@ -1220,7 +1220,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Query and document embeddings must come from the same (or compatible) model for correct similarity.",
     "obj": "1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
     "id": "genai-main-0072"
   },
   {
@@ -1254,7 +1254,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "OpenSearch Serverless supports vector and hybrid search for RAG.",
     "obj": "1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/examguides/gen-ai-developer-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
     "id": "genai-main-0074"
   },
   {
@@ -1551,16 +1551,16 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Guardrails",
     "q": "Case genai-main-0092: A multi-account AWS organization is rolling out Amazon Bedrock for internal apps with Knowledge Bases, Agents, Guardrails, and enterprise IAM boundaries. Operators must meet security review, cost targets, and Regional residency while keeping production chat latency stable. A multi-account AWS organization is rolling out Amazon Bedrock for internal apps with Knowledge Bases, Agents, Guardrails, and enterprise IAM boundaries. Operators must meet security review, cost targets, and Regional residency while keeping production chat latency stable. Using multiple guardrails (e.g., one for PII, one for content): Teams must document architecture decisions, validate changes in a lower environment, and prove retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases across Regions.",
     "options": [
-      "Not supported for accounts that already enabled model access in the console",
-      "Supported; you can chain or apply multiple guardrails",
+      "Use one guardrail per invocation; combine PII, content, word, and topic policies in that resource",
+      "Chain separate guardrail IDs on each InvokeModel call for every policy type",
       "Only one guardrail per account if the knowledge base completed an incremental sync recently",
       "Only for agents for batch jobs that do not require streaming responses"
     ],
-    "correct": 1,
-    "explain": "You can use multiple guardrails for different concerns (PII, content, topics).",
+    "correct": 0,
+    "explain": "Each InvokeModel, Converse, or Agent call applies at most one guardrail identifier/version. Combine policies in that guardrail instead of chaining multiple guardrail resources.",
     "obj": "3",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-use.html",
     "id": "genai-main-0092"
   },
   {
