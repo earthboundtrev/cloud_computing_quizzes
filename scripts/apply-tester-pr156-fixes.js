@@ -113,7 +113,7 @@ const VARIANTS = {
     ],
     correct: [0, 1],
     explain: 'Trace exposes malformed tool calls; clearer schemas reduce ambiguous parameters that cause loops.',
-    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/agents-trace.html'
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/trace-events.html'
   },
   'genai-ramp-126': {
     pick2: true,
@@ -245,7 +245,7 @@ const VARIANTS = {
     ],
     correct: [0, 1],
     explain: 'Contextual grounding checks plus citation requirements reduce unsupported repair guidance.',
-    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-contextual-grounding.html'
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-contextual-grounding-check.html'
   },
   'genai-ramp-136': {
     pick2: true,
@@ -275,7 +275,7 @@ const VARIANTS = {
     ],
     correct: [0, 1],
     explain: 'Backoff with jitter and additional capacity address ThrottlingException storms from synchronized retries.',
-    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/service-quotas.html'
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/quotas.html'
   },
   'genai-ramp-138': {
     pick2: true,
@@ -305,7 +305,7 @@ const VARIANTS = {
     ],
     correct: [0, 1],
     explain: 'Baseline provisioned throughput plus on-demand overflow matches mixed steady and burst chat patterns.',
-    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/provisioned-throughput.html'
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html'
   },
   'genai-ramp-158': {
     pick2: false,
@@ -333,7 +333,7 @@ const VARIANTS = {
     ],
     correct: 0,
     explain: 'Per-tenant tagging with targeted sync/removal supports lawful erasure without reindexing unrelated tenants.',
-    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/kb-ds-create.html'
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/kb-data-source-sync-ingest.html'
   }
 };
 
