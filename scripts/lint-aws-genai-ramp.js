@@ -105,6 +105,47 @@ function wordCount(s) {
     .filter(Boolean).length;
 }
 
+function normalizeStem(str) {
+  return String(str || '')
+    .toLowerCase()
+    .replace(/[^\w\s]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function checkDuplicateStems(questions, label) {
+  const stemMap = new Map();
+  const duplicates = [];
+  questions.forEach(function (q, idx) {
+    if (!q.q || q.dupOf) {
+      return;
+    }
+    const normalized = normalizeStem(q.q);
+    if (stemMap.has(normalized)) {
+      duplicates.push({
+        indices: [stemMap.get(normalized), idx],
+        ids: [questions[stemMap.get(normalized)].id, q.id]
+      });
+    } else {
+      stemMap.set(normalized, idx);
+    }
+  });
+  if (duplicates.length) {
+    fail(
+      label +
+        ': ' +
+        duplicates.length +
+        ' duplicate question stem(s) — ' +
+        duplicates
+          .slice(0, 5)
+          .map(function (d) {
+            return d.ids.join(' / ');
+          })
+          .join('; ')
+    );
+  }
+}
+
 function loadTrack() {
   const all = [];
   TRACK_FILES.forEach(function (file) {
@@ -231,10 +272,17 @@ function main() {
     });
   }
   if (CI) {
+    TRACK_FILES.forEach(function (file) {
+      if (!fs.existsSync(file)) {
+        return;
+      }
+      checkDuplicateStems(loadBank(file), file);
+    });
     const track = loadTrack();
     track.forEach(function (q, idx) {
       validateQ(q, 'track', idx, validObj);
     });
+    checkDuplicateStems(track, 'aws_genai full track');
     validateFullTrack(track);
   }
 

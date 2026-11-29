@@ -413,15 +413,15 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "Case genai-main-0025: A multi-account AWS organization is rolling out Amazon Bedrock for internal apps with Knowledge Bases, Agents, Guardrails, and enterprise IAM boundaries. Operators must meet security review, cost targets, and Regional residency while keeping production chat latency stable. A multi-account AWS organization is rolling out Amazon Bedrock for internal apps with Knowledge Bases, Agents, Guardrails, and enterprise IAM boundaries. Operators must meet security review, cost targets, and Regional residency while keeping production chat latency stable. To allow only specific IAM principals to call Bedrock, you should: Teams must document architecture decisions, validate changes in a lower environment, and prove retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases across Regions.",
     "options": [
       "Only use VPC for accounts that already enabled model access in the console when the workload runs entirely inside a single Availability Zone",
-      "Use IAM policies (and optionally resource policies) on the Bedrock resources",
+      "Use IAM policies granting bedrock:InvokeModel and related actions to approved principals",
       "Only use Guardrails if the knowledge base completed an incremental sync recently",
       "Only use encryption for batch jobs that do not require streaming responses when IAM roles already include broad Amazon S3 permissions"
     ],
     "correct": 1,
-    "explain": "IAM policies control who can invoke models; use least privilege; resource policies for cross-account if needed.",
+    "explain": "Control access with identity-based IAM policies granting bedrock:InvokeModel (and related actions) to approved principals; use least privilege.",
     "obj": "3",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/security_iam_service-with-iam.html",
     "id": "genai-main-0025"
   },
   {

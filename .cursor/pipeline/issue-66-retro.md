@@ -15,7 +15,11 @@
 | BUGBOT | 2026-11-28 | cursor-grok-4.6-high-fast | Findings on close13 keys; fixed in 27a9b93, 132f891 |
 | TESTS | 2026-11-28 | — | lint-banks --ci, lint-aws-genai-ramp --ci, objectives weight, check-sw-precache, check-sw-cache-name-bump, check-page-banks, smoke-test-quiz --all |
 | ARCHITECT | 2026-11-28 | cursor-grok-4.6-high-fast | Merge-ready after close13 key fixes + build-meta v70 |
-| DEPLOY | | | PR opened, human merge pending |
+| IMPLEMENT (tester) | 2026-11-29 | composer-2.5-fast | PR #156 accuracy fixes per tester-pr156 (e3e2d25 baseline); no cache bump |
+| BUGBOT (tester) | 2026-11-29 | cursor-grok-4.6-high-fast | genai-ramp-081 cross-account key; 118/136 stem distinct — clean on fix |
+| TESTS (tester) | 2026-11-29 | — | Full CI set + duplicate-stem `--ci` in lint-aws-genai-ramp.js |
+| ARCHITECT (tester) | 2026-11-29 | cursor-grok-4.6-high-fast | Merge-ready (tester round) |
+| DEPLOY | | | PR #156 open, human merge pending |
 
 ## Change summary (by category)
 
@@ -28,7 +32,8 @@
 | close13 wrong keys (ramp 106–159) | 54 | Replaced placeholder IAM/hybrid keys with scenario-matched answers |
 | Stale exam ref URL only | ~50 main + 3 scenario | `examguides/gen-ai-developer-professional-01.html` → ai-professional-01 or Bedrock docs |
 | Scenario ref fixes | 3 | genai-scenario-0004, 0010, 0011 |
-| Cache bump | cloudcram-v70 | sw.js + aws_genai_quiz.html ?v= |
+| Cache bump | cloudcram-v70 | sw.js + aws_genai_quiz.html ?v= (unchanged in tester round) |
+| Tester PR156 fixes | 22+ items | RAM/cross-account keys 081/110/128/146; guardrails 108/126; rewrites 124–139/158/159; ref hygiene; genai-main-0025 IAM ref; duplicate-stem CI |
 
 ## Item log (substantive)
 
@@ -61,11 +66,15 @@ Additional main/scenario items: `ref` only updates from redirecting exam guide U
 - Bulk domain retag for guardrail/cost items still on domain 5 (needs paired rebalance per ±3% counts)
 - Human decision: retire any id that cannot be fixed in place (none retired this round)
 
+## Head SHA (tester fix round)
+
+`ef47bc1ba65b01af13bc29522c3b373a2f088b80` (tester fix round on `cursor/aip-c01-audit-66-d4aa`)
+
 ## Tests
 
 ```text
 node scripts/lint-banks.js --ci — pass
-node scripts/lint-aws-genai-ramp.js --ci — pass
+node scripts/lint-aws-genai-ramp.js --ci — pass (includes per-file duplicate stem fail)
 node scripts/test-objectives-weight-lint.js — pass
 node scripts/check-sw-precache.js — pass
 node scripts/check-sw-cache-name-bump.js — pass
