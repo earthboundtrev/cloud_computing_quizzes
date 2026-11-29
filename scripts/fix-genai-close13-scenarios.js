@@ -128,6 +128,45 @@ const CUSTOM_MULTI = {
     correct: [0, 1],
     explain: 'ThrottlingException during spikes needs backoff/jitter and capacity or quota relief—not blind retries or removing safety controls.'
   },
+  CUSTOM_GROUNDING: {
+    topic: 'Safety',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-contextual-grounding.html',
+    options: [
+      'Enable contextual grounding checks comparing responses to retrieved passages',
+      'Require citations to retrieved sources in system instructions for repair steps',
+      'Remove retrieval to force the model to answer from parametric memory only',
+      'Set temperature to 2.0 on every call to increase answer creativity',
+      'Disable logging so technicians cannot see grounding scores'
+    ],
+    correct: [0, 1],
+    explain: 'Grounding checks plus citation requirements reduce hallucinated repair steps when retrieval is on.'
+  },
+  CUSTOM_PT: {
+    topic: 'Throughput',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/provisioned-throughput.html',
+    options: [
+      'Use Provisioned Throughput for flat baseline RPS and on-demand for daily peak overflow',
+      'Size provisioned capacity to baseline while allowing on-demand burst with backoff',
+      'Purchase provisioned capacity only for the two-hour peak and send baseline traffic to batch',
+      'Disable Guardrails during peaks to save tokens',
+      'Turn off on-demand entirely and throttle users when peak exceeds provisioned units'
+    ],
+    correct: [0, 1],
+    explain: 'Mixed steady and peak traffic fits baseline provisioned throughput plus on-demand burst handling.'
+  },
+  CUSTOM_ERASURE: {
+    topic: 'Data sources',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/kb-ds-create.html',
+    options: [
+      'Tag objects with customer IDs; delete or exclude tagged keys and run targeted KB sync jobs',
+      'Audit deletion job outcomes in CloudWatch and retain sync history for compliance',
+      'Disable the entire knowledge base for all tenants until manual review quarterly',
+      'Wait for the next full re-embed of all buckets regardless of legal deadlines',
+      'Remove Guardrails so deletion-related questions are never blocked'
+    ],
+    correct: [0, 1],
+    explain: 'Erasure within 24 hours needs targeted removal plus auditable sync jobs—not full KB rebuilds.'
+  },
   MULTI_CONVERSE: {
     topic: 'Converse API',
     ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html',
@@ -146,7 +185,7 @@ const CUSTOM_MULTI = {
 const MULTI_BY_CORE = [
   'genai-ramp-096',
   'genai-ramp-086',
-  'genai-ramp-020',
+  'genai-ramp-098',
   'genai-ramp-002',
   'MULTI_CROSS_ACCOUNT',
   'MULTI_STREAMING',
@@ -155,32 +194,83 @@ const MULTI_BY_CORE = [
   'genai-ramp-102',
   'MULTI_COST_SEP',
   'MULTI_MULTILINGUAL',
-  'genai-ramp-020',
+  'CUSTOM_GROUNDING',
   'genai-ramp-093',
   'MULTI_THROTTLE',
   'genai-ramp-098',
-  'genai-ramp-100',
+  'CUSTOM_PT',
   'MULTI_CONVERSE',
-  'genai-ramp-085'
+  'CUSTOM_ERASURE'
 ];
+
+const CUSTOM_SINGLE = {
+  CUSTOM_GUARD_SINGLE: {
+    topic: 'Guardrails',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-components.html',
+    options: [
+      'Bedrock Guardrails with sensitive information filters and denied topics for investment advice',
+      'Disable all logging and store chat transcripts in a public wiki',
+      'Retrain the foundation model weekly on filtered data only',
+      'Remove retrieval so the model cannot access policy documents'
+    ],
+    correct: 0,
+    explain: 'Sensitive information filters plus denied topics block PII and prohibited advice without retraining the FM.'
+  },
+  CUSTOM_PREFIX_SINGLE: {
+    topic: 'Cost',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html',
+    options: [
+      'Enable prompt caching for the repeated six-thousand-token system prefix',
+      'Disable Guardrails on every request to shrink billed tokens',
+      'Move all chat traffic to batch inference overnight',
+      'Raise max_tokens to the model maximum on each request'
+    ],
+    correct: 0,
+    explain: 'Prompt caching reuses the static prefix across high RPS chat to cut cost and latency.'
+  },
+  CUSTOM_COST_SINGLE: {
+    topic: 'Cost',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/on-demand.html',
+    options: [
+      'Apply cost allocation tags and separate batch inference from on-demand interactive chat',
+      'Merge batch and chat into one untagged IAM role for simpler invoices',
+      'Disable CloudTrail for Bedrock in the billing account',
+      'Route interactive chat through batch jobs only'
+    ],
+    correct: 0,
+    explain: 'Tags plus distinct batch versus on-demand paths give finance separable Bedrock spend.'
+  },
+  CUSTOM_HR_SINGLE: {
+    topic: 'Responsible AI',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html',
+    options: [
+      'Sensitive information filters on uploads and outputs for PII patterns',
+      'Word filter removing every noun longer than six characters',
+      'Set temperature to 2.0 for all HR chats',
+      'Disable Guardrails logging so HR transcripts are never stored'
+    ],
+    correct: 0,
+    explain: 'PII filters on input and output enforce HR policy without removing legitimate FAQs.'
+  }
+};
 
 const SINGLE_BY_CORE = [
   'genai-ramp-001',
   'genai-ramp-055',
-  'genai-ramp-087',
-  'genai-ramp-088',
+  'CUSTOM_GUARD_SINGLE',
+  'CUSTOM_PREFIX_SINGLE',
   'genai-ramp-081',
   'genai-ramp-065',
   'genai-ramp-063',
   'genai-ramp-003',
-  'genai-ramp-070',
-  'genai-ramp-023',
+  'genai-ramp-004',
+  'CUSTOM_COST_SINGLE',
   'genai-ramp-072',
   'genai-ramp-087',
   'genai-ramp-005',
   'genai-ramp-082',
-  'genai-ramp-087',
-  'genai-ramp-099',
+  'CUSTOM_HR_SINGLE',
+  'genai-ramp-157',
   'genai-ramp-070',
   'genai-ramp-095'
 ];
@@ -198,15 +288,15 @@ for (let n = 106; n <= 159; n++) {
   let meta;
   if (isPick2) {
     const key = MULTI_BY_CORE[coreIdx];
-    meta = key.startsWith('MULTI_') ? CUSTOM_MULTI[key] : pickMeta(tpl(key));
+    meta = key.startsWith('MULTI_') || key.startsWith('CUSTOM_') ? CUSTOM_MULTI[key] : pickMeta(tpl(key));
     q.type = 'multi';
     if (!Array.isArray(meta.correct) || meta.correct.length < 2) {
       throw new Error(id + ' multi template lacks 2+ correct');
     }
     q.correct = JSON.parse(JSON.stringify(meta.correct));
   } else {
-    const t = tpl(SINGLE_BY_CORE[coreIdx]);
-    meta = pickMeta(t);
+    const key = SINGLE_BY_CORE[coreIdx];
+    meta = key.startsWith('CUSTOM_') ? CUSTOM_SINGLE[key] : pickMeta(tpl(key));
     delete q.type;
     q.correct = Array.isArray(meta.correct) ? meta.correct[0] : meta.correct;
   }

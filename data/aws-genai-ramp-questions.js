@@ -1964,24 +1964,24 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
   {
     "id": "genai-ramp-108",
     "mode": "exam",
-    "topic": "Guardrails",
+    "topic": "Responsible AI",
     "type": "multi",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-components.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
     "q": "Case genai-ramp-108: In a hospitality AWS organization (initiative GENAI-108), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Guardrails must block PII and investment advice on a public chatbot without retraining the FM. (Track 108). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Topic policy denying unauthorized financial advice category",
-      "Contextual grounding check against KB sources",
-      "Disable all logging",
-      "Set temperature to 2.0",
-      "Remove KB retrieval"
+      "Sensitive information filters for PII patterns on input and output",
+      "Denied topics or phrases for individual compensation inquiries",
+      "Word filter that removes every noun longer than six characters",
+      "Disable all logging so HR chats never appear in audit systems",
+      "Set temperature to 2.0 on all InvokeModel calls company-wide"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Topic policies constrain categories; grounding checks compare responses to retrieved context. Extreme temperature increases randomness."
+    "explain": "PII filters plus topic denial target HR-specific risks without breaking legitimate policy answers."
   },
   {
     "id": "genai-ramp-109",
@@ -2162,23 +2162,23 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
   {
     "id": "genai-ramp-117",
     "mode": "exam",
-    "topic": "Guardrails",
+    "topic": "Safety",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-components.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-contextual-grounding.html",
     "q": "Case genai-ramp-117: In a retail AWS organization (initiative GENAI-117), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Technicians need grounded repair steps with citations; hallucinations appear when grounding checks are off. (Track 117). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Topic policy denying unauthorized financial advice category",
-      "Contextual grounding check against KB sources",
-      "Disable all logging",
-      "Set temperature to 2.0",
-      "Remove KB retrieval"
+      "Enable contextual grounding checks comparing responses to retrieved passages",
+      "Require citations to retrieved sources in system instructions for repair steps",
+      "Remove retrieval to force the model to answer from parametric memory only",
+      "Set temperature to 2.0 on every call to increase answer creativity",
+      "Disable logging so technicians cannot see grounding scores"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Topic policies constrain categories; grounding checks compare responses to retrieved context. Extreme temperature increases randomness.",
+    "explain": "Grounding checks plus citation requirements reduce hallucinated repair steps when retrieval is on.",
     "type": "multi"
   },
   {
@@ -2250,23 +2250,23 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
   {
     "id": "genai-ramp-121",
     "mode": "exam",
-    "topic": "Optimization",
+    "topic": "Throughput",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-request-response.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/provisioned-throughput.html",
     "q": "Case genai-ramp-121: In a public sector AWS organization (initiative GENAI-121), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Provisioned Throughput versus on-demand must match flat baseline with two-hour daily peaks. (Track 121). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Set max_tokens near expected answer length instead of model maximum",
-      "Use streaming InvokeModelWithResponseStream for progressive UI rendering",
-      "Always request 8k max_tokens so the model never stops early on long answers",
-      "Attach five Guardrails sequentially on every call for defense in depth",
-      "Send the entire 200k-token policy PDF inline on each user message"
+      "Use Provisioned Throughput for flat baseline RPS and on-demand for daily peak overflow",
+      "Size provisioned capacity to baseline while allowing on-demand burst with backoff",
+      "Purchase provisioned capacity only for the two-hour peak and send baseline traffic to batch",
+      "Disable Guardrails during peaks to save tokens",
+      "Turn off on-demand entirely and throttle users when peak exceeds provisioned units"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Right-sized generation limits and streaming improve perceived latency without extra work per token.",
+    "explain": "Mixed steady and peak traffic fits baseline provisioned throughput plus on-demand burst handling.",
     "type": "multi"
   },
   {
@@ -2294,23 +2294,23 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
   {
     "id": "genai-ramp-123",
     "mode": "exam",
-    "topic": "RAG",
+    "topic": "Data sources",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-ds-create.html",
     "q": "Case genai-ramp-123: In a energy AWS organization (initiative GENAI-123), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Data erasure requests require customer-tagged S3 objects to leave the vector index within twenty-four hours. (Track 123). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Schedule incremental knowledge base sync after catalog ETL completes",
-      "Add metadata filters so retrieval prefers current catalog version fields",
-      "Disable retrieval and rely on model parametric memory only",
-      "Set temperature to zero and remove the system prompt entirely",
-      "Delete the vector index weekly without re-sync"
+      "Tag objects with customer IDs; delete or exclude tagged keys and run targeted KB sync jobs",
+      "Audit deletion job outcomes in CloudWatch and retain sync history for compliance",
+      "Disable the entire knowledge base for all tenants until manual review quarterly",
+      "Wait for the next full re-embed of all buckets regardless of legal deadlines",
+      "Remove Guardrails so deletion-related questions are never blocked"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Fresh sync plus version metadata keeps retrieval aligned with current catalog rows.",
+    "explain": "Erasure within 24 hours needs targeted removal plus auditable sync jobs—not full KB rebuilds.",
     "type": "multi"
   },
   {
@@ -2360,24 +2360,24 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
   {
     "id": "genai-ramp-126",
     "mode": "exam",
-    "topic": "Guardrails",
+    "topic": "Responsible AI",
     "type": "multi",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-components.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
     "q": "Case genai-ramp-126: In a education AWS organization (initiative GENAI-126), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Guardrails must block PII and investment advice on a public chatbot without retraining the FM. (Track 126). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Topic policy denying unauthorized financial advice category",
-      "Contextual grounding check against KB sources",
-      "Disable all logging",
-      "Set temperature to 2.0",
-      "Remove KB retrieval"
+      "Sensitive information filters for PII patterns on input and output",
+      "Denied topics or phrases for individual compensation inquiries",
+      "Word filter that removes every noun longer than six characters",
+      "Disable all logging so HR chats never appear in audit systems",
+      "Set temperature to 2.0 on all InvokeModel calls company-wide"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Topic policies constrain categories; grounding checks compare responses to retrieved context. Extreme temperature increases randomness."
+    "explain": "PII filters plus topic denial target HR-specific risks without breaking legitimate policy answers."
   },
   {
     "id": "genai-ramp-127",
@@ -2558,23 +2558,23 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
   {
     "id": "genai-ramp-135",
     "mode": "exam",
-    "topic": "Guardrails",
+    "topic": "Safety",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-components.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-contextual-grounding.html",
     "q": "Case genai-ramp-135: In a financial services AWS organization (initiative GENAI-135), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Technicians need grounded repair steps with citations; hallucinations appear when grounding checks are off. (Track 135). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Topic policy denying unauthorized financial advice category",
-      "Contextual grounding check against KB sources",
-      "Disable all logging",
-      "Set temperature to 2.0",
-      "Remove KB retrieval"
+      "Enable contextual grounding checks comparing responses to retrieved passages",
+      "Require citations to retrieved sources in system instructions for repair steps",
+      "Remove retrieval to force the model to answer from parametric memory only",
+      "Set temperature to 2.0 on every call to increase answer creativity",
+      "Disable logging so technicians cannot see grounding scores"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Topic policies constrain categories; grounding checks compare responses to retrieved context. Extreme temperature increases randomness.",
+    "explain": "Grounding checks plus citation requirements reduce hallucinated repair steps when retrieval is on.",
     "type": "multi"
   },
   {
@@ -2646,23 +2646,23 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
   {
     "id": "genai-ramp-139",
     "mode": "exam",
-    "topic": "Optimization",
+    "topic": "Throughput",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-request-response.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/provisioned-throughput.html",
     "q": "Case genai-ramp-139: In a telecom AWS organization (initiative GENAI-139), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Provisioned Throughput versus on-demand must match flat baseline with two-hour daily peaks. (Track 139). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Set max_tokens near expected answer length instead of model maximum",
-      "Use streaming InvokeModelWithResponseStream for progressive UI rendering",
-      "Always request 8k max_tokens so the model never stops early on long answers",
-      "Attach five Guardrails sequentially on every call for defense in depth",
-      "Send the entire 200k-token policy PDF inline on each user message"
+      "Use Provisioned Throughput for flat baseline RPS and on-demand for daily peak overflow",
+      "Size provisioned capacity to baseline while allowing on-demand burst with backoff",
+      "Purchase provisioned capacity only for the two-hour peak and send baseline traffic to batch",
+      "Disable Guardrails during peaks to save tokens",
+      "Turn off on-demand entirely and throttle users when peak exceeds provisioned units"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Right-sized generation limits and streaming improve perceived latency without extra work per token.",
+    "explain": "Mixed steady and peak traffic fits baseline provisioned throughput plus on-demand burst handling.",
     "type": "multi"
   },
   {
@@ -2736,36 +2736,36 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
   {
     "id": "genai-ramp-144",
     "mode": "exam",
-    "topic": "Safety",
+    "topic": "Guardrails",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-contextual-grounding.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-components.html",
     "q": "Case genai-ramp-144: In a logistics AWS organization (initiative GENAI-144), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Guardrails must block PII and investment advice on a public chatbot without retraining the FM. (Track 144). Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Contextual grounding check comparing model output to retrieved sources",
-      "Word filter that blocks every verb longer than eight characters in all languages supported",
-      "Denied topic list that removes all healthcare terms globally from every user utterance",
-      "Sensitive information filter that deletes all numbers from output including dates and dosages"
+      "Bedrock Guardrails with sensitive information filters and denied topics for investment advice",
+      "Disable all logging and store chat transcripts in a public wiki",
+      "Retrain the foundation model weekly on filtered data only",
+      "Remove retrieval so the model cannot access policy documents"
     ],
     "correct": 0,
-    "explain": "Contextual grounding evaluates whether responses stay faithful to provided context."
+    "explain": "Sensitive information filters plus denied topics block PII and prohibited advice without retraining the FM."
   },
   {
     "id": "genai-ramp-145",
     "mode": "exam",
-    "topic": "Latency",
+    "topic": "Cost",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html",
     "q": "Case genai-ramp-145: In a hospitality AWS organization (initiative GENAI-145), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Steady forty RPS chat traffic spikes on-demand cost after adding a six-thousand-token system prefix. (Track 145). Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Profile model latency per FM and consider a smaller model or region colocation for interactive paths",
-      "Disable streaming so users wait for the full response silently without partial token delivery if incremental sync completed without labeled evaluation on golden prompts",
-      "Remove Guardrails entirely to skip policy evaluation latency on every production InvokeModel call for workloads that skip Guardrails on production traffic to save tokens",
-      "Double the number of retrieved chunks on every request regardless of prompt length or cost using synchronous InvokeModel only without exponential backoff on throttling"
+      "Enable prompt caching for the repeated six-thousand-token system prefix",
+      "Disable Guardrails on every request to shrink billed tokens",
+      "Move all chat traffic to batch inference overnight",
+      "Raise max_tokens to the model maximum on each request"
     ],
     "correct": 0,
-    "explain": "Model size and network path dominate TTFT; streaming still benefits from right-sized models."
+    "explain": "Prompt caching reuses the static prefix across high RPS chat to cut cost and latency."
   },
   {
     "id": "genai-ramp-146",
@@ -2838,36 +2838,36 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
   {
     "id": "genai-ramp-150",
     "mode": "exam",
-    "topic": "Converse API",
+    "topic": "Optimization",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/flows.html",
     "q": "Case genai-ramp-150: In a gaming AWS organization (initiative GENAI-150), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Flows must branch on retrieval confidence before calling the largest generation model. (Track 150). Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Implement separate InvokeModel, InvokeModelWithResponseStream, and Agent runtime clients per feature team",
-      "Standardize on the Converse and ConverseStream APIs with shared message history and toolConfig blocks",
-      "Proxy all models through a single EC2 instance running custom HTTP wrappers for workloads that skip Guardrails on production traffic to save tokens",
-      "Store conversation state only in browser localStorage without server-side session binding using synchronous InvokeModel only without exponential backoff on throttling"
+      "A single InvokeModel call only while leaving retrieval and chunking unchanged",
+      "Bedrock Flows visual workflow with nodes and conditions",
+      "S3 lifecycle rules by disabling Guardrails instead of tuning retrieval parameters",
+      "EC2 Auto Scaling groups using only client-side JavaScript to hold long-lived credentials"
     ],
     "correct": 1,
-    "explain": "Converse/ConverseStream unify multi-turn messages, tools, and guardrail config across models. Per-model bespoke clients and ad hoc proxies increase maintenance; client-only state breaks server-side control."
+    "explain": "Flows compose multi-step generative workflows (prompts, KB, agents, conditions) without custom orchestration code for every path."
   },
   {
     "id": "genai-ramp-151",
     "mode": "exam",
-    "topic": "Troubleshooting",
+    "topic": "Cost",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/service-quotas.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/on-demand.html",
     "q": "Case genai-ramp-151: In a nonprofit AWS organization (initiative GENAI-151), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Batch summarization and interactive chat share one account; finance wants clear cost separation. (Track 151). Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Remove Guardrails while leaving retrieval and chunking unchanged without updating IAM roles or model access in the target Region",
-      "Request quota increase and add exponential backoff/retry; consider provisioned capacity",
-      "Delete KB by disabling Guardrails instead of tuning retrieval parameters using only client-side JavaScript to hold long-lived credentials",
-      "Switch to smallest model regardless of task using only client-side JavaScript to hold long-lived credentials"
+      "Apply cost allocation tags and separate batch inference from on-demand interactive chat",
+      "Merge batch and chat into one untagged IAM role for simpler invoices",
+      "Disable CloudTrail for Bedrock in the billing account",
+      "Route interactive chat through batch jobs only"
     ],
-    "correct": 1,
-    "explain": "Throttling indicates quota/capacity limits; backoff plus quota or provisioned throughput addresses sustained spikes."
+    "correct": 0,
+    "explain": "Tags plus distinct batch versus on-demand paths give finance separable Bedrock spend."
   },
   {
     "id": "genai-ramp-152",
@@ -2940,19 +2940,19 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
   {
     "id": "genai-ramp-156",
     "mode": "exam",
-    "topic": "Safety",
+    "topic": "Responsible AI",
     "obj": "3",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-contextual-grounding.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
     "q": "Case genai-ramp-156: In a manufacturing AWS organization (initiative GENAI-156), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Sensitive information filters must apply to uploads and model outputs for HR policy chat. (Track 156). Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Contextual grounding check comparing model output to retrieved sources",
-      "Word filter that blocks every verb longer than eight characters in all languages supported",
-      "Denied topic list that removes all healthcare terms globally from every user utterance",
-      "Sensitive information filter that deletes all numbers from output including dates and dosages"
+      "Sensitive information filters on uploads and outputs for PII patterns",
+      "Word filter removing every noun longer than six characters",
+      "Set temperature to 2.0 for all HR chats",
+      "Disable Guardrails logging so HR transcripts are never stored"
     ],
     "correct": 0,
-    "explain": "Contextual grounding evaluates whether responses stay faithful to provided context."
+    "explain": "PII filters on input and output enforce HR policy without removing legitimate FAQs."
   },
   {
     "id": "genai-ramp-157",

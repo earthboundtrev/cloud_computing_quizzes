@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Apply issue #66 audit fixes (metadata, factual keys, close13 ramp answers, balanced obj swaps).
- * Run: node scripts/apply-issue-66-audit.js
+ * DEPRECATED: use scripts/fix-genai-close13-scenarios.js after a partial apply. Do not re-run on a fixed branch.
  */
 'use strict';
 
