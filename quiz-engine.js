@@ -971,6 +971,7 @@
   function showResults() {
     setQuizSessionActive(false);
     saveSessionToProfile();
+    function paintResults() {
     document.getElementById('quiz-area').classList.add('hidden');
     var r = document.getElementById('results-screen');
     r.classList.remove('hidden');
@@ -1007,6 +1008,12 @@
       window.CloudCramReminders.onQuizResults();
     }
     document.getElementById('copy-toast').classList.add('hidden');
+    }
+    if (window.CloudCramSrs && window.CloudCramSrs.flushPendingWrites) {
+      window.CloudCramSrs.flushPendingWrites().then(paintResults);
+    } else {
+      paintResults();
+    }
   }
 
   function getResultsMarkdown() {
@@ -1248,6 +1255,13 @@
       QUIZ_ID = config.quizId || 'quiz';
       PROFILE_KEY = 'study_sessions_profile_' + QUIZ_ID;
       questionBank = config.questionBank || [];
+      if (window.CloudCramSrs && window.CloudCramSrs.pruneBankIds) {
+        var validIds = Object.create(null);
+        questionBank.forEach(function (q) {
+          if (q && q.id) validIds[q.id] = true;
+        });
+        window.CloudCramSrs.pruneBankIds(QUIZ_ID, validIds);
+      }
       QUESTIONS_PER_QUIZ = config.questionsPerQuiz || 40;
       EXAM_MODE_QUESTIONS = config.examModeQuestions;
       PASSING_PERCENT = config.passingPercent != null ? config.passingPercent : 70;

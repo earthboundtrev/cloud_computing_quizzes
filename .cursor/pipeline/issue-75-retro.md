@@ -9,8 +9,8 @@
 | Stage | Date (UTC) | Model | Outcome |
 |-------|------------|-------|---------|
 | IMPLEMENT | 2026-11-29 | composer (integration agent) | srs.js + integration files on branch |
-| BUGBOT | | | Pending |
-| TESTS | | | Pending full CI |
+| BUGBOT | 2026-11-29 | cursor-grok-4.6-high-fast | Findings; fixes in 0b5b155+ (feedback preview, flush results, prune, cap, peer raw) |
+| TESTS | 2026-11-29 | — | Full CI set local green |
 | ARCHITECT | | | Pending |
 | DEPLOY | | | No PR opened per task |
 

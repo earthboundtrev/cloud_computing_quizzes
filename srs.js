@@ -43,6 +43,7 @@
   var sessionClearedCounter = 0;
   var persistRequested = false;
   var reviewListeners = [];
+  var memoryState = null;
 
   function qKey(quizId, questionId) {
     return String(quizId) + ':' + String(questionId);
@@ -168,7 +169,9 @@
     maybePersistStorage();
     try {
       ls.setItem(STORAGE_KEY, JSON.stringify(state));
+      memoryState = null;
     } catch (e) {
+      memoryState = normalizeState(state);
       showQuotaNoticeOnce();
     }
   }
@@ -192,7 +195,8 @@
   }
 
   function loadState() {
-    var raw = readRaw();
+    if (memoryState) return normalizeState(memoryState);
+    var raw = readRawMerged();
     if (!raw) return defaultState();
     try {
       var parsed = JSON.parse(raw);
@@ -451,6 +455,11 @@
   }
 
   function getFeedbackLine(quizId, questionId, correct) {
+    return previewFeedbackLine(quizId, questionId, correct);
+  }
+
+  /** Next-interval copy before persist (quiz feedback runs before recordResult). */
+  function previewFeedbackLine(quizId, questionId, correct) {
     var state = loadState();
     var today = effectiveToday(state);
     var key = qKey(quizId, questionId);
@@ -458,16 +467,17 @@
     if (!correct) {
       return " We'll bring it back tomorrow.";
     }
-    if (item && isDue(item, today)) {
-      if (item.phase === 'mastered_check') {
-        return ' Mastered check cleared.';
-      }
-      if (item.step < STEP_INTERVALS.length) {
-        var days = STEP_INTERVALS[item.step - 1];
-        return ' Next review in ' + days + ' day' + (days === 1 ? '' : 's') + '.';
-      }
+    if (!item || !isDue(item, today)) return '';
+    if (item.phase === 'mastered_check') {
+      return ' Mastered check cleared.';
     }
-    return '';
+    if (item.step >= STEP_INTERVALS.length) {
+      return ' Marked mastered · check scheduled.';
+    }
+    var next = nextStepAfterCorrect(item.step);
+    if (next == null) return '';
+    var days = STEP_INTERVALS[next - 1];
+    return ' Next review in ' + days + ' day' + (days === 1 ? '' : 's') + '.';
   }
 
   function countDueTotal(today) {
@@ -580,7 +590,12 @@
       if (q && q.id) byId[q.id] = q;
     });
     var totalDue = due.length;
-    var cap = totalDue > 20 ? REVIEW_SESSION_CAP : REVIEW_SESSION_CAP_SMALL;
+    var cap = totalDue;
+    var capped = false;
+    if (totalDue > 20) {
+      cap = REVIEW_SESSION_CAP;
+      capped = true;
+    }
     if (opts.limit) cap = Math.min(cap, opts.limit);
     var picked = [];
     for (var i = 0; i < due.length && picked.length < cap; i++) {
@@ -593,9 +608,10 @@
     }
     return {
       questions: picked,
-      capped: totalDue > cap,
+      capped: capped || totalDue > picked.length,
       totalDue: totalDue,
-      keepGoing: totalDue > picked.length
+      keepGoing: totalDue > picked.length,
+      sessionCount: picked.length
     };
   }
 
@@ -738,7 +754,11 @@
     card.setAttribute('aria-label', 'Review due, ' + summary.total + ' questions');
     var title = document.createElement('span');
     title.className = 'srs-review-card-title';
-    title.textContent = 'Review due (' + summary.total + ')';
+    var titleText = 'Review due (' + summary.total + ')';
+    if (summary.total > 20) {
+      titleText = 'Review ' + REVIEW_SESSION_CAP + ' of ' + summary.total;
+    }
+    title.textContent = titleText;
     var sub = document.createElement('span');
     sub.className = 'srs-review-card-sub';
     sub.textContent =
@@ -793,7 +813,10 @@
     var target = deps.storageEventTarget;
     if (!target || !target.addEventListener) return;
     target.addEventListener('storage', function (ev) {
-      if (ev && ev.key === STORAGE_KEY) refreshUiSoon();
+      if (ev && ev.key === STORAGE_KEY) {
+        if (ev.newValue != null) peerSrsRaw = ev.newValue;
+        refreshUiSoon();
+      }
     });
     target.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible') refreshUiSoon();
@@ -803,14 +826,20 @@
     });
   }
 
+  function flushPendingWrites() {
+    return writeQueue;
+  }
+
   function initDom() {
     if (typeof document === 'undefined') return;
     fetchRetiredIdsIfNeeded().then(function () {
       return ensureMigrated();
     }).then(function () {
-      var state = loadState();
-      applyRetiredMap(state);
-      persistState(state);
+      return withLockedWrite(function (state) {
+        applyRetiredMap(state);
+        return state;
+      });
+    }).then(function () {
       renderReviewCard();
       onUiRefresh(function () {
         renderReviewCard();
@@ -851,6 +880,8 @@
     scheduleMasteredCheck: scheduleMasteredCheck,
     recordResult: recordResult,
     getFeedbackLine: getFeedbackLine,
+    previewFeedbackLine: previewFeedbackLine,
+    flushPendingWrites: flushPendingWrites,
     countDueTotal: countDueTotal,
     countDueForQuiz: countDueForQuiz,
     getDueItemsForQuiz: getDueItemsForQuiz,
