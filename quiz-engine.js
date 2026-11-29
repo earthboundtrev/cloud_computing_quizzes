@@ -334,6 +334,8 @@
     }
     window.CloudCramSrs.recordResult(QUIZ_ID, q.id, isCorrect, opts).catch(function () {
       if (previewCleared && srsSessionCleared > 0) srsSessionCleared--;
+      var rs = document.getElementById('results-screen');
+      if (rs && !rs.classList.contains('hidden')) updateSrsResultsLine();
       if (window.CloudCramSrs.markQuotaNoticePending) window.CloudCramSrs.markQuotaNoticePending();
       if (window.CloudCramSrs.renderQuotaNotice) window.CloudCramSrs.renderQuotaNotice();
     });
