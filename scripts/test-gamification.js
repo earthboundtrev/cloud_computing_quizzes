@@ -1343,6 +1343,85 @@ test('SRS getDueItemsForQuiz sorts by exam-clamped due', function () {
   assert(due[0].questionId === 'far', 'exam-clamped mastered check ranks before later ladder due');
 });
 
+test('SRS mergeItems keeps mastered after check-pass tombstone', function () {
+  const srs = loadSrs();
+  srs.setDeps({ knownQuizIds: srsTestKnownQuizIds() });
+  const local = {
+    v: 1,
+    items: { 't:q': { step: 5, due: '2027-01-01', rev: 5, phase: 'mastered_check', lastReviewed: '2026-11-02' } },
+    mastered: {},
+    tombstones: {}
+  };
+  const pass = {
+    v: 1,
+    items: {},
+    mastered: { 't:q': true },
+    tombstones: { 't:q': 6 }
+  };
+  const m = srs.mergeItems(local, pass);
+  assert(m.mastered['t:q'] === true, 'mastered survives merge with deletion tombstone');
+  assert(!m.items['t:q'], 'item removed');
+});
+
+test('SRS mastered map survives persist load export import TZ', function () {
+  const TZS = ['America/New_York', 'Asia/Tokyo', 'America/Los_Angeles', 'Pacific/Auckland'];
+  const savedTz = process.env.TZ;
+  const registry = require(path.join(ROOT, 'storage-keys.js'));
+  let chain = Promise.resolve();
+  TZS.forEach(function (tz) {
+    chain = chain.then(function () {
+      process.env.TZ = tz;
+      delete require.cache[require.resolve(srsPath)];
+      const srs = require(srsPath);
+      srs.shutdownForTests();
+      const ls = new LocalStorageMock();
+      const lock = { request: function (_n, fn) { return Promise.resolve(fn()); } };
+      const base = Date.parse('2026-11-22T12:00:00Z');
+      srs.setDeps({
+        localStorage: ls,
+        locks: lock,
+        now: () => base,
+        fetchRetired: false,
+        knownQuizIds: srsTestKnownQuizIds()
+      });
+      global.CloudCramSrs = srs;
+      ls.setItem(
+        'cloudcram_srs_v1',
+        JSON.stringify({
+          v: 1,
+          migratedAt: srs.todayStr(),
+          items: {
+            't:mc': {
+              step: 5,
+              due: srs.todayStr(),
+              rev: 4,
+              phase: 'mastered_check',
+              lastReviewed: srs.todayStr()
+            }
+          },
+          mastered: { 't:mc': true }
+        })
+      );
+      return srs.recordResult('t', 'mc', true, {}).then(function () {
+        const after = srs.loadState();
+        assert(after.mastered['t:mc'] === true, tz + ' mastered after pass');
+        assert(!after.items['t:mc'], tz + ' item cleared');
+        const ex = registry.collectExportableLocalStorage(ls);
+        const parsed = JSON.parse(ex.cloudcram_srs_v1);
+        assert(parsed.mastered['t:mc'] === true, tz + ' export');
+        return srs.importState(ex.cloudcram_srs_v1).then(function () {
+          const re = srs.loadState();
+          assert(re.mastered['t:mc'] === true, tz + ' import');
+        });
+      });
+    });
+  });
+  return chain.then(function () {
+    if (savedTz === undefined) delete process.env.TZ;
+    else process.env.TZ = savedTz;
+  });
+});
+
 test('SRS mergeItems drops stale mastered on active ladder item', function () {
   const srs = loadSrs();
   srs.setDeps({ knownQuizIds: srsTestKnownQuizIds() });

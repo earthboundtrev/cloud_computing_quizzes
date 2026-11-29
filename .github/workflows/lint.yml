@@ -152,6 +152,9 @@ jobs:
     - name: SRS review card Playwright (#75)
       run: node scripts/playwright-srs-review-card.mjs
 
+    - name: SRS cross-tab Playwright stress (#75)
+      run: node scripts/playwright-srs-cross-tab-stress.mjs
+
     - name: Update banner defers for first-run picker Playwright (#145)
       run: node scripts/playwright-update-banner-first-run.mjs
 

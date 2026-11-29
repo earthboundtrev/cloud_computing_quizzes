@@ -82,6 +82,17 @@
 
 **Follow-ups (retro, not fixed):** minor 4 mastered merge timing; `map.replace` without tombstone; quiz-page quota host; #69 ends-on-correct; tombstone TTL P3; README SRS bullet.
 
+| IMPLEMENT (round 6) | 2026-11-29 | composer | F2 mergeItems mastered order; F1 writeSeq + BC ack + fresh verify; Playwright 100× stress |
+| TESTS (round 6) | 2026-11-29 | — | gamification 76×4 TZ; import 40; Node stress; Playwright cross-tab |
+| BUGBOT (round 6) | 2026-11-29 | cursor-grok-4.6-high-fast | **CLEAN** |
+| ARCHITECT (round 6) | 2026-11-29 | cursor-grok-4.6-high-fast | **MERGE_READY** |
+
+### Tip round 6 — Tester F1/F2 (`87e81a1` failures)
+
+- **F2:** Mastered map merge after items/tombstones; tombstone vs mastered uses post-merge item rev.
+- **F1:** `writeSeq` in blob; wait for peer seq; BC `ackToken` + 50 ms hold inside lock; verify via `readFreshStateForWrite`.
+- **CI:** `playwright-srs-cross-tab-stress.mjs` (2 pages, 100 trials).
+
 **Tester baseline `5249eb0` failures addressed:**
 
 - **(A)** `withLockedWrite`: fresh read before persist, read-after-write verify (≤8), peer ingest on failure; `publishSrsWrite` / `initBroadcastChannel` + `onSrsBroadcast` test hook; Chrome stale-LS simulator — 60 trials, 0 losses.

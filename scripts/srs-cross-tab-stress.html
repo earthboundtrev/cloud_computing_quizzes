@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SRS cross-tab stress (#75)</title>
+</head>
+<body>
+  <script src="/srs.js"></script>
+  <script src="/quiz-config.js"></script>
+  <script>
+    window.__srsStressReady = false;
+    (function () {
+      if (!window.CloudCramSrs) return;
+      window.CloudCramSrs.shutdownForTests && window.CloudCramSrs.shutdownForTests();
+      window.CloudCramSrs.ensureMigrated().then(function () {
+        window.__srsStressReady = true;
+      });
+    })();
+  </script>
+</body>
+</html>

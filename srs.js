@@ -49,7 +49,11 @@
   var peerBroadcastRaw = null;
   var srsBroadcast = null;
   var MAX_WRITE_VERIFY_ATTEMPTS = 8;
+  var WRITE_PEER_WAIT_MS = 60;
+  var WRITE_ACK_WAIT_MS = 50;
   var BROADCAST_CHANNEL_NAME = 'cloudcram_srs_v1';
+  var latestSeenWriteSeq = 0;
+  var pendingWriteAcks = Object.create(null);
   var writeQueue = Promise.resolve();
   var sessionClearedCounter = 0;
   var persistRequested = false;
@@ -107,7 +111,8 @@
       mastered: Object.create(null),
       tombstones: Object.create(null),
       migratedAt: null,
-      lastSeenDate: null
+      lastSeenDate: null,
+      writeSeq: 0
     };
   }
 
@@ -341,6 +346,10 @@
       }
     }
     applyTombstonesToItems(s);
+    if (raw.writeSeq !== undefined && raw.writeSeq !== null) {
+      var ws = parseInt(raw.writeSeq, 10);
+      if (isFinite(ws) && ws >= 0 && ws <= MAX_REV) s.writeSeq = ws;
+    }
     return s;
   }
 
@@ -359,6 +368,14 @@
     return sanitizeState(raw);
   }
 
+  function noteWriteSeqFromRaw(raw) {
+    if (!raw) return;
+    var p = parseSrsRawString(raw);
+    if (p.ok && p.state && typeof p.state.writeSeq === 'number') {
+      if (p.state.writeSeq > latestSeenWriteSeq) latestSeenWriteSeq = p.state.writeSeq;
+    }
+  }
+
   function ingestPeerStorageValue(raw) {
     if (raw == null) {
       peerSrsRaw = null;
@@ -367,6 +384,7 @@
     if (typeof raw !== 'string' || raw.length > MAX_SRS_BLOB_CHARS) return;
     if (!parseSrsRawString(raw).ok) return;
     peerSrsRaw = raw;
+    noteWriteSeqFromRaw(raw);
   }
 
   function readStateFromDiskOnly() {
@@ -410,16 +428,19 @@
     return readCurrentStateForWrite();
   }
 
-  function publishSrsWrite(state) {
+  function publishSrsWrite(state, ackToken) {
     var raw;
     try {
       raw = JSON.stringify(state);
     } catch (ePub) {
       return;
     }
+    noteWriteSeqFromRaw(raw);
     if (srsBroadcast) {
       try {
-        srsBroadcast.postMessage({ kind: 'srs', raw: raw });
+        var msg = { kind: 'srs', raw: raw, writeSeq: state && state.writeSeq ? state.writeSeq : 0 };
+        if (ackToken) msg.ackToken = ackToken;
+        srsBroadcast.postMessage(msg);
       } catch (eBc) {}
     }
     if (deps.onSrsBroadcast) {
@@ -429,10 +450,40 @@
     }
   }
 
+  function delayMs(ms) {
+    return new Promise(function (resolve) {
+      setTimeout(resolve, ms);
+    });
+  }
+
+  function waitForPeerWriteCatchUp(deadlineMs) {
+    var start = Date.now();
+    function diskSeq() {
+      var d = readStateFromDiskOnly();
+      return d && d.writeSeq ? d.writeSeq : 0;
+    }
+    return (function poll() {
+      if (diskSeq() >= latestSeenWriteSeq) return Promise.resolve();
+      if (Date.now() - start >= deadlineMs) return Promise.resolve();
+      return delayMs(5).then(poll);
+    })();
+  }
+
+  function waitForWriteAck(token, deadlineMs) {
+    if (!token) return delayMs(0);
+    var start = Date.now();
+    return (function poll() {
+      if (pendingWriteAcks[token]) return Promise.resolve();
+      if (Date.now() - start >= deadlineMs) return Promise.resolve();
+      return delayMs(5).then(poll);
+    })();
+  }
+
   function verifyPersistedState(expected, baselineItems) {
     if (!expected) return true;
-    var disk = readStateFromDiskOnly();
-    if (!disk) disk = defaultState();
+    var merged = readFreshStateForWrite();
+    if (!merged) merged = defaultState();
+    var disk = merged;
     var keys = expected.items || Object.create(null);
     for (var k in keys) {
       if (!Object.prototype.hasOwnProperty.call(keys, k)) continue;
@@ -465,10 +516,23 @@
     try {
       srsBroadcast = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
       srsBroadcast.onmessage = function (ev) {
-        if (!ev || !ev.data || ev.data.kind !== 'srs' || typeof ev.data.raw !== 'string') return;
+        if (!ev || !ev.data) return;
+        if (ev.data.kind === 'srs_ack' && ev.data.ackToken) {
+          pendingWriteAcks[ev.data.ackToken] = true;
+          return;
+        }
+        if (ev.data.kind !== 'srs' || typeof ev.data.raw !== 'string') return;
         if (ev.data.raw.length > MAX_SRS_BLOB_CHARS) return;
+        if (typeof ev.data.writeSeq === 'number' && ev.data.writeSeq > latestSeenWriteSeq) {
+          latestSeenWriteSeq = ev.data.writeSeq;
+        }
         ingestPeerStorageValue(ev.data.raw);
         peerBroadcastRaw = ev.data.raw;
+        if (ev.data.ackToken) {
+          try {
+            srsBroadcast.postMessage({ kind: 'srs_ack', ackToken: ev.data.ackToken });
+          } catch (eAck) {}
+        }
         refreshUiSoon();
       };
     } catch (eInit) {
@@ -517,14 +581,23 @@
     var ls = deps.getLocalStorage();
     if (!ls) return;
     maybePersistStorage();
+    var toStore = sanitizeState(state);
+    var diskSeq = 0;
     try {
-      ls.setItem(STORAGE_KEY, JSON.stringify(state));
+      var diskOnly = readStateFromDiskOnly();
+      if (diskOnly && diskOnly.writeSeq) diskSeq = diskOnly.writeSeq;
+    } catch (eDisk) {}
+    toStore.writeSeq = Math.max(toStore.writeSeq || 0, latestSeenWriteSeq, diskSeq) + 1;
+    latestSeenWriteSeq = toStore.writeSeq;
+    try {
+      ls.setItem(STORAGE_KEY, JSON.stringify(toStore));
       memoryState = null;
       peerSrsRaw = null;
     } catch (e) {
-      memoryState = sanitizeState(state);
+      memoryState = sanitizeState(toStore);
       markQuotaNoticePending();
     }
+    return toStore;
   }
 
   function maybePersistStorage() {
@@ -627,27 +700,6 @@
     var out = normalizeState(local);
     var other = normalizeState(incoming);
     mergeTombstones(out, other);
-    Object.keys(other.mastered).forEach(function (k) {
-      if (other.mastered[k] !== true) return;
-      var aItem = out.items[k];
-      var bItem = other.items[k];
-      var bestItem = aItem && bItem
-        ? ((bItem.rev || 0) > (aItem.rev || 0) ? bItem : aItem)
-        : (aItem || bItem);
-      var tomb = Math.max(out.tombstones[k] || 0, other.tombstones[k] || 0);
-      if (bestItem && (bestItem.rev || 0) <= tomb) {
-        delete out.mastered[k];
-        return;
-      }
-      if (bestItem && bestItem.phase === 'ladder') {
-        delete out.mastered[k];
-        return;
-      }
-      out.mastered[k] = out.mastered[k] || true;
-    });
-    Object.keys(out.items).forEach(function (k) {
-      if (out.items[k].phase === 'ladder') delete out.mastered[k];
-    });
     Object.keys(other.items).forEach(function (k) {
       var a = out.items[k];
       var b = other.items[k];
@@ -657,6 +709,28 @@
       if (!a || (b.rev || 0) > (a.rev || 0)) out.items[k] = b;
     });
     applyTombstonesToItems(out);
+    Object.keys(other.mastered).forEach(function (k) {
+      if (other.mastered[k] !== true) return;
+      var it = out.items[k];
+      var tomb = out.tombstones[k] || 0;
+      if (it && (it.rev || 0) <= tomb) return;
+      if (it && it.phase === 'ladder') return;
+      out.mastered[k] = true;
+    });
+    Object.keys(out.mastered).forEach(function (k) {
+      if (out.mastered[k] !== true) {
+        delete out.mastered[k];
+        return;
+      }
+      var it = out.items[k];
+      var tomb = out.tombstones[k] || 0;
+      if (it && (it.rev || 0) <= tomb) {
+        delete out.mastered[k];
+        return;
+      }
+      if (it && it.phase === 'ladder') delete out.mastered[k];
+    });
+    if (other.writeSeq && (!out.writeSeq || other.writeSeq > out.writeSeq)) out.writeSeq = other.writeSeq;
     if (other.migratedAt && !out.migratedAt) out.migratedAt = other.migratedAt;
     if (other.lastSeenDate && (!out.lastSeenDate || compareDateStr(other.lastSeenDate, out.lastSeenDate) > 0)) {
       out.lastSeenDate = other.lastSeenDate;
@@ -854,36 +928,52 @@
   function withLockedWrite(mutator) {
     var chained = writeQueue.then(function () {
       function doWrite() {
-        var current = readFreshStateForWrite();
-        if (current === null) return null;
-        var next = mutator(current);
-        if (next === null) return null;
-        if (!next) return current;
-        var pending = sanitizeState(next);
-        var attempt = 0;
-        while (attempt < MAX_WRITE_VERIFY_ATTEMPTS) {
-          var prePersist = readFreshStateForWrite();
-          var toWrite = mergeItems(prePersist, pending);
-          persistState(toWrite);
-          if (verifyPersistedState(toWrite, prePersist.items)) {
-            publishSrsWrite(toWrite);
-            return toWrite;
-          }
-          var reread = readRaw();
-          if (reread) ingestPeerStorageValue(reread);
-          pending = toWrite;
-          attempt++;
-        }
-        var rescue = readFreshStateForWrite();
-        if (rescue) {
-          var finalWrite = mergeItems(rescue, pending);
-          persistState(finalWrite);
-          if (verifyPersistedState(finalWrite, rescue.items)) {
-            publishSrsWrite(finalWrite);
-            return finalWrite;
-          }
-        }
-        return pending;
+        return Promise.resolve()
+          .then(function () {
+            var current = readFreshStateForWrite();
+            if (current === null) return null;
+            var next = mutator(current);
+            if (next === null) return null;
+            if (!next) return current;
+            var pending = sanitizeState(next);
+            var attempt = 0;
+            function tryPersist() {
+              if (attempt >= MAX_WRITE_VERIFY_ATTEMPTS) {
+                var rescue = readFreshStateForWrite();
+                if (rescue) {
+                  var finalWrite = mergeItems(rescue, pending);
+                  return waitForPeerWriteCatchUp(WRITE_PEER_WAIT_MS).then(function () {
+                    persistState(finalWrite);
+                    var ackTok = 'r-' + (finalWrite.writeSeq || 0) + '-' + attempt;
+                    publishSrsWrite(finalWrite, ackTok);
+                    return waitForWriteAck(ackTok, WRITE_ACK_WAIT_MS).then(function () {
+                      if (verifyPersistedState(finalWrite, rescue.items)) return finalWrite;
+                    });
+                  });
+                }
+                return Promise.resolve(pending);
+              }
+              return waitForPeerWriteCatchUp(WRITE_PEER_WAIT_MS).then(function () {
+                var prePersist = readFreshStateForWrite();
+                var toWrite = mergeItems(prePersist, pending);
+                persistState(toWrite);
+                var ackTok = 'w-' + (toWrite.writeSeq || 0) + '-' + attempt;
+                publishSrsWrite(toWrite, ackTok);
+                return waitForWriteAck(ackTok, WRITE_ACK_WAIT_MS).then(function () {
+                  if (verifyPersistedState(toWrite, prePersist.items)) return toWrite;
+                  var reread = readRaw();
+                  if (reread) ingestPeerStorageValue(reread);
+                  pending = toWrite;
+                  attempt++;
+                  return tryPersist();
+                });
+              });
+            }
+            return tryPersist();
+          })
+          .then(function (result) {
+            return result;
+          });
       }
       if (deps.locks && deps.locks.request) {
         return deps.locks.request(LOCK_NAME, function () {
@@ -1441,6 +1531,10 @@
     persistRequested = false;
     memoryState = null;
     writeQueue = Promise.resolve();
+    latestSeenWriteSeq = 0;
+    pendingWriteAcks = Object.create(null);
+    peerSrsRaw = null;
+    peerBroadcastRaw = null;
   }
 
   if (typeof document !== 'undefined') {
