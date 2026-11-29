@@ -15,7 +15,33 @@
 | ARCHITECT | 2026-11-29 | cursor-grok-4.6-high-fast | Merge-ready; gaps: delete tombstone, #69 ends-on-correct |
 | DEPLOY | 2026-11-29 | — | PR open `Refs #75` |
 | IMPLEMENT (round 3) | 2026-11-29 | composer | Tester PR160 fixes: exam clamp, tombstones, lock re-read, emit dedupe, quiz validation |
-| TESTS (round 3) | 2026-11-29 | — | gamification 62×4 TZ, test-srs-concurrent 15-writer, import-export, lint-banks, smoke |
+| TESTS (round 3) | 2026-11-29 | — | gamification 66×4 TZ, test-srs-concurrent, import-export, lint-banks, smoke, Playwright (a)(c)(d) |
+| IMPLEMENT (UX lift) | 2026-11-29 | composer | UX a–e at tip `5249eb0` |
+| BUGBOT | 2026-11-29 | cursor-grok-4.6-high-fast | **FINDINGS** on `5249eb0` (see below) — pointer **BUGBOT** |
+| ARCHITECT | 2026-11-29 | cursor-grok-4.6-high-fast | **MERGE_READY** on `5249eb0` (non-blocking notes only) |
+
+### Tip `5249eb01e3c096befbd850588c9623c088eec14f` — Bugbot (2026-11-29, Grok 4.6 High)
+
+**Verdict: FINDINGS** (do not merge until retest / fixes coordinated)
+
+| # | Severity | Location | Summary |
+|---|----------|----------|---------|
+| 1 | major | `srs.js` quota / `readCurrentStateForWrite` | After quota failure, in-memory SRS can be dropped on next locked write when disk is still valid (banner overstates durability). |
+| 2 | major | `quiz-engine.js` `srsSessionCleared` | Counter not reset on session start; retry / second session inflates “reviews cleared” on results. |
+| 3 | major | `quiz-engine.js` `reviewOnlyFromUrl` | Flag survives after `stripReviewUrlParam`; Exit/Retry can keep review-only session without `?review=1`. |
+| 4 | major | `srs.js` `getDueItemsForQuiz` sort | Sorts by raw `due`, not exam-clamped effective due; capped sessions may omit clamped mastered checks. |
+| 5 | minor | `srs.js` `eventId` | Same-day forward then miss can collide on eventId; `emitReview` dedupe may drop a real miss hook. |
+| 6 | minor | `data-import.js` | No `cloudcram_srs_v1` schema guard at root; bad SRS skipped while rest of import reports ok. |
+| 7 | minor | `srs.js` `mergeItems` mastered OR | Ladder reset can be overlaid by peer `mastered:true` until item advances. |
+| 8 | minor | `srs.js` `pruneBankIds` | Delete without tombstone (inconsistent with mastered-check delete path). |
+
+### Tip `5249eb0` — Architect (2026-11-29, Grok 4.6 High)
+
+**Verdict: MERGE_READY** for #75 AC on this head (layering, SW v72, tests, UX a–e shipped). Non-blocking: #69 ends-on-correct TODO; README/travel docs; exam SRS test is source-level; `readRawMerged` unused without locks; mastered map consumers deferred.
+
+### Security follow-up (filed, not in PR #160)
+
+- **P3 — tombstone TTL:** Delete tombstones have no cap/TTL; long-lived `tombstones` map could grow without bound in heavy multi-tab / import scenarios. Track as follow-up (not fixed here).
 
 ## TODO / unset behaviors
 
@@ -28,6 +54,7 @@
 - **Exam date:** mastered check due ≤ examDate−1 and ≥ today; re-clamp on load (`loadState` + init persist) and on exam save (`onExamDateChanged`).
 - **emitReview:** once per `eventId`; `CloudCramGame.onReview` OR `reviewListeners`, not both.
 - **UX (#75 UX ruling):** hub card top + caught-up line; results day labels; `?review=1` auto-start + strip param; inline empty panel; exam guards; Playwright (a)(c)(d).
+- **Bugbot majors (5249eb0):** quota+memory merge, `srsSessionCleared`, sticky `reviewOnlyFromUrl`, due sort vs exam clamp — fix before DEPLOY.
 
 ## Files touched
 
