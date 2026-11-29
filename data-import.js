@@ -67,6 +67,37 @@
     }
   }
 
+  function getSrsApi() {
+    if (typeof CloudCramSrs !== 'undefined') return CloudCramSrs;
+    try {
+      return require('./srs.js');
+    } catch (eSrs) {
+      return null;
+    }
+  }
+
+  function validateSrsImportString(raw) {
+    if (typeof raw !== 'string' || !raw) return null;
+    if (raw.length > 512 * 1024) {
+      return reject('srs', 'Invalid review schedule in file.');
+    }
+    var srsApi = getSrsApi();
+    if (srsApi && typeof srsApi.parseSrsRawString === 'function') {
+      if (!srsApi.parseSrsRawString(raw).ok) {
+        return reject('srs', 'Invalid review schedule in file.');
+      }
+      return null;
+    }
+    var parsed = parseJsonSafe(raw);
+    if (!parsed || !isPlainObject(parsed)) {
+      return reject('srs', 'Invalid review schedule in file.');
+    }
+    if (parsed.items !== undefined && (!parsed.items || typeof parsed.items !== 'object' || Array.isArray(parsed.items))) {
+      return reject('srs', 'Invalid review schedule in file.');
+    }
+    return null;
+  }
+
   function validatePushLocalImportString(raw) {
     var api = getPushLocalApi();
     if (!api || typeof raw !== 'string') return null;
@@ -365,6 +396,10 @@
       if (key === PUSH_LOCAL_KEY && typeof val === 'string') {
         var pushErr = validatePushLocalImportString(val);
         if (pushErr) return pushErr;
+      }
+      if (key === SRS_KEY && typeof val === 'string') {
+        var srsErr = validateSrsImportString(val);
+        if (srsErr) return srsErr;
       }
     }
     if (parsed.brainDumpsIndexedDB !== undefined) {

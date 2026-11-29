@@ -1217,6 +1217,137 @@ test('SRS formatResultsLine names next review day', function () {
   assert(line.indexOf('Thu') >= 0, 'weekday label for Nov 5');
 });
 
+test('SRS quota memory merges with disk on next locked write', function () {
+  const disk = JSON.stringify({
+    v: 1,
+    migratedAt: '2026-11-02',
+    items: { 't:disk': { step: 1, due: '2026-11-03', rev: 1, phase: 'ladder', lastReviewed: '2026-11-02' } },
+    mastered: {}
+  });
+  const ls = new QuotaFailLocalStorage({ cloudcram_srs_v1: disk });
+  const lock = { request: function (_n, fn) { return Promise.resolve(fn()); } };
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  srs.setDeps({
+    localStorage: ls,
+    locks: lock,
+    now: () => Date.parse('2026-11-02T12:00:00Z'),
+    fetchRetired: false,
+    knownQuizIds: srsTestKnownQuizIds()
+  });
+  return srs
+    .recordResult('t', 'mem', false, {})
+    .then(function () {
+      assert(srs.loadState().items['t:mem'], 'in-memory item after quota');
+      return srs.recordResult('t', 'mem2', false, {});
+    })
+    .then(function () {
+      const st = srs.loadState();
+      assert(st.items['t:disk'] && st.items['t:mem'] && st.items['t:mem2'], 'disk + memory items after second write');
+    });
+});
+
+test('SRS getDueItemsForQuiz sorts by exam-clamped due', function () {
+  const pushLocal = require(path.join(ROOT, 'push-local-settings.js'));
+  const ls = new LocalStorageMock();
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  const today = '2026-11-02';
+  srs.setDeps({
+    localStorage: ls,
+    locks: null,
+    now: () => Date.parse('2026-11-02T12:00:00Z'),
+    fetchRetired: false,
+    knownQuizIds: srsTestKnownQuizIds()
+  });
+  const examSoon = srs.addDaysStr(today, 1);
+  pushLocal.writeSettings(ls, { examDate: examSoon, reminderEnabled: false });
+  const farRaw = srs.addDaysStr(today, 90);
+  ls.setItem(
+    'cloudcram_srs_v1',
+    JSON.stringify({
+      v: 1,
+      items: {
+        't:far': { step: 5, due: farRaw, rev: 1, phase: 'mastered_check', lastReviewed: today },
+        't:soon': { step: 1, due: srs.addDaysStr(today, 2), rev: 2, phase: 'ladder', lastReviewed: today }
+      },
+      mastered: { 't:far': true }
+    })
+  );
+  const due = srs.getDueItemsForQuiz('t', today, 1);
+  assert(due.length === 1, 'cap 1');
+  assert(due[0].questionId === 'far', 'exam-clamped mastered check ranks before later ladder due');
+});
+
+test('SRS mergeItems drops stale mastered on active ladder item', function () {
+  const srs = loadSrs();
+  srs.setDeps({ knownQuizIds: srsTestKnownQuizIds() });
+  const a = {
+    v: 1,
+    items: { 't:q': { step: 1, due: '2026-11-03', rev: 5, phase: 'ladder', lastReviewed: '2026-11-02' } },
+    mastered: {}
+  };
+  const b = {
+    v: 1,
+    items: { 't:q': { step: 1, due: '2026-11-03', rev: 2, phase: 'ladder', lastReviewed: '2026-11-01' } },
+    mastered: { 't:q': true }
+  };
+  const m = srs.mergeItems(a, b);
+  assert(!m.mastered['t:q'], 'mastered not resurrected over ladder item');
+});
+
+test('SRS pruneBankIds writes tombstone', function () {
+  const ls = new LocalStorageMock();
+  const lock = { request: function (_n, fn) { return Promise.resolve(fn()); } };
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  srs.setDeps({
+    localStorage: ls,
+    locks: lock,
+    now: () => Date.parse('2026-11-02T12:00:00Z'),
+    fetchRetired: false,
+    knownQuizIds: srsTestKnownQuizIds()
+  });
+  ls.setItem(
+    'cloudcram_srs_v1',
+    JSON.stringify({
+      v: 1,
+      items: { 't:gone': { step: 1, due: '2026-11-01', rev: 3, phase: 'ladder', lastReviewed: '2026-10-01' } },
+      mastered: {}
+    })
+  );
+  const valid = Object.create(null);
+  valid['keep'] = true;
+  return srs.pruneBankIds('t', valid).then(function () {
+    const st = srs.loadState();
+    assert(!st.items['t:gone'], 'pruned item gone');
+    assert(st.tombstones && st.tombstones['t:gone'] >= 4, 'tombstone recorded');
+  });
+});
+
+test('SRS eventId miss and ok differ same step and day', function () {
+  const srs = loadSrs();
+  const miss = srs.eventId('t:q', '2026-11-02', 2, 'miss');
+  const ok = srs.eventId('t:q', '2026-11-02', 2, 'ok');
+  assert(miss !== ok, 'distinct hook ids');
+  let count = 0;
+  srs.shutdownForTests();
+  srs.setDeps({ localStorage: new LocalStorageMock(), locks: null, fetchRetired: false, knownQuizIds: srsTestKnownQuizIds() });
+  srs.registerOnReview(function () {
+    count++;
+  });
+  srs.emitReview({ eventId: miss, qKey: 't:q', correct: false, step: 1 });
+  srs.emitReview({ eventId: ok, qKey: 't:q', correct: true, step: 2 });
+  assert(count === 2, 'both hooks delivered');
+});
+
+test('quiz-engine clears reviewOnlyFromUrl after consume', function () {
+  const src = fs.readFileSync(path.join(ROOT, 'quiz-engine.js'), 'utf8');
+  assert(/function consumeReviewOnlyUrlMode/.test(src), 'consume helper');
+  assert(/consumeReviewOnlyUrlMode\(\)/.test(src), 'called after session start');
+  assert(/srsSessionCleared = 0/.test(src) && /startQuizInternal/.test(src), 'session counter reset');
+});
+
 test('quiz-engine exam mode excludes SRS review UI', function () {
   const src = fs.readFileSync(path.join(ROOT, 'quiz-engine.js'), 'utf8');
   assert(/q\._srsReview && !isExamSession\(\)/.test(src), 'question Review label skipped in exam');

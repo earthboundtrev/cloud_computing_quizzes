@@ -343,6 +343,11 @@
     } catch (eStrip) {}
   }
 
+  function consumeReviewOnlyUrlMode() {
+    reviewOnlyFromUrl = false;
+    stripReviewUrlParam();
+  }
+
   function showReviewCaughtUpPanel() {
     var startScreen = document.getElementById('start-screen');
     if (!startScreen) return;
@@ -582,6 +587,7 @@
   }
 
   function startQuizInternal(topicFilter, caseStudyId) {
+    srsSessionCleared = 0;
     console.log('[QuizEngine] startQuizInternal', topicFilter ? 'topic=' + topicFilter : '', caseStudyId ? 'case=' + caseStudyId : '');
     var limitEl = document.getElementById('session-time-limit');
     var customEl = document.getElementById('session-time-custom');
@@ -640,7 +646,7 @@
     document.getElementById('start-screen').classList.add('hidden');
     document.getElementById('results-screen').classList.add('hidden');
     document.getElementById('quiz-area').classList.remove('hidden');
-    if (reviewOnlyFromUrl) stripReviewUrlParam();
+    consumeReviewOnlyUrlMode();
     document.getElementById('q-total').textContent = sessionQuestions.length;
     var srsLbl = document.getElementById('srs-session-label');
     if (reviewOnlyFromUrl && !isExamSession()) {

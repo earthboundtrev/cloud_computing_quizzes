@@ -1015,6 +1015,19 @@ function createBrainDumpIdbHarness(seedRecords) {
     assertUnderCapAccepted('answerDedup', build);
   });
 
+  await test('rejects invalid cloudcram_srs_v1 in import payload', function () {
+    const res = dataImport.validatePayloadRoot(
+      minimalPayload({
+        localStorage: {
+          cloudcram_game_v1: JSON.stringify(minimalGameState()),
+          cloudcram_srs_v1: '{not-json'
+        }
+      })
+    );
+    assert(!res.ok, 'bad srs rejected');
+    assert(res.code === 'srs', 'srs error code');
+  });
+
   await test('data-export filename uses cloudcram-progress prefix', function () {
     const sandbox = { window: {}, console: console };
     sandbox.window = sandbox;

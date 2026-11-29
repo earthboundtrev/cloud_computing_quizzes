@@ -359,15 +359,20 @@
   }
 
   function readCurrentStateForWrite() {
+    var diskState = null;
     var diskRaw = readRaw();
-    if (!diskRaw) return defaultState();
-    var diskParsed = parseSrsRawString(diskRaw);
-    if (!diskParsed.ok) {
-      maybeWarnCorruptDisk();
-      if (memoryState) return sanitizeState(memoryState);
-      return defaultState();
+    if (diskRaw) {
+      var diskParsed = parseSrsRawString(diskRaw);
+      if (diskParsed.ok) diskState = diskParsed.state;
+      else {
+        maybeWarnCorruptDisk();
+        if (memoryState) return sanitizeState(memoryState);
+        return defaultState();
+      }
     }
-    return diskParsed.state;
+    if (!diskState) diskState = defaultState();
+    if (memoryState) return mergeItems(diskState, sanitizeState(memoryState));
+    return diskState;
   }
 
   function effectiveToday(state) {
@@ -522,7 +527,25 @@
     var other = normalizeState(incoming);
     mergeTombstones(out, other);
     Object.keys(other.mastered).forEach(function (k) {
-      out.mastered[k] = out.mastered[k] || other.mastered[k];
+      if (other.mastered[k] !== true) return;
+      var aItem = out.items[k];
+      var bItem = other.items[k];
+      var bestItem = aItem && bItem
+        ? ((bItem.rev || 0) > (aItem.rev || 0) ? bItem : aItem)
+        : (aItem || bItem);
+      var tomb = Math.max(out.tombstones[k] || 0, other.tombstones[k] || 0);
+      if (bestItem && (bestItem.rev || 0) <= tomb) {
+        delete out.mastered[k];
+        return;
+      }
+      if (bestItem && bestItem.phase === 'ladder') {
+        delete out.mastered[k];
+        return;
+      }
+      out.mastered[k] = out.mastered[k] || true;
+    });
+    Object.keys(out.items).forEach(function (k) {
+      if (out.items[k].phase === 'ladder') delete out.mastered[k];
     });
     Object.keys(other.items).forEach(function (k) {
       var a = out.items[k];
@@ -584,8 +607,8 @@
     return h;
   }
 
-  function eventId(qk, today, step) {
-    return qk + ':' + today + ':' + step;
+  function eventId(qk, today, step, tag) {
+    return qk + ':' + today + ':' + String(step) + ':' + (tag || 'e');
   }
 
   function emitReview(payload) {
@@ -656,7 +679,7 @@
         wasDue: wasDue,
         correct: false,
         step: item.step,
-        eventId: eventId(key, today, prevStep || 1)
+        eventId: eventId(key, today, prevStep || 0, 'miss')
       };
       return { state: state, cleared: false, hook: hook };
     }
@@ -679,7 +702,7 @@
         wasDue: true,
         correct: true,
         step: 'mastered_check',
-        eventId: eventId(key, today, 'mc')
+        eventId: eventId(key, today, 'mc', 'ok')
       };
       return { state: state, cleared: cleared, hook: hook };
     }
@@ -698,7 +721,7 @@
         wasDue: true,
         correct: true,
         step: item.step,
-        eventId: eventId(key, today, item.step)
+        eventId: eventId(key, today, item.step, 'mc-sched')
       };
       return { state: state, cleared: false, hook: hook };
     }
@@ -719,7 +742,7 @@
       wasDue: true,
       correct: true,
       step: item.step,
-      eventId: eventId(key, today, item.step)
+      eventId: eventId(key, today, item.step, 'ok')
     };
     if (item.step >= STEP_INTERVALS.length) {
       /* next interval is mastered_check scheduling on following correct */
@@ -838,7 +861,9 @@
       }
     });
     list.sort(function (a, b) {
-      return compareDateStr(a.item.due, b.item.due);
+      var da = itemEffectiveDue(a.item, today) || a.item.due;
+      var db = itemEffectiveDue(b.item, today) || b.item.due;
+      return compareDateStr(da, db);
     });
     if (limit && list.length > limit) list = list.slice(0, limit);
     return list;
@@ -1052,7 +1077,12 @@
       Object.keys(state.items).forEach(function (k) {
         if (k.indexOf(prefix) !== 0) return;
         var qid = k.slice(prefix.length);
-        if (!validIdSet[qid]) delete state.items[k];
+        if (!validIdSet[qid]) {
+          var it = state.items[k];
+          if (it) noteDeletion(state, k, (it.rev || 0) + 1);
+          delete state.items[k];
+          delete state.mastered[k];
+        }
       });
       return state;
     });
