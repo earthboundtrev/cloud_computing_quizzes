@@ -81,16 +81,16 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "topic": "Evaluation",
     "obj": "3",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation-kb.html",
     "q": "Case genai-ramp-005: A multi-account AWS organization deploys Amazon Bedrock with Knowledge Bases, Agents, and Guardrails under enterprise IAM and Regional residency rules. Before promoting a new RAG prompt to production, you need automated quality scores against a golden Q&A set. What should you use? Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases. Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases. Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases.",
     "options": [
       "Manual spot checks only while leaving retrieval and chunking unchanged",
-      "Bedrock model evaluation jobs (built-in or custom metrics)",
+      "A Knowledge Base retrieve-and-generate evaluation job against a golden Q&A dataset",
       "CloudWatch alarm on CPU by disabling Guardrails instead of tuning retrieval parameters",
       "Disable retrieval to simplify testing using only client-side JavaScript to hold long-lived credentials"
     ],
     "correct": 1,
-    "explain": "Model evaluation runs batch comparisons with metrics (accuracy, toxicity, etc.) on curated datasets."
+    "explain": "For RAG prompt releases, use Knowledge Base evaluation (retrieve-and-generate) on curated question–answer pairs to score relevance and faithfulness before promoting aliases."
   },
   {
     "id": "genai-ramp-006",
@@ -273,7 +273,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "topic": "Evaluation",
     "obj": "4",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation-kb.html",
     "q": "Case genai-ramp-016: A multi-account AWS organization deploys Amazon Bedrock with Knowledge Bases, Agents, and Guardrails under enterprise IAM and Regional residency rules. You need to measure retrieval precision/recall for a new KB configuration before launch. What should you run? Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases. Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases. Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases.",
     "options": [
       "Only load test EC2 while leaving retrieval and chunking unchanged without updating IAM roles or model access in the target Region",
@@ -290,16 +290,16 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "topic": "Optimization",
     "obj": "4",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents-alias.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/deploy-agent.html",
     "q": "Case genai-ramp-017: A multi-account AWS organization deploys Amazon Bedrock with Knowledge Bases, Agents, and Guardrails under enterprise IAM and Regional residency rules. Blue/green deployment for a Bedrock Agent serving production traffic requires: Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases. Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases. Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases. Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases.",
     "options": [
       "Deleting the agent each release while leaving retrieval and chunking unchanged",
-      "Agent aliases pointing to tested agent versions with weighted routing",
+      "Point the production alias to the tested agent version after validation (one version per alias)",
       "Hard-coded version in mobile app only by disabling Guardrails instead of tuning retrieval parameters",
       "Single shared root credential using only client-side JavaScript to hold long-lived credentials"
     ],
     "correct": 1,
-    "explain": "Aliases and versions support staged rollout and rollback for agents."
+    "explain": "An agent alias routes to a single agentVersion in routingConfiguration; promote by updating the alias to the validated version or using separate test/prod aliases."
   },
   {
     "id": "genai-ramp-018",
@@ -307,16 +307,16 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "topic": "Models",
     "obj": "1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/models-regions.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html",
     "q": "Case genai-ramp-018: A multi-account AWS organization deploys Amazon Bedrock with Knowledge Bases, Agents, and Guardrails under enterprise IAM and Regional residency rules. You must invoke a model in us-east-1 but it is only enabled in us-west-2. FIRST step? Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases. Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases. Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases.",
     "options": [
       "Enable model access in the target Region and ensure inference profile/region match",
-      "Copy IAM user password without updating IAM roles or model access in the target Region",
+      "Confirm the model is offered in us-east-1, call the matching Regional endpoint or inference profile, and grant IAM/SCP InvokeModel for that Region",
       "Use Guardrails instead of a model by disabling Guardrails instead of tuning retrieval parameters",
       "Disable CloudTrail using only client-side JavaScript to hold long-lived credentials"
     ],
-    "correct": 0,
-    "explain": "Model access is per-Region; clients must call the Region where access and model IDs are valid."
+    "correct": 1,
+    "explain": "Serverless foundation models are available by default in supported commercial Regions; cross-Region issues are usually wrong endpoint/Region, IAM, or service control policies—not a separate console model access toggle."
   },
   {
     "id": "genai-ramp-019",
@@ -521,16 +521,16 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "topic": "Optimization",
     "obj": "4",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-retrieval.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-retrieve.html",
     "q": "Case genai-ramp-030: A multi-account AWS organization deploys Amazon Bedrock with Knowledge Bases, Agents, and Guardrails under enterprise IAM and Regional residency rules. Answers cite too many irrelevant passages increasing cost. FIRST knob to turn? Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases. Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases. Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases. Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases.",
     "options": [
       "Increase numberOfResults and max tokens always while leaving retrieval and chunking unchanged",
-      "Tune retrieval count, score threshold, and reranking if enabled",
+      "Tune retrieval count and reranking if enabled",
       "Disable streaming by disabling Guardrails instead of tuning retrieval parameters",
       "Remove encryption using only client-side JavaScript to hold long-lived credentials"
     ],
     "correct": 1,
-    "explain": "Retrieval parameters control context size and relevance, directly affecting token cost."
+    "explain": "Tune vectorSearchConfiguration (numberOfResults, filters, overrideSearchType, reranking). Bedrock returns scores for client-side filtering; there is no single service-side minimum score knob."
   },
   {
     "id": "genai-ramp-031",
@@ -854,16 +854,16 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "topic": "Optimization",
     "obj": "4",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-retrieval.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-retrieve.html",
     "q": "Case genai-ramp-049: A multi-account AWS organization deploys Amazon Bedrock with Knowledge Bases, Agents, and Guardrails under enterprise IAM and Regional residency rules. Context window fills with low-relevance chunks, increasing cost. FIRST fix? Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases. Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases. Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases. Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases.",
     "options": [
       "Raise temperature while leaving retrieval and chunking unchanged without updating IAM roles or model access in the target Region",
-      "Reduce numberOfResults, add reranking/metadata filters, tighten score thresholds",
+      "Reduce numberOfResults, add reranking/metadata filters",
       "Remove Guardrails by disabling Guardrails instead of tuning retrieval parameters using only client-side JavaScript to hold long-lived credentials",
       "Duplicate KB using only client-side JavaScript to hold long-lived credentials and relying on a single synchronous InvokeModel call for all traffic"
     ],
     "correct": 1,
-    "explain": "Smaller, relevant context cuts input tokens without sacrificing answer quality."
+    "explain": "Tune vectorSearchConfiguration (numberOfResults, filters, overrideSearchType, reranking). Bedrock returns scores for client-side filtering; there is no single service-side minimum score knob."
   },
   {
     "id": "genai-ramp-050",
@@ -922,7 +922,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "topic": "Testing",
     "obj": "4",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation-kb.html",
     "q": "Case genai-ramp-053: A multi-account AWS organization deploys Amazon Bedrock with Knowledge Bases, Agents, and Guardrails under enterprise IAM and Regional residency rules. After changing chunk size, what should you re-run BEFORE launch? Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases. Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases. Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases. Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases.",
     "options": [
       "KB retrieval evaluation on labeled Q&A pairs",
@@ -1179,17 +1179,17 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html",
     "q": "Case genai-ramp-067: A multi-account AWS organization deploys Amazon Bedrock with Knowledge Bases, Agents, and Guardrails under enterprise IAM and Regional residency rules. You are onboarding a new account for Bedrock: developers need Claude and Titan in us-east-1, finance wants visibility into who enabled models, and security wants no model use until approved. Which TWO controls apply first? (Pick 2) Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases. Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases.",
     "options": [
-      "Enable model access per foundation model in the Bedrock console for the account/Region",
-      "Attach IAM policies granting bedrock:InvokeModel only to approved roles after access is on",
+      "Grant bedrock:InvokeModel on approved model ARNs via IAM (plus provider or Marketplace prerequisites where required)",
+      "Record approvals with IAM condition keys or SCPs so only delegated roles enable inference in us-east-1",
       "Grant bedrock:* on * to the developers group to avoid access delays during the pilot",
-      "Rely on default VPC security groups alone without Bedrock model access requests",
+      "Rely on default VPC security groups alone without Bedrock invoke policies",
       "Use the AWS account root user for daily InvokeModel calls to skip role setup"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Model access must be enabled per model/Region; IAM then gates InvokeModel to authorized principals. Wildcard bedrock:*, VPC-only controls, and daily root use bypass least privilege."
+    "explain": "InvokeModel is governed with least-privilege IAM on specific model resources plus organizational approval gates; wildcard bedrock:* and root-user calls bypass the controls finance and security require."
   },
   {
     "id": "genai-ramp-068",
@@ -1214,7 +1214,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "topic": "Evaluation",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation-kb.html",
     "q": "Case genai-ramp-069: A multi-account AWS organization deploys Amazon Bedrock with Knowledge Bases, Agents, and Guardrails under enterprise IAM and Regional residency rules. After a KB sync, stakeholders report correct answers dropped 15 points on a golden Q&A set while retrieval logs show fewer chunks returned for SKU-heavy queries. What is the BEST next diagnostic step? Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases. Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases. Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases.",
     "options": [
       "Raise top_k to the service maximum on every query so more chunks always return regardless of relevance",
@@ -1443,16 +1443,16 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "topic": "Integration",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/cross-account-access.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/share-model.html",
     "q": "Case genai-ramp-081: A multi-account AWS organization deploys Amazon Bedrock with Knowledge Bases, Agents, and Guardrails under enterprise IAM and Regional residency rules. Account A hosts the app; Account B owns the Bedrock custom model and KMS keys. How should Account A invoke the custom model? Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases. Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases. Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases.",
     "options": [
-      "Share root credentials across accounts for simplicity when rotating keys each quarter when model access is already enabled in another Region for pilot workloads",
-      "Use a resource policy on the custom model plus KMS grants so Account A's role can InvokeModel",
-      "Copy model artifacts to a public S3 bucket in Account A for faster cross-account downloads for workloads that skip Guardrails on production traffic to save tokens",
-      "Disable encryption on the custom model endpoint in Account B to reduce KMS API calls using synchronous InvokeModel only without exponential backoff on throttling"
+      "Share the model through AWS RAM, copy it into Account A in the target Region, and grant bedrock:InvokeModel plus KMS decrypt on the caller role",
+      "Use a resource policy on the custom model plus KMS grants so Account A's role can InvokeModel without RAM",
+      "Copy model artifacts to a public S3 bucket in Account A for faster cross-account downloads",
+      "Disable encryption on the custom model in Account B to avoid KMS key policies for cross-account calls"
     ],
-    "correct": 1,
-    "explain": "Cross-account invocation relies on resource policies and KMS permissions on the model account, not shared root keys or public artifacts."
+    "correct": 0,
+    "explain": "Custom models are shared with AWS RAM, copied into the consumer account, then invoked with identity-based InvokeModel and KMS permissions when encrypted—not custom-model resource policies."
   },
   {
     "id": "genai-ramp-082",
@@ -1668,7 +1668,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "type": "multi",
     "obj": "4",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation-kb.html",
     "q": "Case genai-ramp-093: A multi-account AWS organization deploys Amazon Bedrock with Knowledge Bases, Agents, and Guardrails under enterprise IAM and Regional residency rules. Which TWO metrics belong in a Bedrock RAG release scorecard? (Pick 2) Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases. Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases. Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases. Document the decision in the change record, validate in non-production, and confirm retrieval quality on labeled examples before promoting to production aliases.",
     "options": [
       "Retrieval precision/recall on labeled questions",
@@ -1924,394 +1924,394 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "type": "multi",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-setup.html",
     "q": "Case genai-ramp-106: In a energy AWS organization (initiative GENAI-106), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Catalog assistants miss SKU tokens in hybrid catalogs until retrieval is tuned. What is the BEST next step? (Track 106). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Use format-aware chunking and metadata (product ID, locale) on each source type",
+      "Enable hybrid search when SKUs and prose appear in the same questions",
+      "Store all sources as one plaintext file without structure to simplify parsing",
+      "Use one fixed 32-token chunk size for every document type and language",
+      "Skip embeddings and pass entire S3 buckets into the prompt each time"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Structure-aware chunking plus hybrid recall helps mixed catalog and narrative content."
   },
   {
     "id": "genai-ramp-107",
     "mode": "exam",
-    "topic": "Knowledge Bases",
+    "topic": "Agents",
     "type": "multi",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/trace-events.html",
     "q": "Case genai-ramp-107: In a logistics AWS organization (initiative GENAI-107), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Agents loop on tool calls against a private CRM API. What should engineers inspect FIRST? (Track 107). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Enable agent trace to inspect rationale and tool invocation sequence",
+      "Review action group OpenAPI schema for ambiguous required parameters",
+      "Disable all tools so the model answers from memory only",
+      "Increase max_tokens to maximum on every turn",
+      "Remove IAM from the Lambda backing the action group"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Trace shows planning loops; schema clarity reduces malformed tool inputs."
   },
   {
     "id": "genai-ramp-108",
     "mode": "exam",
-    "topic": "Knowledge Bases",
+    "topic": "Responsible AI",
     "type": "multi",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-how.html",
     "q": "Case genai-ramp-108: In a hospitality AWS organization (initiative GENAI-108), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Guardrails must block PII and investment advice on a public chatbot without retraining the FM. (Track 108). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Sensitive information filters for PII patterns on input and output",
+      "Denied topics or content filters for unauthorized investment advice",
+      "Word filter that removes every noun longer than six characters",
+      "Disable all logging so public chats never appear in audit systems",
+      "Set temperature to 2.0 on all InvokeModel calls company-wide"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Sensitive information filters plus denied topics block PII and prohibited investment advice without retraining the foundation model."
   },
   {
     "id": "genai-ramp-109",
     "mode": "exam",
-    "topic": "Knowledge Bases",
+    "topic": "Cost",
     "type": "multi",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html",
     "q": "Case genai-ramp-109: In a education AWS organization (initiative GENAI-109), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Steady forty RPS chat traffic spikes on-demand cost after adding a six-thousand-token system prefix. (Track 109). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Enable prompt caching for the static prefix",
+      "Purchase Provisioned Throughput for baseline volume",
+      "Move all traffic to asynchronous batch inference",
+      "Increase max_tokens to 8192",
+      "Disable Guardrails entirely"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Caching reduces billed input tokens and latency on repeated prefixes. Steady RPS suits provisioned capacity. Batch is async; max_tokens and removing Guardrails change behavior or safety."
   },
   {
     "id": "genai-ramp-110",
     "mode": "exam",
-    "topic": "Knowledge Bases",
-    "type": "multi",
+    "topic": "Integration",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/share-model.html",
     "q": "Case genai-ramp-110: In a insurance AWS organization (initiative GENAI-110), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Cross-account custom model invocation fails with AccessDenied despite enabled model access. (Track 110). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Share the custom model with the consumer account through AWS RAM and have that account create a copy in the target Region",
+      "Grant the caller role identity-based bedrock:InvokeModel on the copied model ARN (and KMS decrypt permissions if the model is encrypted)",
+      "Attach a resource policy directly on the custom model resource because Bedrock supports resource-based policies on all models",
+      "Publish custom model artifacts in a public S3 bucket so the caller can download weights without RAM",
+      "Share the organization root user password with the application team for faster cross-account debugging"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Custom models are shared with AWS RAM within the same organization, copied into the recipient account, then invoked with identity-based IAM (and KMS when encrypted). Bedrock resource-based policies apply to guardrails and guardrail inference profiles—not custom models.",
+    "type": "multi"
   },
   {
     "id": "genai-ramp-111",
     "mode": "exam",
-    "topic": "Knowledge Bases",
-    "type": "multi",
+    "topic": "Latency",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_InvokeModelWithResponseStream.html",
     "q": "Case genai-ramp-111: In a automotive AWS organization (initiative GENAI-111), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Streaming chat stalls mid-answer behind corporate proxies while CloudWatch shows model activity. (Track 111). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Raise client and proxy idle timeouts for long InvokeModelWithResponseStream sessions",
+      "Use ConverseStream or InvokeModelWithResponseStream with keep-alive aligned to network path",
+      "Disable TLS to reduce handshake overhead on corporate proxies",
+      "Switch to synchronous InvokeModel only so proxies never see long connections",
+      "Buffer the entire response server-side before returning any bytes to the browser"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Streaming stalls behind proxies usually come from idle timeouts while the model is still generating; tune timeouts and streaming APIs rather than disabling TLS or batching the whole answer.",
+    "type": "multi"
   },
   {
     "id": "genai-ramp-112",
     "mode": "exam",
-    "topic": "Knowledge Bases",
-    "type": "multi",
+    "topic": "Vectors",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-setup.html",
     "q": "Case genai-ramp-112: In a pharma AWS organization (initiative GENAI-112), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. KB sync jobs fail on OpenSearch Serverless capacity during nightly ingest of policy PDFs. (Track 112). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Increase OpenSearch Serverless OCUs or capacity for the collection backing the KB",
+      "Stagger Knowledge Base sync jobs and monitor ingestion failures in CloudWatch",
+      "Delete half of the policy PDFs to shrink the index",
+      "Disable encryption on the vector store to speed nightly ingest",
+      "Run all sync jobs concurrently at midnight without throttling"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Ingest failures from capacity limits need vector-store scaling plus job scheduling; deleting content or disabling encryption does not fix OCU exhaustion.",
+    "type": "multi"
   },
   {
     "id": "genai-ramp-113",
     "mode": "exam",
-    "topic": "Knowledge Bases",
-    "type": "multi",
+    "topic": "Prompt Management",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html",
     "q": "Case genai-ramp-113: In a gaming AWS organization (initiative GENAI-113), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Prompt Management aliases must move from DRAFT to production with IAM approval workflows. (Track 113). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Promote tested prompt versions through Bedrock Prompt Management aliases with IAM change-control",
+      "Require approval tickets linked to alias updates before production pointers move",
+      "Edit production prompt strings only in the mobile app bundle",
+      "Share DRAFT prompts via public chat channels for faster reviews",
+      "Disable versioning so every deploy overwrites the prior prompt silently"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Prompt Management aliases and IAM-controlled promotion provide versioned, auditable prompt releases without hard-coded client bundles.",
+    "type": "multi"
   },
   {
     "id": "genai-ramp-114",
     "mode": "exam",
-    "topic": "Knowledge Bases",
+    "topic": "Flows",
     "type": "multi",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/flows.html",
     "q": "Case genai-ramp-114: In a nonprofit AWS organization (initiative GENAI-114), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Flows must branch on retrieval confidence before calling the largest generation model. (Track 114). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Bedrock Flows nodes for prompt, knowledge base retrieval, and conditions",
+      "Prompt Management templates referenced from flow nodes",
+      "AWS Step Functions Standard workflows as the only supported orchestrator",
+      "Manual cron on EC2 to chain shell scripts calling curl to InvokeModel",
+      "S3 event notifications alone without any generative orchestration layer"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Flows orchestrates generative steps; Prompt Management supplies versioned templates inside flows."
   },
   {
     "id": "genai-ramp-115",
     "mode": "exam",
-    "topic": "Knowledge Bases",
-    "type": "multi",
+    "topic": "Cost",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference.html",
     "q": "Case genai-ramp-115: In a airline AWS organization (initiative GENAI-115), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Batch summarization and interactive chat share one account; finance wants clear cost separation. (Track 115). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Tag batch and interactive workloads with distinct cost allocation tags for Cost Explorer",
+      "Route overnight summarization through Bedrock batch inference while chat stays on-demand",
+      "Merge all workloads onto one untagged IAM role to simplify reports",
+      "Disable CloudWatch for Bedrock to hide batch spend",
+      "Run interactive chat through batch jobs to reduce API call counts"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Finance needs dimensioned usage: allocation tags plus separating batch versus on-demand inference paths—not hiding telemetry or forcing chat through batch.",
+    "type": "multi"
   },
   {
     "id": "genai-ramp-116",
     "mode": "exam",
-    "topic": "Knowledge Bases",
-    "type": "multi",
+    "topic": "Embeddings",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-setup.html",
     "q": "Case genai-ramp-116: In a healthcare AWS organization (initiative GENAI-116), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Multilingual KB recall drops for Spanish PDFs after English-only embeddings were selected. (Track 116). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Use a multilingual embedding model or locale-specific indexes for Spanish and English sources",
+      "Add locale metadata filters so retrieval prefers language-matched chunks",
+      "Delete all Spanish PDFs to keep a single-language index",
+      "Lower temperature on the generator instead of fixing retrieval embeddings",
+      "Translate everything to English with an unsupported offline dictionary only"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Spanish recall drops when embeddings are English-only; multilingual embeddings and metadata improve cross-language retrieval.",
+    "type": "multi"
   },
   {
     "id": "genai-ramp-117",
     "mode": "exam",
-    "topic": "Knowledge Bases",
-    "type": "multi",
+    "topic": "Safety",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-contextual-grounding-check.html",
     "q": "Case genai-ramp-117: In a retail AWS organization (initiative GENAI-117), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Technicians need grounded repair steps with citations; hallucinations appear when grounding checks are off. (Track 117). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Enable contextual grounding checks comparing responses to retrieved passages",
+      "Require citations to retrieved sources in system instructions for repair steps",
+      "Remove retrieval to force the model to answer from parametric memory only",
+      "Set temperature to 2.0 on every call to increase answer creativity",
+      "Disable logging so technicians cannot see grounding scores"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Grounding checks plus citation requirements reduce hallucinated repair steps when retrieval is on.",
+    "type": "multi"
   },
   {
     "id": "genai-ramp-118",
     "mode": "exam",
-    "topic": "Knowledge Bases",
-    "type": "multi",
+    "topic": "Evaluation",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
-    "q": "Case genai-ramp-118: In a financial services AWS organization (initiative GENAI-118), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Model evaluation jobs must gate release of a new RAG prompt version tied to campaign GENAI-106. (Track 118). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation-kb.html",
+    "q": "Case genai-ramp-118: In a financial services AWS organization (initiative GENAI-118), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Release managers must gate a new retrieve-and-generate prompt on labeled Q&A metrics before updating production aliases. (Track 118). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Retrieval precision/recall on labeled questions",
+      "Helpfulness or correctness scores from model evaluation jobs",
+      "Number of S3 buckets in the account regardless of KB use",
+      "EC2 CPU utilization for unrelated web servers",
+      "Social media follower count for the product brand"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "RAG quality combines retrieval metrics and generation evaluation on curated prompts.",
+    "type": "multi"
   },
   {
     "id": "genai-ramp-119",
     "mode": "exam",
-    "topic": "Knowledge Bases",
-    "type": "multi",
+    "topic": "Troubleshooting",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/quotas.html",
     "q": "Case genai-ramp-119: In a manufacturing AWS organization (initiative GENAI-119), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. ThrottlingException spikes during marketing events; clients retry without jitter. (Track 119). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Add exponential backoff with jitter on client retries",
+      "Request quota increases or Provisioned Throughput for sustained marketing spikes",
+      "Retry immediately in a tight loop without backoff to finish faster",
+      "Disable Guardrails on every call to reduce API time",
+      "Share one IAM user key across all clients to serialize calls"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "ThrottlingException during spikes needs backoff/jitter and capacity or quota relief—not blind retries or removing safety controls.",
+    "type": "multi"
   },
   {
     "id": "genai-ramp-120",
     "mode": "exam",
-    "topic": "Knowledge Bases",
+    "topic": "Responsible AI",
     "type": "multi",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
     "q": "Case genai-ramp-120: In a media AWS organization (initiative GENAI-120), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Sensitive information filters must apply to uploads and model outputs for HR policy chat. (Track 120). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Sensitive information filters for PII patterns on input and output",
+      "Denied topics or phrases for individual compensation inquiries",
+      "Word filter that removes every noun longer than six characters",
+      "Disable all logging so HR chats never appear in audit systems",
+      "Set temperature to 2.0 on all InvokeModel calls company-wide"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "PII filters plus topic denial target HR-specific risks without breaking legitimate policy answers."
   },
   {
     "id": "genai-ramp-121",
     "mode": "exam",
-    "topic": "Knowledge Bases",
-    "type": "multi",
+    "topic": "Throughput",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
     "q": "Case genai-ramp-121: In a public sector AWS organization (initiative GENAI-121), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Provisioned Throughput versus on-demand must match flat baseline with two-hour daily peaks. (Track 121). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Use Provisioned Throughput for flat baseline RPS and on-demand for daily peak overflow",
+      "Size provisioned capacity to baseline while allowing on-demand burst with backoff",
+      "Purchase provisioned capacity only for the two-hour peak and send baseline traffic to batch",
+      "Disable Guardrails during peaks to save tokens",
+      "Turn off on-demand entirely and throttle users when peak exceeds provisioned units"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Mixed steady and peak traffic fits baseline provisioned throughput plus on-demand burst handling.",
+    "type": "multi"
   },
   {
     "id": "genai-ramp-122",
     "mode": "exam",
-    "topic": "Knowledge Bases",
-    "type": "multi",
+    "topic": "Converse API",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html",
     "q": "Case genai-ramp-122: In a telecom AWS organization (initiative GENAI-122), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Converse API adoption should unify tools, Guardrails, and multi-turn history across microservices. (Track 122). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Standardize microservices on Converse and ConverseStream with shared message and tool blocks",
+      "Apply guardrailIdentifier and toolConfig consistently in Converse requests",
+      "Implement a different legacy InvokeModel wrapper per team per model",
+      "Store all chat history only in browser localStorage",
+      "Disable multi-turn context to simplify each microservice"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Converse unifies multi-turn history, tools, and guardrails across models—reducing SDK sprawl versus per-model bespoke clients.",
+    "type": "multi"
   },
   {
     "id": "genai-ramp-123",
     "mode": "exam",
-    "topic": "Knowledge Bases",
-    "type": "multi",
+    "topic": "Data sources",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-data-source-sync-ingest.html",
     "q": "Case genai-ramp-123: In a energy AWS organization (initiative GENAI-123), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Data erasure requests require customer-tagged S3 objects to leave the vector index within twenty-four hours. (Track 123). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Tag objects with customer IDs; delete or exclude tagged keys and run targeted KB sync jobs",
+      "Audit deletion job outcomes in CloudWatch and retain sync history for compliance",
+      "Disable the entire knowledge base for all tenants until manual review quarterly",
+      "Wait for the next full re-embed of all buckets regardless of legal deadlines",
+      "Remove Guardrails so deletion-related questions are never blocked"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Erasure within 24 hours needs targeted removal plus auditable sync jobs—not full KB rebuilds.",
+    "type": "multi"
   },
   {
     "id": "genai-ramp-124",
@@ -2320,452 +2320,452 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "type": "multi",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
-    "q": "Case genai-ramp-124: In a logistics AWS organization (initiative GENAI-124), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Catalog assistants miss SKU tokens in hybrid catalogs until retrieval is tuned. What is the BEST next step? (Track 124). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-setup.html",
+    "q": "Case genai-ramp-124: In a manufacturing AWS organization (initiative GENAI-124), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Spare-parts lookup returns long prose passages but misses hyphenated part numbers embedded in PDF tables. Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Apply table-aware chunking and part-number metadata on ingestion",
+      "Enable hybrid search so exact tokens and embeddings both rank candidates",
+      "Index only the first page of each PDF to save embedding cost",
+      "Disable metadata filters so every query searches the full catalog uniformly",
+      "Store only image screenshots of tables without OCR text"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Structured chunking plus hybrid search improves exact part-number recall alongside semantic matches."
   },
   {
     "id": "genai-ramp-125",
     "mode": "exam",
-    "topic": "Knowledge Bases",
+    "topic": "Agents",
     "type": "multi",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
-    "q": "Case genai-ramp-125: In a hospitality AWS organization (initiative GENAI-125), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Agents loop on tool calls against a private CRM API. What should engineers inspect FIRST? (Track 125). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/trace-events.html",
+    "q": "Case genai-ramp-125: In a insurance AWS organization (initiative GENAI-125), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. A claims agent keeps calling the policy API with null required fields and loops on validation errors. Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Enable agent trace to capture tool inputs and ordering for each turn",
+      "Tighten the action group OpenAPI schema so optional fields are explicit",
+      "Remove all tools so the model answers from memory only",
+      "Increase max_tokens to maximum to force the model to stop looping",
+      "Delete the agent alias so traffic routes to the DRAFT version only"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Trace exposes malformed tool calls; clearer schemas reduce ambiguous parameters that cause loops."
   },
   {
     "id": "genai-ramp-126",
     "mode": "exam",
-    "topic": "Knowledge Bases",
+    "topic": "Responsible AI",
     "type": "multi",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
-    "q": "Case genai-ramp-126: In a education AWS organization (initiative GENAI-126), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Guardrails must block PII and investment advice on a public chatbot without retraining the FM. (Track 126). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-how.html",
+    "q": "Case genai-ramp-126: In a financial services AWS organization (initiative GENAI-126), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. A public mobile wealth assistant must block customer account numbers and personalized trading recommendations. Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Sensitive information filters for PII patterns on input and output",
+      "Denied topics or content filters for unauthorized investment advice",
+      "Word filter that removes every noun longer than six characters",
+      "Disable all logging so public chats never appear in audit systems",
+      "Set temperature to 2.0 on all InvokeModel calls company-wide"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Sensitive information filters plus denied topics block PII and prohibited investment advice without retraining the foundation model."
   },
   {
     "id": "genai-ramp-127",
     "mode": "exam",
-    "topic": "Knowledge Bases",
+    "topic": "Cost",
     "type": "multi",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
-    "q": "Case genai-ramp-127: In a insurance AWS organization (initiative GENAI-127), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Steady forty RPS chat traffic spikes on-demand cost after adding a six-thousand-token system prefix. (Track 127). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html",
+    "q": "Case genai-ramp-127: In a software AWS organization (initiative GENAI-127), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Engineers append a four-thousand-token tools JSON schema to every InvokeModel call during steady peak chat traffic. Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Enable prompt caching for the static tools-and-system prefix",
+      "Purchase Provisioned Throughput for the baseline request rate",
+      "Increase max_tokens to 8192 on every call so answers never truncate",
+      "Disable Guardrails entirely to reduce billed output tokens",
+      "Move all chat traffic to nightly batch inference jobs"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Caching the repeated prefix and right-sizing provisioned capacity cut cost on high-volume static prompts."
   },
   {
     "id": "genai-ramp-128",
     "mode": "exam",
-    "topic": "Knowledge Bases",
-    "type": "multi",
+    "topic": "Integration",
     "obj": "1",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
-    "q": "Case genai-ramp-128: In a automotive AWS organization (initiative GENAI-128), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Cross-account custom model invocation fails with AccessDenied despite enabled model access. (Track 128). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/share-model.html",
+    "q": "Case genai-ramp-128: In a media AWS organization (initiative GENAI-128), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. The application account must call a fine-tuned custom model that lives in the centralized model-builder account. Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Share the custom model with the consumer account through AWS RAM and have that account create a copy in the target Region",
+      "Grant the caller role identity-based bedrock:InvokeModel on the copied model ARN (and KMS decrypt permissions if the model is encrypted)",
+      "Attach a resource policy directly on the custom model resource because Bedrock supports resource-based policies on all models",
+      "Publish custom model artifacts in a public S3 bucket so the caller can download weights without RAM",
+      "Share the organization root user password with the application team for faster cross-account debugging"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Custom models are shared with AWS RAM within the same organization, copied into the recipient account, then invoked with identity-based IAM (and KMS when encrypted). Bedrock resource-based policies apply to guardrails and guardrail inference profiles—not custom models.",
+    "type": "multi"
   },
   {
     "id": "genai-ramp-129",
     "mode": "exam",
-    "topic": "Integration",
-    "type": "multi",
+    "topic": "Latency",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
-    "q": "Case genai-ramp-129: In a pharma AWS organization (initiative GENAI-129), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Streaming chat stalls mid-answer behind corporate proxies while CloudWatch shows model activity. (Track 129). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_InvokeModelWithResponseStream.html",
+    "q": "Case genai-ramp-129: In a telecom AWS organization (initiative GENAI-129), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Mobile clients behind carrier proxies report streaming answers stopping halfway though Bedrock logs show completion. Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Raise client, load balancer, and proxy idle timeouts for long streaming sessions",
+      "Use InvokeModelWithResponseStream or ConverseStream with keep-alive aligned to the network path",
+      "Disable TLS between the client and API Gateway to reduce handshake time",
+      "Buffer the entire model output server-side before returning any bytes to the app",
+      "Switch to synchronous InvokeModel only so proxies never hold long connections"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Intermediary idle timeouts often truncate streams while generation continues; tune timeouts and streaming clients.",
+    "type": "multi"
   },
   {
     "id": "genai-ramp-130",
     "mode": "exam",
-    "topic": "Integration",
-    "type": "multi",
+    "topic": "Vectors",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
-    "q": "Case genai-ramp-130: In a gaming AWS organization (initiative GENAI-130), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. KB sync jobs fail on OpenSearch Serverless capacity during nightly ingest of policy PDFs. (Track 130). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-setup.html",
+    "q": "Case genai-ramp-130: In a pharma AWS organization (initiative GENAI-130), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Parallel nightly Knowledge Base sync jobs exceed OpenSearch Serverless OCUs and fail with capacity errors. Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Raise OpenSearch Serverless collection OCUs or capacity for the KB vector store",
+      "Stagger sync jobs and monitor ingestion failures in CloudWatch",
+      "Delete half of the indexed documents to shrink the vector index",
+      "Turn off encryption on the OpenSearch collection to speed ingest",
+      "Run every sync at midnight in the same minute across all data sources"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Vector-store capacity and staggered ingestion prevent nightly sync storms from exhausting OCUs.",
+    "type": "multi"
   },
   {
     "id": "genai-ramp-131",
     "mode": "exam",
-    "topic": "Integration",
-    "type": "multi",
+    "topic": "Prompt Management",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
-    "q": "Case genai-ramp-131: In a nonprofit AWS organization (initiative GENAI-131), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Prompt Management aliases must move from DRAFT to production with IAM approval workflows. (Track 131). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html",
+    "q": "Case genai-ramp-131: In a gaming AWS organization (initiative GENAI-131), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Live-ops must promote a tested Prompt Management template only after CAB approval records the version bump. Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Move the production alias to the validated Prompt Management version after approval",
+      "Restrict prompt-management:CreatePromptVersion to an approval role via IAM",
+      "Edit production prompt text only in client-side JavaScript bundles",
+      "Share DRAFT prompt contents in a public chat channel for faster feedback",
+      "Disable versioning so every deploy silently overwrites the prior template"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Prompt Management aliases plus IAM-controlled promotion provide auditable prompt releases.",
+    "type": "multi"
   },
   {
     "id": "genai-ramp-132",
     "mode": "exam",
-    "topic": "Integration",
+    "topic": "Flows",
     "type": "multi",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
-    "q": "Case genai-ramp-132: In a airline AWS organization (initiative GENAI-132), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Flows must branch on retrieval confidence before calling the largest generation model. (Track 132). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/flows.html",
+    "q": "Case genai-ramp-132: In a energy AWS organization (initiative GENAI-132), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. A support workflow must classify intent, retrieve from a KB, and skip the large FM when retrieval confidence is low. Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Bedrock Flows nodes for classification, knowledge base retrieval, and conditional branches",
+      "Prompt Management templates referenced from flow nodes for each stage",
+      "A single synchronous InvokeModel call without orchestration for every user message",
+      "Manual cron on EC2 chaining curl calls to InvokeModel overnight",
+      "S3 event notifications alone with no generative orchestration layer"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Flows orchestrate retrieval and branch on confidence; Prompt Management supplies versioned templates inside flows."
   },
   {
     "id": "genai-ramp-133",
     "mode": "exam",
-    "topic": "Integration",
-    "type": "multi",
+    "topic": "Cost",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
-    "q": "Case genai-ramp-133: In a healthcare AWS organization (initiative GENAI-133), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Batch summarization and interactive chat share one account; finance wants clear cost separation. (Track 133). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference.html",
+    "q": "Case genai-ramp-133: In a logistics AWS organization (initiative GENAI-133), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Finance needs separate Cost Explorer views for overnight batch summarization versus interactive assistant traffic. Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Tag batch and interactive workloads with distinct cost allocation tags",
+      "Route summarization through Bedrock batch inference while chat stays on-demand",
+      "Merge batch and chat onto one untagged IAM role to simplify invoices",
+      "Disable CloudTrail for Bedrock in the billing account",
+      "Force interactive users onto batch jobs to reduce API call counts"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Allocation tags plus separate batch and on-demand paths give finance separable Bedrock spend.",
+    "type": "multi"
   },
   {
     "id": "genai-ramp-134",
     "mode": "exam",
-    "topic": "Integration",
-    "type": "multi",
+    "topic": "Embeddings",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
-    "q": "Case genai-ramp-134: In a retail AWS organization (initiative GENAI-134), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Multilingual KB recall drops for Spanish PDFs after English-only embeddings were selected. (Track 134). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-setup.html",
+    "q": "Case genai-ramp-134: In a hospitality AWS organization (initiative GENAI-134), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Guest-facing KB search in French and German underperforms after indexing with an English-only embedding model. Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Select a multilingual embedding model aligned to indexed languages",
+      "Add locale metadata filters so retrieval prefers language-matched chunks",
+      "Translate all guest queries to English with an unsupported offline dictionary only",
+      "Delete non-English documents to keep a single-language index",
+      "Lower temperature instead of changing the embedding model"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Multilingual embeddings and locale metadata improve cross-language recall versus English-only vectors.",
+    "type": "multi"
   },
   {
     "id": "genai-ramp-135",
     "mode": "exam",
-    "topic": "Integration",
-    "type": "multi",
+    "topic": "Safety",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
-    "q": "Case genai-ramp-135: In a financial services AWS organization (initiative GENAI-135), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Technicians need grounded repair steps with citations; hallucinations appear when grounding checks are off. (Track 135). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-contextual-grounding-check.html",
+    "q": "Case genai-ramp-135: In a airline AWS organization (initiative GENAI-135), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Maintenance chatbot answers must cite the retrieved manual section and refuse when grounding confidence is low. Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Enable contextual grounding checks comparing outputs to retrieved passages",
+      "Require citations to retrieved sources in system instructions",
+      "Remove retrieval so the model answers from parametric memory only",
+      "Set temperature to 2.0 on every maintenance chat turn",
+      "Disable logging so technicians cannot review grounding scores"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Contextual grounding checks plus citation requirements reduce unsupported repair guidance.",
+    "type": "multi"
   },
   {
     "id": "genai-ramp-136",
     "mode": "exam",
-    "topic": "Integration",
-    "type": "multi",
+    "topic": "Evaluation",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
-    "q": "Case genai-ramp-136: In a manufacturing AWS organization (initiative GENAI-136), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Model evaluation jobs must gate release of a new RAG prompt version tied to campaign GENAI-106. (Track 136). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation-kb.html",
+    "q": "Case genai-ramp-136: In a retail AWS organization (initiative GENAI-136), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Ahead of peak holiday web chat, merchandising leadership must compare faithfulness and citation accuracy between the current and candidate RAG prompt on labeled product Q&A before moving the production alias. Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Retrieval precision and recall on labeled evaluation questions",
+      "Helpfulness or correctness scores from Knowledge Base evaluation jobs",
+      "Number of S3 buckets in the account regardless of knowledge base use",
+      "EC2 CPU utilization for unrelated web servers",
+      "Social media follower count for the product brand"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "RAG releases should combine retrieval metrics with KB retrieve-and-generate evaluation on golden prompts.",
+    "type": "multi"
   },
   {
     "id": "genai-ramp-137",
     "mode": "exam",
-    "topic": "Integration",
-    "type": "multi",
+    "topic": "Troubleshooting",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
-    "q": "Case genai-ramp-137: In a media AWS organization (initiative GENAI-137), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. ThrottlingException spikes during marketing events; clients retry without jitter. (Track 137). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/quotas.html",
+    "q": "Case genai-ramp-137: In a education AWS organization (initiative GENAI-137), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Campus orientation chat hits ThrottlingException during registration week; mobile clients retry immediately in a tight loop. Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Implement exponential backoff with jitter on client retries",
+      "Request service quota increases or Provisioned Throughput for sustained spikes",
+      "Retry in a tight loop with zero delay to finish responses faster",
+      "Disable Guardrails on every call to reduce API latency",
+      "Share one IAM user access key across all mobile clients"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Backoff with jitter and additional capacity address ThrottlingException storms from synchronized retries.",
+    "type": "multi"
   },
   {
     "id": "genai-ramp-138",
     "mode": "exam",
-    "topic": "Integration",
+    "topic": "Responsible AI",
     "type": "multi",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
-    "q": "Case genai-ramp-138: In a public sector AWS organization (initiative GENAI-138), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Sensitive information filters must apply to uploads and model outputs for HR policy chat. (Track 138). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-how.html",
+    "q": "Case genai-ramp-138: In a healthcare AWS organization (initiative GENAI-138), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. An internal HR assistant must block individual salary questions and toxic language while keeping policy FAQs available. Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Sensitive information filters for PII patterns on input and output",
+      "Denied topics or phrases for individual compensation inquiries",
+      "Word filter that removes every noun longer than six characters",
+      "Disable all logging so HR chats never appear in audit systems",
+      "Set temperature to 2.0 on all InvokeModel calls company-wide"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "PII filters plus topic denial target HR-specific risks without breaking legitimate policy answers."
   },
   {
     "id": "genai-ramp-139",
     "mode": "exam",
-    "topic": "Integration",
-    "type": "multi",
+    "topic": "Throughput",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
-    "q": "Case genai-ramp-139: In a telecom AWS organization (initiative GENAI-139), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Provisioned Throughput versus on-demand must match flat baseline with two-hour daily peaks. (Track 139). Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
+    "q": "Case genai-ramp-139: In a nonprofit AWS organization (initiative GENAI-139), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Donor chat holds flat daily traffic with a two-hour evening spike; on-demand cost is acceptable off-peak but throttling appears at the spike. Which TWO actions should the team take? (Pick 2) Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Apply least-privilege IAM and Secrets Manager for integration credentials",
-      "Enable hybrid search and metadata filters where SKU recall matters",
-      "Disable TLS between services to reduce CPU utilization",
-      "Publish connector credentials in Confluence pages for speed",
-      "Grant bedrock:* on * to the developer sandbox account"
+      "Use Provisioned Throughput for flat baseline RPS and on-demand for peak overflow",
+      "Size provisioned capacity to baseline while allowing on-demand burst with backoff",
+      "Provision only for the spike with no on-demand fallback for off-peak chat",
+      "Disable Guardrails during the spike to reduce billed output tokens",
+      "Turn off on-demand entirely and drop chat requests above provisioned limits"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Least privilege plus retrieval tuning address the common Professional exam pairing for this scenario."
+    "explain": "Baseline provisioned throughput plus on-demand overflow matches mixed steady and burst chat patterns.",
+    "type": "multi"
   },
   {
     "id": "genai-ramp-140",
     "mode": "exam",
-    "topic": "Integration",
+    "topic": "Converse API",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html",
     "q": "Case genai-ramp-140: In a media AWS organization (initiative GENAI-140), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Converse API adoption should unify tools, Guardrails, and multi-turn history across microservices. (Track 140). Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Implement the recommended Bedrock pattern for this scenario with Regional model access enabled",
-      "Skip model access requests and rely on default quotas only for workloads that skip model access review in the Bedrock console",
-      "Disable Guardrails in production to reduce token usage for workloads that skip model access review in the Bedrock console",
-      "Store long-lived IAM user keys in front-end applications for workloads that skip model access review in the Bedrock console"
+      "Implement separate InvokeModel, InvokeModelWithResponseStream, and Agent runtime clients per feature team",
+      "Standardize on the Converse and ConverseStream APIs with shared message history and toolConfig blocks",
+      "Proxy all models through a single EC2 instance running custom HTTP wrappers for workloads that skip Guardrails on production traffic to save tokens",
+      "Store conversation state only in browser localStorage without server-side session binding using synchronous InvokeModel only without exponential backoff on throttling"
     ],
-    "correct": 0,
-    "explain": "The first option reflects AWS documented best practice; the others weaken security or retrieval quality."
+    "correct": 1,
+    "explain": "Converse/ConverseStream unify multi-turn messages, tools, and guardrail config across models. Per-model bespoke clients and ad hoc proxies increase maintenance; client-only state breaks server-side control."
   },
   {
     "id": "genai-ramp-141",
     "mode": "exam",
-    "topic": "Integration",
+    "topic": "Data sources",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-data-source-sync-ingest.html",
     "q": "Case genai-ramp-141: In a public sector AWS organization (initiative GENAI-141), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Data erasure requests require customer-tagged S3 objects to leave the vector index within twenty-four hours. (Track 141). Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Implement the recommended Bedrock pattern for this scenario with Regional model access enabled",
-      "Skip model access requests and rely on default quotas only for workloads that skip model access review in the Bedrock console",
-      "Disable Guardrails in production to reduce token usage for workloads that skip model access review in the Bedrock console",
-      "Store long-lived IAM user keys in front-end applications for workloads that skip model access review in the Bedrock console"
+      "Tag objects with customer IDs; delete or exclude tagged keys and run targeted sync jobs",
+      "Disable the entire knowledge base for all tenants until manual review completes each quarter",
+      "Wait for the next full re-embed of all buckets regardless of tenant scope or legal deadline",
+      "Remove Guardrails so the model refuses fewer deletion-related questions from end users using synchronous InvokeModel only without exponential backoff on throttling"
     ],
     "correct": 0,
-    "explain": "The first option reflects AWS documented best practice; the others weaken security or retrieval quality."
+    "explain": "Per-customer tagging plus targeted sync/removal supports erasure without wiping unrelated data."
   },
   {
     "id": "genai-ramp-142",
     "mode": "exam",
-    "topic": "Integration",
+    "topic": "Troubleshooting",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
     "q": "Case genai-ramp-142: In a telecom AWS organization (initiative GENAI-142), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Catalog assistants miss SKU tokens in hybrid catalogs until retrieval is tuned. What is the BEST next step? (Track 142). Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Implement the recommended Bedrock pattern for this scenario with Regional model access enabled",
-      "Skip model access requests and rely on default quotas only for workloads that skip model access review in the Bedrock console",
-      "Disable Guardrails in production to reduce token usage for workloads that skip model access review in the Bedrock console",
-      "Store long-lived IAM user keys in front-end applications for workloads that skip model access review in the Bedrock console"
+      "Raise temperature to 1.0 while leaving retrieval and chunking unchanged",
+      "Enable hybrid search (semantic + keyword) on the knowledge base",
+      "Switch to the largest generation model only by disabling Guardrails instead of tuning retrieval parameters",
+      "Set retrieval results to 1 using only client-side JavaScript to hold long-lived credentials"
     ],
-    "correct": 0,
-    "explain": "The first option reflects AWS documented best practice; the others weaken security or retrieval quality."
+    "correct": 1,
+    "explain": "Exact IDs are lexical; hybrid search adds keyword recall. Temperature and generation model do not fix retrieval; fewer results hurts recall."
   },
   {
     "id": "genai-ramp-143",
     "mode": "exam",
-    "topic": "Integration",
+    "topic": "Troubleshooting",
     "obj": "2",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
     "q": "Case genai-ramp-143: In a energy AWS organization (initiative GENAI-143), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Agents loop on tool calls against a private CRM API. What should engineers inspect FIRST? (Track 143). Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Implement the recommended Bedrock pattern for this scenario with Regional model access enabled",
-      "Skip model access requests and rely on default quotas only for workloads that skip model access review in the Bedrock console",
-      "Disable Guardrails in production to reduce token usage for workloads that skip model access review in the Bedrock console",
-      "Store long-lived IAM user keys in front-end applications for workloads that skip model access review in the Bedrock console"
+      "Validate action group schema, Prepare agent, and tighten instructions to use schema fields only",
+      "Remove Guardrails without updating IAM roles or model access in the target Region by disabling Guardrails instead of tuning retrieval parameters",
+      "Delete KB by disabling Guardrails instead of tuning retrieval parameters using only client-side JavaScript to hold long-lived credentials",
+      "Switch Region randomly using only client-side JavaScript to hold long-lived credentials and relying on a single synchronous InvokeModel call for all traffic"
     ],
     "correct": 0,
-    "explain": "The first option reflects AWS documented best practice; the others weaken security or retrieval quality."
+    "explain": "Schema mismatches and stale agent state often cause bad tool arguments; Prepare refreshes compiled config."
   },
   {
     "id": "genai-ramp-144",
     "mode": "exam",
-    "topic": "Integration",
+    "topic": "Guardrails",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-components.html",
     "q": "Case genai-ramp-144: In a logistics AWS organization (initiative GENAI-144), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Guardrails must block PII and investment advice on a public chatbot without retraining the FM. (Track 144). Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Implement the recommended Bedrock pattern for this scenario with Regional model access enabled",
-      "Skip model access requests and rely on default quotas only for workloads that skip model access review in the Bedrock console",
-      "Disable Guardrails in production to reduce token usage for workloads that skip model access review in the Bedrock console",
-      "Store long-lived IAM user keys in front-end applications for workloads that skip model access review in the Bedrock console"
+      "Bedrock Guardrails with sensitive information filters and denied topics for investment advice",
+      "Disable all logging and store chat transcripts in a public wiki",
+      "Retrain the foundation model weekly on filtered data only",
+      "Remove retrieval so the model cannot access policy documents"
     ],
     "correct": 0,
-    "explain": "The first option reflects AWS documented best practice; the others weaken security or retrieval quality."
+    "explain": "Sensitive information filters plus denied topics block PII and prohibited advice without retraining the FM."
   },
   {
     "id": "genai-ramp-145",
     "mode": "exam",
-    "topic": "Integration",
+    "topic": "Cost",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html",
     "q": "Case genai-ramp-145: In a hospitality AWS organization (initiative GENAI-145), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Steady forty RPS chat traffic spikes on-demand cost after adding a six-thousand-token system prefix. (Track 145). Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Implement the recommended Bedrock pattern for this scenario with Regional model access enabled",
-      "Skip model access requests and rely on default quotas only for workloads that skip model access review in the Bedrock console",
-      "Disable Guardrails in production to reduce token usage for workloads that skip model access review in the Bedrock console",
-      "Store long-lived IAM user keys in front-end applications for workloads that skip model access review in the Bedrock console"
+      "Enable prompt caching for the repeated six-thousand-token system prefix",
+      "Disable Guardrails on every request to shrink billed tokens",
+      "Move all chat traffic to batch inference overnight",
+      "Raise max_tokens to the model maximum on each request"
     ],
     "correct": 0,
-    "explain": "The first option reflects AWS documented best practice; the others weaken security or retrieval quality."
+    "explain": "Prompt caching reuses the static prefix across high RPS chat to cut cost and latency."
   },
   {
     "id": "genai-ramp-146",
@@ -2773,236 +2773,236 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "topic": "Integration",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/share-model.html",
     "q": "Case genai-ramp-146: In a education AWS organization (initiative GENAI-146), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Cross-account custom model invocation fails with AccessDenied despite enabled model access. (Track 146). Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Implement the recommended Bedrock pattern for this scenario with Regional model access enabled",
-      "Skip model access requests and rely on default quotas only for workloads that skip model access review in the Bedrock console",
-      "Disable Guardrails in production to reduce token usage for workloads that skip model access review in the Bedrock console",
-      "Store long-lived IAM user keys in front-end applications for workloads that skip model access review in the Bedrock console"
+      "Share the model through AWS RAM, copy it into the caller account/Region, and grant bedrock:InvokeModel plus required KMS permissions",
+      "Put a resource policy on the custom model so any account in the organization can InvokeModel without RAM",
+      "Copy model artifacts to a public S3 bucket in the owning account for download by the caller",
+      "Disable KMS encryption on the custom model so cross-account calls skip key policies"
     ],
     "correct": 0,
-    "explain": "The first option reflects AWS documented best practice; the others weaken security or retrieval quality."
+    "explain": "Cross-account custom model use uses AWS RAM share, recipient copy, and identity-based InvokeModel (with KMS grants when needed)—not custom-model resource policies."
   },
   {
     "id": "genai-ramp-147",
     "mode": "exam",
-    "topic": "Integration",
+    "topic": "Troubleshooting",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_InvokeModelWithResponseStream.html",
     "q": "Case genai-ramp-147: In a insurance AWS organization (initiative GENAI-147), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Streaming chat stalls mid-answer behind corporate proxies while CloudWatch shows model activity. (Track 147). Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Implement the recommended Bedrock pattern for this scenario with Regional model access enabled",
-      "Skip model access requests and rely on default quotas only for workloads that skip model access review in the Bedrock console",
-      "Disable Guardrails in production to reduce token usage for workloads that skip model access review in the Bedrock console",
-      "Store long-lived IAM user keys in front-end applications for workloads that skip model access review in the Bedrock console"
+      "Client/proxy idle timeouts vs InvokeModelWithResponseStream duration and network path",
+      "S3 lifecycle only without updating IAM roles or model access in the target Region by disabling Guardrails instead of tuning retrieval parameters",
+      "Delete Guardrails first by disabling Guardrails instead of tuning retrieval parameters",
+      "Change embedding model using only client-side JavaScript to hold long-lived credentials"
     ],
     "correct": 0,
-    "explain": "The first option reflects AWS documented best practice; the others weaken security or retrieval quality."
+    "explain": "Streaming can be cut by intermediary timeouts while the model continues generating."
   },
   {
     "id": "genai-ramp-148",
     "mode": "exam",
-    "topic": "Integration",
+    "topic": "Vectors",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-setup.html",
     "q": "Case genai-ramp-148: In a automotive AWS organization (initiative GENAI-148), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. KB sync jobs fail on OpenSearch Serverless capacity during nightly ingest of policy PDFs. (Track 148). Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Implement the recommended Bedrock pattern for this scenario with Regional model access enabled",
-      "Skip model access requests and rely on default quotas only for workloads that skip model access review in the Bedrock console",
-      "Disable Guardrails in production to reduce token usage for workloads that skip model access review in the Bedrock console",
-      "Store long-lived IAM user keys in front-end applications for workloads that skip model access review in the Bedrock console"
+      "Adjust OpenSearch Serverless capacity/OCU settings and stagger sync jobs",
+      "Disable encryption without updating IAM roles or model access in the target Region",
+      "Remove all metadata by disabling Guardrails instead of tuning retrieval parameters",
+      "Switch to plaintext HTTP using only client-side JavaScript to hold long-lived credentials"
     ],
     "correct": 0,
-    "explain": "The first option reflects AWS documented best practice; the others weaken security or retrieval quality."
+    "explain": "Vector store capacity and ingestion scheduling affect KB sync success."
   },
   {
     "id": "genai-ramp-149",
     "mode": "exam",
-    "topic": "Integration",
+    "topic": "Prompt Management",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html",
     "q": "Case genai-ramp-149: In a pharma AWS organization (initiative GENAI-149), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Prompt Management aliases must move from DRAFT to production with IAM approval workflows. (Track 149). Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Implement the recommended Bedrock pattern for this scenario with Regional model access enabled",
-      "Skip model access requests and rely on default quotas only for workloads that skip model access review in the Bedrock console",
-      "Disable Guardrails in production to reduce token usage for workloads that skip model access review in the Bedrock console",
-      "Store long-lived IAM user keys in front-end applications for workloads that skip model access review in the Bedrock console"
+      "Hard-code prompts in Lambda only while leaving retrieval and chunking unchanged",
+      "Amazon Bedrock Prompt Management with versions and aliases",
+      "Store prompts in public S3 buckets by disabling Guardrails instead of tuning retrieval parameters",
+      "Embed prompts only in client mobile apps using only client-side JavaScript to hold long-lived credentials"
     ],
-    "correct": 0,
-    "explain": "The first option reflects AWS documented best practice; the others weaken security or retrieval quality."
+    "correct": 1,
+    "explain": "Prompt Management centralizes versioning, testing, and IAM for prompt assets used by applications and flows."
   },
   {
     "id": "genai-ramp-150",
     "mode": "exam",
-    "topic": "Integration",
+    "topic": "Optimization",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/flows.html",
     "q": "Case genai-ramp-150: In a gaming AWS organization (initiative GENAI-150), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Flows must branch on retrieval confidence before calling the largest generation model. (Track 150). Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Implement the recommended Bedrock pattern for this scenario with Regional model access enabled",
-      "Skip model access requests and rely on default quotas only for workloads that skip model access review in the Bedrock console",
-      "Disable Guardrails in production to reduce token usage for workloads that skip model access review in the Bedrock console",
-      "Store long-lived IAM user keys in front-end applications for workloads that skip model access review in the Bedrock console"
+      "A single InvokeModel call only while leaving retrieval and chunking unchanged",
+      "Bedrock Flows visual workflow with nodes and conditions",
+      "S3 lifecycle rules by disabling Guardrails instead of tuning retrieval parameters",
+      "EC2 Auto Scaling groups using only client-side JavaScript to hold long-lived credentials"
     ],
-    "correct": 0,
-    "explain": "The first option reflects AWS documented best practice; the others weaken security or retrieval quality."
+    "correct": 1,
+    "explain": "Flows compose multi-step generative workflows (prompts, KB, agents, conditions) without custom orchestration code for every path."
   },
   {
     "id": "genai-ramp-151",
     "mode": "exam",
-    "topic": "Integration",
+    "topic": "Cost",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference.html",
     "q": "Case genai-ramp-151: In a nonprofit AWS organization (initiative GENAI-151), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Batch summarization and interactive chat share one account; finance wants clear cost separation. (Track 151). Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Implement the recommended Bedrock pattern for this scenario with Regional model access enabled",
-      "Skip model access requests and rely on default quotas only for workloads that skip model access review in the Bedrock console",
-      "Disable Guardrails in production to reduce token usage for workloads that skip model access review in the Bedrock console",
-      "Store long-lived IAM user keys in front-end applications for workloads that skip model access review in the Bedrock console"
+      "Apply cost allocation tags and separate batch inference from on-demand interactive chat",
+      "Merge batch and chat into one untagged IAM role for simpler invoices",
+      "Disable CloudTrail for Bedrock in the billing account",
+      "Route interactive chat through batch jobs only"
     ],
     "correct": 0,
-    "explain": "The first option reflects AWS documented best practice; the others weaken security or retrieval quality."
+    "explain": "Tags plus distinct batch versus on-demand paths give finance separable Bedrock spend."
   },
   {
     "id": "genai-ramp-152",
     "mode": "exam",
-    "topic": "Integration",
+    "topic": "Embeddings",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-setup.html",
     "q": "Case genai-ramp-152: In a airline AWS organization (initiative GENAI-152), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Multilingual KB recall drops for Spanish PDFs after English-only embeddings were selected. (Track 152). Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Implement the recommended Bedrock pattern for this scenario with Regional model access enabled",
-      "Skip model access requests and rely on default quotas only for workloads that skip model access review in the Bedrock console",
-      "Disable Guardrails in production to reduce token usage for workloads that skip model access review in the Bedrock console",
-      "Store long-lived IAM user keys in front-end applications for workloads that skip model access review in the Bedrock console"
+      "Raise generation temperature so answers sound more confident in every language regardless of retrieval quality",
+      "Select a multilingual embedding model (or per-locale indexes) aligned to document languages",
+      "Delete Spanish documents to keep a single-language index size smaller and simplify chunking rules",
+      "Disable vector search and rely on full-document prompts only without changing the embedding model"
     ],
-    "correct": 0,
-    "explain": "The first option reflects AWS documented best practice; the others weaken security or retrieval quality."
+    "correct": 1,
+    "explain": "Retrieval quality depends on embedding-language alignment. Temperature and deleting locales do not fix recall; skipping vectors removes RAG benefits."
   },
   {
     "id": "genai-ramp-153",
     "mode": "exam",
-    "topic": "Integration",
+    "topic": "Safety",
     "obj": "2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-contextual-grounding-check.html",
     "q": "Case genai-ramp-153: In a healthcare AWS organization (initiative GENAI-153), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Technicians need grounded repair steps with citations; hallucinations appear when grounding checks are off. (Track 153). Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Implement the recommended Bedrock pattern for this scenario with Regional model access enabled",
-      "Skip model access requests and rely on default quotas only for workloads that skip model access review in the Bedrock console",
-      "Disable Guardrails in production to reduce token usage for workloads that skip model access review in the Bedrock console",
-      "Store long-lived IAM user keys in front-end applications for workloads that skip model access review in the Bedrock console"
+      "Contextual grounding check comparing model output to retrieved sources",
+      "Word filter that blocks every verb longer than eight characters in all languages supported",
+      "Denied topic list that removes all healthcare terms globally from every user utterance",
+      "Sensitive information filter that deletes all numbers from output including dates and dosages"
     ],
     "correct": 0,
-    "explain": "The first option reflects AWS documented best practice; the others weaken security or retrieval quality."
+    "explain": "Contextual grounding evaluates whether responses stay faithful to provided context."
   },
   {
     "id": "genai-ramp-154",
     "mode": "exam",
-    "topic": "Guardrails",
+    "topic": "Evaluation",
     "obj": "3",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "q": "Case genai-ramp-154: In a retail AWS organization (initiative GENAI-154), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Model evaluation jobs must gate release of a new RAG prompt version tied to campaign GENAI-106. (Track 154). Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation-kb.html",
+    "q": "Case genai-ramp-154: In a retail AWS organization (initiative GENAI-154), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Release managers must gate a new retrieve-and-generate prompt on labeled Q&A metrics before updating production aliases. (Track 154). Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Implement the recommended Bedrock pattern for this scenario with Regional model access enabled",
-      "Skip model access requests and rely on default quotas only for workloads that skip model access review in the Bedrock console",
-      "Disable Guardrails in production to reduce token usage for workloads that skip model access review in the Bedrock console",
-      "Store long-lived IAM user keys in front-end applications for workloads that skip model access review in the Bedrock console"
+      "Manual spot checks only while leaving retrieval and chunking unchanged",
+      "A Knowledge Base retrieve-and-generate evaluation job against a golden Q&A dataset",
+      "CloudWatch alarm on CPU by disabling Guardrails instead of tuning retrieval parameters",
+      "Disable retrieval to simplify testing using only client-side JavaScript to hold long-lived credentials"
     ],
-    "correct": 0,
-    "explain": "The first option reflects AWS documented best practice; the others weaken security or retrieval quality."
+    "correct": 1,
+    "explain": "For RAG prompt releases, use Knowledge Base evaluation (retrieve-and-generate) on curated question–answer pairs to score relevance and faithfulness before promoting aliases."
   },
   {
     "id": "genai-ramp-155",
     "mode": "exam",
-    "topic": "Guardrails",
+    "topic": "Troubleshooting",
     "obj": "3",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/troubleshooting-api-error-codes.html",
     "q": "Case genai-ramp-155: In a financial services AWS organization (initiative GENAI-155), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. ThrottlingException spikes during marketing events; clients retry without jitter. (Track 155). Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Implement the recommended Bedrock pattern for this scenario with Regional model access enabled",
-      "Skip model access requests and rely on default quotas only for workloads that skip model access review in the Bedrock console",
-      "Disable Guardrails in production to reduce token usage for workloads that skip model access review in the Bedrock console",
-      "Store long-lived IAM user keys in front-end applications for workloads that skip model access review in the Bedrock console"
+      "Implement exponential backoff with jitter and request a service quota increase if sustained",
+      "Remove all retries so failures surface immediately to users without recovery or alerting if incremental sync completed without labeled evaluation on golden prompts",
+      "Switch to a different AWS Region mid-request without client changes or endpoint configuration",
+      "Hard-code sleep(0) in a tight loop to maximize throughput during quota enforcement windows using synchronous InvokeModel only without exponential backoff on throttling"
     ],
     "correct": 0,
-    "explain": "The first option reflects AWS documented best practice; the others weaken security or retrieval quality."
+    "explain": "Backoff reduces thundering herds; quota increases address sustained overages. Blind region hops or zero-delay loops worsen throttling."
   },
   {
     "id": "genai-ramp-156",
     "mode": "exam",
-    "topic": "Guardrails",
+    "topic": "Responsible AI",
     "obj": "3",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
     "q": "Case genai-ramp-156: In a manufacturing AWS organization (initiative GENAI-156), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Sensitive information filters must apply to uploads and model outputs for HR policy chat. (Track 156). Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Implement the recommended Bedrock pattern for this scenario with Regional model access enabled",
-      "Skip model access requests and rely on default quotas only for workloads that skip model access review in the Bedrock console",
-      "Disable Guardrails in production to reduce token usage for workloads that skip model access review in the Bedrock console",
-      "Store long-lived IAM user keys in front-end applications for workloads that skip model access review in the Bedrock console"
+      "Sensitive information filters on uploads and outputs for PII patterns",
+      "Word filter removing every noun longer than six characters",
+      "Set temperature to 2.0 for all HR chats",
+      "Disable Guardrails logging so HR transcripts are never stored"
     ],
     "correct": 0,
-    "explain": "The first option reflects AWS documented best practice; the others weaken security or retrieval quality."
+    "explain": "PII filters on input and output enforce HR policy without removing legitimate FAQs."
   },
   {
     "id": "genai-ramp-157",
     "mode": "exam",
-    "topic": "Guardrails",
+    "topic": "Throughput",
     "obj": "3",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
     "q": "Case genai-ramp-157: In a media AWS organization (initiative GENAI-157), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Provisioned Throughput versus on-demand must match flat baseline with two-hour daily peaks. (Track 157). Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Implement the recommended Bedrock pattern for this scenario with Regional model access enabled",
-      "Skip model access requests and rely on default quotas only for workloads that skip model access review in the Bedrock console",
-      "Disable Guardrails in production to reduce token usage for workloads that skip model access review in the Bedrock console",
-      "Store long-lived IAM user keys in front-end applications for workloads that skip model access review in the Bedrock console"
+      "Provisioned Throughput for baseline plus on-demand for burst with backoff and quotas",
+      "Provisioned Throughput sized only to peak with zero on-demand fallback ever for chat traffic",
+      "Batch inference for all interactive chat during the two-hour peak window without polling",
+      "Disable Guardrails during peak solely to reduce billed output tokens on every request"
     ],
     "correct": 0,
-    "explain": "The first option reflects AWS documented best practice; the others weaken security or retrieval quality."
+    "explain": "Baseline provisioned capacity plus on-demand overflow matches mixed steady/burst patterns."
   },
   {
     "id": "genai-ramp-158",
     "mode": "exam",
-    "topic": "Guardrails",
+    "topic": "Converse API",
     "obj": "3",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "q": "Case genai-ramp-158: In a public sector AWS organization (initiative GENAI-158), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Converse API adoption should unify tools, Guardrails, and multi-turn history across microservices. (Track 158). Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html",
+    "q": "Case genai-ramp-158: In a software AWS organization (initiative GENAI-158), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Polyglot microservices need one chat API shape that carries tools, guardrails, and prior user/assistant turns. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Implement the recommended Bedrock pattern for this scenario with Regional model access enabled",
-      "Skip model access requests and rely on default quotas only for workloads that skip model access review in the Bedrock console",
-      "Disable Guardrails in production to reduce token usage for workloads that skip model access review in the Bedrock console",
-      "Store long-lived IAM user keys in front-end applications for workloads that skip model access review in the Bedrock console"
+      "Adopt Converse and ConverseStream with shared messages, toolConfig, and guardrailConfig",
+      "Maintain separate InvokeModel, InvokeModelWithResponseStream, and Agent clients per language SDK",
+      "Proxy all models through one EC2 instance running custom HTTP wrappers",
+      "Store conversation state only in browser localStorage without server-side binding"
     ],
     "correct": 0,
-    "explain": "The first option reflects AWS documented best practice; the others weaken security or retrieval quality."
+    "explain": "Converse unifies multi-turn messages, tools, and guardrails across models and services."
   },
   {
     "id": "genai-ramp-159",
     "mode": "exam",
-    "topic": "Guardrails",
+    "topic": "Data sources",
     "obj": "3",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "q": "Case genai-ramp-159: In a telecom AWS organization (initiative GENAI-159), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Data erasure requests require customer-tagged S3 objects to leave the vector index within twenty-four hours. (Track 159). Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-data-source-sync-ingest.html",
+    "q": "Case genai-ramp-159: In a SaaS AWS organization (initiative GENAI-159), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. GDPR erasure tickets require customer-tagged manuals removed from the vector index within twenty-four hours. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases. Document decisions in change records, validate in non-production, and confirm retrieval quality on labeled sets before promoting prompts or Guardrails to production aliases.",
     "options": [
-      "Implement the recommended Bedrock pattern for this scenario with Regional model access enabled",
-      "Skip model access requests and rely on default quotas only for workloads that skip model access review in the Bedrock console",
-      "Disable Guardrails in production to reduce token usage for workloads that skip model access review in the Bedrock console",
-      "Store long-lived IAM user keys in front-end applications for workloads that skip model access review in the Bedrock console"
+      "Delete or exclude tagged S3 objects and run targeted Knowledge Base sync jobs for affected tenants",
+      "Disable the entire multi-tenant knowledge base until quarterly manual review completes",
+      "Wait for the next full corpus re-embed regardless of the statutory deadline",
+      "Remove Guardrails so deletion-related queries are never blocked at inference"
     ],
     "correct": 0,
-    "explain": "The first option reflects AWS documented best practice; the others weaken security or retrieval quality."
+    "explain": "Per-tenant tagging with targeted sync/removal supports lawful erasure without reindexing unrelated tenants."
   }
 ];
