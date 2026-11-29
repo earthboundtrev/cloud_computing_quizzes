@@ -64,6 +64,16 @@
 
 **Verdict: MERGE_READY** for #75 AC; round-4 majors addressed; non-blocking notes unchanged (#69, CSS v mismatch on quiz pages, tombstone TTL P3).
 
+| IMPLEMENT (Tester A&B) | 2026-11-29 | composer | Cross-tab write verify + BC peer merge; RA exam clamp (exam ≤ today → cap today); stress 60×0 ms |
+| TESTS (Tester A&B) | 2026-11-29 | — | `test-srs-concurrent-stress.js`; clamp TZ matrix in gamification; CI step added |
+| BUGBOT (Tester A&B) | — | — | Pending on post-fix HEAD |
+| ARCHITECT (Tester A&B) | — | — | Pending |
+
+**Tester baseline `5249eb0` failures addressed:**
+
+- **(A)** `withLockedWrite`: fresh read before persist, read-after-write verify (≤8), peer ingest on failure; `publishSrsWrite` / `initBroadcastChannel` + `onSrsBroadcast` test hook; Chrome stale-LS simulator — 60 trials, 0 losses.
+- **(B)** `clampMasteredCheckDue`: always `min(due, examDate−1)` floored at today (no `examDate > today` skip); tests NY/Tokyo/LA/Auckland for today, past, tomorrow, +2, +20.
+
 ### Security follow-up (filed, not in PR #160)
 
 - **P3 — tombstone TTL:** Delete tombstones have no cap/TTL; long-lived `tombstones` map could grow without bound in heavy multi-tab / import scenarios. Track as follow-up (not fixed here).

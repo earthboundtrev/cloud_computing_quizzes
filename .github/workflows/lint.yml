@@ -135,6 +135,9 @@ jobs:
     - name: SRS concurrent merge (#75)
       run: node scripts/test-srs-concurrent.js
 
+    - name: SRS concurrent 0ms stress (#75)
+      run: node scripts/test-srs-concurrent-stress.js
+
     - name: Broadcast message validation (#90)
       run: node scripts/test-broadcast-message-validation.js
 

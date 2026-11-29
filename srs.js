@@ -46,6 +46,10 @@
   var uiListeners = [];
   var midnightTimer = null;
   var peerSrsRaw = null;
+  var peerBroadcastRaw = null;
+  var srsBroadcast = null;
+  var MAX_WRITE_VERIFY_ATTEMPTS = 8;
+  var BROADCAST_CHANNEL_NAME = 'cloudcram_srs_v1';
   var writeQueue = Promise.resolve();
   var sessionClearedCounter = 0;
   var persistRequested = false;
@@ -205,7 +209,7 @@
   function clampMasteredCheckDue(due, examDate, today) {
     if (!due || !isValidIsoDate(due)) return due;
     today = today || todayStr(new Date(deps.now()));
-    if (examDate && isValidIsoDate(examDate) && compareDateStr(examDate, today) > 0) {
+    if (examDate && isValidIsoDate(examDate)) {
       var beforeExam = addDaysStr(examDate, -1);
       var cap = compareDateStr(beforeExam, today) < 0 ? today : beforeExam;
       if (compareDateStr(due, cap) > 0) due = cap;
@@ -358,6 +362,26 @@
     peerSrsRaw = raw;
   }
 
+  function readStateFromDiskOnly() {
+    var diskRaw = readRaw();
+    if (!diskRaw) return defaultState();
+    var diskParsed = parseSrsRawString(diskRaw);
+    if (!diskParsed.ok) return null;
+    return diskParsed.state;
+  }
+
+  function mergePeerSnapshots(state) {
+    var out = state;
+    var peers = [peerSrsRaw, peerBroadcastRaw];
+    for (var i = 0; i < peers.length; i++) {
+      var raw = peers[i];
+      if (!raw || raw.length > MAX_SRS_BLOB_CHARS) continue;
+      var peerParsed = parseSrsRawString(raw);
+      if (peerParsed.ok) out = mergeItems(out, peerParsed.state);
+    }
+    return out;
+  }
+
   function readCurrentStateForWrite() {
     var diskState = null;
     var diskRaw = readRaw();
@@ -371,8 +395,68 @@
       }
     }
     if (!diskState) diskState = defaultState();
-    if (memoryState) return mergeItems(diskState, sanitizeState(memoryState));
-    return diskState;
+    if (memoryState) diskState = mergeItems(diskState, sanitizeState(memoryState));
+    return mergePeerSnapshots(diskState);
+  }
+
+  function readFreshStateForWrite() {
+    return readCurrentStateForWrite();
+  }
+
+  function publishSrsWrite(state) {
+    var raw;
+    try {
+      raw = JSON.stringify(state);
+    } catch (ePub) {
+      return;
+    }
+    if (srsBroadcast) {
+      try {
+        srsBroadcast.postMessage({ kind: 'srs', raw: raw });
+      } catch (eBc) {}
+    }
+    if (deps.onSrsBroadcast) {
+      try {
+        deps.onSrsBroadcast(raw);
+      } catch (eHook) {}
+    }
+  }
+
+  function verifyPersistedState(expected) {
+    if (!expected) return true;
+    var disk = readStateFromDiskOnly();
+    if (!disk) disk = defaultState();
+    var keys = expected.items || Object.create(null);
+    for (var k in keys) {
+      if (!Object.prototype.hasOwnProperty.call(keys, k)) continue;
+      var wantRev = (keys[k] && keys[k].rev) || 0;
+      var got = disk.items[k];
+      var gotRev = got ? got.rev || 0 : 0;
+      if (gotRev < wantRev) return false;
+    }
+    var tombs = expected.tombstones || Object.create(null);
+    for (var tk in tombs) {
+      if (!Object.prototype.hasOwnProperty.call(tombs, tk)) continue;
+      var wantT = tombs[tk] || 0;
+      var gotT = disk.tombstones && disk.tombstones[tk] ? disk.tombstones[tk] : 0;
+      if (gotT < wantT) return false;
+    }
+    return true;
+  }
+
+  function initBroadcastChannel() {
+    if (srsBroadcast || typeof BroadcastChannel === 'undefined') return;
+    try {
+      srsBroadcast = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
+      srsBroadcast.onmessage = function (ev) {
+        if (!ev || !ev.data || ev.data.kind !== 'srs' || typeof ev.data.raw !== 'string') return;
+        peerBroadcastRaw = ev.data.raw;
+        ingestPeerStorageValue(ev.data.raw);
+        refreshUiSoon();
+      };
+    } catch (eInit) {
+      srsBroadcast = null;
+    }
   }
 
   function effectiveToday(state) {
@@ -753,13 +837,28 @@
   function withLockedWrite(mutator) {
     var chained = writeQueue.then(function () {
       function doWrite() {
-        var current = readCurrentStateForWrite();
+        var current = readFreshStateForWrite();
         if (current === null) return null;
         var next = mutator(current);
         if (next === null) return null;
         if (!next) return current;
-        persistState(sanitizeState(next));
-        return next;
+        var pending = sanitizeState(next);
+        var attempt = 0;
+        while (attempt < MAX_WRITE_VERIFY_ATTEMPTS) {
+          var prePersist = readFreshStateForWrite();
+          var toWrite = mergeItems(prePersist, pending);
+          persistState(toWrite);
+          if (verifyPersistedState(toWrite)) {
+            publishSrsWrite(toWrite);
+            return toWrite;
+          }
+          var reread = readRaw();
+          if (reread) ingestPeerStorageValue(reread);
+          pending = toWrite;
+          attempt++;
+        }
+        publishSrsWrite(pending);
+        return pending;
       }
       if (deps.locks && deps.locks.request) {
         return deps.locks.request(LOCK_NAME, function () {
@@ -1278,6 +1377,7 @@
       });
       scheduleMidnightRefresh();
       initStorageListener();
+      initBroadcastChannel();
     });
   }
 
@@ -1306,6 +1406,7 @@
     reviewListeners.length = 0;
     emittedReviewEventIds = Object.create(null);
     peerSrsRaw = null;
+    peerBroadcastRaw = null;
     sessionClearedCounter = 0;
     persistRequested = false;
     memoryState = null;
@@ -1365,6 +1466,7 @@
       if (overrides.storagePersist !== undefined) deps.storagePersist = overrides.storagePersist;
       if (overrides.knownQuizIds !== undefined) deps.knownQuizIds = overrides.knownQuizIds;
       if (overrides.knownQuizIds === null) deps.knownQuizIds = null;
+      if (overrides.onSrsBroadcast !== undefined) deps.onSrsBroadcast = overrides.onSrsBroadcast;
     },
     onUiRefresh: onUiRefresh,
     renderReviewCard: renderReviewCard,

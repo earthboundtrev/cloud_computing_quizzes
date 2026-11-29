@@ -1183,6 +1183,38 @@ test('SRS QuotaExceededError keeps memory and one-time notice flag', function ()
   });
 });
 
+test('SRS clampMasteredCheckDue exam today past tomorrow across TZ', function () {
+  const TZS = ['America/New_York', 'Asia/Tokyo', 'America/Los_Angeles', 'Pacific/Auckland'];
+  const baseMs = Date.parse('2026-11-05T12:00:00Z');
+  TZS.forEach(function (tz) {
+    process.env.TZ = tz;
+    const srs = loadSrs();
+    srs.shutdownForTests();
+    srs.setDeps({ now: () => baseMs, fetchRetired: false, knownQuizIds: srsTestKnownQuizIds() });
+    const today = srs.todayStr();
+    const far = srs.addDaysStr(today, 90);
+    const examToday = today;
+    const examPast = srs.addDaysStr(today, -1);
+    const examTomorrow = srs.addDaysStr(today, 1);
+    const exam2 = srs.addDaysStr(today, 2);
+    const exam20 = srs.addDaysStr(today, 20);
+    assert(srs.clampMasteredCheckDue(far, examToday, today) === today, tz + ' exam today → due today');
+    assert(srs.clampMasteredCheckDue(far, examPast, today) === today, tz + ' exam past → due today');
+    assert(
+      srs.clampMasteredCheckDue(far, examTomorrow, today) === today,
+      tz + ' exam tomorrow → cap today (beforeExam < today)'
+    );
+    assert(
+      srs.clampMasteredCheckDue(far, exam2, today) === srs.addDaysStr(exam2, -1),
+      tz + ' exam +2'
+    );
+    assert(
+      srs.clampMasteredCheckDue(far, exam20, today) === srs.addDaysStr(exam20, -1),
+      tz + ' exam +20'
+    );
+  });
+});
+
 test('SRS formatNextReviewLabel tomorrow weekday and month', function () {
   const srs = loadSrs();
   srs.shutdownForTests();
