@@ -72,7 +72,7 @@
 **Tester baseline `5249eb0` failures addressed:**
 
 - **(A)** `withLockedWrite`: fresh read before persist, read-after-write verify (≤8), peer ingest on failure; `publishSrsWrite` / `initBroadcastChannel` + `onSrsBroadcast` test hook; Chrome stale-LS simulator — 60 trials, 0 losses.
-- **(B)** `clampMasteredCheckDue`: always `min(due, examDate−1)` floored at today (no `examDate > today` skip); tests NY/Tokyo/LA/Auckland for today, past, tomorrow, +2, +20.
+- **(B)** `clampMasteredCheckDue` (#75 RA): exam **today** → due today; exam **past** → ignore; **future** → `min(due, examDate−1)` ≥ today; on schedule, load, exam save; TZ matrix today/past/tomorrow/+2/+20.
 
 ### Security follow-up (filed, not in PR #160)
 
@@ -86,7 +86,7 @@
 - **Quota notice:** home banner on `QuotaExceededError`; in-memory state; one show per occurrence (`#srs-quota-notice-host`).
 - **Retired map:** fetched from `/data/retired-ids.json` when online; object map supported in loader + lint.
 - **Load/import hardening:** known `QUIZ_CONFIG` quiz ids only; strict `rev` / boolean mastered; corrupt disk → `console.warn` only + recovery write (round 3 amend).
-- **Exam date:** mastered check due ≤ examDate−1 and ≥ today; re-clamp on load (`loadState` + init persist) and on exam save (`onExamDateChanged`).
+- **Exam date (RA #75):** today → due today; past → no exam cap; future → min(due, examDate−1) ≥ today; re-clamp on load and `onExamDateChanged`.
 - **emitReview:** once per `eventId`; `CloudCramGame.onReview` OR `reviewListeners`, not both.
 - **UX (#75 UX ruling):** hub card top + caught-up line; results day labels; `?review=1` auto-start + strip param; inline empty panel; exam guards; Playwright (a)(c)(d).
 - **Bugbot round 4 (87e90f0):** results “next review” vs due-today remainder; quota notice/export vs memory — coordinate before DEPLOY.

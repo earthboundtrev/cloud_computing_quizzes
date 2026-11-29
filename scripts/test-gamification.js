@@ -1200,10 +1200,10 @@ test('SRS clampMasteredCheckDue exam today past tomorrow across TZ', function ()
     const exam2 = srs.addDaysStr(today, 2);
     const exam20 = srs.addDaysStr(today, 20);
     assert(srs.clampMasteredCheckDue(far, examToday, today) === today, tz + ' exam today → due today');
-    assert(srs.clampMasteredCheckDue(far, examPast, today) === today, tz + ' exam past → due today');
+    assert(srs.clampMasteredCheckDue(far, examPast, today) === far, tz + ' exam past → ignore exam, keep normal due');
     assert(
       srs.clampMasteredCheckDue(far, examTomorrow, today) === today,
-      tz + ' exam tomorrow → cap today (beforeExam < today)'
+      tz + ' exam tomorrow → min(due, exam−1) floored today'
     );
     assert(
       srs.clampMasteredCheckDue(far, exam2, today) === srs.addDaysStr(exam2, -1),

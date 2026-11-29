@@ -210,9 +210,16 @@
     if (!due || !isValidIsoDate(due)) return due;
     today = today || todayStr(new Date(deps.now()));
     if (examDate && isValidIsoDate(examDate)) {
-      var beforeExam = addDaysStr(examDate, -1);
-      var cap = compareDateStr(beforeExam, today) < 0 ? today : beforeExam;
-      if (compareDateStr(due, cap) > 0) due = cap;
+      var examVsToday = compareDateStr(examDate, today);
+      if (examVsToday < 0) {
+        /* past exam: ignore exam date; keep normal mastered-check schedule */
+      } else if (examVsToday === 0) {
+        due = today;
+      } else {
+        var beforeExam = addDaysStr(examDate, -1);
+        var cap = compareDateStr(beforeExam, today) < 0 ? today : beforeExam;
+        if (compareDateStr(due, cap) > 0) due = cap;
+      }
     }
     if (compareDateStr(due, today) < 0) due = today;
     return due;
