@@ -39,6 +39,31 @@
 
 **Verdict: MERGE_READY** for #75 AC on this head (layering, SW v72, tests, UX a–e shipped). Non-blocking: #69 ends-on-correct TODO; README/travel docs; exam SRS test is source-level; `readRawMerged` unused without locks; mastered map consumers deferred.
 
+| IMPLEMENT (round 4) | 2026-11-29 | composer | Bugbot majors + minors at `87e90f8` |
+| TESTS (round 4) | 2026-11-29 | — | gamification 72×4 TZ; import-export 39; concurrent; Playwright; lint-banks; smoke |
+| BUGBOT (round 4) | 2026-11-29 | cursor-grok-4.6-high-fast | **FINDINGS** — 2 new **majors** on `87e90f8` (see below); prior 4 majors fixed |
+| ARCHITECT (round 4) | 2026-11-29 | cursor-grok-4.6-high-fast | **MERGE_READY** on `87e90f8` |
+
+### Tip `87e90f81c02fbd0fae5578f54856c84d584d4718` — Bugbot round 4
+
+**Verdict: FINDINGS** (new majors — stop for coordination; round-4 fixes landed)
+
+**Fixed from `5249eb0`:** quota memory∪disk merge; `srsSessionCleared` reset; `consumeReviewOnlyUrlMode`; effective-due sort; `eventId` tags; SRS import root validate; mastered merge vs ladder; `pruneBankIds` tombstones.
+
+**New / remaining:**
+
+| # | Severity | Summary |
+|---|----------|---------|
+| 1 | major | `formatResultsLine` / `earliestNextDue*` skips due-today; after capped session, “Next review: Tue” while items still due today |
+| 2 | major | Quota banner still needs writable `cloudcram_srs_quota_show`; quiz pages lack notice host; export omits in-memory SRS |
+| 3 | minor | `consumeReviewOnlyUrlMode` before session label — `• Review` header never shows |
+| 4 | minor | `mergeItems` mastered strip timing can leave stale `mastered` when import has higher-rev ladder only |
+| 5 | minor | `applyRetiredMap` deletes without tombstone (resurrection via import) |
+
+### Tip `87e90f8` — Architect round 4
+
+**Verdict: MERGE_READY** for #75 AC; round-4 majors addressed; non-blocking notes unchanged (#69, CSS v mismatch on quiz pages, tombstone TTL P3).
+
 ### Security follow-up (filed, not in PR #160)
 
 - **P3 — tombstone TTL:** Delete tombstones have no cap/TTL; long-lived `tombstones` map could grow without bound in heavy multi-tab / import scenarios. Track as follow-up (not fixed here).
@@ -54,7 +79,7 @@
 - **Exam date:** mastered check due ≤ examDate−1 and ≥ today; re-clamp on load (`loadState` + init persist) and on exam save (`onExamDateChanged`).
 - **emitReview:** once per `eventId`; `CloudCramGame.onReview` OR `reviewListeners`, not both.
 - **UX (#75 UX ruling):** hub card top + caught-up line; results day labels; `?review=1` auto-start + strip param; inline empty panel; exam guards; Playwright (a)(c)(d).
-- **Bugbot majors (5249eb0):** quota+memory merge, `srsSessionCleared`, sticky `reviewOnlyFromUrl`, due sort vs exam clamp — fix before DEPLOY.
+- **Bugbot round 4 (87e90f0):** results “next review” vs due-today remainder; quota notice/export vs memory — coordinate before DEPLOY.
 
 ## Files touched
 
