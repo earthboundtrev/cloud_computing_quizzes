@@ -1026,6 +1026,44 @@ test('SRS rejects unknown quiz ids and prunes phantoms from due count', function
   assert(st.mastered['t:okm'] === true, 'boolean mastered kept');
 });
 
+test('SRS load reclamps mastered check when exam already set', function () {
+  const pushLocal = require(path.join(ROOT, 'push-local-settings.js'));
+  const ls = new LocalStorageMock();
+  const base = Date.parse('2026-11-02T12:00:00Z');
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  srs.setDeps({
+    localStorage: ls,
+    locks: null,
+    now: () => base,
+    fetchRetired: false,
+    knownQuizIds: srsTestKnownQuizIds()
+  });
+  const examIn20 = srs.addDaysStr(srs.todayStr(), 20);
+  pushLocal.writeSettings(ls, { examDate: examIn20, reminderEnabled: false });
+  const dueFar = srs.addDaysStr(srs.todayStr(), 75);
+  ls.setItem(
+    'cloudcram_srs_v1',
+    JSON.stringify({
+      v: 1,
+      migratedAt: srs.todayStr(),
+      items: {
+        't:mc2': {
+          step: 5,
+          due: dueFar,
+          rev: 2,
+          phase: 'mastered_check',
+          lastReviewed: srs.todayStr()
+        }
+      },
+      mastered: { 't:mc2': true }
+    })
+  );
+  const it = srs.loadState().items['t:mc2'];
+  const beforeExam = srs.addDaysStr(examIn20, -1);
+  assert(it && it.due === beforeExam, 'load reclamps to day before exam');
+});
+
 test('SRS exam date pulls mastered check before exam', function () {
   const pushLocal = require(path.join(ROOT, 'push-local-settings.js'));
   const ls = new LocalStorageMock();

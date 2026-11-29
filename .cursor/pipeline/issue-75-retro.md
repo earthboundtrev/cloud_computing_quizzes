@@ -24,9 +24,10 @@
 - **Mastered readiness (#69):** `mastered` map persisted; consumers not enabled in this branch.
 - **Quota notice:** home banner on `QuotaExceededError`; in-memory state; one show per occurrence (`#srs-quota-notice-host`).
 - **Retired map:** fetched from `/data/retired-ids.json` when online; object map supported in loader + lint.
-- **Load/import hardening:** known `QUIZ_CONFIG` quiz ids only; strict `rev` / boolean mastered; corrupt disk unreadable with notice + recovery write (round 3).
-- **Exam date:** mastered check clamped to day before exam on schedule, read (`itemEffectiveDue`), and `onExamDateChanged` from push-local write.
+- **Load/import hardening:** known `QUIZ_CONFIG` quiz ids only; strict `rev` / boolean mastered; corrupt disk → `console.warn` only + recovery write (round 3 amend).
+- **Exam date:** mastered check due ≤ examDate−1 and ≥ today; re-clamp on load (`loadState` + init persist) and on exam save (`onExamDateChanged`).
 - **emitReview:** once per `eventId`; `CloudCramGame.onReview` OR `reviewListeners`, not both.
+- **UX (#75 UX ruling):** held pending UX Expert — no exam/review header, empty `?review=1`, corrupt banner, or card placement changes in this round.
 
 ## Files touched
 

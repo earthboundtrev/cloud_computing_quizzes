@@ -52,7 +52,6 @@
   var reviewListeners = [];
   var memoryState = null;
   var QUOTA_SHOW_KEY = 'cloudcram_srs_quota_show';
-  var CORRUPT_SHOW_KEY = 'cloudcram_srs_corrupt_show';
   var emittedReviewEventIds = Object.create(null);
   var cachedKnownQuizIds = null;
 
@@ -204,13 +203,14 @@
   }
 
   function clampMasteredCheckDue(due, examDate, today) {
-    if (!examDate || !isValidIsoDate(examDate) || !due || !isValidIsoDate(due)) return due;
-    if (compareDateStr(examDate, today) <= 0) return due;
-    if (compareDateStr(due, examDate) >= 0) {
+    if (!due || !isValidIsoDate(due)) return due;
+    today = today || todayStr(new Date(deps.now()));
+    if (examDate && isValidIsoDate(examDate) && compareDateStr(examDate, today) > 0) {
       var beforeExam = addDaysStr(examDate, -1);
-      if (compareDateStr(beforeExam, today) < 0) return addDaysStr(today, 1);
-      return beforeExam;
+      var cap = compareDateStr(beforeExam, today) < 0 ? today : beforeExam;
+      if (compareDateStr(due, cap) > 0) due = cap;
     }
+    if (compareDateStr(due, today) < 0) due = today;
     return due;
   }
 
@@ -363,7 +363,6 @@
     if (!diskRaw) return defaultState();
     var diskParsed = parseSrsRawString(diskRaw);
     if (!diskParsed.ok) {
-      markCorruptNoticePending();
       maybeWarnCorruptDisk();
       if (memoryState) return sanitizeState(memoryState);
       return defaultState();
@@ -460,76 +459,10 @@
     } catch (e) {}
   }
 
-  function markCorruptNoticePending() {
-    var ls = deps.getLocalStorage();
-    if (!ls) return;
-    try {
-      ls.setItem(CORRUPT_SHOW_KEY, '1');
-    } catch (e3) {}
-    if (typeof console !== 'undefined' && console.warn) {
-      console.warn('[CloudCramSrs] Unreadable review schedule in storage; using defaults until saved again.');
-    }
-    if (typeof document !== 'undefined') renderCorruptNotice();
-  }
-
-  function corruptNoticePending() {
-    var ls = deps.getLocalStorage();
-    if (!ls) return false;
-    try {
-      return ls.getItem(CORRUPT_SHOW_KEY) === '1';
-    } catch (e4) {
-      return false;
-    }
-  }
-
-  function clearCorruptNoticePending() {
-    var ls = deps.getLocalStorage();
-    if (!ls) return;
-    try {
-      ls.removeItem(CORRUPT_SHOW_KEY);
-    } catch (e5) {}
-  }
-
   function maybeWarnCorruptDisk() {
     if (typeof console !== 'undefined' && console.warn) {
-      console.warn('[CloudCramSrs] Review schedule data could not be parsed.');
+      console.warn('[CloudCramSrs] Review schedule data could not be parsed; using defaults until saved again.');
     }
-  }
-
-  function renderCorruptNotice() {
-    if (typeof document === 'undefined') return;
-    if (!corruptNoticePending()) return;
-    var host = document.getElementById('srs-quota-notice-host');
-    if (!host || host.getAttribute('data-srs-corrupt-shown') === '1') return;
-    host.textContent = '';
-    host.classList.remove('hidden');
-    host.removeAttribute('aria-hidden');
-    var notice = document.createElement('div');
-    notice.className = 'srs-quota-notice';
-    notice.setAttribute('role', 'status');
-    var text = document.createElement('p');
-    text.className = 'srs-quota-notice-text';
-    text.textContent =
-      'Your saved review schedule could not be read. New reviews will save when possible; export a backup if you had progress.';
-    var actions = document.createElement('div');
-    actions.className = 'srs-quota-notice-actions';
-    var dismiss = document.createElement('button');
-    dismiss.type = 'button';
-    dismiss.className = 'srs-quota-notice-dismiss';
-    dismiss.textContent = 'Dismiss';
-    dismiss.addEventListener('click', function () {
-      clearCorruptNoticePending();
-      host.textContent = '';
-      host.classList.add('hidden');
-      host.setAttribute('aria-hidden', 'true');
-      host.removeAttribute('data-srs-corrupt-shown');
-    });
-    actions.appendChild(dismiss);
-    notice.appendChild(text);
-    notice.appendChild(actions);
-    host.appendChild(notice);
-    host.setAttribute('data-srs-corrupt-shown', '1');
-    clearCorruptNoticePending();
   }
 
   function renderQuotaNotice() {
@@ -575,8 +508,12 @@
     var raw = readRaw();
     if (!raw) return defaultState();
     var parsed = parseSrsRawString(raw);
-    if (parsed.ok) return parsed.state;
-    markCorruptNoticePending();
+    if (parsed.ok) {
+      var loaded = parsed.state;
+      applyExamDateToState(loaded, { persistRev: false });
+      return loaded;
+    }
+    maybeWarnCorruptDisk();
     return defaultState();
   }
 
@@ -1024,6 +961,7 @@
       if (!incoming) return null;
       var merged = mergeItems(state, incoming);
       applyRetiredMap(merged);
+      applyExamDateToState(merged, { persistRev: true });
       return merged;
     });
   }
@@ -1221,13 +1159,13 @@
     }).then(function () {
       return withLockedWrite(function (state) {
         applyRetiredMap(state);
+        applyExamDateToState(state, { persistRev: true });
         return state;
       });
     }).then(function () {
       return touchLastSeenOnRead();
     }).then(function () {
       renderQuotaNotice();
-      renderCorruptNotice();
       renderReviewCard();
       onUiRefresh(function () {
         renderQuotaNotice();
