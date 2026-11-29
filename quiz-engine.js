@@ -325,7 +325,7 @@
   }
 
   function isExamSession() {
-    return selectedMode === 'exam' || !!activeCaseStudyId;
+    return selectedMode === 'exam';
   }
 
   function bankIdList(bank) {
