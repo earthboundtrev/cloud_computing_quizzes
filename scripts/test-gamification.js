@@ -1905,6 +1905,73 @@ test('quiz-engine exam mode excludes SRS review UI', function () {
   assert(/q\._srsReview && !isExamSession\(\)/.test(src), 'question Review label skipped in exam');
   assert(/reviewOnlyFromUrl && !isExamSession\(\)/.test(src), 'session Review header skipped in exam');
   assert(/if \(isExamSession\(\) \|\| !window\.CloudCramSrs/.test(src), 'exam skips SRS mix-in');
+  assert(/mode === 'exam'[\s\S]*reviewOnlyFromUrl = false/.test(src), 'exam mode clears review URL flag');
+});
+
+test('exam mode with ?review=1 shows no Review session header', function () {
+  const smoke = require('./smoke-test-quiz.js');
+  let pickCalls = 0;
+  const srsStub = {
+    pickMixedReviewIds: function () {
+      pickCalls++;
+      return ['forced-review-id'];
+    },
+    buildReviewOnlySession: function (bank) {
+      return {
+        questions: bank.slice(0, 2).map(function (q) {
+          return Object.assign({}, q, { _srsReview: true });
+        })
+      };
+    },
+    resetSessionClearedCounter: function () {},
+    pruneBankIds: function () {}
+  };
+  const ctx = smoke.createQuizSmokeContext('cissp', {
+    localStorage: new smoke.LocalStorageMock(),
+    locationSearch: '?review=1',
+    srsStub: srsStub
+  });
+  const sb = ctx.sandbox;
+  sb.selectMode('exam');
+  pickCalls = 0;
+  sb.startQuiz();
+  assert(!sb.document.getElementById('srs-session-label'), 'no • Review header in exam');
+  assert(pickCalls === 0, 'exam build does not call pickMixedReviewIds');
+  const reviewMark = sb.document.querySelector('.srs-review-q-label');
+  assert(!reviewMark, 'no per-question Review chrome in exam');
+});
+
+test('exam pool excludes SRS review items with due reviews present', function () {
+  const smoke = require('./smoke-test-quiz.js');
+  let pickCalls = 0;
+  const srsStub = {
+    pickMixedReviewIds: function (quizId, ids) {
+      pickCalls++;
+      return ids.length ? [ids[0]] : [];
+    },
+    buildReviewOnlySession: function (bank) {
+      return {
+        questions: bank.slice(0, 5).map(function (q) {
+          return Object.assign({}, q, { _srsReview: true });
+        })
+      };
+    },
+    resetSessionClearedCounter: function () {},
+    pruneBankIds: function () {}
+  };
+  const ctx = smoke.createQuizSmokeContext('cissp', {
+    localStorage: new smoke.LocalStorageMock(),
+    srsStub: srsStub
+  });
+  const sb = ctx.sandbox;
+  sb.selectMode('exam');
+  pickCalls = 0;
+  sb.startQuiz();
+  assert(pickCalls === 0, 'SRS mix-in skipped for exam');
+  sb.selectMode('mixed');
+  pickCalls = 0;
+  sb.startQuiz();
+  assert(pickCalls > 0, 'mixed mode may call pickMixedReviewIds when due IDs exist');
 });
 
 test('first-run goal picker exposes dialog a11y (#86)', function () {

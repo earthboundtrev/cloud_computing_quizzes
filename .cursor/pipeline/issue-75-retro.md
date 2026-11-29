@@ -113,6 +113,15 @@
 | BUGBOT (round 9) | 2026-11-29 | cursor-grok-4.6-high-fast | **CLEAN** |
 | ARCHITECT (round 9) | 2026-11-29 | cursor-grok-4.6-high-fast | **MERGE_READY** |
 
+| IMPLEMENT (post-#160 UX e) | 2026-11-29 | composer | Exam clears `reviewOnlyFromUrl`; guarded `?review=1` auto-start; SW **v73** |
+| TESTS | 2026-11-29 | — | gamification **88**; smoke **16/16**; Playwright SRS review-card + cross-tab **100/0** |
+| BUGBOT | 2026-11-29 | cursor-grok-4.6-high-fast | **CLEAN** |
+| ARCHITECT | 2026-11-29 | cursor-grok-4.6-high-fast | **MERGE_READY** |
+
+### Post-merge follow-up PR (UX AC e)
+
+Exam mode never shows “ • Review” (including `?review=1`); exam pool never calls SRS mix-in. Fresh PR from `main` @ `72d4cdf`, `Refs #75` only.
+
 ### Round 9 (pre-merge polish)
 
 **Fixed:** (1) Forced verify fail no longer causes unhandled `rejection` from discarded coalesced flush promise. (2) Save-failed / quota notice renders on quiz pages via `ensureQuotaNoticeHost()` (aria-live polite, dismiss 44px in css).

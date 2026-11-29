@@ -287,6 +287,9 @@
   function selectMode(mode) {
     console.log('[QuizEngine] selectMode called, mode=', mode);
     selectedMode = mode;
+    if (mode === 'exam') {
+      reviewOnlyFromUrl = false;
+    }
     document.querySelectorAll('.mode-btn').forEach(function (b) { b.classList.remove('selected'); });
     var el = document.querySelector('[data-mode="' + mode + '"]');
     if (el) el.classList.add('selected');
@@ -680,7 +683,7 @@
     document.getElementById('quiz-area').classList.remove('hidden');
     document.getElementById('q-total').textContent = sessionQuestions.length;
     var srsLbl = document.getElementById('srs-session-label');
-    if (reviewOnlyFromUrl && !isExamSession()) {
+    if (!isExamSession() && reviewOnlyFromUrl) {
       if (!srsLbl) {
         srsLbl = document.createElement('span');
         srsLbl.id = 'srs-session-label';
@@ -1457,7 +1460,7 @@
         });
         if (reviewOnlyFromUrl) {
           setTimeout(function () {
-            startQuiz();
+            if (reviewOnlyFromUrl && !isExamSession()) startQuiz();
           }, 0);
         }
       }

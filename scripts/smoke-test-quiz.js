@@ -463,6 +463,17 @@ function createQuizSmokeContext(quizId, options) {
   };
   sandbox.alert = function () {};
 
+  if (options.locationSearch != null) {
+    sandbox.location = { search: options.locationSearch };
+    sandbox.window.location = sandbox.location;
+    sandbox.URLSearchParams = URLSearchParams;
+    sandbox.window.URLSearchParams = URLSearchParams;
+  }
+  if (options.srsStub) {
+    sandbox.CloudCramSrs = options.srsStub;
+    sandbox.window.CloudCramSrs = options.srsStub;
+  }
+
   vm.createContext(sandbox);
 
   const scriptPaths = options._testScriptOverride || scriptsForQuizHtml(htmlPath);
