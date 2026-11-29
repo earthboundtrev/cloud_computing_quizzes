@@ -64,7 +64,7 @@
 
 **Verdict: MERGE_READY** for #75 AC; round-4 majors addressed; non-blocking notes unchanged (#69, CSS v mismatch on quiz pages, tombstone TTL P3).
 
-| IMPLEMENT (Tester A&B) | 2026-11-29 | composer | Cross-tab write verify + BC peer merge; RA exam clamp (exam ≤ today → cap today); stress 60×0 ms |
+| IMPLEMENT (Tester A&B) | 2026-11-29 | composer | Cross-tab write verify + BC peer merge; RA mastered-check exam clamp (past ignored → normal 60–90d; today → cap today; future → min(due, examDate−1) ≥ today); stress 60×0 ms |
 | TESTS (Tester A&B) | 2026-11-29 | — | `test-srs-concurrent-stress.js`; clamp TZ matrix in gamification; CI step added |
 | BUGBOT (Tester A&B) | 2026-11-29 | cursor-grok-4.6-high-fast | FINDINGS on `7b0e218` (stale loadState, stress fidel.); addressed baseline verify + async stress on follow-up HEAD |
 | ARCHITECT (Tester A&B) | — | — | Pending |
@@ -113,6 +113,15 @@
 | BUGBOT (round 9) | 2026-11-29 | cursor-grok-4.6-high-fast | **CLEAN** |
 | ARCHITECT (round 9) | 2026-11-29 | cursor-grok-4.6-high-fast | **MERGE_READY** |
 
+| IMPLEMENT (post-#160 UX e) | 2026-11-29 | composer | Exam clears `reviewOnlyFromUrl`; guarded `?review=1` auto-start; SW **v73** |
+| TESTS | 2026-11-29 | — | gamification **88**; smoke **16/16**; Playwright SRS review-card + cross-tab **100/0** |
+| BUGBOT | 2026-11-29 | cursor-grok-4.6-high-fast | **CLEAN** |
+| ARCHITECT | 2026-11-29 | cursor-grok-4.6-high-fast | **MERGE_READY** |
+
+### Post-merge follow-up PR (UX AC e)
+
+Exam mode never shows “ • Review” (including `?review=1`); exam pool never calls SRS mix-in. Fresh PR from `main` @ `72d4cdf`, `Refs #75` only.
+
 ### Round 9 (pre-merge polish)
 
 **Fixed:** (1) Forced verify fail no longer causes unhandled `rejection` from discarded coalesced flush promise. (2) Save-failed / quota notice renders on quiz pages via `ensureQuotaNoticeHost()` (aria-live polite, dismiss 44px in css).
@@ -120,7 +129,7 @@
 **Tester baseline `5249eb0` failures addressed:**
 
 - **(A)** `withLockedWrite`: fresh read before persist, read-after-write verify (≤8), peer ingest on failure; `publishSrsWrite` / `initBroadcastChannel` + `onSrsBroadcast` test hook; Chrome stale-LS simulator — 60 trials, 0 losses.
-- **(B)** `clampMasteredCheckDue` (#75 RA): exam **today** → due today; exam **past** → ignore; **future** → `min(due, examDate−1)` ≥ today; on schedule, load, exam save; TZ matrix today/past/tomorrow/+2/+20.
+- **(B)** `clampMasteredCheckDue` (#75 RA): **past** exam date ignored (normal 60–90 day mastered check); **today** caps due to today; **future** caps due at `min(normal due, examDate−1)`, never before today; on schedule, load, exam save; TZ matrix today/past/tomorrow/+2/+20.
 
 ### Security follow-up (filed, not in PR #160)
 
@@ -134,7 +143,7 @@
 - **Quota notice:** home banner on `QuotaExceededError`; in-memory state; one show per occurrence (`#srs-quota-notice-host`).
 - **Retired map:** fetched from `/data/retired-ids.json` when online; object map supported in loader + lint.
 - **Load/import hardening:** known `QUIZ_CONFIG` quiz ids only; strict `rev` / boolean mastered; corrupt disk → `console.warn` only + recovery write (round 3 amend).
-- **Exam date (RA #75):** today → due today; past → no exam cap; future → min(due, examDate−1) ≥ today; re-clamp on load and `onExamDateChanged`.
+- **Exam date (RA #75):** past exam ignored (60–90 day check only); today caps due to today; future → `min(normal due, examDate−1)` with floor at today; re-clamp on load and `onExamDateChanged`.
 - **emitReview:** once per `eventId`; `CloudCramGame.onReview` OR `reviewListeners`, not both.
 - **UX (#75 UX ruling):** hub card top + caught-up line; results day labels; `?review=1` auto-start + strip param; inline empty panel; exam guards; Playwright (a)(c)(d).
 - **Bugbot round 4 (87e90f0):** results “next review” vs due-today remainder; quota notice/export vs memory — coordinate before DEPLOY.
