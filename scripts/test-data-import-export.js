@@ -14,6 +14,7 @@ const pushLocal = require(path.join(ROOT, 'push-local-settings.js'));
 const dataImport = require(path.join(ROOT, 'data-import.js'));
 const mergeApi = require(path.join(ROOT, 'storage-tab-merge.js'));
 const game = require(path.join(ROOT, 'gamification.js'));
+const srs = require(path.join(ROOT, 'srs.js'));
 
 class LocalStorageMock {
   constructor(initial) {
@@ -526,6 +527,59 @@ function createBrainDumpIdbHarness(seedRecords) {
     assert(res2.noop, 'second import noop');
     assert(JSON.stringify(snapshot(ls)) === JSON.stringify(afterFirst), 'stable re-import');
     assert(JSON.stringify(snapshot(ls)) !== JSON.stringify(beforeSnap), 'first import differed');
+  });
+
+  await test('profile fixture unchanged; SRS import merge by rev (#75)', async function () {
+    srs.shutdownForTests();
+    game.shutdownForTests && game.shutdownForTests();
+    const ls = new LocalStorageMock();
+    const key = 'study_sessions_profile_cissp';
+    const profile = mergeApi.parseProfile(null, 'cissp');
+    profile.topicStats = { Crypto: { correct: 2, total: 3 } };
+    ls.setItem(key, JSON.stringify(profile));
+    const profileBefore = ls.getItem(key);
+
+    srs.setDeps({
+      localStorage: ls,
+      locks: null,
+      storageEventTarget: null,
+      now: function () { return Date.parse('2026-11-22T12:00:00Z'); },
+      fetchRetired: false
+    });
+    const localSrs = {
+      v: 1,
+      migratedAt: '2026-11-22',
+      items: { 'cissp:cissp-main-0001': { step: 2, due: '2026-11-25', rev: 2, phase: 'ladder' } },
+      mastered: {}
+    };
+    ls.setItem('cloudcram_srs_v1', JSON.stringify(localSrs));
+
+    const incomingSrs = {
+      v: 1,
+      items: { 'cissp:cissp-main-0001': { step: 3, due: '2026-11-28', rev: 4, phase: 'ladder' } },
+      mastered: {}
+    };
+
+    const validated = dataImport.validatePayloadRoot(
+      minimalPayload({
+        localStorage: {
+          cloudcram_srs_v1: JSON.stringify(incomingSrs)
+        }
+      })
+    );
+    const res = await dataImport.applyImportMerge({
+      payload: validated.payload,
+      localStorage: ls,
+      mergeApi: mergeApi,
+      gameApi: game,
+      srsApi: srs,
+      existingBrainDumps: [],
+      writeBrainDumps: function () { return Promise.resolve(0); }
+    });
+    assert(res.ok, 'import ok');
+    assert(ls.getItem(key) === profileBefore, 'profile bytes unchanged');
+    const merged = JSON.parse(ls.getItem('cloudcram_srs_v1'));
+    assert(merged.items['cissp:cissp-main-0001'].rev === 4, 'srs higher rev wins');
   });
 
   await test('importState merges game without raw replace', async function () {

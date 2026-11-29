@@ -19,7 +19,7 @@
 | BUGBOT (tester) | 2026-11-29 | cursor-grok-4.6-high-fast | genai-ramp-081 cross-account key; 118/136 stem distinct — clean on fix |
 | TESTS (tester) | 2026-11-29 | — | Full CI set + duplicate-stem `--ci` in lint-aws-genai-ramp.js |
 | ARCHITECT (tester) | 2026-11-29 | cursor-grok-4.6-high-fast | Merge-ready (tester round) |
-| DEPLOY | | | PR #156 open, human merge pending |
+| DEPLOY | 2026-11-28 | — | PR #156 merged as 72d93b1; #66 stays open for 66a–66e |
 
 ## Change summary (by category)
 

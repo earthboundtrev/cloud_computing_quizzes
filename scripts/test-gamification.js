@@ -10,6 +10,7 @@ const fs = require('fs');
 
 const ROOT = path.join(__dirname, '..');
 const gamePath = path.join(ROOT, 'gamification.js');
+const srsPath = path.join(ROOT, 'srs.js');
 
 class LocalStorageMock {
   constructor(initial) {
@@ -33,6 +34,28 @@ function assert(cond, msg) {
 function loadGame() {
   delete require.cache[require.resolve(gamePath)];
   return require(gamePath);
+}
+
+function loadSrs() {
+  delete require.cache[require.resolve(srsPath)];
+  return require(srsPath);
+}
+
+function srsEnv(atMs, tz) {
+  if (tz) process.env.TZ = tz;
+  const ls = new LocalStorageMock();
+  let nowMs = atMs;
+  const game = loadGame();
+  game.setDeps({ localStorage: ls, locks: null, storageEventTarget: null, now: () => nowMs });
+  const srs = loadSrs();
+  srs.setDeps({
+    localStorage: ls,
+    locks: null,
+    storageEventTarget: null,
+    now: () => nowMs,
+    fetchRetired: false
+  });
+  return { srs, ls, setNow: (ms) => { nowMs = ms; }, game };
 }
 
 const tests = [];
@@ -775,6 +798,65 @@ test('mergeStates does not double repairUses when merging identical state', func
 test('lint scans gamification.js', function () {
   const lintSrc = fs.readFileSync(path.join(ROOT, 'scripts/lint-storage-keys.js'), 'utf8');
   assert(lintSrc.indexOf('gamification.js') >= 0, 'lint scans gamification.js');
+});
+
+test('SRS nextStepAfterCorrect ladder', function () {
+  const srs = loadSrs();
+  assert(srs.nextStepAfterCorrect(1) === 2, 'step 1→2');
+  assert(srs.nextStepAfterCorrect(5) === null, 'step 5 done');
+  assert(srs.STEP_INTERVALS.join(',') === '1,3,7,14,30', 'intervals');
+});
+
+test('SRS miss then +1 day due (America/New_York)', function () {
+  const { srs, setNow } = srsEnv(Date.parse('2026-03-07T23:59:00-05:00'), 'America/New_York');
+  return srs.recordResult('t1', 'q1', false, {}).then(function () {
+    setNow(Date.parse('2026-03-08T12:00:00-04:00'));
+    assert(srs.countDueTotal() >= 1, 'due after calendar day');
+    const item = srs.loadState().items['t1:q1'];
+    assert(item && item.step === 1, 'reset step');
+  });
+});
+
+test('SRS DST spring-forward counts one calendar day', function () {
+  const { srs, setNow } = srsEnv(Date.parse('2026-03-07T12:00:00-05:00'), 'America/New_York');
+  return srs.recordResult('t1', 'q2', false, {}).then(function () {
+    setNow(Date.parse('2026-03-08T12:00:00-04:00'));
+    assert(srs.isDue(srs.loadState().items['t1:q2'], srs.todayStr()), 'due on spring-forward Sunday');
+  });
+});
+
+test('SRS one forward step per id per day', function () {
+  const { srs, setNow } = srsEnv(Date.parse('2026-11-02T10:00:00Z'));
+  return srs
+    .recordResult('t1', 'q3', false, {})
+    .then(function () {
+      setNow(Date.parse('2026-11-03T10:00:00Z'));
+      return srs.recordResult('t1', 'q3', true, {});
+    })
+    .then(function () {
+      return srs.recordResult('t1', 'q3', true, {});
+    })
+    .then(function () {
+      var it = srs.loadState().items['t1:q3'];
+      assert(it.step === 2, 'only one ladder advance same day');
+    });
+});
+
+test('SRS mergeItems keeps higher rev', function () {
+  const srs = loadSrs();
+  const a = { v: 1, items: { 't:1': { step: 1, due: '2026-11-01', rev: 1 } }, mastered: {} };
+  const b = { v: 1, items: { 't:1': { step: 2, due: '2026-11-04', rev: 5 } }, mastered: {} };
+  const m = srs.mergeItems(a, b);
+  assert(m.items['t:1'].rev === 5, 'higher rev wins');
+  assert(m.items['t:1'].step === 2, 'incoming step');
+});
+
+test('SRS timezone due (Asia/Tokyo)', function () {
+  const { srs, setNow } = srsEnv(Date.parse('2026-11-01T10:00:00+09:00'), 'Asia/Tokyo');
+  return srs.recordResult('tz', 'a', false, {}).then(function () {
+    setNow(Date.parse('2026-11-02T00:30:00+09:00'));
+    assert(srs.countDueTotal() >= 1, 'due Tokyo next day');
+  });
 });
 
 test('first-run goal picker exposes dialog a11y (#86)', function () {

@@ -239,10 +239,27 @@
         '<button type="button" class="quiz-move-btn quiz-move-down" aria-label="Move ' + escapeHtml(q.name) + ' down">Down</button>' +
         '</div>' +
         '<a href="' + q.href + '" class="' + cardClass + '">' +
-        '<span class="name">' + escapeHtml(q.name) + '</span>' +
+        '<span class="name">' +
+        escapeHtml(q.name) +
+        (window.CloudCramSrs && window.CloudCramSrs.renderTrackChip
+          ? window.CloudCramSrs.renderTrackChip(q.id)
+          : '') +
+        '</span>' +
         '<span class="desc">' + q.desc + '</span>' +
         (isCompleted ? '<span class="completed-badge">Completed</span>' : '') +
         '</a>' +
+        (function () {
+          var due =
+            window.CloudCramSrs && window.CloudCramSrs.countDueForQuiz
+              ? window.CloudCramSrs.countDueForQuiz(q.id)
+              : 0;
+          if (!due) return '';
+          return (
+            '<a class="srs-track-review-link" href="' +
+            escapeHtml(q.href.replace(/\?.*$/, '') + '?review=1') +
+            '">Review due</a>'
+          );
+        })() +
         '<label class="quiz-complete-label" title="Mark as complete">' +
         '<input type="checkbox" class="quiz-complete-checkbox" data-quiz-id="' + escapeHtml(q.id) + '"' +
         (isCompleted ? ' checked' : '') + '>' +
@@ -286,7 +303,35 @@
       } catch (eNotice) {}
   }
 
-  renderQuizList();
+  function refreshSrsLauncher() {
+    if (window.CloudCramSrs && window.CloudCramSrs.renderReviewCard) {
+      window.CloudCramSrs.renderReviewCard();
+    }
+    renderQuizList();
+  }
+
+  if (window.CloudCramSrs && window.CloudCramSrs.ensureMigrated) {
+    window.CloudCramSrs.ensureMigrated().then(refreshSrsLauncher).catch(refreshSrsLauncher);
+  } else {
+    renderQuizList();
+  }
+
+  if (window.CloudCramSrs && window.CloudCramSrs.onUiRefresh) {
+    window.CloudCramSrs.onUiRefresh(function () {
+      if (window.CloudCramSrs.renderReviewCard) window.CloudCramSrs.renderReviewCard();
+      renderQuizList();
+    });
+  }
+
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('storage', function (ev) {
+      if (ev && ev.key === 'cloudcram_srs_v1') refreshSrsLauncher();
+    });
+    window.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') refreshSrsLauncher();
+    });
+    window.addEventListener('focus', refreshSrsLauncher);
+  }
 
   var btn = document.getElementById('review-dumps-btn');
   if (btn && window.BrainDump) {

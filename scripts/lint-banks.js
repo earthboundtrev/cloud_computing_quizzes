@@ -499,7 +499,12 @@ function checkRetiredIds(allQuestions) {
   
   try {
     const retired = JSON.parse(fs.readFileSync(retiredFile, 'utf8'));
-    const retiredSet = new Set(retired);
+    const retiredSet = new Set();
+    if (Array.isArray(retired)) {
+      retired.forEach((id) => retiredSet.add(id));
+    } else if (retired && typeof retired === 'object') {
+      Object.keys(retired).forEach((k) => retiredSet.add(k));
+    }
     
     allQuestions.forEach((q, idx) => {
       if (q.id && retiredSet.has(q.id)) {

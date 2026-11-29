@@ -1,0 +1,29 @@
+# Issue #75 retro — spaced repetition schedule
+
+**Issue:** https://github.com/earthboundtrev/cloud_computing_quizzes/issues/75  
+**Branch:** `cursor/spaced-repetition-schedule-75-7c3a`  
+**Scope:** SRS storage, mixing, review card, quiz-engine hook, import, tests.
+
+## Pointer log
+
+| Stage | Date (UTC) | Model | Outcome |
+|-------|------------|-------|---------|
+| IMPLEMENT | 2026-11-29 | composer (integration agent) | srs.js + integration files on branch |
+| BUGBOT | | | Pending |
+| TESTS | | | Pending full CI |
+| ARCHITECT | | | Pending |
+| DEPLOY | | | No PR opened per task |
+
+## TODO / unset behaviors
+
+- **ends-on-correct (#69):** `ensureSrsNotLast` swaps last SRS item when possible; full rule not wired — see `quiz-engine.js` TODO.
+- **Mastered readiness (#69):** `mastered` map persisted; consumers not enabled in this branch.
+- **Quota notice UI:** sets `cloudcram_srs_quota_notice` flag only — no home banner copy yet.
+- **Retired map:** fetched from `/data/retired-ids.json` when online; object map supported in loader + lint.
+
+## Files touched
+
+- `srs.js`, `quiz-engine.js`, `index.html`, `index-init.js`, `css/quiz-common.css`, `data-import.js`
+- `sw.js` (`cloudcram-v72`), `build-meta.js`, all `*_quiz.html`
+- `scripts/test-gamification.js`, `scripts/test-srs-concurrent.js`, `scripts/playwright-srs-review-card.mjs`
+- `scripts/lint-banks.js` (retired map), `.github/workflows/lint.yml`
