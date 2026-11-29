@@ -57,12 +57,16 @@ function knownQuizIds() {
 function wirePeerBroadcast(a, b) {
   a.setDeps({
     onSrsBroadcast: function (raw) {
-      b.ingestPeerStorageValue(raw);
+      queueMicrotask(function () {
+        b.ingestPeerStorageValue(raw);
+      });
     }
   });
   b.setDeps({
     onSrsBroadcast: function (raw) {
-      a.ingestPeerStorageValue(raw);
+      queueMicrotask(function () {
+        a.ingestPeerStorageValue(raw);
+      });
     }
   });
 }

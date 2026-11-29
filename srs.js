@@ -422,7 +422,7 @@
     }
   }
 
-  function verifyPersistedState(expected) {
+  function verifyPersistedState(expected, baselineItems) {
     if (!expected) return true;
     var disk = readStateFromDiskOnly();
     if (!disk) disk = defaultState();
@@ -433,6 +433,15 @@
       var got = disk.items[k];
       var gotRev = got ? got.rev || 0 : 0;
       if (gotRev < wantRev) return false;
+    }
+    if (baselineItems) {
+      for (var bk in baselineItems) {
+        if (!Object.prototype.hasOwnProperty.call(baselineItems, bk)) continue;
+        var baseRev = (baselineItems[bk] && baselineItems[bk].rev) || 0;
+        var gotBase = disk.items[bk];
+        var gotBaseRev = gotBase ? gotBase.rev || 0 : 0;
+        if (gotBaseRev < baseRev) return false;
+      }
     }
     var tombs = expected.tombstones || Object.create(null);
     for (var tk in tombs) {
@@ -450,8 +459,9 @@
       srsBroadcast = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
       srsBroadcast.onmessage = function (ev) {
         if (!ev || !ev.data || ev.data.kind !== 'srs' || typeof ev.data.raw !== 'string') return;
-        peerBroadcastRaw = ev.data.raw;
+        if (ev.data.raw.length > MAX_SRS_BLOB_CHARS) return;
         ingestPeerStorageValue(ev.data.raw);
+        peerBroadcastRaw = ev.data.raw;
         refreshUiSoon();
       };
     } catch (eInit) {
@@ -848,7 +858,7 @@
           var prePersist = readFreshStateForWrite();
           var toWrite = mergeItems(prePersist, pending);
           persistState(toWrite);
-          if (verifyPersistedState(toWrite)) {
+          if (verifyPersistedState(toWrite, prePersist.items)) {
             publishSrsWrite(toWrite);
             return toWrite;
           }
@@ -857,7 +867,15 @@
           pending = toWrite;
           attempt++;
         }
-        publishSrsWrite(pending);
+        var rescue = readFreshStateForWrite();
+        if (rescue) {
+          var finalWrite = mergeItems(rescue, pending);
+          persistState(finalWrite);
+          if (verifyPersistedState(finalWrite, rescue.items)) {
+            publishSrsWrite(finalWrite);
+            return finalWrite;
+          }
+        }
         return pending;
       }
       if (deps.locks && deps.locks.request) {

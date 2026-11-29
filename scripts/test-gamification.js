@@ -1186,6 +1186,7 @@ test('SRS QuotaExceededError keeps memory and one-time notice flag', function ()
 test('SRS clampMasteredCheckDue exam today past tomorrow across TZ', function () {
   const TZS = ['America/New_York', 'Asia/Tokyo', 'America/Los_Angeles', 'Pacific/Auckland'];
   const baseMs = Date.parse('2026-11-05T12:00:00Z');
+  const savedTz = process.env.TZ;
   TZS.forEach(function (tz) {
     process.env.TZ = tz;
     const srs = loadSrs();
@@ -1213,6 +1214,8 @@ test('SRS clampMasteredCheckDue exam today past tomorrow across TZ', function ()
       tz + ' exam +20'
     );
   });
+  if (savedTz === undefined) delete process.env.TZ;
+  else process.env.TZ = savedTz;
 });
 
 test('SRS formatNextReviewLabel tomorrow weekday and month', function () {
