@@ -68,7 +68,7 @@ Additional main/scenario items: `ref` only updates from redirecting exam guide U
 
 ## Head SHA (tester fix round)
 
-`ef47bc1ba65b01af13bc29522c3b373a2f088b80` (tester fix round on `cursor/aip-c01-audit-66-d4aa`)
+`e25c4fec6d9568ebcf099e1d56b5f334ae17b478` (tester fix round on `cursor/aip-c01-audit-66-d4aa`)
 
 ## Tests
 
