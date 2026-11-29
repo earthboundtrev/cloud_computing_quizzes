@@ -97,6 +97,16 @@
 | IMPLEMENT (round 7) | 2026-11-29 | composer | BC `srs_ack` validation; pendingWriteAcks cap 64 + clear; ack unit tests |
 | BUGBOT (round 7) | 2026-11-29 | cursor-grok-4.6-high-fast | **CLEAN** after ack-only envelope cap |
 | ARCHITECT (round 7) | 2026-11-29 | cursor-grok-4.6-high-fast | **MERGE_READY** |
+| IMPLEMENT (round 8) | 2026-11-29 | composer | Coalesce `recordResult`; paint results before capped flush; `previewDueCorrectReview`; `bcPeerRisk` when BC opens; perf.now deadlines; integer `writeSeq` |
+| TESTS (round 8) | 2026-11-29 | — | gamification **84**×4 TZ; import-export **40/0**; Playwright cross-tab **100/0**; Node concurrent **100/0**; `smoke-test-quiz.js --all` **16/16**; full `lint.yml` node set; `scripts/smoke.sh` **N/A** (not in repo — lead box **465/0** not re-run here) |
+| BUGBOT (round 8) | 2026-11-29 | cursor-grok-4.6-high-fast | **CLEAN** after `bcPeerRisk`, flush microtask, results-line repaint on reject |
+| ARCHITECT (round 8) | 2026-11-29 | cursor-grok-4.6-high-fast | **MERGE_READY** |
+
+### Tip `0f09988b5607753599c36d0745795ef5a302ca6e` — Round 8 (Tester PR160 perf)
+
+**Addressed:** (1) last **Next** no longer blocked on full queue flush — immediate `paintResults()`, SRS line refresh after `flushPendingWrites` (150ms cap) + microtask ordering; coalesced locked write; uncontended skip only when `!bcPeerRisk && !peerWriteSeen`. (2) “N reviews cleared” via sync `previewDueCorrectReview` + `updateSrsResultsLine`. (3) `recordResult` `.catch` → quota notice; counter rollback + results repaint. (4) `performance.now` ack/catch-up deadlines. P4: `Number.isInteger` on BC `writeSeq`.
+
+**F1/F2 preserved:** Playwright cross-tab **100/0**; Node concurrent **100/0**; mastered merge tests green.
 
 **Tester baseline `5249eb0` failures addressed:**
 
