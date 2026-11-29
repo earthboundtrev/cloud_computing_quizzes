@@ -904,6 +904,83 @@ test('SRS travel Tokyo to LA no double advance or skip', function () {
   });
 });
 
+test('SRS sanitize drops malformed oversize proto bad keys', function () {
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  const over = srs.parseSrsRawString('{"v":1}'.padStart(srs.MAX_SRS_BLOB_CHARS + 2, 'x'));
+  assert(!over.ok, 'oversize blob rejected');
+  const bad = srs.parseSrsRawString('{not-json');
+  assert(!bad.ok, 'malformed json rejected');
+  const st = srs.sanitizeState({
+    v: 1,
+    items: {
+      __proto__: { step: 1, due: '2026-12-01', rev: 1 },
+      constructor: { step: 1, due: '2026-12-01', rev: 1 },
+      'Bad Id:UPPER': { step: 1, due: '2026-12-01', rev: 1 },
+      't:bad-date': { step: 1, due: '12/01/2026', rev: 1 },
+      't:step-range': { step: 99, due: '2026-12-01', rev: 1 },
+      't:rev-range': { step: 1, due: '2026-12-01', rev: 99999999999 },
+      't:ok': { step: 1, due: '2026-12-01', rev: 2, phase: 'ladder' }
+    },
+    mastered: { 't:ok': true, 'evil': true }
+  });
+  assert(st.items['t:ok'] && st.items['t:ok'].step === 1, 'valid item kept');
+  assert(!st.items.__proto__ && !st.items['t:step-range'], 'invalid dropped');
+  assert(st.mastered['t:ok'] === true, 'mastered kept for valid key');
+});
+
+test('SRS unparseable stored blob left untouched', function () {
+  const ls = new LocalStorageMock({ cloudcram_srs_v1: '{not json' });
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  srs.setDeps({ localStorage: ls, locks: null, storageEventTarget: null, now: () => Date.now(), fetchRetired: false });
+  const before = ls.getItem('cloudcram_srs_v1');
+  assert(Object.keys(srs.loadState().items).length === 0, 'in-memory empty view');
+  return srs.ensureMigrated().then(function () {
+    assert(ls.getItem('cloudcram_srs_v1') === before, 'disk blob untouched');
+  });
+});
+
+test('SRS bad import leaves storage unchanged', function () {
+  const good = JSON.stringify({
+    v: 1,
+    items: { 't:q1': { step: 1, due: '2026-12-01', rev: 2, phase: 'ladder' } },
+    mastered: {}
+  });
+  const ls = new LocalStorageMock({ cloudcram_srs_v1: good });
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  srs.setDeps({ localStorage: ls, locks: null, storageEventTarget: null, now: () => Date.now(), fetchRetired: false });
+  return srs.importState('{bad-import').then(function (result) {
+    assert(result === null, 'import rejected');
+    assert(ls.getItem('cloudcram_srs_v1') === good, 'good blob unchanged');
+  });
+});
+
+test('SRS ignores oversized storage-event peer value', function () {
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  const max = srs.MAX_SRS_BLOB_CHARS;
+  srs.ingestPeerStorageValue('z'.repeat(max + 10));
+  srs.ingestPeerStorageValue('{bad');
+  assert(srs.loadState().items && typeof srs.loadState().items === 'object', 'load still works');
+});
+
+test('SRS pickReviewHref uses QUIZ_CONFIG only', function () {
+  const srs = loadSrs();
+  const prev = global.window;
+  global.window = {
+    QUIZ_CONFIG: [{ id: 'cissp', href: 'cissp_quiz.html' }]
+  };
+  try {
+    assert(srs.pickReviewHref({ cissp: 2 }) === 'cissp_quiz.html?review=1', 'known quiz');
+    assert(srs.pickReviewHref({ unknown_xyz: 1 }) === '#quiz-list-container', 'unknown quiz');
+    assert(srs.pickReviewHref({ a: 1, b: 2 }) === '#quiz-list-container', 'multi track');
+  } finally {
+    global.window = prev;
+  }
+});
+
 test('SRS QuotaExceededError keeps memory and one-time notice flag', function () {
   const ls = new QuotaFailLocalStorage();
   let nowMs = Date.parse('2026-11-02T10:00:00Z');

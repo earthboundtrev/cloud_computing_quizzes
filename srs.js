@@ -19,6 +19,13 @@
   var REVIEW_SESSION_CAP = 15;
   var REVIEW_SESSION_CAP_SMALL = 10;
   var MIXED_CAP_RATIO = 0.3;
+  var MAX_SRS_BLOB_CHARS = 512 * 1024;
+  var MAX_SRS_ITEMS = 15000;
+  var MAX_SRS_MASTERED_KEYS = 15000;
+  var MAX_REV = 10000000;
+  var ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  var QKEY_RE = /^[a-z0-9_]+:[a-z0-9_-]+$/;
+  var QUIZ_ID_RE = /^[a-z0-9_]+$/;
 
   var deps = {
     _localStorage: null,
@@ -97,8 +104,38 @@
     };
   }
 
+  function isReservedKeyName(key) {
+    var g = rootGlobal();
+    if (g && g.CloudCramReservedKeyNames && typeof g.CloudCramReservedKeyNames.isReservedKeyName === 'function') {
+      return g.CloudCramReservedKeyNames.isReservedKeyName(key);
+    }
+    try {
+      var api = require('./reserved-key-names.js');
+      if (api && typeof api.isReservedKeyName === 'function') {
+        return api.isReservedKeyName(key);
+      }
+    } catch (e0) {}
+    return key === '__proto__' || key === 'constructor' || key === 'prototype';
+  }
+
+  function isValidIsoDate(s) {
+    return typeof s === 'string' && ISO_DATE_RE.test(s);
+  }
+
+  function isValidScheduleQKey(key) {
+    if (typeof key !== 'string' || !QKEY_RE.test(key)) return false;
+    if (isReservedKeyName(key)) return false;
+    var colon = key.indexOf(':');
+    if (colon <= 0) return false;
+    var quizId = key.slice(0, colon);
+    var qid = key.slice(colon + 1);
+    if (!QUIZ_ID_RE.test(quizId) || isReservedKeyName(quizId)) return false;
+    if (!qid || isReservedKeyName(qid)) return false;
+    return true;
+  }
+
   function normalizeItem(raw) {
-    if (!raw || typeof raw !== 'object') return null;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
     return {
       step: Math.max(0, parseInt(raw.step, 10) || 0),
       due: raw.due ? String(raw.due) : null,
@@ -109,26 +146,96 @@
     };
   }
 
-  function normalizeState(raw) {
+  function sanitizeItem(raw) {
+    var it = normalizeItem(raw);
+    if (!it || !it.due || !isValidIsoDate(it.due)) return null;
+    if (it.lastReviewed && !isValidIsoDate(it.lastReviewed)) return null;
+    if (it.lastForwardDate && !isValidIsoDate(it.lastForwardDate)) return null;
+    var step = parseInt(it.step, 10);
+    if (!step || step < 1 || step > STEP_INTERVALS.length) return null;
+    var rev = parseInt(it.rev, 10);
+    if (!isFinite(rev) || rev < 0 || rev > MAX_REV) return null;
+    it.step = step;
+    it.rev = rev;
+    if (it.phase !== 'mastered_check' && it.phase !== 'ladder') it.phase = 'ladder';
+    return it;
+  }
+
+  function sanitizeState(raw) {
     var s = defaultState();
-    if (!raw || typeof raw !== 'object') return s;
-    s.v = raw.v === STATE_VERSION ? STATE_VERSION : STATE_VERSION;
-    s.migratedAt = raw.migratedAt ? String(raw.migratedAt) : null;
-    s.lastSeenDate = raw.lastSeenDate ? String(raw.lastSeenDate) : null;
-    s.items = Object.create(null);
-    s.mastered = Object.create(null);
-    if (raw.items && typeof raw.items === 'object') {
-      Object.keys(raw.items).forEach(function (k) {
-        var it = normalizeItem(raw.items[k]);
-        if (it && it.due) s.items[k] = it;
-      });
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return s;
+    if (raw.migratedAt && isValidIsoDate(String(raw.migratedAt).slice(0, 10))) {
+      s.migratedAt = String(raw.migratedAt).slice(0, 10);
     }
-    if (raw.mastered && typeof raw.mastered === 'object') {
-      Object.keys(raw.mastered).forEach(function (k) {
-        if (raw.mastered[k]) s.mastered[k] = true;
-      });
+    if (raw.lastSeenDate && isValidIsoDate(String(raw.lastSeenDate).slice(0, 10))) {
+      s.lastSeenDate = String(raw.lastSeenDate).slice(0, 10);
+    }
+    s.items = Object.create(null);
+    if (raw.items && typeof raw.items === 'object' && !Array.isArray(raw.items)) {
+      var keys = Object.keys(raw.items);
+      var kept = 0;
+      for (var i = 0; i < keys.length && kept < MAX_SRS_ITEMS; i++) {
+        var k = keys[i];
+        if (isReservedKeyName(k) || !isValidScheduleQKey(k)) continue;
+        var it = sanitizeItem(raw.items[k]);
+        if (it) {
+          s.items[k] = it;
+          kept++;
+        }
+      }
+    }
+    s.mastered = Object.create(null);
+    if (raw.mastered && typeof raw.mastered === 'object' && !Array.isArray(raw.mastered)) {
+      var mk = Object.keys(raw.mastered);
+      var mc = 0;
+      for (var j = 0; j < mk.length && mc < MAX_SRS_MASTERED_KEYS; j++) {
+        var mkKey = mk[j];
+        if (isReservedKeyName(mkKey) || !isValidScheduleQKey(mkKey)) continue;
+        if (raw.mastered[mkKey]) {
+          s.mastered[mkKey] = true;
+          mc++;
+        }
+      }
     }
     return s;
+  }
+
+  function parseSrsRawString(raw) {
+    if (raw == null || typeof raw !== 'string') return { ok: false };
+    if (raw.length > MAX_SRS_BLOB_CHARS) return { ok: false };
+    try {
+      var parsed = JSON.parse(raw);
+      return { ok: true, state: sanitizeState(parsed) };
+    } catch (e) {
+      return { ok: false };
+    }
+  }
+
+  function normalizeState(raw) {
+    return sanitizeState(raw);
+  }
+
+  function ingestPeerStorageValue(raw) {
+    if (raw == null) {
+      peerSrsRaw = null;
+      return;
+    }
+    if (typeof raw !== 'string' || raw.length > MAX_SRS_BLOB_CHARS) return;
+    if (!parseSrsRawString(raw).ok) return;
+    peerSrsRaw = raw;
+  }
+
+  function readCurrentStateForWrite() {
+    var diskRaw = readRaw();
+    if (!diskRaw) return defaultState();
+    var diskParsed = parseSrsRawString(diskRaw);
+    if (!diskParsed.ok) return null;
+    var state = diskParsed.state;
+    if (!peerSrsRaw) return state;
+    if (peerSrsRaw.length > MAX_SRS_BLOB_CHARS) return state;
+    var peerParsed = parseSrsRawString(peerSrsRaw);
+    if (!peerParsed.ok) return state;
+    return mergeItems(state, peerParsed.state);
   }
 
   function effectiveToday(state) {
@@ -152,13 +259,17 @@
 
   function readRawMerged() {
     var raw = readRaw();
-    if (peerSrsRaw && raw) {
-      try {
-        var merged = mergeItems(normalizeState(JSON.parse(raw)), normalizeState(JSON.parse(peerSrsRaw)));
-        return JSON.stringify(merged);
-      } catch (e) {}
+    if (!peerSrsRaw) return raw;
+    if (peerSrsRaw.length > MAX_SRS_BLOB_CHARS) return raw;
+    var localParsed = raw ? parseSrsRawString(raw) : { ok: true, state: defaultState() };
+    var peerParsed = parseSrsRawString(peerSrsRaw);
+    if (!peerParsed.ok) return raw;
+    if (!localParsed.ok) return raw;
+    try {
+      return JSON.stringify(mergeItems(localParsed.state, peerParsed.state));
+    } catch (e) {
+      return raw;
     }
-    return raw;
   }
 
   function persistState(state) {
@@ -172,7 +283,7 @@
       ls.setItem(STORAGE_KEY, JSON.stringify(state));
       memoryState = null;
     } catch (e) {
-      memoryState = normalizeState(state);
+      memoryState = sanitizeState(state);
       markQuotaNoticePending();
     }
   }
@@ -254,15 +365,12 @@
   }
 
   function loadState() {
-    if (memoryState) return normalizeState(memoryState);
+    if (memoryState) return sanitizeState(memoryState);
     var raw = readRawMerged();
     if (!raw) return defaultState();
-    try {
-      var parsed = JSON.parse(raw);
-      return normalizeState(parsed);
-    } catch (e) {
-      return defaultState();
-    }
+    var parsed = parseSrsRawString(raw);
+    if (parsed.ok) return parsed.state;
+    return defaultState();
   }
 
   function mergeItems(local, incoming) {
@@ -275,7 +383,7 @@
       var a = out.items[k];
       var b = other.items[k];
       if (!b) return;
-      if (!a || (b.rev || 0) > (a.rev || 0)) out.items[k] = normalizeItem(b);
+      if (!a || (b.rev || 0) > (a.rev || 0)) out.items[k] = b;
     });
     if (other.migratedAt && !out.migratedAt) out.migratedAt = other.migratedAt;
     if (other.lastSeenDate && (!out.lastSeenDate || compareDateStr(other.lastSeenDate, out.lastSeenDate) > 0)) {
@@ -469,10 +577,12 @@
   function withLockedWrite(mutator) {
     var chained = writeQueue.then(function () {
       function doWrite() {
-        var current = normalizeState(stateFromRaw(readRawMerged()));
+        var current = readCurrentStateForWrite();
+        if (current === null) return null;
         var next = mutator(current);
+        if (next === null) return null;
         if (!next) return current;
-        persistState(next);
+        persistState(sanitizeState(next));
         return next;
       }
       if (deps.locks && deps.locks.request) {
@@ -490,11 +600,12 @@
 
   function stateFromRaw(raw) {
     if (!raw) return defaultState();
-    try {
-      return normalizeState(JSON.parse(raw));
-    } catch (e) {
-      return defaultState();
+    if (typeof raw === 'string') {
+      var p = parseSrsRawString(raw);
+      return p.ok ? p.state : null;
     }
+    if (raw && typeof raw === 'object') return sanitizeState(raw);
+    return defaultState();
   }
 
   function recordResult(quizId, questionId, correct, opts) {
@@ -684,20 +795,18 @@
   }
 
   function importState(raw) {
+    if (typeof raw === 'string' && raw.length > MAX_SRS_BLOB_CHARS) return Promise.resolve(null);
     return withLockedWrite(function (state) {
-      var current = stateFromRaw(readRawMerged());
       var incoming = null;
       if (typeof raw === 'string') {
-        try {
-          incoming = normalizeState(JSON.parse(raw));
-        } catch (e) {
-          return null;
-        }
+        var parsed = parseSrsRawString(raw);
+        if (!parsed.ok) return null;
+        incoming = parsed.state;
       } else if (raw && typeof raw === 'object') {
-        incoming = normalizeState(raw);
+        incoming = sanitizeState(raw);
       }
       if (!incoming) return null;
-      var merged = mergeItems(current, incoming);
+      var merged = mergeItems(state, incoming);
       applyRetiredMap(merged);
       return merged;
     });
@@ -831,7 +940,7 @@
     var ids = Object.keys(byQuiz || {});
     if (ids.length === 1) {
       var id = ids[0];
-      var href = id + '_quiz.html';
+      var href = null;
       if (typeof window !== 'undefined' && window.QUIZ_CONFIG) {
         for (var i = 0; i < window.QUIZ_CONFIG.length; i++) {
           if (window.QUIZ_CONFIG[i].id === id) {
@@ -840,7 +949,7 @@
           }
         }
       }
-      return href + '?review=1';
+      if (href) return href + '?review=1';
     }
     return '#quiz-list-container';
   }
@@ -873,7 +982,7 @@
     if (!target || !target.addEventListener) return;
     target.addEventListener('storage', function (ev) {
       if (ev && ev.key === STORAGE_KEY) {
-        if (ev.newValue != null) peerSrsRaw = ev.newValue;
+        ingestPeerStorageValue(ev.newValue);
         refreshUiSoon();
       }
     });
@@ -957,6 +1066,11 @@
     loadState: loadState,
     persistState: persistState,
     mergeItems: mergeItems,
+    sanitizeState: sanitizeState,
+    parseSrsRawString: parseSrsRawString,
+    pickReviewHref: pickReviewHref,
+    ingestPeerStorageValue: ingestPeerStorageValue,
+    MAX_SRS_BLOB_CHARS: MAX_SRS_BLOB_CHARS,
     setDeps: function (overrides) {
       if (overrides.localStorage) deps._localStorage = overrides.localStorage;
       if (overrides.now) deps.now = overrides.now;

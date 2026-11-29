@@ -26,6 +26,7 @@
     { id: 'cloudcram_game_v1', match: 'exact', key: 'cloudcram_game_v1', keepOnUpdate: true, deleteOnDelete: true },
     { id: 'cloudcram_game_v1_corrupt', match: 'exact', key: 'cloudcram_game_v1_corrupt', keepOnUpdate: true, deleteOnDelete: true },
     { id: 'cloudcram_srs_v1', match: 'exact', key: 'cloudcram_srs_v1', keepOnUpdate: true, deleteOnDelete: true },
+    { id: 'cloudcram_srs_quota_show', match: 'exact', key: 'cloudcram_srs_quota_show', keepOnUpdate: true, deleteOnDelete: true, note: 'One-time SRS storage-full notice (#75)' },
     { id: 'cloudcram_settings_v1', match: 'exact', key: 'cloudcram_settings_v1', keepOnUpdate: true, deleteOnDelete: true },
     { id: 'cloudcram_push_local_v1', match: 'exact', key: 'cloudcram_push_local_v1', keepOnUpdate: true, deleteOnDelete: true, note: 'Push #72 local settings; no endpoint/token fields' },
     { id: 'cloudcram_push_auth_token', match: 'exact', key: 'cloudcram_push_auth_token', keepOnUpdate: true, deleteOnDelete: true, note: 'Per-subscription client token for authenticated API calls (#72)' },

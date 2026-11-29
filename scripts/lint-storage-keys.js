@@ -21,6 +21,7 @@ const SCAN_FILES = [
   'quiz-config.js',
   'session-streak.js',
   'gamification.js',
+  'srs.js',
   'index-init.js',
   'app-reset.js',
   'data-export.js',
