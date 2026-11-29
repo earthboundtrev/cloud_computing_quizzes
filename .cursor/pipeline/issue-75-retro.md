@@ -94,6 +94,10 @@
 - **CI:** `playwright-srs-cross-tab-stress.mjs` (2 pages, 100 trials).
 - **Lead amend:** `verifyPersistedState` checks `mastered`; step-5 (30d) correct sets mastered + disk verify; failed verify rejects (no silent `pending`); Node stress 100 trials. BUGBOT **CLEAN** on amend tip.
 
+| IMPLEMENT (round 7) | 2026-11-29 | composer | BC `srs_ack` validation; pendingWriteAcks cap 64 + clear; ack unit tests |
+| BUGBOT (round 7) | 2026-11-29 | cursor-grok-4.6-high-fast | **CLEAN** after ack-only envelope cap |
+| ARCHITECT (round 7) | 2026-11-29 | cursor-grok-4.6-high-fast | **MERGE_READY** |
+
 **Tester baseline `5249eb0` failures addressed:**
 
 - **(A)** `withLockedWrite`: fresh read before persist, read-after-write verify (≤8), peer ingest on failure; `publishSrsWrite` / `initBroadcastChannel` + `onSrsBroadcast` test hook; Chrome stale-LS simulator — 60 trials, 0 losses.

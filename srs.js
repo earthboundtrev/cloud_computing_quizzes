@@ -54,6 +54,10 @@
   var BROADCAST_CHANNEL_NAME = 'cloudcram_srs_v1';
   var latestSeenWriteSeq = 0;
   var pendingWriteAcks = Object.create(null);
+  var pendingAckOrder = [];
+  var MAX_PENDING_ACKS = 64;
+  var MAX_BC_ENVELOPE_CHARS = 512;
+  var ACK_TOKEN_RE = /^[rw]-\d{1,12}-\d{1,3}$/;
   var writeQueue = Promise.resolve();
   var sessionClearedCounter = 0;
   var persistRequested = false;
@@ -428,6 +432,55 @@
     return readCurrentStateForWrite();
   }
 
+  function isValidAckToken(tok) {
+    return typeof tok === 'string' && tok.length > 0 && tok.length <= 64 && ACK_TOKEN_RE.test(tok);
+  }
+
+  function envelopeWriteSeqOk(seq) {
+    if (seq === undefined || seq === null) return true;
+    if (typeof seq !== 'number' || !isFinite(seq)) return false;
+    var s = Math.floor(seq);
+    return s >= 0 && s <= MAX_REV;
+  }
+
+  function broadcastAckEnvelopeSizeOk(data) {
+    if (!data || typeof data !== 'object') return false;
+    try {
+      return JSON.stringify(data).length <= MAX_BC_ENVELOPE_CHARS;
+    } catch (eSize) {
+      return false;
+    }
+  }
+
+  function clearPendingAck(token) {
+    if (!token) return;
+    delete pendingWriteAcks[token];
+    for (var i = 0; i < pendingAckOrder.length; i++) {
+      if (pendingAckOrder[i] === token) {
+        pendingAckOrder.splice(i, 1);
+        break;
+      }
+    }
+  }
+
+  function registerPendingAck(token) {
+    if (!isValidAckToken(token)) return false;
+    if (Object.prototype.hasOwnProperty.call(pendingWriteAcks, token)) return true;
+    while (pendingAckOrder.length >= MAX_PENDING_ACKS) {
+      var oldest = pendingAckOrder.shift();
+      if (oldest) delete pendingWriteAcks[oldest];
+    }
+    pendingWriteAcks[token] = false;
+    pendingAckOrder.push(token);
+    return true;
+  }
+
+  function acceptWriteAck(token) {
+    if (!isValidAckToken(token)) return;
+    if (!Object.prototype.hasOwnProperty.call(pendingWriteAcks, token)) return;
+    pendingWriteAcks[token] = true;
+  }
+
   function publishSrsWrite(state, ackToken) {
     var raw;
     try {
@@ -438,8 +491,10 @@
     noteWriteSeqFromRaw(raw);
     if (srsBroadcast) {
       try {
-        var msg = { kind: 'srs', raw: raw, writeSeq: state && state.writeSeq ? state.writeSeq : 0 };
-        if (ackToken) msg.ackToken = ackToken;
+        var ws = state && state.writeSeq ? state.writeSeq : 0;
+        if (!envelopeWriteSeqOk(ws)) ws = 0;
+        var msg = { kind: 'srs', raw: raw, writeSeq: ws };
+        if (ackToken && isValidAckToken(ackToken)) msg.ackToken = ackToken;
         srsBroadcast.postMessage(msg);
       } catch (eBc) {}
     }
@@ -470,13 +525,44 @@
   }
 
   function waitForWriteAck(token, deadlineMs) {
-    if (!token) return delayMs(0);
+    if (!token || !registerPendingAck(token)) return delayMs(0);
     var start = Date.now();
     return (function poll() {
-      if (pendingWriteAcks[token]) return Promise.resolve();
-      if (Date.now() - start >= deadlineMs) return Promise.resolve();
+      if (pendingWriteAcks[token] === true) {
+        clearPendingAck(token);
+        return Promise.resolve();
+      }
+      if (Date.now() - start >= deadlineMs) {
+        clearPendingAck(token);
+        return Promise.resolve();
+      }
       return delayMs(5).then(poll);
     })();
+  }
+
+  function handleBroadcastMessage(data) {
+    if (!data || typeof data !== 'object') return;
+    if (data.kind === 'srs_ack') {
+      if (!broadcastAckEnvelopeSizeOk(data)) return;
+      if (!isValidAckToken(data.ackToken)) return;
+      if (!envelopeWriteSeqOk(data.writeSeq)) return;
+      acceptWriteAck(data.ackToken);
+      return;
+    }
+    if (data.kind !== 'srs' || typeof data.raw !== 'string') return;
+    if (data.raw.length > MAX_SRS_BLOB_CHARS) return;
+    if (data.writeSeq !== undefined && !envelopeWriteSeqOk(data.writeSeq)) return;
+    if (envelopeWriteSeqOk(data.writeSeq) && typeof data.writeSeq === 'number' && data.writeSeq > latestSeenWriteSeq) {
+      latestSeenWriteSeq = data.writeSeq;
+    }
+    ingestPeerStorageValue(data.raw);
+    peerBroadcastRaw = data.raw;
+    if (data.ackToken && isValidAckToken(data.ackToken) && srsBroadcast) {
+      try {
+        srsBroadcast.postMessage({ kind: 'srs_ack', ackToken: data.ackToken });
+      } catch (eAck) {}
+    }
+    refreshUiSoon();
   }
 
   function verifyPersistedState(expected, baselineItems) {
@@ -523,23 +609,7 @@
       srsBroadcast = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
       srsBroadcast.onmessage = function (ev) {
         if (!ev || !ev.data) return;
-        if (ev.data.kind === 'srs_ack' && ev.data.ackToken) {
-          pendingWriteAcks[ev.data.ackToken] = true;
-          return;
-        }
-        if (ev.data.kind !== 'srs' || typeof ev.data.raw !== 'string') return;
-        if (ev.data.raw.length > MAX_SRS_BLOB_CHARS) return;
-        if (typeof ev.data.writeSeq === 'number' && ev.data.writeSeq > latestSeenWriteSeq) {
-          latestSeenWriteSeq = ev.data.writeSeq;
-        }
-        ingestPeerStorageValue(ev.data.raw);
-        peerBroadcastRaw = ev.data.raw;
-        if (ev.data.ackToken) {
-          try {
-            srsBroadcast.postMessage({ kind: 'srs_ack', ackToken: ev.data.ackToken });
-          } catch (eAck) {}
-        }
-        refreshUiSoon();
+        handleBroadcastMessage(ev.data);
       };
     } catch (eInit) {
       srsBroadcast = null;
@@ -1540,6 +1610,7 @@
     writeQueue = Promise.resolve();
     latestSeenWriteSeq = 0;
     pendingWriteAcks = Object.create(null);
+    pendingAckOrder = [];
     peerSrsRaw = null;
     peerBroadcastRaw = null;
   }
@@ -1629,6 +1700,18 @@
       } catch (eSer) {
         return null;
       }
+    },
+    handleBroadcastMessageForTests: handleBroadcastMessage,
+    pendingWriteAckCountForTests: function () {
+      return pendingAckOrder.length;
+    },
+    registerPendingAckForTests: registerPendingAck,
+    waitForWriteAckForTests: waitForWriteAck,
+    getLatestSeenWriteSeqForTests: function () {
+      return latestSeenWriteSeq;
+    },
+    getPeerBroadcastRawForTests: function () {
+      return peerBroadcastRaw;
     }
   };
 });

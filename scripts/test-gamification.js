@@ -1383,6 +1383,79 @@ test('SRS step-5 correct sets mastered and verifyPersistedState keeps it', funct
   });
 });
 
+test('SRS pendingWriteAcks empty after ack and after timeout', function () {
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  srs.setDeps({ localStorage: new LocalStorageMock(), locks: null, fetchRetired: false, knownQuizIds: srsTestKnownQuizIds() });
+  const tok = 'w-42-1';
+  assert(srs.registerPendingAckForTests(tok), 'register');
+  const waitAck = srs.waitForWriteAckForTests(tok, 50);
+  srs.handleBroadcastMessageForTests({ kind: 'srs_ack', ackToken: tok });
+  return waitAck.then(function () {
+    assert(srs.pendingWriteAckCountForTests() === 0, 'empty after ack settles wait');
+    const tok2 = 'w-43-2';
+    srs.registerPendingAckForTests(tok2);
+    return srs.waitForWriteAckForTests(tok2, 15).then(function () {
+      assert(srs.pendingWriteAckCountForTests() === 0, 'empty after timeout');
+    });
+  });
+});
+
+test('SRS broadcast srs blob larger than ack cap still ingests', function () {
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  const ls = new LocalStorageMock();
+  srs.setDeps({ localStorage: ls, locks: null, fetchRetired: false, knownQuizIds: srsTestKnownQuizIds() });
+  const tok = 'w-99-0';
+  const items = Object.create(null);
+  for (let i = 0; i < 40; i++) {
+    items['t:q' + i] = {
+      step: 1,
+      due: '2026-11-03',
+      rev: 1,
+      phase: 'ladder',
+      lastReviewed: '2026-11-02'
+    };
+  }
+  const raw = JSON.stringify({ v: 1, items: items, mastered: {}, tombstones: {}, writeSeq: 12 });
+  assert(raw.length > 512, 'realistic blob exceeds ack-only envelope cap');
+  const waitAck = srs.waitForWriteAckForTests(tok, 50);
+  srs.handleBroadcastMessageForTests({ kind: 'srs', raw: raw, writeSeq: 12, ackToken: tok });
+  srs.handleBroadcastMessageForTests({ kind: 'srs_ack', ackToken: tok });
+  return waitAck.then(function () {
+    assert(srs.getLatestSeenWriteSeqForTests() >= 12, 'writeSeq applied');
+    const peer = srs.getPeerBroadcastRawForTests();
+    assert(peer && peer.length > 512, 'large srs peer snapshot stored');
+    const parsed = JSON.parse(peer);
+    assert(parsed.items['t:q0'], 'peer srs ingested');
+    assert(srs.pendingWriteAckCountForTests() === 0, 'pending cleared after ack');
+  });
+});
+
+test('SRS write ack flood ignores bogus tokens and caps map', function () {
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  srs.setDeps({ localStorage: new LocalStorageMock(), locks: null, fetchRetired: false, knownQuizIds: srsTestKnownQuizIds() });
+  const before = srs.getLatestSeenWriteSeqForTests();
+  for (let i = 0; i < 1000; i++) {
+    srs.handleBroadcastMessageForTests({ kind: 'srs_ack', ackToken: 'bogus-' + i });
+    srs.handleBroadcastMessageForTests({ kind: 'srs_ack', ackToken: 'not-valid!' });
+    srs.handleBroadcastMessageForTests({
+      kind: 'srs',
+      raw: '{}',
+      writeSeq: 1e15
+    });
+  }
+  assert(srs.pendingWriteAckCountForTests() === 0, 'bogus acks do not grow map');
+  assert(srs.getLatestSeenWriteSeqForTests() === before, 'oversize writeSeq ignored');
+  const legit = 'r-1-0';
+  srs.registerPendingAckForTests(legit);
+  for (let j = 0; j < 80; j++) {
+    srs.registerPendingAckForTests('w-' + j + '-0');
+  }
+  assert(srs.pendingWriteAckCountForTests() <= 64, 'cap enforced');
+});
+
 test('SRS mergeItems keeps mastered after check-pass tombstone', function () {
   const srs = loadSrs();
   srs.setDeps({ knownQuizIds: srsTestKnownQuizIds() });
