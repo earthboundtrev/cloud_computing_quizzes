@@ -39,6 +39,9 @@ jobs:
     - name: Bank markup lint (#37)
       run: node scripts/test-lint-banks-markup.js
 
+    - name: Question id lint (#76)
+      run: node scripts/test-question-id-lint.js
+
     - name: RHCSA migration regression (#41)
       run: node scripts/test-rhcsa-migration.js
 

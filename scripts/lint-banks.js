@@ -466,11 +466,16 @@ function checkUniqueIds(allQuestions, trackId) {
   const duplicateIds = [];
   
   allQuestions.forEach((q, idx) => {
-    if (q.id == null || q.id === '') return;  // IDs not yet required
+    if (q.id == null || q.id === '') {
+      if (CI_MODE) {
+        error(`${trackId}[${idx}]: missing required question id`);
+      }
+      return;
+    }
 
     const idStr = String(q.id);
-    if (!idStr.match(/^[a-z0-9-]+$/)) {
-      error(`${trackId}[${idx}]: ID '${idStr}' must be lowercase alphanumeric with hyphens only`);
+    if (!idStr.match(/^[a-z0-9_-]+$/)) {
+      error(`${trackId}[${idx}]: ID '${idStr}' must be lowercase alphanumeric with hyphens/underscores only`);
     }
 
     if (idMap.has(idStr)) {
@@ -767,6 +772,27 @@ function main() {
 }
 
 if (require.main === module) {
+  const bankFlag = process.argv.indexOf('--bank-file');
+  if (bankFlag !== -1) {
+    errors.length = 0;
+    const file = process.argv[bankFlag + 1];
+    const trackId = process.argv[bankFlag + 2] || 'fixture';
+    if (!file) {
+      console.error('Usage: node scripts/lint-banks.js --bank-file <path> [trackId]');
+      process.exit(1);
+    }
+    const baseName = path.basename(file, '.js');
+    const varName = 'QUESTION_BANK_' + baseName.toUpperCase().replace(/-/g, '_');
+    const questions = loadQuestionBank(path.resolve(file), varName);
+    checkUniqueIds(questions, trackId);
+    if (errors.length > 0) {
+      errors.forEach(function (err) {
+        console.error(err);
+      });
+      process.exit(1);
+    }
+    process.exit(0);
+  }
   const objFlag = process.argv.indexOf('--objectives-file');
   if (objFlag !== -1) {
     const file = process.argv[objFlag + 1];
@@ -797,4 +823,6 @@ module.exports = {
   validateObjectiveMetadata,
   objectiveItems,
   RichText,
+  BANK_FILES,
+  checkUniqueIds,
 };
