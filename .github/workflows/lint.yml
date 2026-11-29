@@ -27,6 +27,12 @@ jobs:
     - name: Run bank-wide lint
       run: node scripts/lint-banks.js --ci
 
+    - name: Topic to exam domain map (#96)
+      run: node scripts/test-topic-to-domain-map.js
+
+    - name: Domain weight sum fixture (#96)
+      run: node scripts/test-domain-weight-sum.js
+
     - name: Objectives weight lint fixture (#33)
       run: node scripts/test-objectives-weight-lint.js
 
