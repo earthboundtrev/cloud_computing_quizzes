@@ -14,6 +14,34 @@ const pushLocal = require(path.join(ROOT, 'push-local-settings.js'));
 const dataImport = require(path.join(ROOT, 'data-import.js'));
 const mergeApi = require(path.join(ROOT, 'storage-tab-merge.js'));
 const game = require(path.join(ROOT, 'gamification.js'));
+const srs = require(path.join(ROOT, 'srs.js'));
+
+class QuotaFailLocalStorage {
+  constructor(initial) {
+    this.store = Object.assign(Object.create(null), initial || {});
+    this.quotaKey = null;
+  }
+  get length() {
+    return Object.keys(this.store).length;
+  }
+  key(i) {
+    return Object.keys(this.store)[i] || null;
+  }
+  getItem(k) {
+    return Object.prototype.hasOwnProperty.call(this.store, k) ? this.store[k] : null;
+  }
+  setItem(k, v) {
+    if (k === 'cloudcram_srs_v1') {
+      const err = new Error('quota');
+      err.name = 'QuotaExceededError';
+      throw err;
+    }
+    this.store[k] = String(v);
+  }
+  removeItem(k) {
+    delete this.store[k];
+  }
+}
 
 class LocalStorageMock {
   constructor(initial) {
@@ -273,6 +301,39 @@ function createBrainDumpIdbHarness(seedRecords) {
     assert(norm.enabled === true && norm.time === '12:15' && norm.examDate === '2026-12-01', 'fields preserved');
   });
 
+  await test('export includes in-memory SRS after QuotaExceededError', async function () {
+    const disk = JSON.stringify({
+      v: 1,
+      migratedAt: '2026-11-02',
+      items: {},
+      mastered: {}
+    });
+    const ls = new QuotaFailLocalStorage({ cloudcram_srs_v1: disk, quizCompleted: '[]' });
+    const lock = { request: function (_n, fn) { return Promise.resolve(fn()); } };
+    delete require.cache[require.resolve(path.join(ROOT, 'srs.js'))];
+    const srsMod = require(path.join(ROOT, 'srs.js'));
+    srsMod.shutdownForTests();
+    srsMod.setDeps({
+      localStorage: ls,
+      locks: lock,
+      now: () => Date.parse('2026-11-02T12:00:00Z'),
+      fetchRetired: false,
+      knownQuizIds: (function () {
+        const o = Object.create(null);
+        o.t = true;
+        return o;
+      })()
+    });
+    global.CloudCramSrs = srsMod;
+    await srsMod.recordResult('t', 'mem', false, {});
+    const exported = registry.collectExportableLocalStorage(ls);
+    assert(exported.cloudcram_srs_v1, 'SRS key in export');
+    const parsed = JSON.parse(exported.cloudcram_srs_v1);
+    assert(parsed.items && parsed.items['t:mem'], 'in-memory schedule exported, not stale disk only');
+    const diskOnly = JSON.parse(ls.getItem('cloudcram_srs_v1'));
+    assert(!diskOnly.items || Object.keys(diskOnly.items).length === 0, 'disk blob still empty under quota');
+  });
+
   await test('export allowlist omits unregistered and UI keys', function () {
     const ls = new LocalStorageMock({
       quizCompleted: '[]',
@@ -526,6 +587,64 @@ function createBrainDumpIdbHarness(seedRecords) {
     assert(res2.noop, 'second import noop');
     assert(JSON.stringify(snapshot(ls)) === JSON.stringify(afterFirst), 'stable re-import');
     assert(JSON.stringify(snapshot(ls)) !== JSON.stringify(beforeSnap), 'first import differed');
+  });
+
+  await test('profile fixture unchanged; SRS import merge by rev (#75)', async function () {
+    srs.shutdownForTests();
+    game.shutdownForTests && game.shutdownForTests();
+    const ls = new LocalStorageMock();
+    const key = 'study_sessions_profile_cissp';
+    const profile = mergeApi.parseProfile(null, 'cissp');
+    profile.topicStats = { Crypto: { correct: 2, total: 3 } };
+    ls.setItem(key, JSON.stringify(profile));
+    const profileBefore = ls.getItem(key);
+
+    srs.setDeps({
+      localStorage: ls,
+      locks: null,
+      storageEventTarget: null,
+      now: function () { return Date.parse('2026-11-22T12:00:00Z'); },
+      fetchRetired: false,
+      knownQuizIds: (function () {
+        const o = Object.create(null);
+        o.cissp = true;
+        return o;
+      })()
+    });
+    const localSrs = {
+      v: 1,
+      migratedAt: '2026-11-22',
+      items: { 'cissp:cissp-main-0001': { step: 2, due: '2026-11-25', rev: 2, phase: 'ladder' } },
+      mastered: {}
+    };
+    ls.setItem('cloudcram_srs_v1', JSON.stringify(localSrs));
+
+    const incomingSrs = {
+      v: 1,
+      items: { 'cissp:cissp-main-0001': { step: 3, due: '2026-11-28', rev: 4, phase: 'ladder' } },
+      mastered: {}
+    };
+
+    const validated = dataImport.validatePayloadRoot(
+      minimalPayload({
+        localStorage: {
+          cloudcram_srs_v1: JSON.stringify(incomingSrs)
+        }
+      })
+    );
+    const res = await dataImport.applyImportMerge({
+      payload: validated.payload,
+      localStorage: ls,
+      mergeApi: mergeApi,
+      gameApi: game,
+      srsApi: srs,
+      existingBrainDumps: [],
+      writeBrainDumps: function () { return Promise.resolve(0); }
+    });
+    assert(res.ok, 'import ok');
+    assert(ls.getItem(key) === profileBefore, 'profile bytes unchanged');
+    const merged = JSON.parse(ls.getItem('cloudcram_srs_v1'));
+    assert(merged.items['cissp:cissp-main-0001'].rev === 4, 'srs higher rev wins');
   });
 
   await test('importState merges game without raw replace', async function () {
@@ -959,6 +1078,19 @@ function createBrainDumpIdbHarness(seedRecords) {
       });
     };
     assertUnderCapAccepted('answerDedup', build);
+  });
+
+  await test('rejects invalid cloudcram_srs_v1 in import payload', function () {
+    const res = dataImport.validatePayloadRoot(
+      minimalPayload({
+        localStorage: {
+          cloudcram_game_v1: JSON.stringify(minimalGameState()),
+          cloudcram_srs_v1: '{not-json'
+        }
+      })
+    );
+    assert(!res.ok, 'bad srs rejected');
+    assert(res.code === 'srs', 'srs error code');
   });
 
   await test('data-export filename uses cloudcram-progress prefix', function () {

@@ -120,11 +120,23 @@ jobs:
     - name: Run CISSP smoke tests
       run: node scripts/smoke-test-cissp.js
 
-    - name: Gamification unit tests (#68)
-      run: node scripts/test-gamification.js
+    - name: Gamification unit tests TZ America/New_York (#68, #75)
+      run: TZ=America/New_York node scripts/test-gamification.js
+
+    - name: Gamification unit tests TZ Asia/Tokyo (#75)
+      run: TZ=Asia/Tokyo node scripts/test-gamification.js
+
+    - name: Gamification unit tests TZ America/Los_Angeles (#75)
+      run: TZ=America/Los_Angeles node scripts/test-gamification.js
 
     - name: Concurrent storage merge (#68, #79)
       run: node scripts/test-concurrent-storage.js
+
+    - name: SRS concurrent merge (#75)
+      run: node scripts/test-srs-concurrent.js
+
+    - name: SRS concurrent 0ms stress (#75)
+      run: node scripts/test-srs-concurrent-stress.js
 
     - name: Broadcast message validation (#90)
       run: node scripts/test-broadcast-message-validation.js
@@ -136,6 +148,12 @@ jobs:
 
     - name: Gamification Playwright smoke (#68)
       run: node scripts/playwright-gamification-test.mjs
+
+    - name: SRS review card Playwright (#75)
+      run: node scripts/playwright-srs-review-card.mjs
+
+    - name: SRS cross-tab Playwright stress (#75)
+      run: node scripts/playwright-srs-cross-tab-stress.mjs
 
     - name: Update banner defers for first-run picker Playwright (#145)
       run: node scripts/playwright-update-banner-first-run.mjs

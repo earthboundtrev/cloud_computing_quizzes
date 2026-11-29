@@ -10,6 +10,7 @@ const fs = require('fs');
 
 const ROOT = path.join(__dirname, '..');
 const gamePath = path.join(ROOT, 'gamification.js');
+const srsPath = path.join(ROOT, 'srs.js');
 
 class LocalStorageMock {
   constructor(initial) {
@@ -26,6 +27,17 @@ class LocalStorageMock {
   }
 }
 
+class QuotaFailLocalStorage extends LocalStorageMock {
+  setItem(k, v) {
+    if (k === 'cloudcram_srs_v1') {
+      const err = new Error('quota');
+      err.name = 'QuotaExceededError';
+      throw err;
+    }
+    super.setItem(k, v);
+  }
+}
+
 function assert(cond, msg) {
   if (!cond) throw new Error(msg || 'Assertion failed');
 }
@@ -33,6 +45,37 @@ function assert(cond, msg) {
 function loadGame() {
   delete require.cache[require.resolve(gamePath)];
   return require(gamePath);
+}
+
+function loadSrs() {
+  delete require.cache[require.resolve(srsPath)];
+  return require(srsPath);
+}
+
+function srsTestKnownQuizIds() {
+  const o = Object.create(null);
+  ['t1', 't', 'tz', 'la', 'tr', 'q', 'cissp', 't1'].forEach((id) => {
+    o[id] = true;
+  });
+  return o;
+}
+
+function srsEnv(atMs, tz) {
+  if (tz) process.env.TZ = tz;
+  const ls = new LocalStorageMock();
+  let nowMs = atMs;
+  const game = loadGame();
+  game.setDeps({ localStorage: ls, locks: null, storageEventTarget: null, now: () => nowMs });
+  const srs = loadSrs();
+  srs.setDeps({
+    localStorage: ls,
+    locks: null,
+    storageEventTarget: null,
+    now: () => nowMs,
+    fetchRetired: false,
+    knownQuizIds: srsTestKnownQuizIds()
+  });
+  return { srs, ls, setNow: (ms) => { nowMs = ms; }, game };
 }
 
 const tests = [];
@@ -775,6 +818,1093 @@ test('mergeStates does not double repairUses when merging identical state', func
 test('lint scans gamification.js', function () {
   const lintSrc = fs.readFileSync(path.join(ROOT, 'scripts/lint-storage-keys.js'), 'utf8');
   assert(lintSrc.indexOf('gamification.js') >= 0, 'lint scans gamification.js');
+});
+
+test('SRS nextStepAfterCorrect ladder', function () {
+  const srs = loadSrs();
+  assert(srs.nextStepAfterCorrect(1) === 2, 'step 1→2');
+  assert(srs.nextStepAfterCorrect(5) === null, 'step 5 done');
+  assert(srs.STEP_INTERVALS.join(',') === '1,3,7,14,30', 'intervals');
+});
+
+test('SRS miss then +1 day due (America/New_York)', function () {
+  const { srs, setNow } = srsEnv(Date.parse('2026-03-07T23:59:00-05:00'), 'America/New_York');
+  return srs.recordResult('t1', 'q1', false, {}).then(function () {
+    setNow(Date.parse('2026-03-08T12:00:00-04:00'));
+    assert(srs.countDueTotal() >= 1, 'due after calendar day');
+    const item = srs.loadState().items['t1:q1'];
+    assert(item && item.step === 1, 'reset step');
+  });
+});
+
+test('SRS DST spring-forward counts one calendar day', function () {
+  const { srs, setNow } = srsEnv(Date.parse('2026-03-07T12:00:00-05:00'), 'America/New_York');
+  return srs.recordResult('t1', 'q2', false, {}).then(function () {
+    setNow(Date.parse('2026-03-08T12:00:00-04:00'));
+    assert(srs.isDue(srs.loadState().items['t1:q2'], srs.todayStr()), 'due on spring-forward Sunday');
+  });
+});
+
+test('SRS one forward step per id per day', function () {
+  const { srs, setNow } = srsEnv(Date.parse('2026-11-02T10:00:00Z'));
+  return srs
+    .recordResult('t1', 'q3', false, {})
+    .then(function () {
+      setNow(Date.parse('2026-11-03T10:00:00Z'));
+      return srs.recordResult('t1', 'q3', true, {});
+    })
+    .then(function () {
+      return srs.recordResult('t1', 'q3', true, {});
+    })
+    .then(function () {
+      var it = srs.loadState().items['t1:q3'];
+      assert(it.step === 2, 'only one ladder advance same day');
+    });
+});
+
+test('SRS mergeItems keeps higher rev', function () {
+  const srs = loadSrs();
+  srs.setDeps({ knownQuizIds: srsTestKnownQuizIds() });
+  const a = { v: 1, items: { 't:1': { step: 1, due: '2026-11-01', rev: 1, phase: 'ladder' } }, mastered: {} };
+  const b = { v: 1, items: { 't:1': { step: 2, due: '2026-11-04', rev: 5, phase: 'ladder' } }, mastered: {} };
+  const m = srs.mergeItems(a, b);
+  assert(m.items['t:1'].rev === 5, 'higher rev wins');
+  assert(m.items['t:1'].step === 2, 'incoming step');
+});
+
+test('SRS timezone due (Asia/Tokyo)', function () {
+  const { srs, setNow } = srsEnv(Date.parse('2026-11-01T10:00:00+09:00'), 'Asia/Tokyo');
+  return srs.recordResult('tz', 'a', false, {}).then(function () {
+    setNow(Date.parse('2026-11-02T00:30:00+09:00'));
+    assert(srs.countDueTotal() >= 1, 'due Tokyo next day');
+  });
+});
+
+test('SRS DST fall-back counts one calendar day (America/Los_Angeles)', function () {
+  const { srs, setNow } = srsEnv(Date.parse('2026-10-31T23:30:00-07:00'), 'America/Los_Angeles');
+  return srs.recordResult('la', 'fb', false, {}).then(function () {
+    setNow(Date.parse('2026-11-01T12:00:00-08:00'));
+    assert(srs.isDue(srs.loadState().items['la:fb'], srs.todayStr()), 'due after fall-back Sunday');
+  });
+});
+
+test('SRS miss 23:59 due next local day (America/Los_Angeles)', function () {
+  const { srs, setNow } = srsEnv(Date.parse('2026-03-07T23:59:00-08:00'), 'America/Los_Angeles');
+  return srs.recordResult('la', 'late', false, {}).then(function () {
+    setNow(Date.parse('2026-03-08T08:00:00-07:00'));
+    assert(srs.countDueTotal() >= 1, 'due after +1 calendar day LA');
+    assert(srs.isDue(srs.loadState().items['la:late'], srs.todayStr()), 'item due');
+  });
+});
+
+test('SRS travel Tokyo to LA no double advance or skip', function () {
+  const { srs, setNow } = srsEnv(Date.parse('2026-11-01T23:30:00+09:00'), 'Asia/Tokyo');
+  return srs.recordResult('tr', 'q1', false, {}).then(function () {
+    const dueTokyo = srs.loadState().items['tr:q1'].due;
+    process.env.TZ = 'America/Los_Angeles';
+    setNow(Date.parse('2026-11-01T06:30:00-08:00'));
+  assert(!srs.isDue(srs.loadState().items['tr:q1'], srs.todayStr()), 'same instant not due in LA yet');
+    assert(srs.loadState().items['tr:q1'].due === dueTokyo, 'due date unchanged by TZ travel');
+    setNow(Date.parse('2026-11-02T12:00:00-08:00'));
+    return srs.recordResult('tr', 'q1', true, {}).then(function () {
+      return srs.recordResult('tr', 'q1', true, {});
+    }).then(function () {
+      assert(srs.loadState().items['tr:q1'].step === 2, 'single ladder step after travel');
+    });
+  });
+});
+
+test('SRS sanitize drops malformed oversize proto bad keys', function () {
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  srs.setDeps({ knownQuizIds: srsTestKnownQuizIds() });
+  const over = srs.parseSrsRawString('{"v":1}'.padStart(srs.MAX_SRS_BLOB_CHARS + 2, 'x'));
+  assert(!over.ok, 'oversize blob rejected');
+  const bad = srs.parseSrsRawString('{not-json');
+  assert(!bad.ok, 'malformed json rejected');
+  const st = srs.sanitizeState({
+    v: 1,
+    items: {
+      __proto__: { step: 1, due: '2026-12-01', rev: 1 },
+      constructor: { step: 1, due: '2026-12-01', rev: 1 },
+      'Bad Id:UPPER': { step: 1, due: '2026-12-01', rev: 1 },
+      't:bad-date': { step: 1, due: '12/01/2026', rev: 1 },
+      't:step-range': { step: 99, due: '2026-12-01', rev: 1 },
+      't:rev-range': { step: 1, due: '2026-12-01', rev: 99999999999 },
+      't:ok': { step: 1, due: '2026-12-01', rev: 2, phase: 'ladder' }
+    },
+    mastered: { 't:ok': true, 'evil': true }
+  });
+  assert(st.items['t:ok'] && st.items['t:ok'].step === 1, 'valid item kept');
+  assert(!st.items.__proto__ && !st.items['t:step-range'], 'invalid dropped');
+  assert(st.mastered['t:ok'] === true, 'mastered kept for valid key');
+});
+
+test('SRS unparseable stored blob allows recovery write', function () {
+  const ls = new LocalStorageMock({ cloudcram_srs_v1: '{not json' });
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  srs.setDeps({
+    localStorage: ls,
+    locks: null,
+    storageEventTarget: null,
+    now: () => Date.now(),
+    fetchRetired: false,
+    knownQuizIds: srsTestKnownQuizIds()
+  });
+  assert(Object.keys(srs.loadState().items).length === 0, 'in-memory empty view');
+  return srs.ensureMigrated().then(function () {
+    const raw = ls.getItem('cloudcram_srs_v1');
+    assert(raw && raw.indexOf('migratedAt') >= 0, 'valid JSON written over corrupt blob');
+    assert(srs.loadState().migratedAt, 'migration persisted');
+  });
+});
+
+test('SRS bad import leaves storage unchanged', function () {
+  const good = JSON.stringify({
+    v: 1,
+    items: { 't:q1': { step: 1, due: '2026-12-01', rev: 2, phase: 'ladder' } },
+    mastered: {}
+  });
+  const ls = new LocalStorageMock({ cloudcram_srs_v1: good });
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  srs.setDeps({
+    localStorage: ls,
+    locks: null,
+    storageEventTarget: null,
+    now: () => Date.now(),
+    fetchRetired: false,
+    knownQuizIds: srsTestKnownQuizIds()
+  });
+  return srs.importState('{bad-import').then(function (result) {
+    assert(result === null, 'import rejected');
+    assert(ls.getItem('cloudcram_srs_v1') === good, 'good blob unchanged');
+  });
+});
+
+test('SRS ignores oversized storage-event peer value', function () {
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  const max = srs.MAX_SRS_BLOB_CHARS;
+  srs.ingestPeerStorageValue('z'.repeat(max + 10));
+  srs.ingestPeerStorageValue('{bad');
+  assert(srs.loadState().items && typeof srs.loadState().items === 'object', 'load still works');
+});
+
+test('SRS pickReviewHref uses QUIZ_CONFIG only', function () {
+  const srs = loadSrs();
+  const prev = global.window;
+  global.window = {
+    QUIZ_CONFIG: [{ id: 'cissp', href: 'cissp_quiz.html' }]
+  };
+  try {
+    assert(srs.pickReviewHref({ cissp: 2 }) === 'cissp_quiz.html?review=1', 'known quiz');
+    assert(srs.pickReviewHref({ unknown_xyz: 1 }) === '#quiz-list-container', 'unknown quiz');
+    assert(srs.pickReviewHref({ a: 1, b: 2 }) === '#quiz-list-container', 'multi track');
+  } finally {
+    global.window = prev;
+  }
+});
+
+test('SRS rejects unknown quiz ids and prunes phantoms from due count', function () {
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  srs.setDeps({ knownQuizIds: srsTestKnownQuizIds(), fetchRetired: false, locks: null, now: () => Date.parse('2026-11-02T12:00:00Z') });
+  const st = srs.sanitizeState({
+    v: 1,
+    items: {
+      'nosuchquiz:abc': { step: 1, due: '2026-11-01', rev: 1, phase: 'ladder' },
+      't:real': { step: 1, due: '2026-11-01', rev: 2, phase: 'ladder' }
+    },
+    mastered: { 'nosuchquiz:abc': true, 't:real': 'yes', 't:okm': true }
+  });
+  assert(!st.items['nosuchquiz:abc'], 'unknown quiz item dropped');
+  assert(st.items['t:real'], 'known quiz kept');
+  assert(!st.mastered['nosuchquiz:abc'], 'unknown mastered dropped');
+  assert(!st.mastered['t:real'], 'non-boolean mastered rejected');
+  assert(st.mastered['t:okm'] === true, 'boolean mastered kept');
+});
+
+test('SRS load reclamps mastered check when exam already set', function () {
+  const pushLocal = require(path.join(ROOT, 'push-local-settings.js'));
+  const ls = new LocalStorageMock();
+  const base = Date.parse('2026-11-02T12:00:00Z');
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  srs.setDeps({
+    localStorage: ls,
+    locks: null,
+    now: () => base,
+    fetchRetired: false,
+    knownQuizIds: srsTestKnownQuizIds()
+  });
+  const examIn20 = srs.addDaysStr(srs.todayStr(), 20);
+  pushLocal.writeSettings(ls, { examDate: examIn20, reminderEnabled: false });
+  const dueFar = srs.addDaysStr(srs.todayStr(), 75);
+  ls.setItem(
+    'cloudcram_srs_v1',
+    JSON.stringify({
+      v: 1,
+      migratedAt: srs.todayStr(),
+      items: {
+        't:mc2': {
+          step: 5,
+          due: dueFar,
+          rev: 2,
+          phase: 'mastered_check',
+          lastReviewed: srs.todayStr()
+        }
+      },
+      mastered: { 't:mc2': true }
+    })
+  );
+  const it = srs.loadState().items['t:mc2'];
+  const beforeExam = srs.addDaysStr(examIn20, -1);
+  assert(it && it.due === beforeExam, 'load reclamps to day before exam');
+});
+
+test('SRS exam date pulls mastered check before exam', function () {
+  const pushLocal = require(path.join(ROOT, 'push-local-settings.js'));
+  const ls = new LocalStorageMock();
+  const base = Date.parse('2026-11-02T12:00:00Z');
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  const lock = { request: function (_n, fn) { return Promise.resolve(fn()); } };
+  srs.setDeps({
+    localStorage: ls,
+    locks: lock,
+    now: () => base,
+    fetchRetired: false,
+    knownQuizIds: srsTestKnownQuizIds()
+  });
+  const examIn20 = srs.addDaysStr(srs.todayStr(), 20);
+  pushLocal.writeSettings(ls, { examDate: examIn20, reminderEnabled: false });
+  const dueFar = srs.addDaysStr(srs.todayStr(), 75);
+  ls.setItem(
+    'cloudcram_srs_v1',
+    JSON.stringify({
+      v: 1,
+      migratedAt: srs.todayStr(),
+      items: {
+        't:mc1': {
+          step: 5,
+          due: dueFar,
+          rev: 3,
+          phase: 'mastered_check',
+          lastReviewed: srs.todayStr()
+        }
+      },
+      mastered: { 't:mc1': true }
+    })
+  );
+  return srs.onExamDateChanged().then(function () {
+    const it = srs.loadState().items['t:mc1'];
+    const beforeExam = srs.addDaysStr(examIn20, -1);
+    assert(it && it.due === beforeExam, 'mastered check before exam, not on exam day');
+    assert(srs.compareDateStr(it.due, examIn20) < 0, 'due strictly before exam');
+  });
+});
+
+test('SRS emitReview once per eventId with CloudCramGame wrapper', function () {
+  let count = 0;
+  const g = loadGame();
+  global.CloudCramGame = g;
+  const srs2 = loadSrs();
+  srs2.shutdownForTests();
+  srs2.setDeps({ localStorage: new LocalStorageMock(), locks: null, fetchRetired: false, knownQuizIds: srsTestKnownQuizIds() });
+  srs2.registerOnReview(function () {
+    count++;
+  });
+  const payload = { eventId: 't:q:2026-11-02:1', qKey: 't:q', correct: true, step: 2 };
+  srs2.emitReview(payload);
+  srs2.emitReview(payload);
+  assert(count === 1, 'single delivery per eventId');
+  delete global.CloudCramGame;
+});
+
+test('SRS tombstone blocks peer resurrection of cleared check', function () {
+  const ls = new LocalStorageMock();
+  const lock = { request: function (_n, fn) { return Promise.resolve(fn()); } };
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  srs.setDeps({
+    localStorage: ls,
+    locks: lock,
+    now: () => Date.parse('2026-11-05T12:00:00Z'),
+    fetchRetired: false,
+    knownQuizIds: srsTestKnownQuizIds()
+  });
+  const stalePeer = JSON.stringify({
+    v: 1,
+    items: {
+      't:gone': { step: 5, due: '2027-01-01', rev: 4, phase: 'mastered_check', lastReviewed: '2026-11-05' }
+    },
+    mastered: { 't:gone': true }
+  });
+  srs.ingestPeerStorageValue(stalePeer);
+  ls.setItem(
+    'cloudcram_srs_v1',
+    JSON.stringify({
+      v: 1,
+      items: {},
+      mastered: { 't:gone': true },
+      tombstones: { 't:gone': 5 }
+    })
+  );
+  return srs.recordResult('t', 'other', false, {}).then(function () {
+    assert(!srs.loadState().items['t:gone'], 'tombstoned item not resurrected after locked write');
+    assert(srs.loadState().items['t:other'], 'new write persisted');
+  });
+});
+
+test('SRS QuotaExceededError keeps memory and one-time notice flag', function () {
+  const ls = new QuotaFailLocalStorage();
+  let nowMs = Date.parse('2026-11-02T10:00:00Z');
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  srs.setDeps({
+    localStorage: ls,
+    locks: null,
+    storageEventTarget: null,
+    now: () => nowMs,
+    fetchRetired: false,
+    knownQuizIds: srsTestKnownQuizIds()
+  });
+  return srs.ensureMigrated().then(function () {
+    return srs.recordResult('q', 'x', false, {});
+  }).then(function () {
+    assert(srs.loadState().items['q:x'], 'in-memory schedule after quota');
+    assert(srs.quotaNoticePending(), 'pending notice after quota');
+    srs.markQuotaNoticePending();
+    srs.clearQuotaNoticePending();
+    assert(!srs.quotaNoticePending(), 'cleared after one show cycle');
+    assert(srs.loadState().items['q:x'].due === srs.addDaysStr(srs.todayStr(), 1), 'due still in memory');
+  });
+});
+
+test('SRS clampMasteredCheckDue exam today past tomorrow across TZ', function () {
+  const TZS = ['America/New_York', 'Asia/Tokyo', 'America/Los_Angeles', 'Pacific/Auckland'];
+  const baseMs = Date.parse('2026-11-05T12:00:00Z');
+  const savedTz = process.env.TZ;
+  TZS.forEach(function (tz) {
+    process.env.TZ = tz;
+    const srs = loadSrs();
+    srs.shutdownForTests();
+    srs.setDeps({ now: () => baseMs, fetchRetired: false, knownQuizIds: srsTestKnownQuizIds() });
+    const today = srs.todayStr();
+    const far = srs.addDaysStr(today, 90);
+    const examToday = today;
+    const examPast = srs.addDaysStr(today, -1);
+    const examTomorrow = srs.addDaysStr(today, 1);
+    const exam2 = srs.addDaysStr(today, 2);
+    const exam20 = srs.addDaysStr(today, 20);
+    assert(srs.clampMasteredCheckDue(far, examToday, today) === today, tz + ' exam today → due today');
+    assert(srs.clampMasteredCheckDue(far, examPast, today) === far, tz + ' exam past → ignore exam, keep normal due');
+    assert(
+      srs.clampMasteredCheckDue(far, examTomorrow, today) === today,
+      tz + ' exam tomorrow → min(due, exam−1) floored today'
+    );
+    assert(
+      srs.clampMasteredCheckDue(far, exam2, today) === srs.addDaysStr(exam2, -1),
+      tz + ' exam +2'
+    );
+    assert(
+      srs.clampMasteredCheckDue(far, exam20, today) === srs.addDaysStr(exam20, -1),
+      tz + ' exam +20'
+    );
+  });
+  if (savedTz === undefined) delete process.env.TZ;
+  else process.env.TZ = savedTz;
+});
+
+test('SRS formatNextReviewLabel tomorrow weekday and month', function () {
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  srs.setDeps({ knownQuizIds: srsTestKnownQuizIds(), now: () => Date.parse('2026-11-02T12:00:00Z'), fetchRetired: false });
+  const today = '2026-11-02';
+  assert(srs.formatNextReviewLabel(today, today) === 'today', 'due today');
+  assert(srs.formatNextReviewLabel('2026-11-03', today) === 'tomorrow', 'tomorrow');
+  assert(srs.formatNextReviewLabel('2026-11-06', today) === 'Fri', 'weekday within 6 days');
+  assert(srs.formatNextReviewLabel('2026-12-09', today) === 'Dec 9', 'short date beyond 6 days');
+});
+
+test('SRS formatResultsLine names next review day', function () {
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  const ls = new LocalStorageMock();
+  srs.setDeps({
+    localStorage: ls,
+    knownQuizIds: srsTestKnownQuizIds(),
+    now: () => Date.parse('2026-11-02T12:00:00Z'),
+    fetchRetired: false,
+    locks: null
+  });
+  ls.setItem(
+    'cloudcram_srs_v1',
+    JSON.stringify({
+      v: 1,
+      items: { 't:q9': { step: 2, due: '2026-11-05', rev: 2, phase: 'ladder', lastReviewed: '2026-11-02' } },
+      mastered: {}
+    })
+  );
+  const line = srs.formatResultsLine(0, 't');
+  assert(line.indexOf('Next review:') >= 0, 'results line names day');
+  assert(line.indexOf('Thu') >= 0, 'weekday label for Nov 5');
+});
+
+test('SRS formatResultsLine shows today when items still due today', function () {
+  const today = '2026-11-02';
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  const ls = new LocalStorageMock();
+  srs.setDeps({
+    localStorage: ls,
+    knownQuizIds: srsTestKnownQuizIds(),
+    now: () => Date.parse('2026-11-02T12:00:00Z'),
+    fetchRetired: false,
+    locks: null
+  });
+  ls.setItem(
+    'cloudcram_srs_v1',
+    JSON.stringify({
+      v: 1,
+      items: {
+        't:left': { step: 1, due: today, rev: 1, phase: 'ladder', lastReviewed: '2026-11-01' },
+        't:later': { step: 2, due: '2026-11-06', rev: 2, phase: 'ladder', lastReviewed: today }
+      },
+      mastered: {}
+    })
+  );
+  const line = srs.formatResultsLine(3, 't');
+  assert(line.indexOf('3 reviews cleared') >= 0, 'session cleared count');
+  assert(line.indexOf('Next review: today') >= 0, 'remainder due today, not future weekday');
+});
+
+test('SRS quota memory merges with disk on next locked write', function () {
+  const disk = JSON.stringify({
+    v: 1,
+    migratedAt: '2026-11-02',
+    items: { 't:disk': { step: 1, due: '2026-11-03', rev: 1, phase: 'ladder', lastReviewed: '2026-11-02' } },
+    mastered: {}
+  });
+  const ls = new QuotaFailLocalStorage({ cloudcram_srs_v1: disk });
+  const lock = { request: function (_n, fn) { return Promise.resolve(fn()); } };
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  srs.setDeps({
+    localStorage: ls,
+    locks: lock,
+    now: () => Date.parse('2026-11-02T12:00:00Z'),
+    fetchRetired: false,
+    knownQuizIds: srsTestKnownQuizIds()
+  });
+  return srs
+    .recordResult('t', 'mem', false, {})
+    .then(function () {
+      assert(srs.loadState().items['t:mem'], 'in-memory item after quota');
+      return srs.recordResult('t', 'mem2', false, {});
+    })
+    .then(function () {
+      const st = srs.loadState();
+      assert(st.items['t:disk'] && st.items['t:mem'] && st.items['t:mem2'], 'disk + memory items after second write');
+    });
+});
+
+test('SRS getDueItemsForQuiz sorts by exam-clamped due', function () {
+  const pushLocal = require(path.join(ROOT, 'push-local-settings.js'));
+  const ls = new LocalStorageMock();
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  const today = '2026-11-02';
+  srs.setDeps({
+    localStorage: ls,
+    locks: null,
+    now: () => Date.parse('2026-11-02T12:00:00Z'),
+    fetchRetired: false,
+    knownQuizIds: srsTestKnownQuizIds()
+  });
+  const examSoon = srs.addDaysStr(today, 1);
+  pushLocal.writeSettings(ls, { examDate: examSoon, reminderEnabled: false });
+  const farRaw = srs.addDaysStr(today, 90);
+  ls.setItem(
+    'cloudcram_srs_v1',
+    JSON.stringify({
+      v: 1,
+      items: {
+        't:far': { step: 5, due: farRaw, rev: 1, phase: 'mastered_check', lastReviewed: today },
+        't:soon': { step: 1, due: srs.addDaysStr(today, 2), rev: 2, phase: 'ladder', lastReviewed: today }
+      },
+      mastered: { 't:far': true }
+    })
+  );
+  const due = srs.getDueItemsForQuiz('t', today, 1);
+  assert(due.length === 1, 'cap 1');
+  assert(due[0].questionId === 'far', 'exam-clamped mastered check ranks before later ladder due');
+});
+
+test('SRS step-5 correct sets mastered and verifyPersistedState keeps it', function () {
+  const ls = new LocalStorageMock();
+  const lock = { request: function (_n, fn) { return Promise.resolve(fn()); } };
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  const today = '2026-11-02';
+  srs.setDeps({
+    localStorage: ls,
+    locks: lock,
+    now: () => Date.parse('2026-11-02T12:00:00Z'),
+    fetchRetired: false,
+    knownQuizIds: srsTestKnownQuizIds()
+  });
+  ls.setItem(
+    'cloudcram_srs_v1',
+    JSON.stringify({
+      v: 1,
+      migratedAt: today,
+      items: {
+        't:top': {
+          step: 5,
+          due: today,
+          rev: 5,
+          phase: 'ladder',
+          lastReviewed: '2026-11-01'
+        }
+      },
+      mastered: {}
+    })
+  );
+  return srs.recordResult('t', 'top', true, {}).then(function () {
+    const st = srs.loadState();
+    assert(st.mastered['t:top'] === true, 'mastered on 30-day correct same write');
+    assert(st.items['t:top'] && st.items['t:top'].phase === 'mastered_check', 'mastered_check scheduled');
+    const raw = ls.getItem('cloudcram_srs_v1');
+    const disk = JSON.parse(raw);
+    assert(disk.mastered['t:top'] === true, 'mastered on disk after persist verify');
+  });
+});
+
+test('SRS pendingWriteAcks empty after ack and after timeout', function () {
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  srs.setDeps({ localStorage: new LocalStorageMock(), locks: null, fetchRetired: false, knownQuizIds: srsTestKnownQuizIds() });
+  const tok = 'w-42-1';
+  assert(srs.registerPendingAckForTests(tok), 'register');
+  const waitAck = srs.waitForWriteAckForTests(tok, 50);
+  srs.handleBroadcastMessageForTests({ kind: 'srs_ack', ackToken: tok });
+  return waitAck.then(function () {
+    assert(srs.pendingWriteAckCountForTests() === 0, 'empty after ack settles wait');
+    const tok2 = 'w-43-2';
+    srs.registerPendingAckForTests(tok2);
+    return srs.waitForWriteAckForTests(tok2, 15).then(function () {
+      assert(srs.pendingWriteAckCountForTests() === 0, 'empty after timeout');
+    });
+  });
+});
+
+test('SRS broadcast srs blob larger than ack cap still ingests', function () {
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  const ls = new LocalStorageMock();
+  srs.setDeps({ localStorage: ls, locks: null, fetchRetired: false, knownQuizIds: srsTestKnownQuizIds() });
+  const tok = 'w-99-0';
+  const items = Object.create(null);
+  for (let i = 0; i < 40; i++) {
+    items['t:q' + i] = {
+      step: 1,
+      due: '2026-11-03',
+      rev: 1,
+      phase: 'ladder',
+      lastReviewed: '2026-11-02'
+    };
+  }
+  const raw = JSON.stringify({ v: 1, items: items, mastered: {}, tombstones: {}, writeSeq: 12 });
+  assert(raw.length > 512, 'realistic blob exceeds ack-only envelope cap');
+  const waitAck = srs.waitForWriteAckForTests(tok, 50);
+  srs.handleBroadcastMessageForTests({ kind: 'srs', raw: raw, writeSeq: 12, ackToken: tok });
+  srs.handleBroadcastMessageForTests({ kind: 'srs_ack', ackToken: tok });
+  return waitAck.then(function () {
+    assert(srs.getLatestSeenWriteSeqForTests() >= 12, 'writeSeq applied');
+    const peer = srs.getPeerBroadcastRawForTests();
+    assert(peer && peer.length > 512, 'large srs peer snapshot stored');
+    const parsed = JSON.parse(peer);
+    assert(parsed.items['t:q0'], 'peer srs ingested');
+    assert(srs.pendingWriteAckCountForTests() === 0, 'pending cleared after ack');
+  });
+});
+
+test('SRS write ack flood ignores bogus tokens and caps map', function () {
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  srs.setDeps({ localStorage: new LocalStorageMock(), locks: null, fetchRetired: false, knownQuizIds: srsTestKnownQuizIds() });
+  const before = srs.getLatestSeenWriteSeqForTests();
+  for (let i = 0; i < 1000; i++) {
+    srs.handleBroadcastMessageForTests({ kind: 'srs_ack', ackToken: 'bogus-' + i });
+    srs.handleBroadcastMessageForTests({ kind: 'srs_ack', ackToken: 'not-valid!' });
+    srs.handleBroadcastMessageForTests({
+      kind: 'srs',
+      raw: '{}',
+      writeSeq: 1e15
+    });
+  }
+  assert(srs.pendingWriteAckCountForTests() === 0, 'bogus acks do not grow map');
+  assert(srs.getLatestSeenWriteSeqForTests() === before, 'oversize writeSeq ignored');
+  const legit = 'r-1-0';
+  srs.registerPendingAckForTests(legit);
+  for (let j = 0; j < 80; j++) {
+    srs.registerPendingAckForTests('w-' + j + '-0');
+  }
+  assert(srs.pendingWriteAckCountForTests() <= 64, 'cap enforced');
+});
+
+test('SRS mergeItems keeps mastered after check-pass tombstone', function () {
+  const srs = loadSrs();
+  srs.setDeps({ knownQuizIds: srsTestKnownQuizIds() });
+  const local = {
+    v: 1,
+    items: { 't:q': { step: 5, due: '2027-01-01', rev: 5, phase: 'mastered_check', lastReviewed: '2026-11-02' } },
+    mastered: {},
+    tombstones: {}
+  };
+  const pass = {
+    v: 1,
+    items: {},
+    mastered: { 't:q': true },
+    tombstones: { 't:q': 6 }
+  };
+  const m = srs.mergeItems(local, pass);
+  assert(m.mastered['t:q'] === true, 'mastered survives merge with deletion tombstone');
+  assert(!m.items['t:q'], 'item removed');
+});
+
+test('SRS mastered map survives persist load export import TZ', function () {
+  const TZS = ['America/New_York', 'Asia/Tokyo', 'America/Los_Angeles', 'Pacific/Auckland'];
+  const savedTz = process.env.TZ;
+  const registry = require(path.join(ROOT, 'storage-keys.js'));
+  let chain = Promise.resolve();
+  TZS.forEach(function (tz) {
+    chain = chain.then(function () {
+      process.env.TZ = tz;
+      delete require.cache[require.resolve(srsPath)];
+      const srs = require(srsPath);
+      srs.shutdownForTests();
+      const ls = new LocalStorageMock();
+      const lock = { request: function (_n, fn) { return Promise.resolve(fn()); } };
+      const base = Date.parse('2026-11-22T12:00:00Z');
+      srs.setDeps({
+        localStorage: ls,
+        locks: lock,
+        now: () => base,
+        fetchRetired: false,
+        knownQuizIds: srsTestKnownQuizIds()
+      });
+      global.CloudCramSrs = srs;
+      ls.setItem(
+        'cloudcram_srs_v1',
+        JSON.stringify({
+          v: 1,
+          migratedAt: srs.todayStr(),
+          items: {
+            't:mc': {
+              step: 5,
+              due: srs.todayStr(),
+              rev: 4,
+              phase: 'mastered_check',
+              lastReviewed: srs.todayStr()
+            }
+          },
+          mastered: { 't:mc': true }
+        })
+      );
+      return srs.recordResult('t', 'mc', true, {}).then(function () {
+        const after = srs.loadState();
+        assert(after.mastered['t:mc'] === true, tz + ' mastered after pass');
+        assert(!after.items['t:mc'], tz + ' item cleared');
+        const ex = registry.collectExportableLocalStorage(ls);
+        const parsed = JSON.parse(ex.cloudcram_srs_v1);
+        assert(parsed.mastered['t:mc'] === true, tz + ' export');
+        return srs.importState(ex.cloudcram_srs_v1).then(function () {
+          const re = srs.loadState();
+          assert(re.mastered['t:mc'] === true, tz + ' import');
+        });
+      });
+    });
+  });
+  return chain.then(function () {
+    if (savedTz === undefined) delete process.env.TZ;
+    else process.env.TZ = savedTz;
+  });
+});
+
+test('SRS mergeItems drops stale mastered on active ladder item', function () {
+  const srs = loadSrs();
+  srs.setDeps({ knownQuizIds: srsTestKnownQuizIds() });
+  const a = {
+    v: 1,
+    items: { 't:q': { step: 1, due: '2026-11-03', rev: 5, phase: 'ladder', lastReviewed: '2026-11-02' } },
+    mastered: {}
+  };
+  const b = {
+    v: 1,
+    items: { 't:q': { step: 1, due: '2026-11-03', rev: 2, phase: 'ladder', lastReviewed: '2026-11-01' } },
+    mastered: { 't:q': true }
+  };
+  const m = srs.mergeItems(a, b);
+  assert(!m.mastered['t:q'], 'mastered not resurrected over ladder item');
+});
+
+test('SRS pruneBankIds writes tombstone', function () {
+  const ls = new LocalStorageMock();
+  const lock = { request: function (_n, fn) { return Promise.resolve(fn()); } };
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  srs.setDeps({
+    localStorage: ls,
+    locks: lock,
+    now: () => Date.parse('2026-11-02T12:00:00Z'),
+    fetchRetired: false,
+    knownQuizIds: srsTestKnownQuizIds()
+  });
+  ls.setItem(
+    'cloudcram_srs_v1',
+    JSON.stringify({
+      v: 1,
+      items: { 't:gone': { step: 1, due: '2026-11-01', rev: 3, phase: 'ladder', lastReviewed: '2026-10-01' } },
+      mastered: {}
+    })
+  );
+  const valid = Object.create(null);
+  valid['keep'] = true;
+  return srs.pruneBankIds('t', valid).then(function () {
+    const st = srs.loadState();
+    assert(!st.items['t:gone'], 'pruned item gone');
+    assert(st.tombstones && st.tombstones['t:gone'] >= 4, 'tombstone recorded');
+  });
+});
+
+test('SRS eventId miss and ok differ same step and day', function () {
+  const srs = loadSrs();
+  const miss = srs.eventId('t:q', '2026-11-02', 2, 'miss');
+  const ok = srs.eventId('t:q', '2026-11-02', 2, 'ok');
+  assert(miss !== ok, 'distinct hook ids');
+  let count = 0;
+  srs.shutdownForTests();
+  srs.setDeps({ localStorage: new LocalStorageMock(), locks: null, fetchRetired: false, knownQuizIds: srsTestKnownQuizIds() });
+  srs.registerOnReview(function () {
+    count++;
+  });
+  srs.emitReview({ eventId: miss, qKey: 't:q', correct: false, step: 1 });
+  srs.emitReview({ eventId: ok, qKey: 't:q', correct: true, step: 2 });
+  assert(count === 2, 'both hooks delivered');
+});
+
+test('SRS formatResultsLine reviews cleared with sync due-correct count', function () {
+  const today = '2026-11-02';
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  const ls = new LocalStorageMock();
+  srs.setDeps({
+    localStorage: ls,
+    knownQuizIds: srsTestKnownQuizIds(),
+    now: () => Date.parse('2026-11-02T12:00:00Z'),
+    fetchRetired: false,
+    locks: null
+  });
+  ls.setItem(
+    'cloudcram_srs_v1',
+    JSON.stringify({
+      v: 1,
+      items: {
+        't:a': { step: 1, due: today, rev: 1, phase: 'ladder', lastReviewed: '2026-11-01' },
+        't:b': { step: 2, due: '2026-11-06', rev: 2, phase: 'ladder', lastReviewed: today }
+      },
+      mastered: {}
+    })
+  );
+  assert(srs.previewDueCorrectReview('t', 'a', true, {}), 'due correct preview');
+  const cleared = (srs.previewDueCorrectReview('t', 'a', true, {}) ? 1 : 0) +
+    (srs.previewDueCorrectReview('t', 'b', true, {}) ? 1 : 0);
+  const line = srs.formatResultsLine(cleared, 't');
+  assert(line.indexOf('1 review cleared') >= 0, 'shows cleared not only caught up');
+});
+
+test('SRS coalesced recordResult single-tab flush under cap', async function () {
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  const ls = new LocalStorageMock();
+  srs.setDeps({
+    localStorage: ls,
+    knownQuizIds: srsTestKnownQuizIds(),
+    now: () => Date.parse('2026-11-02T12:00:00Z'),
+    fetchRetired: false,
+    locks: null
+  });
+  const today = '2026-11-02';
+  ls.setItem(
+    'cloudcram_srs_v1',
+    JSON.stringify({
+      v: 1,
+      items: { 't:a': { step: 1, due: today, rev: 1, phase: 'ladder', lastReviewed: '2026-11-01' } },
+      mastered: {}
+    })
+  );
+  const t0 = Date.now();
+  const pending = [];
+  for (let i = 0; i < 8; i++) {
+    pending.push(srs.recordResult('t', 'a', i % 2 === 0, {}));
+  }
+  await Promise.all(pending);
+  await srs.flushPendingWrites();
+  const elapsed = Date.now() - t0;
+  assert(elapsed < 500, 'coalesced writes complete quickly without peer waits (' + elapsed + 'ms)');
+});
+
+test('SRS coalesced verify failure has no unhandled rejection', async function () {
+  const unhandled = [];
+  const onUnhandled = function (reason) {
+    unhandled.push(reason);
+  };
+  process.on('unhandledRejection', onUnhandled);
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  const ls = new LocalStorageMock();
+  let poisonReads = false;
+  const origSet = ls.setItem.bind(ls);
+  const origGet = ls.getItem.bind(ls);
+  ls.setItem = function (key, val) {
+    origSet(key, val);
+  };
+  ls.getItem = function (key) {
+    const val = origGet(key);
+    if (poisonReads && key === 'cloudcram_srs_v1' && val) {
+      try {
+        const p = JSON.parse(val);
+        if (p.items) {
+          Object.keys(p.items).forEach(function (k) {
+            if (p.items[k]) p.items[k].rev = 0;
+          });
+        }
+        return JSON.stringify(p);
+      } catch (ePoison) {
+        return val;
+      }
+    }
+    return val;
+  };
+  const today = '2026-11-02';
+  ls.setItem(
+    'cloudcram_srs_v1',
+    JSON.stringify({
+      v: 1,
+      items: {
+        't:q1': { step: 1, due: today, rev: 2, phase: 'ladder', lastReviewed: '2026-11-01' }
+      },
+      mastered: {}
+    })
+  );
+  srs.setDeps({
+    localStorage: ls,
+    knownQuizIds: srsTestKnownQuizIds(),
+    now: () => Date.parse('2026-11-02T12:00:00Z'),
+    fetchRetired: false,
+    locks: null
+  });
+  poisonReads = true;
+  try {
+    await srs.recordResult('t', 'q1', true, {}).catch(function () {});
+    await srs.flushPendingWrites().catch(function () {});
+    await new Promise(function (r) {
+      setTimeout(r, 50);
+    });
+    assert(unhandled.length === 0, 'expected no unhandledRejection, got ' + unhandled.length);
+  } finally {
+    process.removeListener('unhandledRejection', onUnhandled);
+    srs.shutdownForTests();
+  }
+});
+
+test('SRS quota notice visible on quiz page without index host', function () {
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  const ls = new LocalStorageMock();
+  srs.setDeps({
+    localStorage: ls,
+    knownQuizIds: srsTestKnownQuizIds(),
+    now: () => Date.parse('2026-11-02T12:00:00Z'),
+    fetchRetired: false,
+    locks: null
+  });
+  const byId = Object.create(null);
+  const containerChildren = [];
+  const container = {
+    className: 'container',
+    firstChild: null,
+    children: containerChildren,
+    insertBefore(node, ref) {
+      const idx = ref ? containerChildren.indexOf(ref) : -1;
+      if (idx === -1) containerChildren.unshift(node);
+      else containerChildren.splice(idx, 0, node);
+      container.firstChild = containerChildren[0] || null;
+      node.parentNode = container;
+    },
+    appendChild(node) {
+      containerChildren.push(node);
+      if (!container.firstChild) container.firstChild = node;
+      node.parentNode = container;
+    }
+  };
+  container.firstChild = null;
+  function makeEl(tag) {
+    const el = {
+      tagName: tag.toUpperCase(),
+      id: '',
+      className: '',
+      children: [],
+      parentNode: null,
+      attributes: {},
+      textContent: '',
+      classList: {
+        _c: new Set(),
+        _syncFromClassName() {
+          el.classList._c = new Set((el.className || '').split(/\s+/).filter(Boolean));
+        },
+        add(c) {
+          el.classList._syncFromClassName();
+          this._c.add(c);
+          el.className = Array.from(this._c).join(' ');
+        },
+        remove(c) {
+          el.classList._syncFromClassName();
+          this._c.delete(c);
+          el.className = Array.from(this._c).join(' ');
+        },
+        contains(c) {
+          el.classList._syncFromClassName();
+          return this._c.has(c);
+        }
+      },
+      setAttribute(name, value) {
+        el.attributes[name] = value;
+        if (name === 'id') {
+          el._id = value;
+          byId[value] = el;
+        }
+      },
+      getAttribute(name) {
+        return el.attributes[name] != null ? el.attributes[name] : null;
+      },
+      removeAttribute(name) {
+        delete el.attributes[name];
+      },
+      appendChild(child) {
+        el.children.push(child);
+        child.parentNode = el;
+      },
+      querySelector(sel) {
+        if (sel.indexOf('.') === 0) {
+          const cls = sel.slice(1);
+          function walk(n) {
+            if (!n || !n.children) return null;
+            for (let i = 0; i < n.children.length; i++) {
+              const c = n.children[i];
+              if (c.className && c.className.indexOf(cls) >= 0) return c;
+              const hit = walk(c);
+              if (hit) return hit;
+            }
+            return null;
+          }
+          return walk(el);
+        }
+        return null;
+      },
+      addEventListener() {}
+    };
+    return el;
+  }
+  const doc = {
+    getElementById(id) {
+      return byId[id] || null;
+    },
+    querySelector(sel) {
+      if (sel === '.container') return container;
+      return container.querySelector(sel);
+    },
+    createElement(tag) {
+      return makeEl(tag);
+    },
+    body: {
+      firstChild: container,
+      insertBefore(node, ref) {
+        if (ref === container) container.insertBefore(node, container.firstChild);
+        else container.appendChild(node);
+      },
+      appendChild(node) {
+        container.appendChild(node);
+      }
+    }
+  };
+  const priorDoc = global.document;
+  global.document = doc;
+  try {
+    assert(!doc.getElementById('srs-quota-notice-host'), 'no static host on quiz shell');
+    ls.setItem('cloudcram_srs_quota_show', '1');
+    srs.renderQuotaNotice();
+    const host = doc.getElementById('srs-quota-notice-host');
+    assert(host, 'host created dynamically');
+    assert(!host.classList.contains('hidden'), 'host visible');
+    assert(host.getAttribute('aria-live') === 'polite', 'aria-live polite');
+    const dismiss = host.querySelector('.srs-quota-notice-dismiss');
+    assert(dismiss, 'dismiss button present');
+    assert(dismiss.className.indexOf('srs-quota-notice-dismiss') >= 0, 'dismiss tap target class (44px in css)');
+    const text = host.querySelector('.srs-quota-notice-text');
+    assert(text && text.textContent.indexOf('Storage is full') >= 0, 'notice copy');
+  } finally {
+    if (priorDoc === undefined) delete global.document;
+    else global.document = priorDoc;
+    srs.shutdownForTests();
+  }
+});
+
+test('quiz-engine recordSrs catches persist verify failure', function () {
+  const src = fs.readFileSync(path.join(ROOT, 'quiz-engine.js'), 'utf8');
+  assert(/recordResult\([^)]+\)\.catch\(function/.test(src), 'recordResult catch');
+  assert(/markQuotaNoticePending/.test(src), 'quota notice on srs save fail');
+  assert(/paintResults\(\)/.test(src) && /flushPendingWrites\(\)\.then\(updateSrsResultsLine\)/.test(src), 'paint before flush');
+});
+
+test('SRS BC envelope writeSeq must be integer', function () {
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  const ls = new LocalStorageMock();
+  srs.setDeps({
+    localStorage: ls,
+    knownQuizIds: srsTestKnownQuizIds(),
+    now: () => Date.parse('2026-11-02T12:00:00Z'),
+    fetchRetired: false,
+    locks: null
+  });
+  const base = JSON.stringify({ v: 1, items: {}, mastered: {}, writeSeq: 3 });
+  const before = srs.getLatestSeenWriteSeqForTests();
+  srs.handleBroadcastMessageForTests({ kind: 'srs', raw: base, writeSeq: 1.5 });
+  assert(srs.getLatestSeenWriteSeqForTests() === before, 'fractional writeSeq rejected');
+  srs.handleBroadcastMessageForTests({ kind: 'srs_ack', ackToken: 'tok-a', writeSeq: '2' });
+});
+
+
+test('quiz-engine clears reviewOnlyFromUrl after consume', function () {
+  const src = fs.readFileSync(path.join(ROOT, 'quiz-engine.js'), 'utf8');
+  assert(/function consumeReviewOnlyUrlMode/.test(src), 'consume helper');
+  assert(/consumeReviewOnlyUrlMode\(\)/.test(src), 'called after session start');
+  const headerIdx = src.indexOf("srsLbl.textContent = ' • Review'");
+  const consumeIdx = src.lastIndexOf('consumeReviewOnlyUrlMode()');
+  assert(headerIdx >= 0 && consumeIdx > headerIdx, 'Review header before consume so label paints');
+  assert(/srsSessionCleared = 0/.test(src) && /startQuizInternal/.test(src), 'session counter reset');
+});
+
+test('quiz-engine exam mode excludes SRS review UI', function () {
+  const src = fs.readFileSync(path.join(ROOT, 'quiz-engine.js'), 'utf8');
+  assert(/q\._srsReview && !isExamSession\(\)/.test(src), 'question Review label skipped in exam');
+  assert(/reviewOnlyFromUrl && !isExamSession\(\)/.test(src), 'session Review header skipped in exam');
+  assert(/if \(isExamSession\(\) \|\| !window\.CloudCramSrs/.test(src), 'exam skips SRS mix-in');
 });
 
 test('first-run goal picker exposes dialog a11y (#86)', function () {

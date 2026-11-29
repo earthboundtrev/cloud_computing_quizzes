@@ -44,6 +44,7 @@
   }
   var PROFILE_PREFIX = 'study_sessions_profile_';
   var GAME_KEY = 'cloudcram_game_v1';
+  var SRS_KEY = 'cloudcram_srs_v1';
   var PUSH_LOCAL_KEY = 'cloudcram_push_local_v1';
   var BRAIN_DUMP_ALLOWED_FIELDS = { id: true, questionText: true, dumpText: true, timestamp: true, quizId: true };
 
@@ -64,6 +65,37 @@
     } catch (e2) {
       return JSON.stringify(api.defaultSettings());
     }
+  }
+
+  function getSrsApi() {
+    if (typeof CloudCramSrs !== 'undefined') return CloudCramSrs;
+    try {
+      return require('./srs.js');
+    } catch (eSrs) {
+      return null;
+    }
+  }
+
+  function validateSrsImportString(raw) {
+    if (typeof raw !== 'string' || !raw) return null;
+    if (raw.length > 512 * 1024) {
+      return reject('srs', 'Invalid review schedule in file.');
+    }
+    var srsApi = getSrsApi();
+    if (srsApi && typeof srsApi.parseSrsRawString === 'function') {
+      if (!srsApi.parseSrsRawString(raw).ok) {
+        return reject('srs', 'Invalid review schedule in file.');
+      }
+      return null;
+    }
+    var parsed = parseJsonSafe(raw);
+    if (!parsed || !isPlainObject(parsed)) {
+      return reject('srs', 'Invalid review schedule in file.');
+    }
+    if (parsed.items !== undefined && (!parsed.items || typeof parsed.items !== 'object' || Array.isArray(parsed.items))) {
+      return reject('srs', 'Invalid review schedule in file.');
+    }
+    return null;
   }
 
   function validatePushLocalImportString(raw) {
@@ -365,6 +397,10 @@
         var pushErr = validatePushLocalImportString(val);
         if (pushErr) return pushErr;
       }
+      if (key === SRS_KEY && typeof val === 'string') {
+        var srsErr = validateSrsImportString(val);
+        if (srsErr) return srsErr;
+      }
     }
     if (parsed.brainDumpsIndexedDB !== undefined) {
       if (!Array.isArray(parsed.brainDumpsIndexedDB)) {
@@ -509,6 +545,7 @@
     }
     if (key === 'study_sessions_brain_dumps') return localRaw;
     if (key === GAME_KEY || key === 'cloudcram_game_v1_corrupt') return localRaw;
+    if (key === SRS_KEY) return localRaw;
     if (key.indexOf(PROFILE_PREFIX) === 0) return localRaw;
     return mergeJsonObjects(localRaw, importRaw);
   }
@@ -968,6 +1005,7 @@
     var localStorage = opts.localStorage;
     var mergeApi = opts.mergeApi || getMergeApi();
     var gameApi = opts.gameApi || (typeof window !== 'undefined' ? window.CloudCramGame : null);
+    var srsApi = opts.srsApi || (typeof window !== 'undefined' ? window.CloudCramSrs : null);
     var locks = opts.locks;
     var existingBrainDumps = opts.existingBrainDumps || [];
     var writeBrainDumps = opts.writeBrainDumps;
@@ -984,6 +1022,7 @@
 
     var skipKeys = Object.create(null);
     skipKeys[GAME_KEY] = true;
+    skipKeys[SRS_KEY] = true;
     Object.keys(entries).forEach(function (key) {
       if (key.indexOf(PROFILE_PREFIX) === 0) skipKeys[key] = true;
     });
@@ -1018,7 +1057,30 @@
             throw importApplyError('game', 'Import failed. Nothing was changed.');
           });
       }
-      return gamePromise
+      var srsRaw = entries[SRS_KEY];
+      var srsDiskBefore = null;
+      try {
+        srsDiskBefore = localStorage.getItem(SRS_KEY);
+      } catch (eSrs) {}
+      var srsPromise = Promise.resolve(false);
+      if (srsRaw && srsApi && typeof srsApi.importState === 'function') {
+        srsPromise = Promise.resolve(srsApi.importState(srsRaw))
+          .then(function () {
+            try {
+              return localStorage.getItem(SRS_KEY) !== srsDiskBefore;
+            } catch (eSrs2) {
+              return false;
+            }
+          })
+          .catch(function () {
+            throw importApplyError('srs', 'Import failed. Nothing was changed.');
+          });
+      }
+      return Promise.all([gamePromise, srsPromise])
+        .then(function (flags) {
+          var gameChanged = flags[0];
+          return gameChanged;
+        })
         .then(function (gameChanged) {
           return applyProfileMerges(localStorage, entries, mergeApi, locks).then(function (profileChanged) {
             var storageChanged;

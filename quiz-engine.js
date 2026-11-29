@@ -45,6 +45,8 @@
   var quizSessionId = null;
   var profileWriteQueue = Promise.resolve();
   var pendingProfileFlush = null;
+  var reviewOnlyFromUrl = false;
+  var srsSessionCleared = 0;
 
   function newQuizSessionId() {
     return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
@@ -54,7 +56,11 @@
     if (!window.CloudCramGame || !window.CloudCramGame.recordAnswer || !quizSessionId) return;
     var q = sessionQuestions[pos];
     if (!q) return;
-    var qid = q.id || (QUIZ_ID + ':' + pos);
+    var qid = q.id
+      ? (window.CloudCramSrs && window.CloudCramSrs.qKey
+          ? window.CloudCramSrs.qKey(QUIZ_ID, q.id)
+          : QUIZ_ID + ':' + q.id)
+      : QUIZ_ID + ':' + pos;
     window.CloudCramGame.recordAnswer(quizSessionId, qid);
   }
 
@@ -304,6 +310,170 @@
     fb.appendChild(sp);
   }
 
+  function appendSrsFeedback(fb, pos, isCorrect) {
+    if (!fb || selectedMode === 'exam') return;
+    var q = sessionQuestions[pos];
+    if (!q || !q.id || !window.CloudCramSrs || !window.CloudCramSrs.getFeedbackLine) return;
+    var line = window.CloudCramSrs.getFeedbackLine(QUIZ_ID, q.id, isCorrect);
+    if (line) fb.appendChild(document.createTextNode(line));
+  }
+
+  function recordSrsForAnswer(pos, isCorrect) {
+    if (selectedMode === 'exam') return;
+    var q = sessionQuestions[pos];
+    if (!q || !q.id || !window.CloudCramSrs || !window.CloudCramSrs.recordResult) return;
+    var opts = { examMode: false, reviewFlag: !!q._srsReview };
+    var previewCleared = false;
+    if (
+      isCorrect &&
+      window.CloudCramSrs.previewDueCorrectReview &&
+      window.CloudCramSrs.previewDueCorrectReview(QUIZ_ID, q.id, isCorrect, opts)
+    ) {
+      srsSessionCleared++;
+      previewCleared = true;
+    }
+    window.CloudCramSrs.recordResult(QUIZ_ID, q.id, isCorrect, opts).catch(function () {
+      if (previewCleared && srsSessionCleared > 0) srsSessionCleared--;
+      var rs = document.getElementById('results-screen');
+      if (rs && !rs.classList.contains('hidden')) updateSrsResultsLine();
+      if (window.CloudCramSrs.markQuotaNoticePending) window.CloudCramSrs.markQuotaNoticePending();
+      if (window.CloudCramSrs.renderQuotaNotice) window.CloudCramSrs.renderQuotaNotice();
+    });
+  }
+
+  function updateSrsResultsLine() {
+    if (selectedMode === 'exam') return;
+    var msgEl = document.getElementById('result-msg');
+    if (!msgEl || !window.CloudCramSrs || !window.CloudCramSrs.formatResultsLine) return;
+    var line = window.CloudCramSrs.formatResultsLine(srsSessionCleared, QUIZ_ID);
+    var el = document.getElementById('srs-results-line');
+    if (!line) {
+      if (el) el.remove();
+      return;
+    }
+    if (!el) {
+      msgEl.appendChild(document.createElement('br'));
+      el = document.createElement('span');
+      el.id = 'srs-results-line';
+      msgEl.appendChild(el);
+    }
+    el.textContent = line;
+  }
+
+  function isExamSession() {
+    return selectedMode === 'exam';
+  }
+
+  function stripReviewUrlParam() {
+    if (typeof window === 'undefined' || !window.history || !window.history.replaceState) return;
+    try {
+      var url = new URL(window.location.href);
+      if (!url.searchParams.has('review')) return;
+      url.searchParams.delete('review');
+      var qs = url.searchParams.toString();
+      window.history.replaceState(null, '', url.pathname + (qs ? '?' + qs : '') + url.hash);
+    } catch (eStrip) {}
+  }
+
+  function consumeReviewOnlyUrlMode() {
+    reviewOnlyFromUrl = false;
+    stripReviewUrlParam();
+  }
+
+  function showReviewCaughtUpPanel() {
+    var startScreen = document.getElementById('start-screen');
+    if (!startScreen) return;
+    var panel = document.getElementById('srs-review-caught-up-panel');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = 'srs-review-caught-up-panel';
+      panel.className = 'srs-review-caught-up-panel';
+      panel.setAttribute('role', 'status');
+      startScreen.appendChild(panel);
+    }
+    panel.textContent = '';
+    var label =
+      window.CloudCramSrs && window.CloudCramSrs.getNextReviewDayLabel
+        ? window.CloudCramSrs.getNextReviewDayLabel(QUIZ_ID)
+        : '';
+    var line = document.createElement('p');
+    line.className = 'srs-review-caught-up-text';
+    line.appendChild(
+      document.createTextNode(
+        label ? 'All caught up. Next review: ' + label : 'All caught up.'
+      )
+    );
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'srs-practice-anyway-btn';
+    btn.appendChild(document.createTextNode('Practice anyway'));
+    btn.addEventListener('click', function () {
+      reviewOnlyFromUrl = false;
+      panel.classList.add('hidden');
+      var built = document.getElementById('srs-review-caught-up-panel');
+      if (built) built.classList.add('hidden');
+      startQuiz();
+    });
+    panel.appendChild(line);
+    panel.appendChild(btn);
+    panel.classList.remove('hidden');
+  }
+
+  function bankIdList(bank) {
+    var ids = [];
+    (bank || []).forEach(function (q) {
+      if (q && q.id) ids.push(q.id);
+    });
+    return ids;
+  }
+
+  function injectSrsIntoSession(filtered, n, profile) {
+    var base = weightedSample(filtered, n, profile);
+    if (isExamSession() || !window.CloudCramSrs || !window.CloudCramSrs.pickMixedReviewIds) {
+      return base;
+    }
+    var reviewIds = window.CloudCramSrs.pickMixedReviewIds(QUIZ_ID, bankIdList(filtered), n);
+    if (!reviewIds.length) return base;
+    var byId = Object.create(null);
+    filtered.forEach(function (q) {
+      if (q && q.id) byId[q.id] = q;
+    });
+    var mixed = [];
+    reviewIds.forEach(function (id) {
+      if (byId[id]) {
+        var copy = Object.assign({}, byId[id]);
+        copy._srsReview = true;
+        mixed.push(copy);
+      }
+    });
+    if (!mixed.length) return base;
+    var cap = Math.floor(n * 0.3);
+    if (mixed.length > cap) mixed = mixed.slice(0, cap);
+    var restN = Math.max(0, n - mixed.length);
+    var restPool = filtered.filter(function (q) {
+      return !q.id || reviewIds.indexOf(q.id) === -1;
+    });
+    var rest = restN > 0 ? weightedSample(restPool, restN, profile) : [];
+    var combined = mixed.concat(rest);
+    ensureSrsNotLast(combined);
+    return combined;
+  }
+
+  /** TODO(#75): refine when #69 ends-on-correct rule is wired — keep non-review last when possible. */
+  function ensureSrsNotLast(questions) {
+    if (questions.length < 2) return;
+    var last = questions[questions.length - 1];
+    if (!last || !last._srsReview) return;
+    for (var i = questions.length - 2; i >= 0; i--) {
+      if (!questions[i]._srsReview) {
+        var tmp = questions[i];
+        questions[i] = last;
+        questions[questions.length - 1] = tmp;
+        return;
+      }
+    }
+  }
+
   function getCaseStudy(csId) {
     return csId && caseStudies[csId] ? caseStudies[csId] : null;
   }
@@ -449,6 +619,7 @@
   }
 
   function startQuizInternal(topicFilter, caseStudyId) {
+    srsSessionCleared = 0;
     console.log('[QuizEngine] startQuizInternal', topicFilter ? 'topic=' + topicFilter : '', caseStudyId ? 'case=' + caseStudyId : '');
     var limitEl = document.getElementById('session-time-limit');
     var customEl = document.getElementById('session-time-custom');
@@ -464,11 +635,23 @@
       n = (selectedMode === 'exam' && EXAM_MODE_QUESTIONS)
         ? Math.min(EXAM_MODE_QUESTIONS, filtered.length)
         : Math.min(QUESTIONS_PER_QUIZ, filtered.length);
-      sessionQuestions = weightedSample(filtered, n, profile);
+      if (reviewOnlyFromUrl && !isExamSession() && window.CloudCramSrs && window.CloudCramSrs.buildReviewOnlySession) {
+        var built = window.CloudCramSrs.buildReviewOnlySession(filtered, QUIZ_ID, {});
+        sessionQuestions = built.questions || [];
+        if (built.capped && window.alert) {
+          /* no modal during quiz — caption on start screen only */
+        }
+      } else {
+        sessionQuestions = injectSrsIntoSession(filtered, n, profile);
+      }
     }
     sessionQuestions.forEach(prepareQuestionShuffle);
     if (sessionQuestions.length === 0) {
       console.warn('[QuizEngine] no questions for this mode/filter');
+      if (reviewOnlyFromUrl && !isExamSession()) {
+        showReviewCaughtUpPanel();
+        return;
+      }
       var modeName = selectedMode === 'comparison' ? 'Comparison'
         : selectedMode === 'exam' ? 'Exam'
         : selectedMode === 'scenario' ? 'Case studies'
@@ -490,10 +673,24 @@
         hintEl.classList.add('hidden');
       }
     }
+    var caughtPanel = document.getElementById('srs-review-caught-up-panel');
+    if (caughtPanel) caughtPanel.classList.add('hidden');
     document.getElementById('start-screen').classList.add('hidden');
     document.getElementById('results-screen').classList.add('hidden');
     document.getElementById('quiz-area').classList.remove('hidden');
     document.getElementById('q-total').textContent = sessionQuestions.length;
+    var srsLbl = document.getElementById('srs-session-label');
+    if (reviewOnlyFromUrl && !isExamSession()) {
+      if (!srsLbl) {
+        srsLbl = document.createElement('span');
+        srsLbl.id = 'srs-session-label';
+        srsLbl.className = 'srs-session-label';
+        var statsForLbl = document.querySelector('#quiz-area .stats');
+        if (statsForLbl) statsForLbl.appendChild(srsLbl);
+      }
+      srsLbl.textContent = ' • Review';
+    } else if (srsLbl) srsLbl.remove();
+    consumeReviewOnlyUrlMode();
     var statsEl = document.querySelector('#quiz-area .stats');
     if (statsEl) {
       var csLabel = caseStudyId && getCaseStudy(caseStudyId);
@@ -576,6 +773,24 @@
       return;
     }
     document.getElementById('q-num').textContent = currentIndex + 1;
+    var qNumEl = document.getElementById('q-num');
+    var reviewMark = document.getElementById('srs-review-q-label');
+    if (q._srsReview && !isExamSession()) {
+      if (!reviewMark && qNumEl && qNumEl.parentNode) {
+        reviewMark = document.createElement('span');
+        reviewMark.id = 'srs-review-q-label';
+        reviewMark.className = 'srs-review-q-label';
+        reviewMark.setAttribute('aria-label', 'Review question');
+        qNumEl.parentNode.insertBefore(reviewMark, qNumEl.nextSibling);
+      }
+      if (reviewMark) {
+        reviewMark.textContent = ' Review';
+        reviewMark.classList.remove('hidden');
+      }
+    } else if (reviewMark) {
+      reviewMark.textContent = '';
+      reviewMark.classList.add('hidden');
+    }
     document.getElementById('score-display').textContent = score;
     if (q.caseStudyId) renderCaseStudyPanel(q.caseStudyId);
     var qText = q.caseStudyId ? scenarioQuestionLead(q) + q.q : q.q;
@@ -748,8 +963,10 @@
     fb.classList.remove('hidden');
     fb.className = 'feedback ' + (isCorrect ? 'correct-msg' : 'wrong-msg');
     setFeedbackContent(fb, isCorrect, q.explain);
+    appendSrsFeedback(fb, pos, isCorrect);
     document.getElementById('score-display').textContent = score;
     notifyGameAnswer(pos);
+    recordSrsForAnswer(pos, isCorrect);
   }
 
   function selectOption(pos, optIdx, q) {
@@ -769,8 +986,10 @@
     fb.classList.remove('hidden');
     fb.className = 'feedback ' + (optIdx === correctIdx ? 'correct-msg' : 'wrong-msg');
     setFeedbackContent(fb, optIdx === correctIdx, q.explain);
+    appendSrsFeedback(fb, pos, optIdx === correctIdx);
     document.getElementById('score-display').textContent = score;
     notifyGameAnswer(pos);
+    recordSrsForAnswer(pos, optIdx === correctIdx);
   }
 
   function submitMulti(pos, q) {
@@ -805,8 +1024,10 @@
     fb.classList.remove('hidden');
     fb.className = 'feedback ' + (isCorrect ? 'correct-msg' : 'wrong-msg');
     setFeedbackContent(fb, isCorrect, q.explain);
+    appendSrsFeedback(fb, pos, isCorrect);
     document.getElementById('score-display').textContent = score;
     notifyGameAnswer(pos);
+    recordSrsForAnswer(pos, isCorrect);
   }
 
   function nextQuestion() {
@@ -849,6 +1070,7 @@
   function showResults() {
     setQuizSessionActive(false);
     saveSessionToProfile();
+    function paintResults() {
     document.getElementById('quiz-area').classList.add('hidden');
     var r = document.getElementById('results-screen');
     r.classList.remove('hidden');
@@ -871,6 +1093,7 @@
       var gs = window.CloudCramGame.getSnapshot();
       msgEl.appendChild(document.createTextNode(' Longest: ' + gs.best));
     }
+    updateSrsResultsLine();
     if (
       window.CloudCramReminders &&
       typeof window.CloudCramReminders.onQuizResults === 'function'
@@ -878,6 +1101,11 @@
       window.CloudCramReminders.onQuizResults();
     }
     document.getElementById('copy-toast').classList.add('hidden');
+    }
+    paintResults();
+    if (window.CloudCramSrs && window.CloudCramSrs.flushPendingWrites) {
+      window.CloudCramSrs.flushPendingWrites().then(updateSrsResultsLine);
+    }
   }
 
   function getResultsMarkdown() {
@@ -1119,6 +1347,13 @@
       QUIZ_ID = config.quizId || 'quiz';
       PROFILE_KEY = 'study_sessions_profile_' + QUIZ_ID;
       questionBank = config.questionBank || [];
+      if (window.CloudCramSrs && window.CloudCramSrs.pruneBankIds) {
+        var validIds = Object.create(null);
+        questionBank.forEach(function (q) {
+          if (q && q.id) validIds[q.id] = true;
+        });
+        window.CloudCramSrs.pruneBankIds(QUIZ_ID, validIds);
+      }
       QUESTIONS_PER_QUIZ = config.questionsPerQuiz || 40;
       EXAM_MODE_QUESTIONS = config.examModeQuestions;
       PASSING_PERCENT = config.passingPercent != null ? config.passingPercent : 70;
@@ -1129,6 +1364,18 @@
       CASE_STUDY_EXAM_QUESTIONS = config.caseStudyExamQuestions;
       if (config.caseStudyQuestionPrefix) CASE_STUDY_QUESTION_PREFIX = config.caseStudyQuestionPrefix;
       if (config.caseStudyPanelNote) CASE_STUDY_PANEL_NOTE = config.caseStudyPanelNote;
+
+      reviewOnlyFromUrl = false;
+      srsSessionCleared = 0;
+      if (typeof window !== 'undefined' && window.location && window.location.search) {
+        try {
+          var urlParams = new URLSearchParams(window.location.search);
+          reviewOnlyFromUrl = urlParams.get('review') === '1';
+        } catch (eReview) {}
+      }
+      if (window.CloudCramSrs && window.CloudCramSrs.resetSessionClearedCounter) {
+        window.CloudCramSrs.resetSessionClearedCounter();
+      }
 
       currentIndex = 0;
       score = 0;
@@ -1208,6 +1455,11 @@
           btn.removeAttribute('onclick');
           btn.addEventListener('click', function () { startCaseStudyQuiz(csId); });
         });
+        if (reviewOnlyFromUrl) {
+          setTimeout(function () {
+            startQuiz();
+          }, 0);
+        }
       }
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', wireStartScreenButtons);

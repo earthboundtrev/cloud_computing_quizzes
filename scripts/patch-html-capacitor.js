@@ -48,7 +48,7 @@ files.forEach(function (f) {
     if (!s.includes('reminder-native.js') && s.includes('gamification.js')) {
       s = s.replace(
         /(<script src="gamification\.js[^"]*"><\/script>\n)/,
-        '$1  <script src="push-local-settings.js?v=1"></script>\n  <script src="reminder-copy.js?v=1"></script>\n  <script src="reminder-schedule.js?v=1"></script>\n  <script src="reminder-native.js?v=1"></script>\n'
+        '$1  <script src="push-local-settings.js?v=2"></script>\n  <script src="reminder-copy.js?v=1"></script>\n  <script src="reminder-schedule.js?v=1"></script>\n  <script src="reminder-native.js?v=1"></script>\n'
       );
     }
   }

@@ -115,6 +115,12 @@
     try {
       var norm = normalizeSettings(settings);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(norm));
+      var g = typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : null;
+      if (g && g.CloudCramSrs && typeof g.CloudCramSrs.onExamDateChanged === 'function') {
+        try {
+          g.CloudCramSrs.onExamDateChanged();
+        } catch (eHook) {}
+      }
       return true;
     } catch (e2) {
       return false;
