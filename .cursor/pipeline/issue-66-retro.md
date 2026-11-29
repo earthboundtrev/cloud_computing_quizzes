@@ -68,7 +68,9 @@ Additional main/scenario items: `ref` only updates from redirecting exam guide U
 
 ## Head SHA (tester fix round)
 
-`09fee3cba6ee33b9d045169235a2db3947cf3aad` (branch tip; substantive bank fix in `e25c4fe`)
+`02933da689d6ef208c63426090b7b3c8239fdb46` (branch tip after doc-ref hygiene; substantive bank fix in `e25c4fe`)
+
+- **2026-11-29 ref hygiene:** Replaced Bedrock user-guide URLs that 302 to the guide root (trace-events, contextual-grounding-check, quotas, prov-throughput, kb-data-source-sync-ingest, plus PR-touched kb-test-retrieve and inference); curl-checked refs on changed close13 ids.
 
 ## Tests
 
