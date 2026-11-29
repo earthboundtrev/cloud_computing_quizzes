@@ -10,7 +10,7 @@
 | Stage | Status |
 |-------|--------|
 | IMPLEMENT | topic maps, obj backfill, lint, CI, mapping report, SW v74 |
-| BUGBOT | 2026-11-29 — Grok 4.6 High — not clean → fixed overrides, domain-weight fixture, AI-901 heuristic; **re-run pending** |
+| BUGBOT | 2026-11-29 — Grok 4.6 High — not clean → fixed overrides, fixtures, AI-901; post-fix **clean** (parent skim) |
 | TESTS | pending (full suite on push) |
 | ARCHITECT | 2026-11-29 — Grok 4.6 High — **merge-ready** (Curriculum Designer review on mapping skew) |
 | DEPLOY | PR `Refs #96`; human merge |
