@@ -16,6 +16,33 @@ const mergeApi = require(path.join(ROOT, 'storage-tab-merge.js'));
 const game = require(path.join(ROOT, 'gamification.js'));
 const srs = require(path.join(ROOT, 'srs.js'));
 
+class QuotaFailLocalStorage {
+  constructor(initial) {
+    this.store = Object.assign(Object.create(null), initial || {});
+    this.quotaKey = null;
+  }
+  get length() {
+    return Object.keys(this.store).length;
+  }
+  key(i) {
+    return Object.keys(this.store)[i] || null;
+  }
+  getItem(k) {
+    return Object.prototype.hasOwnProperty.call(this.store, k) ? this.store[k] : null;
+  }
+  setItem(k, v) {
+    if (k === 'cloudcram_srs_v1') {
+      const err = new Error('quota');
+      err.name = 'QuotaExceededError';
+      throw err;
+    }
+    this.store[k] = String(v);
+  }
+  removeItem(k) {
+    delete this.store[k];
+  }
+}
+
 class LocalStorageMock {
   constructor(initial) {
     this.store = Object.assign(Object.create(null), initial || {});
@@ -272,6 +299,39 @@ function createBrainDumpIdbHarness(seedRecords) {
     assert(validated.ok, 'exported push_local passes import validation');
     const norm = JSON.parse(exported.cloudcram_push_local_v1);
     assert(norm.enabled === true && norm.time === '12:15' && norm.examDate === '2026-12-01', 'fields preserved');
+  });
+
+  await test('export includes in-memory SRS after QuotaExceededError', async function () {
+    const disk = JSON.stringify({
+      v: 1,
+      migratedAt: '2026-11-02',
+      items: {},
+      mastered: {}
+    });
+    const ls = new QuotaFailLocalStorage({ cloudcram_srs_v1: disk, quizCompleted: '[]' });
+    const lock = { request: function (_n, fn) { return Promise.resolve(fn()); } };
+    delete require.cache[require.resolve(path.join(ROOT, 'srs.js'))];
+    const srsMod = require(path.join(ROOT, 'srs.js'));
+    srsMod.shutdownForTests();
+    srsMod.setDeps({
+      localStorage: ls,
+      locks: lock,
+      now: () => Date.parse('2026-11-02T12:00:00Z'),
+      fetchRetired: false,
+      knownQuizIds: (function () {
+        const o = Object.create(null);
+        o.t = true;
+        return o;
+      })()
+    });
+    global.CloudCramSrs = srsMod;
+    await srsMod.recordResult('t', 'mem', false, {});
+    const exported = registry.collectExportableLocalStorage(ls);
+    assert(exported.cloudcram_srs_v1, 'SRS key in export');
+    const parsed = JSON.parse(exported.cloudcram_srs_v1);
+    assert(parsed.items && parsed.items['t:mem'], 'in-memory schedule exported, not stale disk only');
+    const diskOnly = JSON.parse(ls.getItem('cloudcram_srs_v1'));
+    assert(!diskOnly.items || Object.keys(diskOnly.items).length === 0, 'disk blob still empty under quota');
   });
 
   await test('export allowlist omits unregistered and UI keys', function () {
@@ -544,7 +604,12 @@ function createBrainDumpIdbHarness(seedRecords) {
       locks: null,
       storageEventTarget: null,
       now: function () { return Date.parse('2026-11-22T12:00:00Z'); },
-      fetchRetired: false
+      fetchRetired: false,
+      knownQuizIds: (function () {
+        const o = Object.create(null);
+        o.cissp = true;
+        return o;
+      })()
     });
     const localSrs = {
       v: 1,

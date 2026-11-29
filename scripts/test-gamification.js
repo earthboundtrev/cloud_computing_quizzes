@@ -1223,6 +1223,7 @@ test('SRS formatNextReviewLabel tomorrow weekday and month', function () {
   srs.shutdownForTests();
   srs.setDeps({ knownQuizIds: srsTestKnownQuizIds(), now: () => Date.parse('2026-11-02T12:00:00Z'), fetchRetired: false });
   const today = '2026-11-02';
+  assert(srs.formatNextReviewLabel(today, today) === 'today', 'due today');
   assert(srs.formatNextReviewLabel('2026-11-03', today) === 'tomorrow', 'tomorrow');
   assert(srs.formatNextReviewLabel('2026-11-06', today) === 'Fri', 'weekday within 6 days');
   assert(srs.formatNextReviewLabel('2026-12-09', today) === 'Dec 9', 'short date beyond 6 days');
@@ -1250,6 +1251,34 @@ test('SRS formatResultsLine names next review day', function () {
   const line = srs.formatResultsLine(0, 't');
   assert(line.indexOf('Next review:') >= 0, 'results line names day');
   assert(line.indexOf('Thu') >= 0, 'weekday label for Nov 5');
+});
+
+test('SRS formatResultsLine shows today when items still due today', function () {
+  const today = '2026-11-02';
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  const ls = new LocalStorageMock();
+  srs.setDeps({
+    localStorage: ls,
+    knownQuizIds: srsTestKnownQuizIds(),
+    now: () => Date.parse('2026-11-02T12:00:00Z'),
+    fetchRetired: false,
+    locks: null
+  });
+  ls.setItem(
+    'cloudcram_srs_v1',
+    JSON.stringify({
+      v: 1,
+      items: {
+        't:left': { step: 1, due: today, rev: 1, phase: 'ladder', lastReviewed: '2026-11-01' },
+        't:later': { step: 2, due: '2026-11-06', rev: 2, phase: 'ladder', lastReviewed: today }
+      },
+      mastered: {}
+    })
+  );
+  const line = srs.formatResultsLine(3, 't');
+  assert(line.indexOf('3 reviews cleared') >= 0, 'session cleared count');
+  assert(line.indexOf('Next review: today') >= 0, 'remainder due today, not future weekday');
 });
 
 test('SRS quota memory merges with disk on next locked write', function () {
@@ -1380,6 +1409,9 @@ test('quiz-engine clears reviewOnlyFromUrl after consume', function () {
   const src = fs.readFileSync(path.join(ROOT, 'quiz-engine.js'), 'utf8');
   assert(/function consumeReviewOnlyUrlMode/.test(src), 'consume helper');
   assert(/consumeReviewOnlyUrlMode\(\)/.test(src), 'called after session start');
+  const headerIdx = src.indexOf("srsLbl.textContent = ' • Review'");
+  const consumeIdx = src.lastIndexOf('consumeReviewOnlyUrlMode()');
+  assert(headerIdx >= 0 && consumeIdx > headerIdx, 'Review header before consume so label paints');
   assert(/srsSessionCleared = 0/.test(src) && /startQuizInternal/.test(src), 'session counter reset');
 });
 

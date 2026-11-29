@@ -1100,6 +1100,7 @@
   function formatNextReviewLabel(dueStr, today) {
     if (!dueStr || !isValidIsoDate(dueStr)) return '';
     today = today || effectiveToday(loadState());
+    if (compareDateStr(dueStr, today) <= 0) return 'today';
     var tomorrow = addDaysStr(today, 1);
     if (compareDateStr(dueStr, tomorrow) <= 0) return 'tomorrow';
     var days = daysBetweenDates(today, dueStr);
@@ -1115,6 +1116,7 @@
 
   function earliestNextDueForQuiz(quizId, today) {
     today = today || effectiveToday(loadState());
+    if (countDueForQuiz(quizId, today) > 0) return today;
     var state = loadState();
     var prefix = String(quizId) + ':';
     var best = null;
@@ -1130,6 +1132,7 @@
 
   function earliestNextDueGlobal(today) {
     today = today || effectiveToday(loadState());
+    if (countDueTotal(today) > 0) return today;
     var state = loadState();
     var best = null;
     Object.keys(state.items).forEach(function (k) {
@@ -1251,6 +1254,8 @@
         return;
       }
       if (map.retired[qid]) {
+        var it = state.items[k];
+        if (it) noteDeletion(state, k, (it.rev || 0) + 1);
         delete state.items[k];
         delete state.mastered[k];
       }
@@ -1514,6 +1519,15 @@
     },
     getSessionClearedCounter: function () {
       return sessionClearedCounter;
+    },
+    serializeForExport: function () {
+      var st = sanitizeState(loadState());
+      if (!st) return null;
+      try {
+        return JSON.stringify(st);
+      } catch (eSer) {
+        return null;
+      }
     }
   };
 });

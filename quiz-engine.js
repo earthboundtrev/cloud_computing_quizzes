@@ -646,7 +646,6 @@
     document.getElementById('start-screen').classList.add('hidden');
     document.getElementById('results-screen').classList.add('hidden');
     document.getElementById('quiz-area').classList.remove('hidden');
-    consumeReviewOnlyUrlMode();
     document.getElementById('q-total').textContent = sessionQuestions.length;
     var srsLbl = document.getElementById('srs-session-label');
     if (reviewOnlyFromUrl && !isExamSession()) {
@@ -659,6 +658,7 @@
       }
       srsLbl.textContent = ' • Review';
     } else if (srsLbl) srsLbl.remove();
+    consumeReviewOnlyUrlMode();
     var statsEl = document.querySelector('#quiz-area .stats');
     if (statsEl) {
       var csLabel = caseStudyId && getCaseStudy(caseStudyId);

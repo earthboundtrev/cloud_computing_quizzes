@@ -146,10 +146,16 @@
 
   function collectExportableLocalStorage(storage) {
     var out = {};
+    var g = typeof globalThis !== 'undefined' ? globalThis : typeof self !== 'undefined' ? self : this;
+    var srsApi = g && g.CloudCramSrs && g.CloudCramSrs.serializeForExport ? g.CloudCramSrs : null;
     listLocalStorageKeys(storage).forEach(function (key) {
       if (!isImportableKey(key)) return;
       try {
         var val = storage.getItem(key);
+        if (key === 'cloudcram_srs_v1' && srsApi) {
+          val = srsApi.serializeForExport();
+          if (val == null) return;
+        }
         if (key === PUSH_LOCAL_EXPORT_KEY) {
           val = exportablePushLocalString(val);
           if (val == null) return;
@@ -157,6 +163,12 @@
         out[key] = val;
       } catch (e) {}
     });
+    if (isImportableKey('cloudcram_srs_v1') && srsApi && !Object.prototype.hasOwnProperty.call(out, 'cloudcram_srs_v1')) {
+      try {
+        var memOnly = srsApi.serializeForExport();
+        if (memOnly != null) out.cloudcram_srs_v1 = memOnly;
+      } catch (eMem) {}
+    }
     return out;
   }
 
