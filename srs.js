@@ -52,6 +52,9 @@
   var reviewListeners = [];
   var memoryState = null;
   var QUOTA_SHOW_KEY = 'cloudcram_srs_quota_show';
+  var CORRUPT_SHOW_KEY = 'cloudcram_srs_corrupt_show';
+  var emittedReviewEventIds = Object.create(null);
+  var cachedKnownQuizIds = null;
 
   function qKey(quizId, questionId) {
     return String(quizId) + ':' + String(questionId);
@@ -99,9 +102,48 @@
       v: STATE_VERSION,
       items: Object.create(null),
       mastered: Object.create(null),
+      tombstones: Object.create(null),
       migratedAt: null,
       lastSeenDate: null
     };
+  }
+
+  function getKnownQuizIds() {
+    if (deps.knownQuizIds) return deps.knownQuizIds;
+    if (cachedKnownQuizIds) return cachedKnownQuizIds;
+    var g = rootGlobal();
+    if (g && g.QUIZ_CONFIG) {
+      cachedKnownQuizIds = Object.create(null);
+      for (var i = 0; i < g.QUIZ_CONFIG.length; i++) {
+        cachedKnownQuizIds[g.QUIZ_CONFIG[i].id] = true;
+      }
+      return cachedKnownQuizIds;
+    }
+    if (typeof require !== 'undefined') {
+      try {
+        var vm = require('vm');
+        var fs = require('fs');
+        var pathMod = require('path');
+        var src = fs.readFileSync(pathMod.join(__dirname, 'quiz-config.js'), 'utf8');
+        var sandbox = { window: { QUIZ_CONFIG: [] }, QUIZ_CONFIG: [] };
+        vm.runInNewContext(src + ';QUIZ_CONFIG=window.QUIZ_CONFIG;', sandbox);
+        var list = sandbox.QUIZ_CONFIG || sandbox.window.QUIZ_CONFIG;
+        if (list && list.length) {
+          cachedKnownQuizIds = Object.create(null);
+          for (var j = 0; j < list.length; j++) {
+            cachedKnownQuizIds[list[j].id] = true;
+          }
+          return cachedKnownQuizIds;
+        }
+      } catch (eLoad) {}
+    }
+    return null;
+  }
+
+  function isKnownQuizId(quizId) {
+    var known = getKnownQuizIds();
+    if (!known) return true;
+    return !!known[quizId];
   }
 
   function isReservedKeyName(key) {
@@ -131,7 +173,74 @@
     var qid = key.slice(colon + 1);
     if (!QUIZ_ID_RE.test(quizId) || isReservedKeyName(quizId)) return false;
     if (!qid || isReservedKeyName(qid)) return false;
+    if (!isKnownQuizId(quizId)) return false;
     return true;
+  }
+
+  function noteDeletion(state, key, rev) {
+    if (!state.tombstones) state.tombstones = Object.create(null);
+    var r = parseInt(rev, 10) || 0;
+    state.tombstones[key] = Math.max(state.tombstones[key] || 0, r);
+  }
+
+  function applyTombstonesToItems(state) {
+    if (!state.tombstones) return;
+    Object.keys(state.tombstones).forEach(function (k) {
+      var tr = state.tombstones[k];
+      var it = state.items[k];
+      if (it && (it.rev || 0) <= tr) delete state.items[k];
+    });
+  }
+
+  function mergeTombstones(out, other) {
+    out.tombstones = out.tombstones || Object.create(null);
+    var ot = (other && other.tombstones) || Object.create(null);
+    Object.keys(ot).forEach(function (k) {
+      if (!isValidScheduleQKey(k)) return;
+      var tr = parseInt(ot[k], 10);
+      if (!isFinite(tr) || tr < 0 || tr > MAX_REV) return;
+      out.tombstones[k] = Math.max(out.tombstones[k] || 0, tr);
+    });
+  }
+
+  function clampMasteredCheckDue(due, examDate, today) {
+    if (!examDate || !isValidIsoDate(examDate) || !due || !isValidIsoDate(due)) return due;
+    if (compareDateStr(examDate, today) <= 0) return due;
+    if (compareDateStr(due, examDate) >= 0) {
+      var beforeExam = addDaysStr(examDate, -1);
+      if (compareDateStr(beforeExam, today) < 0) return addDaysStr(today, 1);
+      return beforeExam;
+    }
+    return due;
+  }
+
+  function applyExamDateToState(state, opts) {
+    opts = opts || {};
+    var examDate = getExamDate();
+    if (!examDate || !isValidIsoDate(examDate)) return false;
+    var today = todayStr(new Date(deps.now()));
+    if (state.lastSeenDate && compareDateStr(today, state.lastSeenDate) < 0) {
+      today = state.lastSeenDate;
+    }
+    var changed = false;
+    Object.keys(state.items).forEach(function (k) {
+      var it = state.items[k];
+      if (!it || it.phase !== 'mastered_check') return;
+      var clamped = clampMasteredCheckDue(it.due, examDate, today);
+      if (clamped !== it.due) {
+        it.due = clamped;
+        if (opts.persistRev) it.rev = (it.rev || 0) + 1;
+        changed = true;
+      }
+    });
+    return changed;
+  }
+
+  function itemEffectiveDue(item, today, examDate) {
+    if (!item || !item.due) return null;
+    examDate = examDate == null ? getExamDate() : examDate;
+    if (item.phase === 'mastered_check') return clampMasteredCheckDue(item.due, examDate, today);
+    return item.due;
   }
 
   function normalizeItem(raw) {
@@ -147,18 +256,31 @@
   }
 
   function sanitizeItem(raw) {
-    var it = normalizeItem(raw);
-    if (!it || !it.due || !isValidIsoDate(it.due)) return null;
-    if (it.lastReviewed && !isValidIsoDate(it.lastReviewed)) return null;
-    if (it.lastForwardDate && !isValidIsoDate(it.lastForwardDate)) return null;
-    var step = parseInt(it.step, 10);
-    if (!step || step < 1 || step > STEP_INTERVALS.length) return null;
-    var rev = parseInt(it.rev, 10);
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    var revRaw = raw.rev;
+    if (typeof revRaw === 'boolean') return null;
+    if (typeof revRaw !== 'number' && typeof revRaw !== 'string') return null;
+    var rev = parseInt(revRaw, 10);
     if (!isFinite(rev) || rev < 0 || rev > MAX_REV) return null;
-    it.step = step;
-    it.rev = rev;
-    if (it.phase !== 'mastered_check' && it.phase !== 'ladder') it.phase = 'ladder';
-    return it;
+    if (typeof revRaw === 'number' && revRaw !== rev) return null;
+    if (typeof revRaw === 'string' && String(rev) !== revRaw.trim()) return null;
+    var step = parseInt(raw.step, 10);
+    if (!step || step < 1 || step > STEP_INTERVALS.length) return null;
+    var due = raw.due ? String(raw.due) : null;
+    if (!due || !isValidIsoDate(due)) return null;
+    var lastReviewed = raw.lastReviewed ? String(raw.lastReviewed) : null;
+    if (lastReviewed && !isValidIsoDate(lastReviewed)) return null;
+    var lastForwardDate = raw.lastForwardDate ? String(raw.lastForwardDate) : null;
+    if (lastForwardDate && !isValidIsoDate(lastForwardDate)) return null;
+    var phase = raw.phase === 'mastered_check' ? 'mastered_check' : 'ladder';
+    return {
+      step: step,
+      due: due,
+      lastReviewed: lastReviewed,
+      lastForwardDate: lastForwardDate,
+      rev: rev,
+      phase: phase
+    };
   }
 
   function sanitizeState(raw) {
@@ -191,12 +313,23 @@
       for (var j = 0; j < mk.length && mc < MAX_SRS_MASTERED_KEYS; j++) {
         var mkKey = mk[j];
         if (isReservedKeyName(mkKey) || !isValidScheduleQKey(mkKey)) continue;
-        if (raw.mastered[mkKey]) {
-          s.mastered[mkKey] = true;
-          mc++;
-        }
+        if (raw.mastered[mkKey] !== true) continue;
+        s.mastered[mkKey] = true;
+        mc++;
       }
     }
+    s.tombstones = Object.create(null);
+    if (raw.tombstones && typeof raw.tombstones === 'object' && !Array.isArray(raw.tombstones)) {
+      var tk = Object.keys(raw.tombstones);
+      for (var ti = 0; ti < tk.length && ti < MAX_SRS_ITEMS; ti++) {
+        var tKey = tk[ti];
+        if (isReservedKeyName(tKey) || !isValidScheduleQKey(tKey)) continue;
+        var tRev = parseInt(raw.tombstones[tKey], 10);
+        if (!isFinite(tRev) || tRev < 0 || tRev > MAX_REV) continue;
+        s.tombstones[tKey] = tRev;
+      }
+    }
+    applyTombstonesToItems(s);
     return s;
   }
 
@@ -229,13 +362,13 @@
     var diskRaw = readRaw();
     if (!diskRaw) return defaultState();
     var diskParsed = parseSrsRawString(diskRaw);
-    if (!diskParsed.ok) return null;
-    var state = diskParsed.state;
-    if (!peerSrsRaw) return state;
-    if (peerSrsRaw.length > MAX_SRS_BLOB_CHARS) return state;
-    var peerParsed = parseSrsRawString(peerSrsRaw);
-    if (!peerParsed.ok) return state;
-    return mergeItems(state, peerParsed.state);
+    if (!diskParsed.ok) {
+      markCorruptNoticePending();
+      maybeWarnCorruptDisk();
+      if (memoryState) return sanitizeState(memoryState);
+      return defaultState();
+    }
+    return diskParsed.state;
   }
 
   function effectiveToday(state) {
@@ -282,6 +415,7 @@
     try {
       ls.setItem(STORAGE_KEY, JSON.stringify(state));
       memoryState = null;
+      peerSrsRaw = null;
     } catch (e) {
       memoryState = sanitizeState(state);
       markQuotaNoticePending();
@@ -326,6 +460,78 @@
     } catch (e) {}
   }
 
+  function markCorruptNoticePending() {
+    var ls = deps.getLocalStorage();
+    if (!ls) return;
+    try {
+      ls.setItem(CORRUPT_SHOW_KEY, '1');
+    } catch (e3) {}
+    if (typeof console !== 'undefined' && console.warn) {
+      console.warn('[CloudCramSrs] Unreadable review schedule in storage; using defaults until saved again.');
+    }
+    if (typeof document !== 'undefined') renderCorruptNotice();
+  }
+
+  function corruptNoticePending() {
+    var ls = deps.getLocalStorage();
+    if (!ls) return false;
+    try {
+      return ls.getItem(CORRUPT_SHOW_KEY) === '1';
+    } catch (e4) {
+      return false;
+    }
+  }
+
+  function clearCorruptNoticePending() {
+    var ls = deps.getLocalStorage();
+    if (!ls) return;
+    try {
+      ls.removeItem(CORRUPT_SHOW_KEY);
+    } catch (e5) {}
+  }
+
+  function maybeWarnCorruptDisk() {
+    if (typeof console !== 'undefined' && console.warn) {
+      console.warn('[CloudCramSrs] Review schedule data could not be parsed.');
+    }
+  }
+
+  function renderCorruptNotice() {
+    if (typeof document === 'undefined') return;
+    if (!corruptNoticePending()) return;
+    var host = document.getElementById('srs-quota-notice-host');
+    if (!host || host.getAttribute('data-srs-corrupt-shown') === '1') return;
+    host.textContent = '';
+    host.classList.remove('hidden');
+    host.removeAttribute('aria-hidden');
+    var notice = document.createElement('div');
+    notice.className = 'srs-quota-notice';
+    notice.setAttribute('role', 'status');
+    var text = document.createElement('p');
+    text.className = 'srs-quota-notice-text';
+    text.textContent =
+      'Your saved review schedule could not be read. New reviews will save when possible; export a backup if you had progress.';
+    var actions = document.createElement('div');
+    actions.className = 'srs-quota-notice-actions';
+    var dismiss = document.createElement('button');
+    dismiss.type = 'button';
+    dismiss.className = 'srs-quota-notice-dismiss';
+    dismiss.textContent = 'Dismiss';
+    dismiss.addEventListener('click', function () {
+      clearCorruptNoticePending();
+      host.textContent = '';
+      host.classList.add('hidden');
+      host.setAttribute('aria-hidden', 'true');
+      host.removeAttribute('data-srs-corrupt-shown');
+    });
+    actions.appendChild(dismiss);
+    notice.appendChild(text);
+    notice.appendChild(actions);
+    host.appendChild(notice);
+    host.setAttribute('data-srs-corrupt-shown', '1');
+    clearCorruptNoticePending();
+  }
+
   function renderQuotaNotice() {
     if (typeof document === 'undefined') return;
     if (!quotaNoticePending()) return;
@@ -366,16 +572,18 @@
 
   function loadState() {
     if (memoryState) return sanitizeState(memoryState);
-    var raw = readRawMerged();
+    var raw = readRaw();
     if (!raw) return defaultState();
     var parsed = parseSrsRawString(raw);
     if (parsed.ok) return parsed.state;
+    markCorruptNoticePending();
     return defaultState();
   }
 
   function mergeItems(local, incoming) {
     var out = normalizeState(local);
     var other = normalizeState(incoming);
+    mergeTombstones(out, other);
     Object.keys(other.mastered).forEach(function (k) {
       out.mastered[k] = out.mastered[k] || other.mastered[k];
     });
@@ -383,8 +591,11 @@
       var a = out.items[k];
       var b = other.items[k];
       if (!b) return;
+      var tomb = out.tombstones[k] || 0;
+      if ((b.rev || 0) <= tomb) return;
       if (!a || (b.rev || 0) > (a.rev || 0)) out.items[k] = b;
     });
+    applyTombstonesToItems(out);
     if (other.migratedAt && !out.migratedAt) out.migratedAt = other.migratedAt;
     if (other.lastSeenDate && (!out.lastSeenDate || compareDateStr(other.lastSeenDate, out.lastSeenDate) > 0)) {
       out.lastSeenDate = other.lastSeenDate;
@@ -398,9 +609,11 @@
     return s + 1;
   }
 
-  function isDue(item, today) {
+  function isDue(item, today, examDate) {
     if (!item || !item.due) return false;
-    return compareDateStr(item.due, today) <= 0;
+    var due = itemEffectiveDue(item, today, examDate);
+    if (!due) return false;
+    return compareDateStr(due, today) <= 0;
   }
 
   function getExamDate() {
@@ -424,10 +637,7 @@
     var due = addDaysStr(today, MASTERED_CHECK_MIN + Math.floor((MASTERED_CHECK_MAX - MASTERED_CHECK_MIN) / 2));
     var slice = Math.abs(hashKey(key)) % (MASTERED_CHECK_MAX - MASTERED_CHECK_MIN + 1);
     due = addDaysStr(today, MASTERED_CHECK_MIN + slice);
-    if (examDate && compareDateStr(examDate, due) < 0 && compareDateStr(examDate, today) > 0) {
-      due = examDate;
-    }
-    return due;
+    return clampMasteredCheckDue(due, examDate, today);
   }
 
   function hashKey(key) {
@@ -442,9 +652,13 @@
   }
 
   function emitReview(payload) {
+    if (!payload || !payload.eventId) return;
+    if (emittedReviewEventIds[payload.eventId]) return;
+    emittedReviewEventIds[payload.eventId] = true;
     var g = rootGlobal();
     if (g && g.CloudCramGame && typeof g.CloudCramGame.onReview === 'function') {
       g.CloudCramGame.onReview(payload);
+      return;
     }
     reviewListeners.forEach(function (fn) {
       try {
@@ -455,8 +669,6 @@
 
   function registerOnReview(fn) {
     if (typeof fn !== 'function') return;
-    if (reviewListeners.indexOf(fn) >= 0) return;
-    reviewListeners.push(fn);
     var g = rootGlobal();
     if (g && g.CloudCramGame) {
       if (!g.CloudCramGame._srsReviewListeners) g.CloudCramGame._srsReviewListeners = [];
@@ -472,7 +684,10 @@
           });
         };
       }
+      return;
     }
+    if (reviewListeners.indexOf(fn) >= 0) return;
+    reviewListeners.push(fn);
   }
 
   function applyRecord(state, quizId, questionId, correct, opts) {
@@ -517,6 +732,7 @@
 
     var cleared = false;
   if (item.phase === 'mastered_check') {
+      noteDeletion(state, key, (item.rev || 0) + 1);
       delete state.items[key];
       state.mastered[key] = true;
       cleared = true;
@@ -1008,7 +1224,10 @@
         return state;
       });
     }).then(function () {
+      return touchLastSeenOnRead();
+    }).then(function () {
       renderQuotaNotice();
+      renderCorruptNotice();
       renderReviewCard();
       onUiRefresh(function () {
         renderQuotaNotice();
@@ -1019,6 +1238,22 @@
     });
   }
 
+  function onExamDateChanged() {
+    return withLockedWrite(function (state) {
+      applyExamDateToState(state, { persistRev: true });
+      return state;
+    }).then(function () {
+      refreshUiSoon();
+    });
+  }
+
+  function touchLastSeenOnRead() {
+    return withLockedWrite(function (state) {
+      effectiveToday(state);
+      return state;
+    });
+  }
+
   function shutdownForTests() {
     if (midnightTimer) {
       clearTimeout(midnightTimer);
@@ -1026,6 +1261,7 @@
     }
     uiListeners.length = 0;
     reviewListeners.length = 0;
+    emittedReviewEventIds = Object.create(null);
     peerSrsRaw = null;
     sessionClearedCounter = 0;
     persistRequested = false;
@@ -1049,6 +1285,9 @@
     nextStepAfterCorrect: nextStepAfterCorrect,
     isDue: isDue,
     scheduleMasteredCheck: scheduleMasteredCheck,
+    clampMasteredCheckDue: clampMasteredCheckDue,
+    applyExamDateToState: applyExamDateToState,
+    onExamDateChanged: onExamDateChanged,
     recordResult: recordResult,
     getFeedbackLine: getFeedbackLine,
     previewFeedbackLine: previewFeedbackLine,
@@ -1079,6 +1318,8 @@
       if (overrides.retiredMap !== undefined) deps.retiredMap = overrides.retiredMap;
       if (overrides.fetchRetired !== undefined) deps.fetchRetired = overrides.fetchRetired;
       if (overrides.storagePersist !== undefined) deps.storagePersist = overrides.storagePersist;
+      if (overrides.knownQuizIds !== undefined) deps.knownQuizIds = overrides.knownQuizIds;
+      if (overrides.knownQuizIds === null) deps.knownQuizIds = null;
     },
     onUiRefresh: onUiRefresh,
     renderReviewCard: renderReviewCard,
@@ -1088,7 +1329,9 @@
     clearQuotaNoticePending: clearQuotaNoticePending,
     renderTrackChip: renderTrackChip,
     registerOnReview: registerOnReview,
+    emitReview: emitReview,
     eventId: eventId,
+    compareDateStr: compareDateStr,
     shutdownForTests: shutdownForTests,
     todayStr: todayStr,
     addDaysStr: addDaysStr,

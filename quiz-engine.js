@@ -56,7 +56,11 @@
     if (!window.CloudCramGame || !window.CloudCramGame.recordAnswer || !quizSessionId) return;
     var q = sessionQuestions[pos];
     if (!q) return;
-    var qid = q.id || (QUIZ_ID + ':' + pos);
+    var qid = q.id
+      ? (window.CloudCramSrs && window.CloudCramSrs.qKey
+          ? window.CloudCramSrs.qKey(QUIZ_ID, q.id)
+          : QUIZ_ID + ':' + q.id)
+      : QUIZ_ID + ':' + pos;
     window.CloudCramGame.recordAnswer(quizSessionId, qid);
   }
 
@@ -556,6 +560,21 @@
     sessionQuestions.forEach(prepareQuestionShuffle);
     if (sessionQuestions.length === 0) {
       console.warn('[QuizEngine] no questions for this mode/filter');
+      if (reviewOnlyFromUrl && !isExamSession()) {
+        var startScreen = document.getElementById('start-screen');
+        var emptyMsg = document.getElementById('srs-review-empty-msg');
+        if (startScreen && !emptyMsg) {
+          emptyMsg = document.createElement('p');
+          emptyMsg.id = 'srs-review-empty-msg';
+          emptyMsg.className = 'srs-review-empty-msg';
+          emptyMsg.setAttribute('role', 'status');
+          startScreen.appendChild(emptyMsg);
+        }
+        if (emptyMsg) {
+          emptyMsg.textContent = 'No reviews due for this track right now. You are all caught up.';
+        }
+        return;
+      }
       var modeName = selectedMode === 'comparison' ? 'Comparison'
         : selectedMode === 'exam' ? 'Exam'
         : selectedMode === 'scenario' ? 'Case studies'
@@ -582,7 +601,7 @@
     document.getElementById('quiz-area').classList.remove('hidden');
     document.getElementById('q-total').textContent = sessionQuestions.length;
     var srsLbl = document.getElementById('srs-session-label');
-    if (reviewOnlyFromUrl) {
+    if (reviewOnlyFromUrl && !isExamSession()) {
       if (!srsLbl) {
         srsLbl = document.createElement('span');
         srsLbl.id = 'srs-session-label';
@@ -676,7 +695,7 @@
     document.getElementById('q-num').textContent = currentIndex + 1;
     var qNumEl = document.getElementById('q-num');
     var reviewMark = document.getElementById('srs-review-q-label');
-    if (q._srsReview) {
+    if (q._srsReview && !isExamSession()) {
       if (!reviewMark && qNumEl && qNumEl.parentNode) {
         reviewMark = document.createElement('span');
         reviewMark.id = 'srs-review-q-label';

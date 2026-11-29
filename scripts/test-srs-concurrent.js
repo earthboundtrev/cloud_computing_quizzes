@@ -37,21 +37,32 @@ class SimpleLock {
   }
 }
 
+function knownQuizIds() {
+  const o = Object.create(null);
+  ['cissp', 'aws', 'azure', 'gcp', 'sec', 't1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 't9', 't10', 't11', 't12', 't13', 't14', 't15'].forEach(
+    (id) => {
+      o[id] = true;
+    }
+  );
+  return o;
+}
+
 async function main() {
   const shared = new LocalStorageMock();
   const lock = new SimpleLock();
   const now = () => Date.parse('2026-11-05T15:00:00Z');
+  const deps = { localStorage: shared, locks: lock, now: now, fetchRetired: false, knownQuizIds: knownQuizIds() };
 
   const tabA = loadSrs();
-  tabA.setDeps({ localStorage: shared, locks: lock, now: now, fetchRetired: false });
+  tabA.setDeps(deps);
 
   const tabB = loadSrs();
-  tabB.setDeps({ localStorage: shared, locks: lock, now: now, fetchRetired: false });
+  tabB.setDeps(deps);
 
   tabA.shutdownForTests();
   tabB.shutdownForTests();
-  tabA.setDeps({ localStorage: shared, locks: lock, now: now, fetchRetired: false });
-  tabB.setDeps({ localStorage: shared, locks: lock, now: now, fetchRetired: false });
+  tabA.setDeps(deps);
+  tabB.setDeps(deps);
 
   await tabA.ensureMigrated();
   await tabB.ensureMigrated();
@@ -77,7 +88,7 @@ async function main() {
   );
 
   await tabA.importState(
-  JSON.stringify({
+    JSON.stringify({
       v: 1,
       items: {
         'cissp:q-1': { step: 2, due: '2026-11-03', rev: 5, lastReviewed: '2026-11-01', phase: 'ladder' }
@@ -88,6 +99,20 @@ async function main() {
 
   const merged = tabA.loadState().items['cissp:q-1'];
   assert(merged.rev === 10, 'merge keeps higher rev across tabs');
+
+  const interleaved = [];
+  for (let i = 1; i <= 15; i++) {
+    const tab = i % 2 ? tabA : tabB;
+    interleaved.push(tab.recordResult('t' + i, 'q-x', false, {}));
+  }
+  await Promise.all(interleaved);
+
+  const after = tabA.loadState().items;
+  let found = 0;
+  for (let i = 1; i <= 15; i++) {
+    if (after['t' + i + ':q-x']) found++;
+  }
+  assert(found === 15, 'interleaved writers kept all 15 ids (' + found + '/15)');
 
   console.log('✓ SRS concurrent merge');
 }

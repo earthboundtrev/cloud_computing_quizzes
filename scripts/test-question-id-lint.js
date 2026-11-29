@@ -34,12 +34,11 @@ runFixture('bank-id-missing.js', 'fixture', true);
 runFixture('bank-id-duplicate.js', 'fixture', true);
 runFixture('bank-id-valid.js', 'fixture', false);
 
-function scheduleKey(quizId, questionId) {
-  return quizId + ':' + String(questionId);
-}
+const srsPath = path.join(root, 'srs.js');
+const srs = require(srsPath);
 
-const rhcsa = scheduleKey('rhcsa10', '1');
-const az = scheduleKey('az900', '1');
+const rhcsa = srs.qKey('rhcsa10', '1');
+const az = srs.qKey('az900', '1');
 if (rhcsa === az) {
   console.error('quizId:id keys collided for rhcsa10 1 vs az900 1');
   process.exit(1);

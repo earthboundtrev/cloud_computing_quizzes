@@ -14,15 +14,19 @@
 | TESTS | 2026-11-29 | — | Full CI set local green |
 | ARCHITECT | 2026-11-29 | cursor-grok-4.6-high-fast | Merge-ready; gaps: delete tombstone, #69 ends-on-correct |
 | DEPLOY | 2026-11-29 | — | PR open `Refs #75` |
+| IMPLEMENT (round 3) | 2026-11-29 | composer | Tester PR160 fixes: exam clamp, tombstones, lock re-read, emit dedupe, quiz validation |
+| TESTS (round 3) | 2026-11-29 | — | gamification 62×4 TZ, test-srs-concurrent 15-writer, import-export, lint-banks, smoke |
 
 ## TODO / unset behaviors
 
 - **ends-on-correct (#69):** `ensureSrsNotLast` swaps last SRS item when possible; full rule not wired — see `quiz-engine.js` TODO.
-- **Cross-tab mastered delete:** no delete tombstone on merge/import (follow-up ticket).
+- **Cross-tab mastered delete:** per-id tombstones + rev on pass; peer merge dropped on write path (round 3).
 - **Mastered readiness (#69):** `mastered` map persisted; consumers not enabled in this branch.
 - **Quota notice:** home banner on `QuotaExceededError`; in-memory state; one show per occurrence (`#srs-quota-notice-host`).
 - **Retired map:** fetched from `/data/retired-ids.json` when online; object map supported in loader + lint.
-- **Load/import hardening:** `sanitizeState` caps entries/blob; drops proto/bad qKeys; corrupt disk left untouched (fail-closed writes).
+- **Load/import hardening:** known `QUIZ_CONFIG` quiz ids only; strict `rev` / boolean mastered; corrupt disk unreadable with notice + recovery write (round 3).
+- **Exam date:** mastered check clamped to day before exam on schedule, read (`itemEffectiveDue`), and `onExamDateChanged` from push-local write.
+- **emitReview:** once per `eventId`; `CloudCramGame.onReview` OR `reviewListeners`, not both.
 
 ## Files touched
 

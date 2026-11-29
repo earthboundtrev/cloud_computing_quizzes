@@ -52,6 +52,14 @@ function loadSrs() {
   return require(srsPath);
 }
 
+function srsTestKnownQuizIds() {
+  const o = Object.create(null);
+  ['t1', 't', 'tz', 'la', 'tr', 'q', 'cissp', 't1'].forEach((id) => {
+    o[id] = true;
+  });
+  return o;
+}
+
 function srsEnv(atMs, tz) {
   if (tz) process.env.TZ = tz;
   const ls = new LocalStorageMock();
@@ -64,7 +72,8 @@ function srsEnv(atMs, tz) {
     locks: null,
     storageEventTarget: null,
     now: () => nowMs,
-    fetchRetired: false
+    fetchRetired: false,
+    knownQuizIds: srsTestKnownQuizIds()
   });
   return { srs, ls, setNow: (ms) => { nowMs = ms; }, game };
 }
@@ -855,8 +864,9 @@ test('SRS one forward step per id per day', function () {
 
 test('SRS mergeItems keeps higher rev', function () {
   const srs = loadSrs();
-  const a = { v: 1, items: { 't:1': { step: 1, due: '2026-11-01', rev: 1 } }, mastered: {} };
-  const b = { v: 1, items: { 't:1': { step: 2, due: '2026-11-04', rev: 5 } }, mastered: {} };
+  srs.setDeps({ knownQuizIds: srsTestKnownQuizIds() });
+  const a = { v: 1, items: { 't:1': { step: 1, due: '2026-11-01', rev: 1, phase: 'ladder' } }, mastered: {} };
+  const b = { v: 1, items: { 't:1': { step: 2, due: '2026-11-04', rev: 5, phase: 'ladder' } }, mastered: {} };
   const m = srs.mergeItems(a, b);
   assert(m.items['t:1'].rev === 5, 'higher rev wins');
   assert(m.items['t:1'].step === 2, 'incoming step');
@@ -907,6 +917,7 @@ test('SRS travel Tokyo to LA no double advance or skip', function () {
 test('SRS sanitize drops malformed oversize proto bad keys', function () {
   const srs = loadSrs();
   srs.shutdownForTests();
+  srs.setDeps({ knownQuizIds: srsTestKnownQuizIds() });
   const over = srs.parseSrsRawString('{"v":1}'.padStart(srs.MAX_SRS_BLOB_CHARS + 2, 'x'));
   assert(!over.ok, 'oversize blob rejected');
   const bad = srs.parseSrsRawString('{not-json');
@@ -929,15 +940,23 @@ test('SRS sanitize drops malformed oversize proto bad keys', function () {
   assert(st.mastered['t:ok'] === true, 'mastered kept for valid key');
 });
 
-test('SRS unparseable stored blob left untouched', function () {
+test('SRS unparseable stored blob allows recovery write', function () {
   const ls = new LocalStorageMock({ cloudcram_srs_v1: '{not json' });
   const srs = loadSrs();
   srs.shutdownForTests();
-  srs.setDeps({ localStorage: ls, locks: null, storageEventTarget: null, now: () => Date.now(), fetchRetired: false });
-  const before = ls.getItem('cloudcram_srs_v1');
+  srs.setDeps({
+    localStorage: ls,
+    locks: null,
+    storageEventTarget: null,
+    now: () => Date.now(),
+    fetchRetired: false,
+    knownQuizIds: srsTestKnownQuizIds()
+  });
   assert(Object.keys(srs.loadState().items).length === 0, 'in-memory empty view');
   return srs.ensureMigrated().then(function () {
-    assert(ls.getItem('cloudcram_srs_v1') === before, 'disk blob untouched');
+    const raw = ls.getItem('cloudcram_srs_v1');
+    assert(raw && raw.indexOf('migratedAt') >= 0, 'valid JSON written over corrupt blob');
+    assert(srs.loadState().migratedAt, 'migration persisted');
   });
 });
 
@@ -950,7 +969,14 @@ test('SRS bad import leaves storage unchanged', function () {
   const ls = new LocalStorageMock({ cloudcram_srs_v1: good });
   const srs = loadSrs();
   srs.shutdownForTests();
-  srs.setDeps({ localStorage: ls, locks: null, storageEventTarget: null, now: () => Date.now(), fetchRetired: false });
+  srs.setDeps({
+    localStorage: ls,
+    locks: null,
+    storageEventTarget: null,
+    now: () => Date.now(),
+    fetchRetired: false,
+    knownQuizIds: srsTestKnownQuizIds()
+  });
   return srs.importState('{bad-import').then(function (result) {
     assert(result === null, 'import rejected');
     assert(ls.getItem('cloudcram_srs_v1') === good, 'good blob unchanged');
@@ -981,6 +1007,119 @@ test('SRS pickReviewHref uses QUIZ_CONFIG only', function () {
   }
 });
 
+test('SRS rejects unknown quiz ids and prunes phantoms from due count', function () {
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  srs.setDeps({ knownQuizIds: srsTestKnownQuizIds(), fetchRetired: false, locks: null, now: () => Date.parse('2026-11-02T12:00:00Z') });
+  const st = srs.sanitizeState({
+    v: 1,
+    items: {
+      'nosuchquiz:abc': { step: 1, due: '2026-11-01', rev: 1, phase: 'ladder' },
+      't:real': { step: 1, due: '2026-11-01', rev: 2, phase: 'ladder' }
+    },
+    mastered: { 'nosuchquiz:abc': true, 't:real': 'yes', 't:okm': true }
+  });
+  assert(!st.items['nosuchquiz:abc'], 'unknown quiz item dropped');
+  assert(st.items['t:real'], 'known quiz kept');
+  assert(!st.mastered['nosuchquiz:abc'], 'unknown mastered dropped');
+  assert(!st.mastered['t:real'], 'non-boolean mastered rejected');
+  assert(st.mastered['t:okm'] === true, 'boolean mastered kept');
+});
+
+test('SRS exam date pulls mastered check before exam', function () {
+  const pushLocal = require(path.join(ROOT, 'push-local-settings.js'));
+  const ls = new LocalStorageMock();
+  const base = Date.parse('2026-11-02T12:00:00Z');
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  const lock = { request: function (_n, fn) { return Promise.resolve(fn()); } };
+  srs.setDeps({
+    localStorage: ls,
+    locks: lock,
+    now: () => base,
+    fetchRetired: false,
+    knownQuizIds: srsTestKnownQuizIds()
+  });
+  const examIn20 = srs.addDaysStr(srs.todayStr(), 20);
+  pushLocal.writeSettings(ls, { examDate: examIn20, reminderEnabled: false });
+  const dueFar = srs.addDaysStr(srs.todayStr(), 75);
+  ls.setItem(
+    'cloudcram_srs_v1',
+    JSON.stringify({
+      v: 1,
+      migratedAt: srs.todayStr(),
+      items: {
+        't:mc1': {
+          step: 5,
+          due: dueFar,
+          rev: 3,
+          phase: 'mastered_check',
+          lastReviewed: srs.todayStr()
+        }
+      },
+      mastered: { 't:mc1': true }
+    })
+  );
+  return srs.onExamDateChanged().then(function () {
+    const it = srs.loadState().items['t:mc1'];
+    const beforeExam = srs.addDaysStr(examIn20, -1);
+    assert(it && it.due === beforeExam, 'mastered check before exam, not on exam day');
+    assert(srs.compareDateStr(it.due, examIn20) < 0, 'due strictly before exam');
+  });
+});
+
+test('SRS emitReview once per eventId with CloudCramGame wrapper', function () {
+  let count = 0;
+  const g = loadGame();
+  global.CloudCramGame = g;
+  const srs2 = loadSrs();
+  srs2.shutdownForTests();
+  srs2.setDeps({ localStorage: new LocalStorageMock(), locks: null, fetchRetired: false, knownQuizIds: srsTestKnownQuizIds() });
+  srs2.registerOnReview(function () {
+    count++;
+  });
+  const payload = { eventId: 't:q:2026-11-02:1', qKey: 't:q', correct: true, step: 2 };
+  srs2.emitReview(payload);
+  srs2.emitReview(payload);
+  assert(count === 1, 'single delivery per eventId');
+  delete global.CloudCramGame;
+});
+
+test('SRS tombstone blocks peer resurrection of cleared check', function () {
+  const ls = new LocalStorageMock();
+  const lock = { request: function (_n, fn) { return Promise.resolve(fn()); } };
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  srs.setDeps({
+    localStorage: ls,
+    locks: lock,
+    now: () => Date.parse('2026-11-05T12:00:00Z'),
+    fetchRetired: false,
+    knownQuizIds: srsTestKnownQuizIds()
+  });
+  const stalePeer = JSON.stringify({
+    v: 1,
+    items: {
+      't:gone': { step: 5, due: '2027-01-01', rev: 4, phase: 'mastered_check', lastReviewed: '2026-11-05' }
+    },
+    mastered: { 't:gone': true }
+  });
+  srs.ingestPeerStorageValue(stalePeer);
+  ls.setItem(
+    'cloudcram_srs_v1',
+    JSON.stringify({
+      v: 1,
+      items: {},
+      mastered: { 't:gone': true },
+      tombstones: { 't:gone': 5 }
+    })
+  );
+  return srs.recordResult('t', 'other', false, {}).then(function () {
+    assert(!srs.loadState().items['t:gone'], 'tombstoned item not resurrected after locked write');
+    assert(srs.loadState().items['t:other'], 'new write persisted');
+  });
+});
+
 test('SRS QuotaExceededError keeps memory and one-time notice flag', function () {
   const ls = new QuotaFailLocalStorage();
   let nowMs = Date.parse('2026-11-02T10:00:00Z');
@@ -991,7 +1130,8 @@ test('SRS QuotaExceededError keeps memory and one-time notice flag', function ()
     locks: null,
     storageEventTarget: null,
     now: () => nowMs,
-    fetchRetired: false
+    fetchRetired: false,
+    knownQuizIds: srsTestKnownQuizIds()
   });
   return srs.ensureMigrated().then(function () {
     return srs.recordResult('q', 'x', false, {});
