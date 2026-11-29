@@ -1658,6 +1658,212 @@ test('SRS coalesced recordResult single-tab flush under cap', async function () 
   assert(elapsed < 500, 'coalesced writes complete quickly without peer waits (' + elapsed + 'ms)');
 });
 
+test('SRS coalesced verify failure has no unhandled rejection', async function () {
+  const unhandled = [];
+  const onUnhandled = function (reason) {
+    unhandled.push(reason);
+  };
+  process.on('unhandledRejection', onUnhandled);
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  const ls = new LocalStorageMock();
+  let poisonReads = false;
+  const origSet = ls.setItem.bind(ls);
+  const origGet = ls.getItem.bind(ls);
+  ls.setItem = function (key, val) {
+    origSet(key, val);
+  };
+  ls.getItem = function (key) {
+    const val = origGet(key);
+    if (poisonReads && key === 'cloudcram_srs_v1' && val) {
+      try {
+        const p = JSON.parse(val);
+        if (p.items) {
+          Object.keys(p.items).forEach(function (k) {
+            if (p.items[k]) p.items[k].rev = 0;
+          });
+        }
+        return JSON.stringify(p);
+      } catch (ePoison) {
+        return val;
+      }
+    }
+    return val;
+  };
+  const today = '2026-11-02';
+  ls.setItem(
+    'cloudcram_srs_v1',
+    JSON.stringify({
+      v: 1,
+      items: {
+        't:q1': { step: 1, due: today, rev: 2, phase: 'ladder', lastReviewed: '2026-11-01' }
+      },
+      mastered: {}
+    })
+  );
+  srs.setDeps({
+    localStorage: ls,
+    knownQuizIds: srsTestKnownQuizIds(),
+    now: () => Date.parse('2026-11-02T12:00:00Z'),
+    fetchRetired: false,
+    locks: null
+  });
+  poisonReads = true;
+  try {
+    await srs.recordResult('t', 'q1', true, {}).catch(function () {});
+    await srs.flushPendingWrites().catch(function () {});
+    await new Promise(function (r) {
+      setTimeout(r, 50);
+    });
+    assert(unhandled.length === 0, 'expected no unhandledRejection, got ' + unhandled.length);
+  } finally {
+    process.removeListener('unhandledRejection', onUnhandled);
+    srs.shutdownForTests();
+  }
+});
+
+test('SRS quota notice visible on quiz page without index host', function () {
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  const ls = new LocalStorageMock();
+  srs.setDeps({
+    localStorage: ls,
+    knownQuizIds: srsTestKnownQuizIds(),
+    now: () => Date.parse('2026-11-02T12:00:00Z'),
+    fetchRetired: false,
+    locks: null
+  });
+  const byId = Object.create(null);
+  const containerChildren = [];
+  const container = {
+    className: 'container',
+    firstChild: null,
+    children: containerChildren,
+    insertBefore(node, ref) {
+      const idx = ref ? containerChildren.indexOf(ref) : -1;
+      if (idx === -1) containerChildren.unshift(node);
+      else containerChildren.splice(idx, 0, node);
+      container.firstChild = containerChildren[0] || null;
+      node.parentNode = container;
+    },
+    appendChild(node) {
+      containerChildren.push(node);
+      if (!container.firstChild) container.firstChild = node;
+      node.parentNode = container;
+    }
+  };
+  container.firstChild = null;
+  function makeEl(tag) {
+    const el = {
+      tagName: tag.toUpperCase(),
+      id: '',
+      className: '',
+      children: [],
+      parentNode: null,
+      attributes: {},
+      textContent: '',
+      classList: {
+        _c: new Set(),
+        _syncFromClassName() {
+          el.classList._c = new Set((el.className || '').split(/\s+/).filter(Boolean));
+        },
+        add(c) {
+          el.classList._syncFromClassName();
+          this._c.add(c);
+          el.className = Array.from(this._c).join(' ');
+        },
+        remove(c) {
+          el.classList._syncFromClassName();
+          this._c.delete(c);
+          el.className = Array.from(this._c).join(' ');
+        },
+        contains(c) {
+          el.classList._syncFromClassName();
+          return this._c.has(c);
+        }
+      },
+      setAttribute(name, value) {
+        el.attributes[name] = value;
+        if (name === 'id') {
+          el._id = value;
+          byId[value] = el;
+        }
+      },
+      getAttribute(name) {
+        return el.attributes[name] != null ? el.attributes[name] : null;
+      },
+      removeAttribute(name) {
+        delete el.attributes[name];
+      },
+      appendChild(child) {
+        el.children.push(child);
+        child.parentNode = el;
+      },
+      querySelector(sel) {
+        if (sel.indexOf('.') === 0) {
+          const cls = sel.slice(1);
+          function walk(n) {
+            if (!n || !n.children) return null;
+            for (let i = 0; i < n.children.length; i++) {
+              const c = n.children[i];
+              if (c.className && c.className.indexOf(cls) >= 0) return c;
+              const hit = walk(c);
+              if (hit) return hit;
+            }
+            return null;
+          }
+          return walk(el);
+        }
+        return null;
+      },
+      addEventListener() {}
+    };
+    return el;
+  }
+  const doc = {
+    getElementById(id) {
+      return byId[id] || null;
+    },
+    querySelector(sel) {
+      if (sel === '.container') return container;
+      return container.querySelector(sel);
+    },
+    createElement(tag) {
+      return makeEl(tag);
+    },
+    body: {
+      firstChild: container,
+      insertBefore(node, ref) {
+        if (ref === container) container.insertBefore(node, container.firstChild);
+        else container.appendChild(node);
+      },
+      appendChild(node) {
+        container.appendChild(node);
+      }
+    }
+  };
+  const priorDoc = global.document;
+  global.document = doc;
+  try {
+    assert(!doc.getElementById('srs-quota-notice-host'), 'no static host on quiz shell');
+    ls.setItem('cloudcram_srs_quota_show', '1');
+    srs.renderQuotaNotice();
+    const host = doc.getElementById('srs-quota-notice-host');
+    assert(host, 'host created dynamically');
+    assert(!host.classList.contains('hidden'), 'host visible');
+    assert(host.getAttribute('aria-live') === 'polite', 'aria-live polite');
+    const dismiss = host.querySelector('.srs-quota-notice-dismiss');
+    assert(dismiss, 'dismiss button present');
+    assert(dismiss.className.indexOf('srs-quota-notice-dismiss') >= 0, 'dismiss tap target class (44px in css)');
+    const text = host.querySelector('.srs-quota-notice-text');
+    assert(text && text.textContent.indexOf('Storage is full') >= 0, 'notice copy');
+  } finally {
+    if (priorDoc === undefined) delete global.document;
+    else global.document = priorDoc;
+    srs.shutdownForTests();
+  }
+});
+
 test('quiz-engine recordSrs catches persist verify failure', function () {
   const src = fs.readFileSync(path.join(ROOT, 'quiz-engine.js'), 'utf8');
   assert(/recordResult\([^)]+\)\.catch\(function/.test(src), 'recordResult catch');

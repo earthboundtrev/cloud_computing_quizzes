@@ -749,11 +749,31 @@
     }
   }
 
+  function ensureQuotaNoticeHost() {
+    if (typeof document === 'undefined') return null;
+    var hostId = 'srs-quota-notice-host';
+    var host = document.getElementById(hostId);
+    if (host) return host;
+    host = document.createElement('div');
+    host.setAttribute('id', hostId);
+    host.className = 'srs-quota-notice-host hidden';
+    host.setAttribute('aria-live', 'polite');
+    var container = document.querySelector('.container');
+    if (container) {
+      if (container.firstChild) container.insertBefore(host, container.firstChild);
+      else container.appendChild(host);
+    } else {
+      var body = document.body;
+      if (body && body.firstChild) body.insertBefore(host, body.firstChild);
+      else if (body) body.appendChild(host);
+    }
+    return host;
+  }
+
   function renderQuotaNotice() {
     if (typeof document === 'undefined') return;
     if (!quotaNoticePending()) return;
-    var hostId = 'srs-quota-notice-host';
-    var host = document.getElementById(hostId);
+    var host = ensureQuotaNoticeHost();
     if (!host) return;
     if (host.getAttribute('data-srs-quota-shown') === '1') return;
     host.textContent = '';
@@ -1136,7 +1156,6 @@
         for (var k = 0; k < hookOutcomes.length; k++) {
           hookOutcomes[k].reject(err);
         }
-        throw err;
       })
       .finally(function () {
         if (coalescedRecords.length) scheduleCoalescedFlush();
@@ -1154,7 +1173,10 @@
           Promise.resolve().then(fn);
         };
     kick(function () {
-      flushCoalescedRecords();
+      var flushRun = flushCoalescedRecords();
+      if (flushRun && typeof flushRun.catch === 'function') {
+        flushRun.catch(function () {});
+      }
     });
   }
 

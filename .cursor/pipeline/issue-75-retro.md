@@ -108,6 +108,15 @@
 
 **F1/F2 preserved:** Playwright cross-tab **100/0**; Node concurrent **100/0**; mastered merge tests green.
 
+| IMPLEMENT (round 9) | 2026-11-29 | composer | Coalesced flush swallow after per-caller reject; dynamic `#srs-quota-notice-host` on quiz `.container` |
+| TESTS (round 9) | 2026-11-29 | — | gamification **86**; unhandledRejection test; quiz-page quota host test; stress **100/0** (lead smoke **465/0** reported pass) |
+| BUGBOT (round 9) | 2026-11-29 | cursor-grok-4.6-high-fast | **CLEAN** |
+| ARCHITECT (round 9) | 2026-11-29 | cursor-grok-4.6-high-fast | **MERGE_READY** |
+
+### Round 9 (pre-merge polish)
+
+**Fixed:** (1) Forced verify fail no longer causes unhandled `rejection` from discarded coalesced flush promise. (2) Save-failed / quota notice renders on quiz pages via `ensureQuotaNoticeHost()` (aria-live polite, dismiss 44px in css).
+
 **Tester baseline `5249eb0` failures addressed:**
 
 - **(A)** `withLockedWrite`: fresh read before persist, read-after-write verify (≤8), peer ingest on failure; `publishSrsWrite` / `initBroadcastChannel` + `onSrsBroadcast` test hook; Chrome stale-LS simulator — 60 trials, 0 losses.
