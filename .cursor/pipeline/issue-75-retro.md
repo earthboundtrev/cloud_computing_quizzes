@@ -69,6 +69,19 @@
 | BUGBOT (Tester A&B) | 2026-11-29 | cursor-grok-4.6-high-fast | FINDINGS on `7b0e218` (stale loadState, stress fidel.); addressed baseline verify + async stress on follow-up HEAD |
 | ARCHITECT (Tester A&B) | — | — | Pending |
 
+| IMPLEMENT (round 5) | 2026-11-29 | composer | Due-today results line; export `serializeForExport`; Review header order; retired tombstones |
+| TESTS (round 5) | 2026-11-29 | — | Full CI set local green (+74 gamification ×4 TZ, 40 import-export) |
+| BUGBOT (round 5) | 2026-11-29 | cursor-grok-4.6-high-fast | **CLEAN** on `3d97440` (prior majors fixed; replace-map tombstone residual minor) |
+| ARCHITECT (round 5) | 2026-11-29 | cursor-grok-4.6-high-fast | **MERGE_READY** on `3d97440` |
+
+### Tip `3d97440f9153f5ca7c995f594baaf5ac0d58f1f8` — Round 5 gate
+
+**Bugbot majors closed:** (1) `earliestNextDue*` + `formatNextReviewLabel` → “Next review: today” when remainder due today; (2) `serializeForExport` in `collectExportableLocalStorage` for quota memory.
+
+**Also shipped:** `consumeReviewOnlyUrlMode` after `• Review` header; `applyRetiredMap` tombstones on retired delete.
+
+**Follow-ups (retro, not fixed):** minor 4 mastered merge timing; `map.replace` without tombstone; quiz-page quota host; #69 ends-on-correct; tombstone TTL P3; README SRS bullet.
+
 **Tester baseline `5249eb0` failures addressed:**
 
 - **(A)** `withLockedWrite`: fresh read before persist, read-after-write verify (≤8), peer ingest on failure; `publishSrsWrite` / `initBroadcastChannel` + `onSrsBroadcast` test hook; Chrome stale-LS simulator — 60 trials, 0 losses.
