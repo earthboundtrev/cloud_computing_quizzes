@@ -304,6 +304,9 @@
   }
 
   function refreshSrsLauncher() {
+    if (window.CloudCramSrs && window.CloudCramSrs.renderQuotaNotice) {
+      window.CloudCramSrs.renderQuotaNotice();
+    }
     if (window.CloudCramSrs && window.CloudCramSrs.renderReviewCard) {
       window.CloudCramSrs.renderReviewCard();
     }
@@ -318,6 +321,7 @@
 
   if (window.CloudCramSrs && window.CloudCramSrs.onUiRefresh) {
     window.CloudCramSrs.onUiRefresh(function () {
+      if (window.CloudCramSrs.renderQuotaNotice) window.CloudCramSrs.renderQuotaNotice();
       if (window.CloudCramSrs.renderReviewCard) window.CloudCramSrs.renderReviewCard();
       renderQuizList();
     });

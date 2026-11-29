@@ -44,6 +44,7 @@
   var persistRequested = false;
   var reviewListeners = [];
   var memoryState = null;
+  var QUOTA_SHOW_KEY = 'cloudcram_srs_quota_show';
 
   function qKey(quizId, questionId) {
     return String(quizId) + ':' + String(questionId);
@@ -172,7 +173,7 @@
       memoryState = null;
     } catch (e) {
       memoryState = normalizeState(state);
-      showQuotaNoticeOnce();
+      markQuotaNoticePending();
     }
   }
 
@@ -185,13 +186,71 @@
     } catch (e) {}
   }
 
-  function showQuotaNoticeOnce() {
+  function markQuotaNoticePending() {
     var ls = deps.getLocalStorage();
     if (!ls) return;
     try {
-      if (ls.getItem('cloudcram_srs_quota_notice') === '1') return;
-      ls.setItem('cloudcram_srs_quota_notice', '1');
+      ls.setItem(QUOTA_SHOW_KEY, '1');
+    } catch (e2) {}
+    if (typeof document !== 'undefined') {
+      renderQuotaNotice();
+    }
+  }
+
+  function quotaNoticePending() {
+    var ls = deps.getLocalStorage();
+    if (!ls) return false;
+    try {
+      return ls.getItem(QUOTA_SHOW_KEY) === '1';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function clearQuotaNoticePending() {
+    var ls = deps.getLocalStorage();
+    if (!ls) return;
+    try {
+      ls.removeItem(QUOTA_SHOW_KEY);
     } catch (e) {}
+  }
+
+  function renderQuotaNotice() {
+    if (typeof document === 'undefined') return;
+    if (!quotaNoticePending()) return;
+    var hostId = 'srs-quota-notice-host';
+    var host = document.getElementById(hostId);
+    if (!host) return;
+    if (host.getAttribute('data-srs-quota-shown') === '1') return;
+    host.textContent = '';
+    host.classList.remove('hidden');
+    host.removeAttribute('aria-hidden');
+    var notice = document.createElement('div');
+    notice.className = 'srs-quota-notice';
+    notice.setAttribute('role', 'status');
+    var text = document.createElement('p');
+    text.className = 'srs-quota-notice-text';
+    text.textContent =
+      'Storage is full on this device. Your review schedule is kept in memory until space is free.';
+    var actions = document.createElement('div');
+    actions.className = 'srs-quota-notice-actions';
+    var dismiss = document.createElement('button');
+    dismiss.type = 'button';
+    dismiss.className = 'srs-quota-notice-dismiss';
+    dismiss.textContent = 'Dismiss';
+    dismiss.addEventListener('click', function () {
+      clearQuotaNoticePending();
+      host.textContent = '';
+      host.classList.add('hidden');
+      host.setAttribute('aria-hidden', 'true');
+      host.removeAttribute('data-srs-quota-shown');
+    });
+    actions.appendChild(dismiss);
+    notice.appendChild(text);
+    notice.appendChild(actions);
+    host.appendChild(notice);
+    host.setAttribute('data-srs-quota-shown', '1');
+    clearQuotaNoticePending();
   }
 
   function loadState() {
@@ -840,8 +899,10 @@
         return state;
       });
     }).then(function () {
+      renderQuotaNotice();
       renderReviewCard();
       onUiRefresh(function () {
+        renderQuotaNotice();
         renderReviewCard();
       });
       scheduleMidnightRefresh();
@@ -859,6 +920,7 @@
     peerSrsRaw = null;
     sessionClearedCounter = 0;
     persistRequested = false;
+    memoryState = null;
     writeQueue = Promise.resolve();
   }
 
@@ -906,6 +968,10 @@
     },
     onUiRefresh: onUiRefresh,
     renderReviewCard: renderReviewCard,
+    renderQuotaNotice: renderQuotaNotice,
+    quotaNoticePending: quotaNoticePending,
+    markQuotaNoticePending: markQuotaNoticePending,
+    clearQuotaNoticePending: clearQuotaNoticePending,
     renderTrackChip: renderTrackChip,
     registerOnReview: registerOnReview,
     eventId: eventId,

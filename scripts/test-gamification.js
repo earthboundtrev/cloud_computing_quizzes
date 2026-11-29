@@ -27,6 +27,17 @@ class LocalStorageMock {
   }
 }
 
+class QuotaFailLocalStorage extends LocalStorageMock {
+  setItem(k, v) {
+    if (k === 'cloudcram_srs_v1') {
+      const err = new Error('quota');
+      err.name = 'QuotaExceededError';
+      throw err;
+    }
+    super.setItem(k, v);
+  }
+}
+
 function assert(cond, msg) {
   if (!cond) throw new Error(msg || 'Assertion failed');
 }
@@ -856,6 +867,64 @@ test('SRS timezone due (Asia/Tokyo)', function () {
   return srs.recordResult('tz', 'a', false, {}).then(function () {
     setNow(Date.parse('2026-11-02T00:30:00+09:00'));
     assert(srs.countDueTotal() >= 1, 'due Tokyo next day');
+  });
+});
+
+test('SRS DST fall-back counts one calendar day (America/Los_Angeles)', function () {
+  const { srs, setNow } = srsEnv(Date.parse('2026-10-31T23:30:00-07:00'), 'America/Los_Angeles');
+  return srs.recordResult('la', 'fb', false, {}).then(function () {
+    setNow(Date.parse('2026-11-01T12:00:00-08:00'));
+    assert(srs.isDue(srs.loadState().items['la:fb'], srs.todayStr()), 'due after fall-back Sunday');
+  });
+});
+
+test('SRS miss 23:59 due next local day (America/Los_Angeles)', function () {
+  const { srs, setNow } = srsEnv(Date.parse('2026-03-07T23:59:00-08:00'), 'America/Los_Angeles');
+  return srs.recordResult('la', 'late', false, {}).then(function () {
+    setNow(Date.parse('2026-03-08T08:00:00-07:00'));
+    assert(srs.countDueTotal() >= 1, 'due after +1 calendar day LA');
+    assert(srs.isDue(srs.loadState().items['la:late'], srs.todayStr()), 'item due');
+  });
+});
+
+test('SRS travel Tokyo to LA no double advance or skip', function () {
+  const { srs, setNow } = srsEnv(Date.parse('2026-11-01T23:30:00+09:00'), 'Asia/Tokyo');
+  return srs.recordResult('tr', 'q1', false, {}).then(function () {
+    const dueTokyo = srs.loadState().items['tr:q1'].due;
+    process.env.TZ = 'America/Los_Angeles';
+    setNow(Date.parse('2026-11-01T06:30:00-08:00'));
+  assert(!srs.isDue(srs.loadState().items['tr:q1'], srs.todayStr()), 'same instant not due in LA yet');
+    assert(srs.loadState().items['tr:q1'].due === dueTokyo, 'due date unchanged by TZ travel');
+    setNow(Date.parse('2026-11-02T12:00:00-08:00'));
+    return srs.recordResult('tr', 'q1', true, {}).then(function () {
+      return srs.recordResult('tr', 'q1', true, {});
+    }).then(function () {
+      assert(srs.loadState().items['tr:q1'].step === 2, 'single ladder step after travel');
+    });
+  });
+});
+
+test('SRS QuotaExceededError keeps memory and one-time notice flag', function () {
+  const ls = new QuotaFailLocalStorage();
+  let nowMs = Date.parse('2026-11-02T10:00:00Z');
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  srs.setDeps({
+    localStorage: ls,
+    locks: null,
+    storageEventTarget: null,
+    now: () => nowMs,
+    fetchRetired: false
+  });
+  return srs.ensureMigrated().then(function () {
+    return srs.recordResult('q', 'x', false, {});
+  }).then(function () {
+    assert(srs.loadState().items['q:x'], 'in-memory schedule after quota');
+    assert(srs.quotaNoticePending(), 'pending notice after quota');
+    srs.markQuotaNoticePending();
+    srs.clearQuotaNoticePending();
+    assert(!srs.quotaNoticePending(), 'cleared after one show cycle');
+    assert(srs.loadState().items['q:x'].due === srs.addDaysStr(srs.todayStr(), 1), 'due still in memory');
   });
 });
 
