@@ -12,7 +12,7 @@
   <link rel="icon" href="/favicon.ico">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <title>Study Sessions – Practice Quizzes</title>
-  <link rel="stylesheet" href="css/quiz-common.css?v=7">
+  <link rel="stylesheet" href="css/quiz-common.css?v=8">
   <style>
     :root {
       --oci: #f97316;
@@ -218,7 +218,7 @@
   <script src="brain-dump.js?v=2"></script>
   <script src="motivation.js?v=5"></script>
   <script src="gamification.js?v=13"></script>
-  <script src="srs.js?v=3"></script>
+  <script src="srs.js?v=4"></script>
   <script src="session-streak.js?v=3"></script>
 </head>
 <body>
@@ -234,6 +234,8 @@
   <div class="container">
     <h1>Study Sessions</h1>
     <p class="subtitle">Choose a practice quiz</p>
+
+    <div id="srs-review-card-host" class="srs-review-card-host" aria-live="polite"></div>
 
     <div id="game-launcher" aria-live="polite"></div>
 
@@ -260,7 +262,6 @@
     </section>
 
     <div id="srs-quota-notice-host" class="srs-quota-notice-host hidden" aria-live="polite"></div>
-    <div id="srs-review-card-host" class="srs-review-card-host" aria-live="polite"></div>
     <div id="quiz-list-container"></div>
   </div>
   <script src="quiz-nav.js?v=2"></script>
@@ -275,6 +276,6 @@
   <script src="build-meta.js?v=12"></script>
   <script src="native-app.js?v=1"></script>
   <script src="reminder-native.js?v=2"></script>
-  <script src="index-init.js?v=12"></script>
+  <script src="index-init.js?v=13"></script>
 </body>
 </html>

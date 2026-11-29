@@ -938,12 +938,82 @@
     };
   }
 
-  function formatResultsLine(sessionCleared) {
-    var n = typeof sessionCleared === 'number' ? sessionCleared : sessionClearedCounter;
-    if (n > 0) {
-      return n + ' review' + (n === 1 ? '' : 's') + ' cleared · next review scheduled';
+  function daysBetweenDates(fromStr, toStr) {
+    var n = 0;
+    var cur = fromStr;
+    while (compareDateStr(cur, toStr) < 0 && n < 400) {
+      cur = addDaysStr(cur, 1);
+      n++;
     }
-    if (countDueTotal() === 0) return 'All caught up';
+    return n;
+  }
+
+  function formatNextReviewLabel(dueStr, today) {
+    if (!dueStr || !isValidIsoDate(dueStr)) return '';
+    today = today || effectiveToday(loadState());
+    var tomorrow = addDaysStr(today, 1);
+    if (compareDateStr(dueStr, tomorrow) <= 0) return 'tomorrow';
+    var days = daysBetweenDates(today, dueStr);
+    if (days > 0 && days <= 6) {
+      var d = parseDateStr(dueStr);
+      var names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      return names[d.getDay()];
+    }
+    var d2 = parseDateStr(dueStr);
+    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return months[d2.getMonth()] + ' ' + d2.getDate();
+  }
+
+  function earliestNextDueForQuiz(quizId, today) {
+    today = today || effectiveToday(loadState());
+    var state = loadState();
+    var prefix = String(quizId) + ':';
+    var best = null;
+    Object.keys(state.items).forEach(function (k) {
+      if (k.indexOf(prefix) !== 0) return;
+      var it = state.items[k];
+      var due = itemEffectiveDue(it, today);
+      if (!due || compareDateStr(due, today) <= 0) return;
+      if (!best || compareDateStr(due, best) < 0) best = due;
+    });
+    return best;
+  }
+
+  function earliestNextDueGlobal(today) {
+    today = today || effectiveToday(loadState());
+    var state = loadState();
+    var best = null;
+    Object.keys(state.items).forEach(function (k) {
+      var it = state.items[k];
+      var due = itemEffectiveDue(it, today);
+      if (!due || compareDateStr(due, today) <= 0) return;
+      if (!best || compareDateStr(due, best) < 0) best = due;
+    });
+    return best;
+  }
+
+  function getNextReviewDayLabel(quizId) {
+    var today = effectiveToday(loadState());
+    var due = quizId ? earliestNextDueForQuiz(quizId, today) : earliestNextDueGlobal(today);
+    if (!due) return '';
+    return formatNextReviewLabel(due, today);
+  }
+
+  function formatResultsLine(sessionCleared, quizId) {
+    var n = typeof sessionCleared === 'number' ? sessionCleared : sessionClearedCounter;
+    var today = effectiveToday(loadState());
+    var nextDue = quizId ? earliestNextDueForQuiz(quizId, today) : earliestNextDueGlobal(today);
+    var dayPart = nextDue ? 'Next review: ' + formatNextReviewLabel(nextDue, today) : '';
+    if (n > 0) {
+      var line = n + ' review' + (n === 1 ? '' : 's') + ' cleared';
+      if (dayPart) line += ' · ' + dayPart;
+      return line;
+    }
+    if (countDueTotal(today) === 0) {
+      if (dayPart) return 'All caught up · ' + dayPart;
+      return 'All caught up';
+    }
+    if (dayPart) return dayPart;
     return '';
   }
 
@@ -1065,11 +1135,16 @@
     if (!container) return;
     var summary = getDueSummaryForLauncher();
     container.textContent = '';
+    container.classList.remove('hidden');
     if (!summary.total) {
-      container.classList.add('hidden');
+      var caught = document.createElement('div');
+      caught.className = 'srs-review-card srs-review-card-caught-up';
+      caught.setAttribute('role', 'status');
+      caught.setAttribute('aria-label', 'All caught up');
+      caught.appendChild(document.createTextNode('All caught up'));
+      container.appendChild(caught);
       return;
     }
-    container.classList.remove('hidden');
     var card = document.createElement('a');
     card.className = 'srs-review-card';
     card.href = pickReviewHref(summary.byQuiz);
@@ -1237,6 +1312,8 @@
     pickMixedReviewIds: pickMixedReviewIds,
     buildReviewOnlySession: buildReviewOnlySession,
     formatResultsLine: formatResultsLine,
+    formatNextReviewLabel: formatNextReviewLabel,
+    getNextReviewDayLabel: getNextReviewDayLabel,
     importState: importState,
     ensureMigrated: ensureMigrated,
     pruneBankIds: pruneBankIds,

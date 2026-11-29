@@ -1183,6 +1183,47 @@ test('SRS QuotaExceededError keeps memory and one-time notice flag', function ()
   });
 });
 
+test('SRS formatNextReviewLabel tomorrow weekday and month', function () {
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  srs.setDeps({ knownQuizIds: srsTestKnownQuizIds(), now: () => Date.parse('2026-11-02T12:00:00Z'), fetchRetired: false });
+  const today = '2026-11-02';
+  assert(srs.formatNextReviewLabel('2026-11-03', today) === 'tomorrow', 'tomorrow');
+  assert(srs.formatNextReviewLabel('2026-11-06', today) === 'Fri', 'weekday within 6 days');
+  assert(srs.formatNextReviewLabel('2026-12-09', today) === 'Dec 9', 'short date beyond 6 days');
+});
+
+test('SRS formatResultsLine names next review day', function () {
+  const srs = loadSrs();
+  srs.shutdownForTests();
+  const ls = new LocalStorageMock();
+  srs.setDeps({
+    localStorage: ls,
+    knownQuizIds: srsTestKnownQuizIds(),
+    now: () => Date.parse('2026-11-02T12:00:00Z'),
+    fetchRetired: false,
+    locks: null
+  });
+  ls.setItem(
+    'cloudcram_srs_v1',
+    JSON.stringify({
+      v: 1,
+      items: { 't:q9': { step: 2, due: '2026-11-05', rev: 2, phase: 'ladder', lastReviewed: '2026-11-02' } },
+      mastered: {}
+    })
+  );
+  const line = srs.formatResultsLine(0, 't');
+  assert(line.indexOf('Next review:') >= 0, 'results line names day');
+  assert(line.indexOf('Thu') >= 0, 'weekday label for Nov 5');
+});
+
+test('quiz-engine exam mode excludes SRS review UI', function () {
+  const src = fs.readFileSync(path.join(ROOT, 'quiz-engine.js'), 'utf8');
+  assert(/q\._srsReview && !isExamSession\(\)/.test(src), 'question Review label skipped in exam');
+  assert(/reviewOnlyFromUrl && !isExamSession\(\)/.test(src), 'session Review header skipped in exam');
+  assert(/if \(isExamSession\(\) \|\| !window\.CloudCramSrs/.test(src), 'exam skips SRS mix-in');
+});
+
 test('first-run goal picker exposes dialog a11y (#86)', function () {
   const src = fs.readFileSync(gamePath, 'utf8');
   assert(/function trapFocusInDialog/.test(src), 'focus trap helper');

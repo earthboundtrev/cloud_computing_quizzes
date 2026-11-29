@@ -587,6 +587,34 @@ body.app-update-banner-visible {
 .srs-review-card-host.hidden {
   display: none;
 }
+.srs-review-card-caught-up {
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: default;
+}
+.srs-review-caught-up-panel {
+  margin: 1rem 0;
+  padding: 1rem;
+  border-radius: 10px;
+  background: var(--surface, #151d2b);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+.srs-review-caught-up-text {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
+.srs-practice-anyway-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  background: var(--accent-dim, #0052a3);
+  color: var(--text, #f1f5f9);
+  font-family: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
 .srs-review-card {
   display: flex;
   flex-direction: column;
