@@ -11,9 +11,9 @@
 | Stage | Status |
 |-------|--------|
 | IMPLEMENT | 13-track tag + lint; deferred ai901/gcp_ace/oci reverted |
-| BUGBOT | Round 2 pending on deferred-track delta |
+| BUGBOT | Round 2 — Grok 4.6 High — **clean** (deferred-track delta) |
 | TESTS | Round 2 local pass |
-| ARCHITECT | Round 2 pending |
+| ARCHITECT | Round 2 — Grok 4.6 High — **merge-ready** (13-track scope) |
 | DEPLOY | PR `Refs #96`; human merge |
 
 ## Curriculum Designer (2026-11-29)
@@ -32,7 +32,7 @@
 | When (UTC) | Model | Clean | Summary |
 |------------|-------|-------|---------|
 | 2026-11-29 | cursor-grok-4.6-high-fast | Yes (post-fix) | Overrides, fixtures, AI-901 heuristic |
-| 2026-11-29 round 2 | cursor-grok-4.6-high-fast | _(pending)_ | Deferred-track delta |
+| 2026-11-29 round 2 | cursor-grok-4.6-high-fast | **Yes** | Deferred tracks reverted + CI exclude |
 
 ## Architect
 
