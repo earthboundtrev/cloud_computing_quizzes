@@ -66,7 +66,7 @@
 
 | IMPLEMENT (Tester A&B) | 2026-11-29 | composer | Cross-tab write verify + BC peer merge; RA exam clamp (exam ≤ today → cap today); stress 60×0 ms |
 | TESTS (Tester A&B) | 2026-11-29 | — | `test-srs-concurrent-stress.js`; clamp TZ matrix in gamification; CI step added |
-| BUGBOT (Tester A&B) | — | — | Pending on post-fix HEAD |
+| BUGBOT (Tester A&B) | 2026-11-29 | cursor-grok-4.6-high-fast | FINDINGS on `7b0e218` (stale loadState, stress fidel.); addressed baseline verify + async stress on follow-up HEAD |
 | ARCHITECT (Tester A&B) | — | — | Pending |
 
 **Tester baseline `5249eb0` failures addressed:**
