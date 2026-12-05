@@ -3,36 +3,35 @@
 **Issue:** https://github.com/earthboundtrev/cloud_computing_quizzes/issues/66  
 **PR:** https://github.com/earthboundtrev/cloud_computing_quizzes/pull/181  
 **Branch:** `cursor/aip-c01-gap-fill-66-4f8e`  
-**Final head:** `26bbc89`
+**Final content head:** `710efb1`
 
 ## Pointer log
 
 | Stage | Date (UTC) | Model | Outcome |
 |-------|------------|-------|---------|
-| IMPLEMENT | 2026-12-05 | composer-2.5-fast | Curriculum pass 3 + security P4s |
-| BUGBOT | 2026-12-05 | cursor-grok-4.6-high-fast | See table below |
-| TESTS | 2026-12-05 | — | GenAI lints + wired hub/SRS tests |
-| ARCHITECT | 2026-12-05 | cursor-grok-4.6-high-fast | merge-ready on curriculum+security pass |
+| IMPLEMENT | 2026-12-05 | composer-2.5-fast | Round 8: SRS mastered merge, cues, strawmen, refs |
+| BUGBOT | 2026-12-05 | cursor-grok-4.6-high-fast | **CLEAN** @ `710efb1` |
+| TESTS | 2026-12-05 | — | GenAI lints + SRS merge regression |
+| ARCHITECT | 2026-12-05 | cursor-grok-4.6-high-fast | **merge-ready** @ `710efb1` |
 | DEPLOY | — | — | PR `Refs #66`; human merge |
 
-## Bugbot / Architect (final pushed head)
+## Bugbot / Architect (`710efb1`)
 
-| Head | Bugbot | Architect |
-|------|--------|-----------|
-| `2f808d5` | Not clean (`__` prefix reserved broke legacy snapshot keys) | merge-ready |
-| `55185e8` | **CLEAN** (cursor-grok-4.6-high-fast) | **merge-ready** (cursor-grok-4.6-high-fast) |
-| `26bbc89` | explain-only nit (11-005); lints pass | same gate |
+| Verdict | Notes |
+|---------|--------|
+| Bugbot **CLEAN** | `mergeItems` mastered guard; gap66 explain/cue gates |
+| Architect **merge-ready** | Round 8 curriculum + security P4s |
 
-## Curriculum pass 3
+## Gap66 cue stats @ `710efb1`
 
-- All 48 gap66 explains: `Strongest distractor: "<wrong option>" — <reason>` + `gap66-explain-lint.js`
-- Strawman → AWS near-miss distractors on listed ids; full rewrites 23-021/023/026, 33-030, 34-032
-- Disable/Turn off leading wrong-only: 0 on gap66 singles
-- Six `11-*` refs → service docs; 24-028 stem; ramp-062/143 boilerplate via curriculum repairs
+| Metric | Value | Gate |
+|--------|-------|------|
+| Sole-longest correct | **5.3%** | ≤40% |
+| Sole-shortest correct | **31.6%** | 25–35% |
+| Absolutist (wrong / correct) | **1 / 6** | ≤28 wrong; ≥5 correct |
 
-## Security P4s
+## Round 8 highlights
 
-- `aws-genai-topic-migration.js`: `hasOwnProperty` map, `clampCount`/`mergeStat`, reserved keys + extended migration test
-- `storage-tab-merge.js`: finite clamp on topic stat copy
-- Refs lint fails empty/missing `ref`; hub + SRS tests in `lint.yml`
-- `aws-genai-topic-migration.js?v=3`; `storage-tab-merge.js?v=8` on hub + aws_genai quiz
+- `srs.js` `mergeItems`: tombstone + no-item guard on incoming `mastered`; `test-srs-merge-retired-mastered.js` in `lint.yml`
+- Refs: `11-003` → `https://aws.amazon.com/bedrock/pricing/`; `11-006` → `prov-throughput.html` (curl 200, no redirect)
+- Lint: `gap66ShortestBandErrors`, `gap66AbsolutistBalanceErrors`, gap66 redirect denylist
