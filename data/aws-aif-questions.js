@@ -344,7 +344,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Amazon Connect",
       "Amazon Polly",
       "Amazon Kendra",
-      "Amazon Lex"
+      "Amazon Lex conversational AI"
     ],
     "correct": 3,
     "explain": "Lex provides conversational AI building blocks. Strongest distractor: \"Amazon Connect\" — contact-center telephony, not intent and slot dialog authoring."
@@ -356,7 +356,7 @@ window.QUESTION_BANK_AWS_AIF = [
     "obj": "1.2",
     "sub": "1.2.b",
     "level": 1,
-    "ref": "https://docs.aws.amazon.com/transcribe/latest/dg/what-is.html",
+    "ref": "https://docs.aws.amazon.com/transcribe/latest/dg/how-it-works.html",
     "q": "Converting call-center audio to searchable text should primarily use which service?",
     "options": [
       "Amazon Transcribe automatic speech recognition for call-center recordings",
@@ -451,7 +451,7 @@ window.QUESTION_BANK_AWS_AIF = [
     "obj": "1.3",
     "sub": "1.3.a",
     "level": 2,
-    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/how-it-works-mlconcepts.html",
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
     "q": "Which activity belongs in the problem formulation stage of an ML project?",
     "options": [
       "Deploying the trained model endpoint directly to full production traffic",
@@ -469,7 +469,7 @@ window.QUESTION_BANK_AWS_AIF = [
     "obj": "1.3",
     "sub": "1.3.b",
     "level": 2,
-    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/how-it-works-mlconcepts.html",
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
     "q": "During data collection, which concern is most critical for model validity?",
     "options": [
       "Oversampling only the majority class to inflate headline accuracy metrics",
@@ -506,7 +506,7 @@ window.QUESTION_BANK_AWS_AIF = [
     "obj": "1.3",
     "sub": "1.3.d",
     "level": 2,
-    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/how-it-works-mlconcepts.html",
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
     "q": "Order the classic ML lifecycle phases from earliest to latest.",
     "options": [
       "Problem definition",
@@ -807,7 +807,7 @@ window.QUESTION_BANK_AWS_AIF = [
     "q": "Text embeddings are used to represent what?",
     "options": [
       "Sparse bag-of-words frequency histograms without learned dense representations",
-      "Dense vectors encoding semantic similarity between text passages",
+      "Dense vectors encoding semantic similarity between text passages used",
       "Principal-component scores from tabular numeric columns in a spreadsheet export",
       "SHA-256 checksum hashes of raw document bytes stored for deduplication only"
     ],
@@ -860,7 +860,7 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
     "q": "When an LLM fabricates a plausible but false citation, this is commonly called what?",
     "options": [
-      "Prompt injection",
+      "Prompt injection attacks",
       "Temperature drift",
       "Hallucination",
       "Knowledge cutoff"
@@ -898,7 +898,7 @@ window.QUESTION_BANK_AWS_AIF = [
     "q": "Which TWO are common generative output modalities supported by modern FMs? (Select TWO)",
     "options": [
       "Natural language text",
-      "Synthetic images",
+      "Synthetic images from generative models",
       "Structured tabular feature vectors for classical gradient-boosted models",
       "Real-time BGP route table entries advertised by edge routers",
       "Lossless PNG checksum digests used only for filesystem integrity checks"
@@ -985,8 +985,8 @@ window.QUESTION_BANK_AWS_AIF = [
     "id": "aws_aif-0053",
     "mode": "exam",
     "topic": "Cost awareness",
-    "obj": "2.2",
-    "sub": "2.2.c",
+    "obj": "2.1",
+    "sub": "2.1.d",
     "level": 1,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
     "q": "Which factor most directly drives inference cost for a large FM on Bedrock?",
@@ -1080,8 +1080,8 @@ window.QUESTION_BANK_AWS_AIF = [
     "id": "aws_aif-0058",
     "mode": "exam",
     "topic": "Context limits",
-    "obj": "2.2",
-    "sub": "2.2.b",
+    "obj": "2.1",
+    "sub": "2.1.e",
     "level": 1,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
     "q": "A user pastes a 400-page manual into one prompt and key facts are missing from the answer. What limitation is most likely?",
