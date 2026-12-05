@@ -5,7 +5,7 @@
 | 0001 | 1.1.b | 1 | comparison | Which statement best distinguishes artificial intelligence from simple r |
 | 0002 | 1.1.e | 1 | exam | In supervised learning, what do labels provide during training? |
 | 0003 | 1.1.a | 2 | exam | Deep learning is most closely associated with which model structure? |
-| 0004 | 1.1.c | 1 | exam | When a deployed model scores new customer chats in real time, which phas |
+| 0004 | 1.1.c | 1 | exam | After training finishes, which phase describes scoring live customer cha |
 | 0005 | 1.1.e | 2 | exam | Which task is a classic unsupervised learning problem? |
 | 0006 | 1.1.a | 3 | exam | A model scores 99% on training data but 62% on a holdout set. What is th |
 | 0007 | 1.2.c | 1 | exam | Sentiment analysis that assigns positive, negative, or neutral is which  |
@@ -25,7 +25,7 @@
 | 0021 | 1.2.e | 1 | exam | A product catalog must be localized into twelve languages from a single  |
 | 0022 | 1.2.e | 2 | exam | Turning knowledge-base articles into natural-sounding audio for visually |
 | 0023 | 1.2.f | 3 | exam | When off-the-shelf APIs lack domain-specific defect patterns on factory  |
-| 0024 | 1.2.f | 3 | exam | Which TWO capabilities commonly combine for an AI-assisted contact cente |
+| 0024 | 1.2.e | 3 | exam | Which TWO capabilities commonly combine for an AI-assisted contact cente |
 | 0025 | 1.3.a | 2 | exam | Which activity belongs in the problem formulation stage of an ML project |
 | 0026 | 1.3.c | 2 | exam | A team will expose a fine-tuned model to internal apps. Which production |
 | 0027 | 1.3.a | 3 | exam | In an ML pipeline, which component transforms raw sources into informati |
@@ -51,17 +51,17 @@
 | 0047 | 2.1.c | 2 | exam | Pretraining a foundation model typically involves which activity? |
 | 0048 | 2.1.b | 2 | exam | Which TWO are common generative output modalities supported by modern FM |
 | 0049 | 2.2.a | 1 | exam | Which use case is a strong GenAI fit compared with rigid templates alone |
-| 0050 | 1.3.f | 3 | exam | A fraud team cares more about catching fraud than avoiding extra manual  |
-| 0051 | 2.2.c | 2 | exam | For reproducible audit logs of model wording, which inference setting is |
-| 0052 | 2.2.d | 3 | exam | A chatbot must cite internal policy PDFs that change monthly. Which patt |
-| 0053 | 2.1.d | 1 | exam | For pay-per-use Bedrock inference, which usage measure most directly map |
+| 0050 | 1.3.f | 3 | exam | When false negatives on fraud are far costlier than extra manual reviews |
+| 0051 | 2.2.c | 2 | exam | When legal needs the same policy summary wording on repeated runs, which |
+| 0052 | 2.3.a | 3 | exam | A chatbot must cite internal policy PDFs that change monthly. Which patt |
+| 0053 | 2.1.d | 1 | exam | For on-demand Amazon Bedrock pricing, which usage dimension most directl |
 | 0054 | 2.2.c | 2 | exam | For interactive chat, which model choice tradeoff is most important? |
 | 0055 | 2.2.c | 1 | exam | When GenAI drafts outward-facing marketing claims, which TWO governance  |
 | 0056 | 2.2.d | 3 | exam | Which TWO workflows are poor primary fits for unmanaged GenAI without au |
-| 0057 | 2.3.d | 2 | exam | For consistently high Bedrock traffic in production, which capacity choi |
+| 0057 | 2.3.d | 2 | exam | Operations sees sustained Bedrock InvokeModel traffic near service quota |
 | 0058 | 2.1.e | 1 | exam | A user pastes a 400-page manual into one prompt and key facts are missin |
 | 0059 | 2.2.d | 4 | exam | Before launching a customer-facing GenAI assistant, which evaluation is  |
-| 0060 | 2.3.a | 1 | exam | Amazon Bedrock primarily provides what for builders? |
+| 0060 | 2.3.a | 1 | exam | Which capability do builders get from Amazon Bedrock as a managed genera |
 | 0061 | 2.3.a | 2 | exam | When a team needs full control to train custom deep networks on propriet |
 | 0062 | 2.3.a | 1 | exam | SageMaker JumpStart helps teams do what faster? |
 | 0063 | 2.3.a | 3 | exam | Bedrock Knowledge Bases primarily automate which integration step for RA |
@@ -72,13 +72,13 @@
 | 0068 | 2.3.c | 3 | exam | Private connectivity from a VPC to Bedrock without traversing the intern |
 | 0069 | 2.3.a | 2 | exam | Which statement about Amazon Bedrock foundation model access in commerci |
 | 0070 | 2.3.c | 4 | exam | When rolling out a GenAI feature handling PII, which AWS-layer combinati |
-| 0071 | 1.3.f | 2 | comparison | On a heavily imbalanced fraud dataset, which metric best highlights miss |
-| 0072 | 1.1.c | 2 | comparison | Which inference pattern scores one user request at a time with low laten |
+| 0071 | 1.3.f | 2 | comparison | For production model quality monitoring on an imbalanced fraud classifie |
+| 0072 | 1.1.c | 2 | comparison | Which SageMaker pattern answers individual HTTPS requests with low laten |
 | 0073 | 1.2.b | 2 | comparison | Which problem is usually a better fit for deterministic rules than train |
 | 0074 | 1.3.f | 2 | comparison | A balanced spam filter must limit both missed spam and false blocks. Whi |
-| 0075 | 2.2.d | 1 | comparison | Besides model choice, what operational input most directly scales Bedroc |
+| 0075 | 2.2.d | 1 | comparison | A finance lead forecasts next quarter Bedrock spend from steady chat tra |
 | 0076 | 2.1.e | 2 | comparison | Context engineering for LLMs primarily addresses which constraint? |
 | 0077 | 1.3.b | 1 | comparison | Where can teams obtain pretrained foundation models without training fro |
-| 0078 | 2.1.f | 2 | comparison | What does the Model Context Protocol (MCP) help agentic systems do? |
-| 0079 | 2.3.b | 1 | comparison | Amazon Bedrock is primarily which type of AWS offering? |
-| 0080 | 2.3.d | 2 | comparison | When is Amazon Bedrock provisioned throughput usually the best fit? |
+| 0078 | 2.1.f | 2 | comparison | In agentic Bedrock designs, what does the Model Context Protocol (MCP) s |
+| 0079 | 2.3.b | 1 | comparison | How is Amazon Bedrock classified in the AWS service portfolio for exam p |
+| 0080 | 2.3.d | 2 | comparison | Finance approved a budget for predictable high-volume Bedrock production |
