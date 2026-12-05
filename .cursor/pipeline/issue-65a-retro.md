@@ -31,4 +31,4 @@
 
 ## Follow-up commits after first PR push
 
-None planned beyond this branch head unless CI requests fixes (not retro-only).
+- `a3c556b` — **retro-only** (this doc + PR link); no code/bank changes. Bugbot/Architect verdicts apply to **`06b7a23`**.

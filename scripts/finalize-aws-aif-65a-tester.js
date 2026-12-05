@@ -426,6 +426,20 @@ const ID_PATCHES = {
     explain:
       'Provisioned throughput commits capacity for steady production load. Strongest distractor: "Relying only on default on-demand throttling with no capacity planning" — risks throttling under sustained demand.'
   },
+  'aws_aif-0055': {
+    type: 'multi',
+    q: 'When GenAI drafts outward-facing marketing claims, which TWO governance practices are essential? (Select TWO)',
+    options: [
+      'Applying Bedrock Guardrails or equivalent content filters on prompts and outputs',
+      'Publishing raw model output without editorial or compliance checks',
+      'Removing all brand and legal guidelines from system prompts',
+      'Human review before publication against policy and factual accuracy',
+      'Disabling all logging so reviewers cannot trace prompt versions'
+    ],
+    correct: [0, 3],
+    explain:
+      'Filters and human review reduce harmful or non-compliant claims. Strongest distractor: "Publishing raw model output without editorial or compliance checks" — risks false or off-brand content.'
+  },
   'aws_aif-0069': {
     q: 'Which statement about Amazon Bedrock foundation model access in commercial AWS Regions is accurate?',
     options: [
