@@ -317,4 +317,62 @@ if (!onDiskLock.mastered['aws_genai:genai-main-0036']) {
   fail('persist-shaped mergeItems(fresh,fresh) must keep migrated replacement mastered');
 }
 
+/* Both source + dest items: dest higher rev must still receive migrated mastered */
+function makeBothItemsDestHigherRev() {
+  return {
+    items: {
+      'aws_genai:genai-ramp-022': {
+        rev: 4,
+        step: 3,
+        due: '2025-06-01',
+        phase: 'mastered_check',
+        lastReviewed: '2025-05-01'
+      },
+      'aws_genai:genai-main-0036': {
+        rev: 7,
+        step: 2,
+        due: '2026-12-01',
+        phase: 'ladder',
+        lastReviewed: '2026-11-20'
+      }
+    },
+    mastered: { 'aws_genai:genai-ramp-022': true },
+    tombstones: Object.create(null),
+    writeSeq: 6
+  };
+}
+
+const emptyPeer = makeClean();
+[makeBothItemsDestHigherRev(), emptyPeer].forEach(function (pair, idx) {
+  const args =
+    idx === 0
+      ? [clone(makeBothItemsDestHigherRev()), clone(emptyPeer)]
+      : [clone(emptyPeer), clone(makeBothItemsDestHigherRev())];
+  const mergedBoth = srs.mergeItems(args[0], args[1]);
+  if (!mergedBoth.mastered['aws_genai:genai-main-0036']) {
+    fail('both-items dest-higher-rev order ' + idx + ': dest must stay mastered');
+  }
+  if (mergedBoth.mastered['aws_genai:genai-ramp-022']) {
+    fail('both-items dest-higher-rev order ' + idx + ': replace id mastered must go');
+  }
+  const merged2 = srs.mergeItems(clone(mergedBoth), clone(mergedBoth));
+  if (!merged2.mastered['aws_genai:genai-main-0036']) {
+    fail('both-items dest-higher-rev order ' + idx + ': second merge must keep dest mastered');
+  }
+});
+
+const sharedBoth = new LocalStorageMock();
+sharedBoth.setItem(stateKey, JSON.stringify(makeBothItemsDestHigherRev()));
+const srsBoth = loadSrs({ localStorage: sharedBoth, retiredMap: map, locks: null });
+const freshBoth = srsBoth.readFreshStateForWriteForTests();
+if (!freshBoth.mastered['aws_genai:genai-main-0036']) {
+  fail('readFresh applyRetiredMap must keep dest mastered when dest rev wins on item');
+}
+const toWriteBoth = srsBoth.mergeItems(freshBoth, freshBoth);
+srsBoth.persistState(toWriteBoth);
+const onDiskBoth = JSON.parse(sharedBoth.getItem(stateKey));
+if (!onDiskBoth.mastered['aws_genai:genai-main-0036']) {
+  fail('both-items persist merge must keep dest mastered');
+}
+
 console.log('✓ SRS mergeItems retired mastered guard (both orders + persist path)');

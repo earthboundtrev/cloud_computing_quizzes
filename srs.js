@@ -116,12 +116,6 @@
         var colon = String(k).indexOf(':');
         if (colon <= 0) return;
         var destKey = qKey(k.slice(0, colon), dest);
-        var oldIt = (raw.items && raw.items[k]) || state.items[k];
-        if (oldIt) {
-          var existing = state.items[destKey];
-          var exRev = existing ? existing.rev || 0 : -1;
-          if (existing && (oldIt.rev || 0) <= exRev) return;
-        }
         state.mastered[destKey] = true;
         promoteMasteredDestItem(state, destKey);
       });
@@ -1600,10 +1594,10 @@
           var exRev = existing ? existing.rev || 0 : -1;
           if (!existing || incRev > exRev) {
             state.items[nk] = incoming;
-            if (state.mastered[k]) {
-              state.mastered[nk] = true;
-              promoteMasteredDestItem(state, nk);
-            }
+          }
+          if (state.mastered[k]) {
+            state.mastered[nk] = true;
+            promoteMasteredDestItem(state, nk);
           }
           var it = state.items[k];
           if (it) {

@@ -114,16 +114,20 @@ if (!after.items['aws_genai:' + destMain]) {
   console.error('Replacement SRS item missing for main retiree');
   process.exit(1);
 }
-if (after.mastered['aws_genai:' + destMain]) {
-  console.error('Mastered flag must migrate only when incoming rev wins (dest had higher rev)');
+if (!after.mastered['aws_genai:' + destMain]) {
+  console.error('Mastered on retired source must migrate to replacement even when dest item rev wins');
   process.exit(1);
 }
 if (!after.tombstones['aws_genai:' + sampleMain]) {
   console.error('Replaced SRS key must record a noteDeletion tombstone');
   process.exit(1);
 }
-if ((after.items['aws_genai:' + destMain].rev || 0) !== 5) {
-  console.error('Collision merge should keep higher rev on destination');
+if ((after.items['aws_genai:' + destMain].rev || 0) !== 6) {
+  console.error('Collision merge should keep higher dest rev (+1 promote when mastered migrates)');
+  process.exit(1);
+}
+if (after.items['aws_genai:' + destMain].phase !== 'mastered_check') {
+  console.error('Migrated mastered destination must promote off ladder');
   process.exit(1);
 }
 if (!after.items['aws_genai:' + destRamp]) {
