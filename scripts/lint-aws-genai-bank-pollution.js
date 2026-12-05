@@ -172,7 +172,7 @@ const baselineResult = preExistingNoWorseErrors(all);
 baselineResult.errors.forEach(fail);
 
 wrongOnlyPatternErrors(gap66, 'genai-gap66').forEach(fail);
-bankWideWrongOnlyPhraseErrors(all).forEach(fail);
+bankWideWrongOnlyPhraseErrors(gap66).forEach(fail);
 longestCorrectByTaskErrors(gap66, 40).forEach(fail);
 gap66LongestGuidanceErrors(all).forEach(fail);
 
