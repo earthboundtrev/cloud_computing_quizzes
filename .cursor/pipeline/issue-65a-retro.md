@@ -3,7 +3,7 @@
 - **Issue:** https://github.com/earthboundtrev/cloud_computing_quizzes/issues/65 (increment **65a** only; issue stays **OPEN**)
 - **Branch:** `cursor/aws-aif-65a-5082`
 - **Final code head (Bugbot + Architect + local CI):** `06b7a23`
-- **PR:** _(filled after open)_
+- **PR:** https://github.com/earthboundtrev/cloud_computing_quizzes/pull/199
 
 ## Pointer log
 
