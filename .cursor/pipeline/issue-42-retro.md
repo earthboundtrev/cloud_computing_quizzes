@@ -20,7 +20,7 @@
 |-------|--------|-------|
 | cursor-grok-4.6-high-fast | **Not clean** (first pass `c6034d2`) | Bootstrap false-positives, RHCSA exam-only hide, layout/position |
 | cursor-grok-4.6-high-fast | **Clean** (`2f60347`) | Blockers addressed |
-| _(Architect-driven fixes `700e30e`, `8c66ad4`; no additional Bugbot Task)_ | Parent skim | Diff is hint wiring, CSS, HTML placement, tests only |
+| cursor-grok-4.6-high-fast | **Not clean** (`8c66ad4`) | Layout reserve / Playwright timing nit; Architect accepted sync DCL paint as merge-ready |
 
 ## Architect (final HEAD `8c66ad4`)
 
@@ -29,6 +29,10 @@
 | cursor-grok-4.6-high-fast | **Not merge-ready** (`2f60347`) — hint placement, layout reserve |
 | cursor-grok-4.6-high-fast | **Not merge-ready** (`700e30e`) — DCL timing vs SRS boot |
 | cursor-grok-4.6-high-fast | **Merge-ready** (`8c66ad4`) |
+
+## Retro-only commit
+
+`779e8b6` adds this retro doc after code HEAD `8c66ad4` (no runtime changes).
 
 ## Cache / assets
 
