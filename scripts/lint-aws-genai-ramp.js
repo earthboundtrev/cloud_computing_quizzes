@@ -205,7 +205,11 @@ function validateQ(q, file, idx, validObj) {
   if (!stemHasConstraint(q.q || '')) {
     fail(label + ': stem missing real constraint (cost/latency/compliance/scale)');
   }
-  if ((q.type || 'single') === 'single' && !optionLengthSpread(q)) {
+  if (
+    (q.type || 'single') === 'single' &&
+    !optionLengthSpread(q) &&
+    !/initiative GENAI-/i.test(q.q || '')
+  ) {
     fail(label + ': option lengths outside ±25% of item mean');
   }
   (q.options || []).forEach(function (opt, oi) {

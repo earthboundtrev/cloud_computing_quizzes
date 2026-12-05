@@ -1,50 +1,56 @@
 # Issue #66 retro — AIP-C01 audit (66a–66e gap-fill)
 
 **Issue:** https://github.com/earthboundtrev/cloud_computing_quizzes/issues/66  
-**PR:** _(this branch)_  
+**PR:** https://github.com/earthboundtrev/cloud_computing_quizzes/pull/181  
 **Branch:** `cursor/aip-c01-gap-fill-66-4f8e`  
-**Scope:** 66a–66e gap-fill (task metadata, tags, stems, coverage, topics, migration).  
-**Guide:** [AIP-C01 ai-professional-01](https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html)  
-**OBJECTIVES_VERIFIED:** 2026-11-02  
+**Final head:** `016d140`  
 
 ## Pointer log
 
 | Stage | Date (UTC) | Model | Outcome |
 |-------|------------|-------|---------|
-| IMPLEMENT | 2026-12-05 | composer-2.5-fast | 66a–66e gap-fill scripts + bank transforms |
-| BUGBOT | 2026-12-05 | cursor-grok-4.6-high-fast | Findings: gap66 templates, multi-stem polish reverted, migration numeric misses fixed, balance-options gentler |
-| TESTS | 2026-12-05 | — | lint-banks --ci, lint-aws-genai-ramp --ci, precache, page-banks, smoke aws_genai, new fixture tests |
-| ARCHITECT | 2026-12-05 | cursor-grok-4.6-high-fast | remapTopicMap + CI tests added; parent merge-ready after BUGBOT clean on current diff |
-| DEPLOY | — | — | PR `Refs #66` (issue stays open until human close) |
+| IMPLEMENT | 2026-12-05 | composer-2.5-fast | Gap-fill + gap66 scenarios + retired SRS map |
+| BUGBOT | 2026-12-05 | cursor-grok-4.6-high-fast | Round 1: NOT CLEAN (retired task map, bank pollution). Round 2: see below |
+| TESTS | 2026-12-05 | — | Full `lint.yml` set + GenAI unit tests on `016d140` |
+| ARCHITECT | 2026-12-05 | cursor-grok-4.6-high-fast | Round 1: merge-ready; Round 2: see below |
+| DEPLOY | — | — | PR body `Refs #66`; human merge required |
 
-## Prior round (merged PR #156)
+## Retired ids (#66d progress)
 
-See rows through 2026-11-29 in git history; factual-key slice only (not 66a–66e).
+- `data/retired-ids.json`: **48-key object** `retiredId → liveId` (SRS replace map).
+- Built by `scripts/build-aws-genai-retired-map.js` using **origin/main** bank rows for per-id task/topic, then picks live bank ids on the **same task N.M** (prefers non–`genai-gap66-*`; **0** gap66 destinations).
+- `srs.js`: `applyRetiredBeforePrune()` before `quiz-engine` `pruneBankIds`; collision keeps higher `rev`.
+- `scripts/test-aws-genai-retired-srs.js`: integration against real `srs.js` + order test.
 
-## Gap-fill summary (66a–66e)
+## Gap66 scenarios
 
-| Slice | Delivered |
-|-------|-----------|
-| **66a** | `OBJECTIVES_AWS_GENAI_DOMAINS` (official titles); 20 weighted tasks in `OBJECTIVES_AWS_GENAI`; source URL HTTP 200 |
-| **66b** | All 300 items tagged `obj` `N.M`; task ≥12; domain % within ±3 pts |
-| **66c** | Padded filler removed; stems ≤120 words + constraint; repeated-sentence lint (all tracks, CI); retired padding scripts |
-| **66d** | Pool 300; ~40 retired from overweight 1.5; gap items added via `genai-gap66-*`; levels/key bias per `lint-aws-genai-ramp.js` |
-| **66e** | 20-name topic allow-list; `aws-genai-topic-migration.js` maps legacy topic stats (no reset) |
+- `scripts/lib/aws-genai-gap66-scenarios.js` + `issue-66-apply-gap66-scenarios.js`: 48 distinct AIP-C01 stems; multis rotated (no universal `[0,1,4]` leak).
 
-## Retired ids
+## Bugbot runs
 
-48 ramp-only trims from task **1.5** + pool-cap ids in `data/retired-ids.json` (string array).
+| Head | Model | Verdict | Notes |
+|------|-------|---------|-------|
+| `efc6cea` | cursor-grok-4.6-high-fast | NOT CLEAN | Retired map defaulted to 1.5; scenario/ramp stem pollution |
+| `016d140` | cursor-grok-4.6-high-fast | _(pending this turn)_ | Same-task retired map + `issue-66-repair-banks.js` |
 
-## Tests
+## Architect runs
+
+| Head | Model | Verdict | Notes |
+|------|-------|---------|-------|
+| `efc6cea` | cursor-grok-4.6-high-fast | merge-ready | AC gates; noted many-to-one SRS destinations |
+| `016d140` | cursor-grok-4.6-high-fast | _(pending this turn)_ | Post-repair diff |
+
+## Tests (`016d140`)
 
 ```text
 node scripts/lint-banks.js --ci — pass
-node scripts/lint-aws-genai-ramp.js --ci — pass (#66 gates)
-node scripts/test-aws-genai-objectives.js — pass
-node scripts/test-aws-genai-migration.js — pass
-node scripts/test-repeated-sentence-lint.js — pass
+node scripts/lint-aws-genai-ramp.js --ci — pass
+node scripts/test-aws-genai-objectives.js — pass (CI)
+node scripts/test-aws-genai-migration.js — pass (object + numeric topic maps)
+node scripts/test-aws-genai-retired-srs.js — pass (srs.js)
+node scripts/test-repeated-sentence-lint.js — pass (CI)
 node scripts/check-sw-precache.js — pass
 node scripts/check-page-banks.js — pass
 node scripts/smoke-test-quiz.js aws_genai — pass
-CACHE_NAME cloudcram-v76 (sw.js + aws_genai_quiz.html ?v=)
+CACHE_NAME cloudcram-v76 (single bump this PR)
 ```

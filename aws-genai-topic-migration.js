@@ -62,9 +62,6 @@
         });
       } else if (typeof profile.sessionAttempts === 'object') {
         Object.keys(profile.sessionAttempts).forEach(function (id) {
-          if (id.indexOf('__') === 0) {
-            return;
-          }
           profile.sessionAttempts[id] = remapTopicMap(profile.sessionAttempts[id]);
         });
       }
@@ -78,9 +75,6 @@
         });
       } else if (typeof profile.importBatches === 'object') {
         Object.keys(profile.importBatches).forEach(function (id) {
-          if (id.indexOf('__') === 0) {
-            return;
-          }
           profile.importBatches[id] = remapTopicMap(profile.importBatches[id]);
         });
       }
