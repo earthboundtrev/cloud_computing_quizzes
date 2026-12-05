@@ -3,7 +3,7 @@
 - **Issue:** https://github.com/earthboundtrev/cloud_computing_quizzes/issues/65 (increment **65a** only; issue stays **OPEN**)
 - **Branch:** `cursor/aws-aif-65a-5082`
 - **PR:** https://github.com/earthboundtrev/cloud_computing_quizzes/pull/199
-- **Final code head:** `f31bafb` (+ pending MCP ref fix commit)
+- **Final code head:** `787e1ca`
 - **Sub map:** `.cursor/pipeline/issue-65a-sub-map.md` (stale vs bank; regen optional)
 
 ## Pointer log
@@ -23,13 +23,13 @@
 | Final bank quality | `cursor-grok-4.6-high-fast` | `431f9c2` | Clean |
 | Curriculum round | `cursor-grok-4.6-high-fast` | `e225e4d` | Clean |
 | Retag round | `cursor-grok-4.6-high-fast` | `f31bafb` | Not clean — 0078 MCP userguide slug 302 |
-| **MCP ref fix** | `cursor-grok-4.6-high-fast` | pending | Re-run after push |
+| **Final** | `cursor-grok-4.6-high-fast` | **`787e1ca`** | **Clean** |
 
 ## Architect runs
 
 | Run | Model | SHA | Verdict |
 |-----|--------|-----|---------|
-| **Latest** | `cursor-grok-4.6-high-fast` | `f31bafb` | **Merge-ready Y** |
+| **Latest** | `cursor-grok-4.6-high-fast` | `787e1ca` / `f31bafb` | **Merge-ready Y** |
 
 ## CI (final tip)
 
