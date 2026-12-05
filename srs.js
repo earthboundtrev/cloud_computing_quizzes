@@ -89,6 +89,18 @@
     return false;
   }
 
+  function promoteMasteredDestItem(state, destKey) {
+    if (!state.mastered[destKey]) return;
+    var it = state.items[destKey];
+    if (!it || it.phase !== 'ladder') return;
+    var today = todayStr(new Date(deps.now()));
+    it.phase = 'mastered_check';
+    it.step = STEP_INTERVALS.length;
+    it.due = scheduleMasteredCheck(today, getExamDate(), destKey);
+    it.rev = (it.rev || 0) + 1;
+    state.items[destKey] = it;
+  }
+
   function applyReplacedMasteredMigrations(state, peerStates) {
     if (!deps.retiredMap || !peerStates || !peerStates.length) return;
     var map = getRetiredMap();
@@ -102,9 +114,16 @@
         var dest = map.replace[qid];
         if (!dest) return;
         var colon = String(k).indexOf(':');
-        if (colon > 0) {
-          state.mastered[qKey(k.slice(0, colon), dest)] = true;
+        if (colon <= 0) return;
+        var destKey = qKey(k.slice(0, colon), dest);
+        var oldIt = (raw.items && raw.items[k]) || state.items[k];
+        if (oldIt) {
+          var existing = state.items[destKey];
+          var exRev = existing ? existing.rev || 0 : -1;
+          if (existing && (oldIt.rev || 0) <= exRev) return;
         }
+        state.mastered[destKey] = true;
+        promoteMasteredDestItem(state, destKey);
       });
     }
   }
@@ -1583,6 +1602,7 @@
             state.items[nk] = incoming;
             if (state.mastered[k]) {
               state.mastered[nk] = true;
+              promoteMasteredDestItem(state, nk);
             }
           }
           var it = state.items[k];
@@ -1609,6 +1629,7 @@
         var quizM = k.slice(0, colonM);
         var destKey = qKey(quizM, map.replace[qidM]);
         state.mastered[destKey] = true;
+        promoteMasteredDestItem(state, destKey);
         delete state.mastered[k];
         return;
       }

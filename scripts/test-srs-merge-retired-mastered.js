@@ -276,6 +276,45 @@ const incomingDest = {
   if (merged.mastered['aws_genai:genai-main-0036'] !== true) {
     fail('orphan migrate order ' + idx + ': mastered must move to replacement qid');
   }
+  if (
+    merged.items['aws_genai:genai-main-0036'] &&
+    merged.items['aws_genai:genai-main-0036'].phase !== 'mastered_check'
+  ) {
+    fail('orphan migrate order ' + idx + ': dest item must promote off ladder when mastered migrates');
+  }
 });
+
+const mergedOnce = srs.mergeItems(clone(orphanOnly), clone(incomingDest));
+const mergedTwice = srs.mergeItems(clone(mergedOnce), clone(mergedOnce));
+if (!mergedTwice.mastered['aws_genai:genai-main-0036']) {
+  fail('second mergeItems(merged,merged) must keep replacement mastered');
+}
+
+const sharedLock = new LocalStorageMock();
+sharedLock.setItem(
+  stateKey,
+  JSON.stringify({
+    items: {
+      'aws_genai:genai-main-0036': {
+        rev: 5,
+        step: 2,
+        due: '2026-12-01',
+        phase: 'ladder',
+        lastReviewed: '2026-11-20'
+      }
+    },
+    mastered: { 'aws_genai:genai-ramp-022': true },
+    tombstones: Object.create(null),
+    writeSeq: 1
+  })
+);
+const srsLock = loadSrs({ localStorage: sharedLock, retiredMap: map, locks: null });
+const freshLock = srsLock.readFreshStateForWriteForTests();
+const toWrite = srsLock.mergeItems(freshLock, freshLock);
+srsLock.persistState(toWrite);
+const onDiskLock = JSON.parse(sharedLock.getItem(stateKey));
+if (!onDiskLock.mastered['aws_genai:genai-main-0036']) {
+  fail('persist-shaped mergeItems(fresh,fresh) must keep migrated replacement mastered');
+}
 
 console.log('✓ SRS mergeItems retired mastered guard (both orders + persist path)');
