@@ -3,7 +3,7 @@
 - **Issue:** https://github.com/earthboundtrev/cloud_computing_quizzes/issues/65 (increment **65a** only; issue stays **OPEN**)
 - **Branch:** `cursor/aws-aif-65a-5082`
 - **PR:** https://github.com/earthboundtrev/cloud_computing_quizzes/pull/199
-- **Final code head:** `c36a25ada6ac1a48667cde1b4d515e70010c5a23`
+- **Final code head:** `c36a25a` (bank); doc tip `859b79d`
 - **Sub map:** `.cursor/pipeline/issue-65a-sub-map.md` (generated from bank)
 
 ## Pointer log
