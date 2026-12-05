@@ -610,7 +610,6 @@ body.app-update-banner-visible {
 }
 .quiz-start-loading {
   position: relative;
-  padding-right: 2rem;
 }
 .quiz-start-loading::after {
   content: '';
@@ -667,9 +666,6 @@ body.app-update-banner-visible {
   font-size: 0.95rem;
   cursor: pointer;
 }
-.srs-review-practice-secondary {
-  background: transparent;
-}
 .srs-practice-anyway-btn {
   min-height: 44px;
   min-width: 44px;
@@ -681,6 +677,11 @@ body.app-update-banner-visible {
   font-family: inherit;
   font-size: 0.95rem;
   cursor: pointer;
+}
+.srs-review-practice-secondary.srs-practice-anyway-btn {
+  background: transparent;
+  border-color: rgba(148, 163, 184, 0.45);
+  color: var(--text, #f1f5f9);
 }
 .srs-review-card {
   display: flex;

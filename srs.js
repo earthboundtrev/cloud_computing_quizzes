@@ -1667,10 +1667,15 @@
       return withLockedWrite(function (state) {
         applyRetiredMap(state);
         return state;
-      }).then(function () {
-        lastRetiredFetchOutcome = 'ready';
-        return true;
-      });
+      })
+        .then(function () {
+          lastRetiredFetchOutcome = 'ready';
+          return true;
+        })
+        .catch(function () {
+          lastRetiredFetchOutcome = 'failed';
+          return false;
+        });
     });
   }
 

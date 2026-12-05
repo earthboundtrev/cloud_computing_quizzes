@@ -386,6 +386,8 @@
   function showReviewCaughtUpPanel() {
     var startScreen = document.getElementById('start-screen');
     if (!startScreen) return;
+    var errPanel = document.getElementById('srs-review-load-error-panel');
+    if (errPanel) errPanel.classList.add('hidden');
     var panel = document.getElementById('srs-review-caught-up-panel');
     if (!panel) {
       panel = document.createElement('div');
@@ -473,15 +475,22 @@
         return;
       }
       retryBtn.disabled = true;
-      window.CloudCramSrs.retryRetiredFetch().then(function (ok) {
-        retryBtn.disabled = false;
-        if (!ok) {
+      window.CloudCramSrs.retryRetiredFetch()
+        .then(function (ok) {
+          retryBtn.disabled = false;
+          if (!ok) {
+            line.textContent = reviewFetchErrorMessage();
+            return;
+          }
+          panel.classList.add('hidden');
+          var startBtnOk = document.getElementById('start-btn');
+          if (startBtnOk) startBtnOk.classList.remove('hidden');
+          if (reviewOnlyFromUrl && !isExamSession()) startQuiz();
+        })
+        .catch(function () {
+          retryBtn.disabled = false;
           line.textContent = reviewFetchErrorMessage();
-          return;
-        }
-        panel.classList.add('hidden');
-        if (reviewOnlyFromUrl && !isExamSession()) startQuiz();
-      });
+        });
     });
     var practiceBtn = document.createElement('button');
     practiceBtn.type = 'button';
@@ -490,6 +499,8 @@
     practiceBtn.addEventListener('click', function () {
       reviewOnlyFromUrl = false;
       panel.classList.add('hidden');
+      var startBtnHide = document.getElementById('start-btn');
+      if (startBtnHide) startBtnHide.classList.remove('hidden');
       startQuiz();
     });
     actions.appendChild(retryBtn);
@@ -497,6 +508,8 @@
     panel.appendChild(line);
     panel.appendChild(actions);
     panel.classList.remove('hidden');
+    var startBtn = document.getElementById('start-btn');
+    if (startBtn) startBtn.classList.add('hidden');
   }
 
   function bankIdList(bank) {
