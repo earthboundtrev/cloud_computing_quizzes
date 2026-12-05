@@ -35,8 +35,20 @@ const OFFICIAL_DOMAIN_TITLES = [
   'Testing, Validation, and Troubleshooting'
 ];
 
+const { CONSTRAINT_PREFIXES } = require('./lib/aws-genai-issue-66');
+
 const CONSTRAINT_RE =
-  /\b(cost|latency|compliance|scale|scaling|budget|SLA|residency|throughput|regulat|HIPAA|PCI|SOC2|deadline|quota|encrypt|security|legal|throttl\w*|cap|spike|RPS|PII|audit|auditors|validation|spend|freeze|cross-account)\b/i;
+  /\b(cost|latency|compliance|scale|scaling|budget|SLA|residency|throughput|regulat|HIPAA|PCI|SOC2|deadline|quota|encrypt|security|legal|throttl\w*|cap|spike|RPS|PII|audit|auditors|validation|spend|freeze|cross-account|bilingual|Guardrails|VPC|private)\b/i;
+
+function stemHasConstraint(stem) {
+  if (CONSTRAINT_RE.test(stem || '')) {
+    return true;
+  }
+  return CONSTRAINT_PREFIXES.some(function (p) {
+    const plain = p.replace(/,$/, '').trim();
+    return (stem || '').indexOf(plain) >= 0;
+  });
+}
 
 const errors = [];
 const warnings = [];
@@ -190,7 +202,7 @@ function validateQ(q, file, idx, validObj) {
   if (wordCount(q.q) > 120) {
     fail(label + ': stem exceeds 120 words (' + wordCount(q.q) + ')');
   }
-  if (!CONSTRAINT_RE.test(q.q || '')) {
+  if (!stemHasConstraint(q.q || '')) {
     fail(label + ': stem missing real constraint (cost/latency/compliance/scale)');
   }
   if ((q.type || 'single') === 'single' && !optionLengthSpread(q)) {

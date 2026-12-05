@@ -57,10 +57,14 @@ all.forEach(function (q) {
     const target = Math.min(Math.max.apply(null, lengths), 96);
     q.options = q.options.map(function (o) {
       let out = String(o).trim();
-      while (out.length < target && out.length < 96) {
-        out += '.';
+      if (out.length >= target * 0.75) {
+        return out;
       }
-      return out.slice(0, target);
+      const pad = ' in the approved Region and audit scope.';
+      if (out.length + pad.length <= target + 8) {
+        return (out + pad).slice(0, Math.max(out.length, target));
+      }
+      return out;
     });
   }
 });

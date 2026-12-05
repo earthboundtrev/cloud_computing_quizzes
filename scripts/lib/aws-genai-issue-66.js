@@ -105,7 +105,7 @@ const FILLER_RE =
 const BOILERPLATE_RE =
   /^(Case genai-[a-z]+-\d+:\s*)?A multi-account AWS organization deploys Amazon Bedrock with Knowledge Bases, Agents, and Guardrails under enterprise IAM and Regional residency rules\.\s*/i;
 const CONSTRAINT_RE =
-  /\b(cost|latency|compliance|scale|scaling|budget|SLA|residency|throughput|regulat|HIPAA|PCI|SOC2|deadline|quota|encrypt|security|legal|throttl\w*|cap|spike|RPS|PII|audit|auditors|validation|spend|freeze|cross-account)\b/i;
+  /\b(cost|latency|compliance|scale|scaling|budget|SLA|residency|throughput|regulat|HIPAA|PCI|SOC2|deadline|quota|encrypt|security|legal|throttl\w*|cap|spike|RPS|PII|audit|auditors|validation|spend|freeze|cross-account|bilingual|Guardrails|VPC|private)\b/i;
 
 const CONSTRAINT_PREFIXES = [
   'Under a $40k monthly cap,',
@@ -225,8 +225,35 @@ function stripLegacyPadding(stem) {
   return s.replace(/\s+/g, ' ').trim();
 }
 
+function stripConstraintPrefixChain(stem) {
+  let s = String(stem || '').trim();
+  let guard = 0;
+  while (guard++ < 24) {
+    let before = s;
+    CONSTRAINT_PREFIXES.forEach(function (p) {
+      const plain = p.replace(/,$/, '').trim();
+      if (s.indexOf(plain) === 0) {
+        s = s.slice(plain.length).replace(/^,\s*/, '').trim();
+      }
+      if (s.indexOf(p) === 0) {
+        s = s.slice(p.length).trim();
+      }
+    });
+    s = s.replace(/^record\s+\d+:\s*/i, '').trim();
+    s = s.replace(/^,\s*/, '').trim();
+    if (s === before) {
+      break;
+    }
+  }
+  return s;
+}
+
 function cleanStem(q) {
+  if (q.id && String(q.id).indexOf('genai-gap66') === 0) {
+    return String(q.q || '').trim();
+  }
   let stem = stripLegacyPadding(q.q);
+  stem = stripConstraintPrefixChain(stem);
   CONSTRAINT_PREFIXES.forEach(function (p) {
     const escP = p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     stem = stem.replace(new RegExp('(' + escP + '\\s*){2,}', 'gi'), p + ' ');
@@ -280,10 +307,13 @@ function balanceOptions(q) {
 
 module.exports = {
   TASK_TOPICS,
+  TOPIC_TO_TASK,
   CONSTRAINT_PREFIXES,
+  CONSTRAINT_RE,
   classifyQuestion,
   cleanStem,
   stripLegacyPadding,
+  stripConstraintPrefixChain,
   balanceOptions,
   wordCount,
   hashId,

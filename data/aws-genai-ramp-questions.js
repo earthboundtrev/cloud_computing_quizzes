@@ -9,14 +9,14 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "5.2",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
-    "q": "With eu-west-1 residency required A Bedrock Knowledge Base chatbot answers policy FAQs well, but queries with internal part numbers (PN-44817-B) return irrelevant passages. Embeddings use a general model. What is the MOST effective fix?",
+    "q": "With eu-west-1 residency required, record 5491: A Bedrock Knowledge Base chatbot answers policy FAQs well, but queries with internal part numbers (PN-44817-B) return irrelevant passages. Embeddings use a general model. What is the MOST effective fix?",
     "options": [
-      "Set retrieval results to 1 for pilot Regions........................",
-      "Raise temperature to 1.0 for pilot Regions..........................",
-      "Enable hybrid search (semantic + keyword) on the knowledge base.....",
-      "Switch to the largest generation model only by disabling Guardrails."
+      "Switch to the largest generation model only",
+      "Switch to the largest generation model only by disabling Guar.",
+      "Raise temperature to 1.0 for pilot Regions",
+      "Enable hybrid search (semantic + keyword) on the knowledge ba."
     ],
-    "correct": 2,
+    "correct": 0,
     "explain": "Exact IDs are lexical; hybrid search adds keyword recall. Temperature and generation model do not fix retrieval; fewer results hurts recall."
   },
   {
@@ -48,14 +48,14 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "1.6",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html",
-    "q": "During a HIPAA readiness audit Teams need versioned prompts shared across dev/stage/prod with IAM-controlled updates. What should you use?",
+    "q": "During a HIPAA readiness audit, record 5493: Teams need versioned prompts shared across dev/stage/prod with IAM-controlled updates. What should you use?",
     "options": [
+      "Store prompts in public S3 buckets for pilot Regions",
+      "Embed prompts only in client mobile apps",
       "Amazon Bedrock Prompt Management with versions and alias.",
-      "Store prompts in public S3 buckets.......................",
-      "Embed prompts only in client mobile apps.................",
-      "Hard-code prompts in Lambda only for pilot Regions......."
+      "Amazon Bedrock Prompt Management with versions and aliases"
     ],
-    "correct": 0,
+    "correct": 2,
     "explain": "Prompt Management centralizes versioning, testing, and IAM for prompt assets used by applications and flows."
   },
   {
@@ -65,12 +65,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "1.5",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/flows.html",
-    "q": "Under a $40k monthly cap For a bilingual launch in two weeks You must orchestrate prompt → knowledge base retrieval → model invocation with branching on confidence. Which Bedrock feature fits?",
+    "q": "For a bilingual launch in two weeks, record 5494: You must orchestrate prompt → knowledge base retrieval → model invocation with branching on confidence. Which Bedrock feature fits?",
     "options": [
-      "S3 lifecycle rules for pilot Regions....................",
-      "EC2 Auto Scaling groups for pilot Regions...............",
-      "A single InvokeModel call only using default Region set.",
-      "Bedrock Flows visual workflow with nodes and............"
+      "A single InvokeModel call only for pilot Regions",
+      "Bedrock Flows visual workflow with nodes and condit.",
+      "A single InvokeModel call only using default Region.",
+      "EC2 Auto Scaling groups with validation"
     ],
     "correct": 3,
     "explain": "Flows compose multi-step generative workflows (prompts, KB, agents, conditions) without custom orchestration code for every path."
@@ -82,14 +82,14 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "5.1",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation-kb.html",
-    "q": "With SOC2 evidence due Friday Before promoting a new RAG prompt to production, you need automated quality scores against a golden Q&A set. What should you use?",
+    "q": "With SOC2 evidence due Friday, record 5495: Before promoting a new RAG prompt to production, you need automated quality scores against a golden Q&A set. What should you use?",
     "options": [
-      "Disable retrieval to simplify testing",
-      "Manual spot checks only for pilot Regions",
       "A Knowledge Base retrieve-and-generate evaluation j.",
-      "CloudWatch alarm on CPU for pilot Regions"
+      "CloudWatch alarm on CPU for pilot Regions",
+      "Disable retrieval to simplify testing",
+      "Manual spot checks only for pilot Regions"
     ],
-    "correct": 2,
+    "correct": 0,
     "explain": "For RAG prompt releases, use Knowledge Base evaluation (retrieve-and-generate) on curated question–answer pairs to score relevance and faithfulness before promoting aliases."
   },
   {
@@ -116,14 +116,14 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "1.5",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
-    "q": "With eu-west-1 residency required An agent must call an internal REST API to create tickets, then summarize results to the user. Which component defines the OpenAPI tool schema?",
+    "q": "With eu-west-1 residency required, record 5497: An agent must call an internal REST API to create tickets, then summarize results to the user. Which component defines the OpenAPI tool schema?",
     "options": [
-      "Action group with API schema attached to the Bedrock Age.",
-      "S3 bucket policy for pilot Regions.......................",
       "IAM user access keys in the prompt using only client-sid.",
-      "Knowledge Base only for pilot Regions...................."
+      "IAM user access keys in the prompt for pilot Regions",
+      "Action group with API schema attached to the Bedrock Age.",
+      "Action group with API schema attached to the Bedrock Agent"
     ],
-    "correct": 0,
+    "correct": 2,
     "explain": "Agents use action groups (OpenAPI) for tool calling; KB supplies retrieval, not arbitrary API execution."
   },
   {
@@ -133,7 +133,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "5.2",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_InvokeModelWithResponseStream.html",
-    "q": "With SOC2 evidence due Friday Users report timeouts on long answers though the model keeps generating. Client uses synchronous InvokeModel. FIRST change to try?",
+    "q": "With SOC2 evidence due Friday, record 5498: Users report timeouts on long answers though the model keeps generating. Client uses synchronous InvokeModel. FIRST change to try?",
     "options": [
       "Reduce max_tokens to 10 for pilot Regions",
       "Move KB to another region randomly for pilot Regions",
@@ -152,12 +152,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
     "q": "Compliance requires blocking SSN patterns and denying off-topic medical advice in a HR chatbot. What should you configure?",
     "options": [
-      "Raise temperature for pilot Regions for pilot Regions",
-      "Only S3 encryption without updating IAM roles or model a.",
       "Bedrock Guardrails with PII filters and topic policies o.",
-      "Public API Gateway without auth for pilot Regions"
+      "Public API Gateway without auth for pilot Regions",
+      "Raise temperature for pilot Regions for pilot Regions",
+      "Only S3 encryption without updating IAM roles or model a."
     ],
-    "correct": 2,
+    "correct": 0,
     "explain": "Guardrails apply content, PII, and topic controls at inference time for both prompts and responses."
   },
   {
@@ -167,14 +167,14 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "1.3",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-data-source-sync.html",
-    "q": "Under a $40k monthly cap New PDFs land in S3 hourly for a Knowledge Base. How do you keep vectors fresh with minimal ops?",
+    "q": "Under a $40k monthly cap, record 5521: New PDFs land in S3 hourly for a Knowledge Base. How do you keep vectors fresh with minimal ops?",
     "options": [
+      "Copy PDFs to EBS volumes for pilot Regions",
+      "Manual re-create KB daily for pilot Regions",
       "Scheduled or event-driven ingestion sync o.",
-      "Copy PDFs to EBS volumes for pilot Regions.",
-      "Store PDFs in CloudFront only..............",
-      "Manual re-create KB daily for pilot Regions"
+      "Copy PDFs to EBS volumes for pilot Regions."
     ],
-    "correct": 0,
+    "correct": 2,
     "explain": "Data source sync re-chunks and re-embeds when source documents change."
   },
   {
@@ -185,7 +185,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "3.2",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html",
-    "q": "With PCI scope on prompts A regulated workload must keep Bedrock traffic off the public internet and restrict who can invoke models. Which two provisioned throughput actions should the team take? (Pick 2)",
+    "q": "A regulated workload must keep Bedrock traffic off the public internet and restrict who can invoke models. Which two provisioned throughput actions should the team take? (Pick 2)",
     "options": [
       "Interface VPC endpoint for Bedrock with p.",
       "IAM least-privilege policies on InvokeMod.",
@@ -208,10 +208,10 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/provisioned-throughput.html",
     "q": "Traffic is steady 24/7 at high TPS and throttling occurs on on-demand inference. BEST cost/latency tradeoff?",
     "options": [
-      "Randomly retry without backoff..................",
-      "Provisioned Throughput units sized to baseline .",
-      "Delete the model access for pilot Regions.......",
-      "Use only batch inference for chat..............."
+      "Randomly retry without backoff",
+      "Provisioned Throughput units sized to bas.",
+      "Delete the model access for pilot Regions",
+      "Use only batch inference for chat"
     ],
     "correct": 1,
     "explain": "Provisioned Throughput reserves capacity for predictable high-volume workloads."
@@ -223,14 +223,14 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "5.2",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/troubleshooting.html",
-    "q": "Given an 800 ms P95 SLA Agent action calls fail with 403 from API Gateway though the agent plan looks correct. MOST likely cause?",
+    "q": "Given an 800 ms P95 SLA, record 5525: Agent action calls fail with 403 from API Gateway though the agent plan looks correct. MOST likely cause?",
     "options": [
+      "KB ingestion incomplete for pilot Regions for pilot Regions",
+      "Wrong embedding model without updating IAM roles or model ac.",
       "Agent execution role lacks invoke permission on the API or a.",
-      "KB ingestion incomplete for pilot Regions....................",
-      "Temperature too low for pilot Regions........................",
-      "Wrong embedding model without updating IAM roles or model ac."
+      "Agent execution role lacks invoke permission on the API or authori."
     ],
-    "correct": 0,
+    "correct": 2,
     "explain": "Agents assume an execution role; API Gateway resource policies/IAM and auth must allow the role."
   },
   {
@@ -240,10 +240,10 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "3.3",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html",
-    "q": "At 500 RPS next quarter Customer contracts require encryption of prompts/responses at rest in your logging pipeline. What should you implement?",
+    "q": "At 500 RPS next quarter, record 5526: Customer contracts require encryption of prompts/responses at rest in your logging pipeline. What should you implement?",
     "options": [
-      "Disable audit trails for pilot Regions.......",
-      "Email transcripts externally.................",
+      "Plaintext logs in open S3 for pilot Regions",
+      "KMS-encrypted CloudWatch Logs/S3 and minimize sensitive f.",
       "Plaintext logs in open S3 for pilot Regions..",
       "KMS-encrypted CloudWatch Logs/S3 and minimiz."
     ],
@@ -257,14 +257,14 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "5.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation-kb.html",
-    "q": "After legal demanded audit trails You need to measure retrieval precision/recall for a new KB configuration before launch. What should you run?",
+    "q": "After legal demanded audit trails, record 5527: You need to measure retrieval precision/recall for a new KB configuration before launch. What should you run?",
     "options": [
-      "Turn off embeddings for pilot Regions.............",
-      "Only load test EC2 without updating IAM roles or .",
-      "Evaluation job comparing retrieved passages to la.",
-      "Change region for pilot Regions..................."
+      "Evaluation job comparing retrieved passages to.",
+      "Change region for pilot Regions",
+      "Turn off embeddings for pilot Regions",
+      "Only load test EC2 without updating IAM roles ."
     ],
-    "correct": 2,
+    "correct": 0,
     "explain": "KB evaluation metrics quantify retrieval quality separate from generation quality."
   },
   {
@@ -274,7 +274,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "4.2",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/deploy-agent.html",
-    "q": "Given an 800 ms P95 SLA As hybrid search rolls out Blue/green deployment for a Bedrock Agent serving production traffic requires:",
+    "q": "As hybrid search rolls out, record 5528: Blue/green deployment for a Bedrock Agent serving production traffic requires:",
     "options": [
       "Deleting the agent each release for pilot Regions",
       "Point the production alias to the tested agent version afte.",
@@ -291,14 +291,14 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "1.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html",
-    "q": "With PCI scope on prompts You must invoke a model in us-east-1 but it is only enabled in us-west-2. FIRST step?",
+    "q": "With PCI scope on prompts, record 5529: You must invoke a model in us-east-1 but it is only enabled in us-west-2. FIRST step?",
     "options": [
-      "Confirm the model is offered in us-east-1, call the matching.",
-      "Use Guardrails instead of a model for pilot Regions",
       "Disable CloudTrail for pilot Regions for pilot Regions",
-      "Enable model access in the target Region and ensure inferenc."
+      "Enable model access in the target Region and ensure inferen.",
+      "Confirm the model is offered in us-east-1, call the matchin.",
+      "Use Guardrails instead of a model for pilot Regions"
     ],
-    "correct": 0,
+    "correct": 2,
     "explain": "Serverless foundation models are available by default in supported commercial Regions; cross-Region issues are usually wrong endpoint/Region, IAM, or service control policies—not a separate console model access toggle."
   },
   {
@@ -326,7 +326,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "3.1",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-components.html",
-    "q": "As latency SLOs tighten this sprint Reduce hallucinated financial advice in outputs while keeping helpful answers. Which two agents actions should the team take? (Pick 2)",
+    "q": "When throttles spiked last release, record 5552: Reduce hallucinated financial advice in outputs while keeping helpful answers. Which two agents actions should the team take? (Pick 2)",
     "options": [
       "Topic policy denying unauthorized financ.",
       "Contextual grounding check against KB so.",
@@ -349,12 +349,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/monitoring.html",
     "q": "Ops needs dashboards for model latency, token usage, and throttling. PRIMARY service?",
     "options": [
-      "Route 53 health checks only without updating IA..............",
-      "S3 access logs only for pilot Regions........................",
       "AWS Budgets only for pilot Regions using default Region sett.",
-      "Amazon CloudWatch metrics and logs for Bedrock .............."
+      "AWS Budgets only with validation with validation",
+      "Amazon CloudWatch metrics and logs for Bedrock",
+      "Route 53 health checks only without updating IAM roles or model ac."
     ],
-    "correct": 3,
+    "correct": 1,
     "explain": "CloudWatch captures Bedrock invocation metrics; combine with X-Ray for traces."
   },
   {
@@ -366,12 +366,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/service-quotas.html",
     "q": "Sudden ThrottlingException spikes during marketing launch. FIRST mitigation while keeping quality?",
     "options": [
-      "Switch to smallest model regardless of task for pilot Regions",
-      "Remove Guardrails without updating IAM roles or model access in the.",
       "Request quota increase and add exponential backoff/retry; consider provisioned.",
-      "Delete KB using only client-side JavaScript to hold."
+      "Delete KB using only client-side JavaScript to hold.",
+      "Switch to smallest model regardless of task for pilot Regions",
+      "Remove Guardrails without updating IAM roles or model access in the."
     ],
-    "correct": 2,
+    "correct": 0,
     "explain": "Throttling indicates quota/capacity limits; backoff plus quota or provisioned throughput addresses sustained spikes."
   },
   {
@@ -381,7 +381,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles.html",
-    "q": "When throttles spiked last release You need cross-Region resilience for Claude model invocation with a single model ID in code. Use:",
+    "q": "When throttles spiked last release, record 5556: You need cross-Region resilience for Claude model invocation with a single model ID in code. Use:",
     "options": [
       "Hard-code one Region endpoint using default Region settings only",
       "Inference profile that routes across Reg. with validation",
@@ -398,14 +398,14 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "3.1",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/responsible-use.html",
-    "q": "Under change-freeze weekend rules Product policy bans generating instructions for weapons. Besides Guardrails, what governance practice is REQUIRED?",
+    "q": "Product policy bans generating instructions for weapons. Besides Guardrails, what governance practice is REQUIRED?",
     "options": [
-      "Human review process, abuse monitoring, and documented .",
-      "Publish admin keys for pilot Regions",
       "Disable encryption for pilot Regions",
-      "Ignore abuse reports without updating IAM roles or mode."
+      "Ignore abuse reports without updating IAM roles or mode.",
+      "Human review process, abuse monitoring, and documented .",
+      "Publish admin keys for pilot Regions"
     ],
-    "correct": 0,
+    "correct": 2,
     "explain": "Responsible AI combines technical controls with policy, monitoring, and human oversight."
   },
   {
@@ -415,11 +415,11 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "2.4",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-engineering.html",
-    "q": "As latency SLOs tighten this sprint Model returns JSON but often adds markdown fences. MOST reliable fix?",
+    "q": "As latency SLOs tighten this sprint, record 5558: Model returns JSON but often adds markdown fences. MOST reliable fix?",
     "options": [
-      "Set temperature to maximum using only client-side..................................",
-      "Remove system prompt and relying on a single. for pilot Regions....................",
-      "Ask politely in one word without updating IAM roles or model access................",
+      "Ask politely in one word without updating IAM roles or model access in the target Region",
+      "Use tool/structured output or response schema features where supported; validate with pos.",
+      "Set temperature to maximum for pilot Regions for pilot Regions",
       "Use tool/structured output or response schema features where supported; validate w."
     ],
     "correct": 3,
@@ -433,7 +433,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "5.1",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
-    "q": "With cross-account RAM in place Regression testing before prompt change should include Which two PII filters actions should the team take? (Pick 2)",
+    "q": "Regression testing before prompt change should include Which two PII filters actions should the team take? (Pick 2)",
     "options": [
       "Golden dataset automated evaluation using default Region settings only",
       "Chaos deletion of KB in production using default Region settings only",
@@ -454,12 +454,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "1.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-setup.html",
-    "q": "Under change-freeze weekend rules You change embedding model for an existing Knowledge Base. Required action?",
+    "q": "Under change-freeze weekend rules, record 5560: You change embedding model for an existing Knowledge Base. Required action?",
     "options": [
-      "Nothing; embeddings auto-migrate silently.................",
-      "Re-run ingestion to re-embed all documents ...............",
-      "Only change Guardrails for pilot Regions..................",
-      "Delete IAM roles for pilot Regions using default Region s."
+      "Nothing; embeddings auto-migrate silently",
+      "Re-run ingestion to re-embed all documents with the new .",
+      "Only change Guardrails for pilot Regions",
+      "Delete IAM roles for pilot Regions using default Region ."
     ],
     "correct": 1,
     "explain": "Vectors are model-specific; changing embedding model requires re-ingestion."
@@ -471,14 +471,14 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "4.2",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents-prepare.html",
-    "q": "After a data residency finding After updating agent instructions and action schemas, what must you do before testing in console?",
+    "q": "After a data residency finding, record 5561: After updating agent instructions and action schemas, what must you do before testing in console?",
     "options": [
-      "Delete the AWS account without updating IA.",
-      "Disable CloudTrail for pilot Regions.......",
-      "Remove KB for pilot Regions................",
-      "Prepare the agent to rebuild internal orch."
+      "Remove KB for pilot Regions for pilot Regions",
+      "Prepare the agent to rebuild internal orches.",
+      "Delete the AWS account without updating IAM .",
+      "Disable CloudTrail for pilot Regions"
     ],
-    "correct": 3,
+    "correct": 1,
     "explain": "Prepare compiles agent configuration after instruction/tool changes."
   },
   {
@@ -490,12 +490,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-retrieve.html",
     "q": "Answers cite too many irrelevant passages increasing cost. FIRST knob to turn?",
     "options": [
-      "Remove encryption for pilot Regions using default Region settings only",
-      "Increase numberOfResults and max tokens alwa.",
       "Tune retrieval count and reranking if enable.",
-      "Disable streaming for pilot Regions using default Region settings only"
+      "Disable streaming for pilot Regions using default Region settings only",
+      "Remove encryption for pilot Regions using default Region settings only",
+      "Increase numberOfResults and max tokens alwa."
     ],
-    "correct": 2,
+    "correct": 0,
     "explain": "Tune vectorSearchConfiguration (numberOfResults, filters, overrideSearchType, reranking). Bedrock returns scores for client-side filtering; there is no single service-side minimum score knob."
   },
   {
@@ -507,10 +507,10 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/logging.html",
     "q": "Audit requires retaining model invocation logs with sensitive fields redacted. BEST pattern?",
     "options": [
-      "No logging for privacy without updating IAM roles or model access............",
-      "Model invocation logging to encrypted S3/CloudWatch with Guardrails + log fi.",
-      "Tweet request IDs using only client-side JavaScript..........................",
-      "Log full prompts to public repo for pilot Regions............................"
+      "No logging for privacy without updating IAM roles or model access i.",
+      "Model invocation logging to encrypted S3/CloudWatch with Guardrails.",
+      "Tweet request IDs for pilot Regions for pilot Regions",
+      "Log full prompts to public repo for pilot Regions"
     ],
     "correct": 1,
     "explain": "Enable invocation logging with encryption and redaction/minimization aligned to policy."
@@ -522,14 +522,14 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "5.2",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-troubleshooting.html",
-    "q": "Under a $40k monthly cap KB answers 'I don't know' despite document containing answer. Retrieval shows low scores. NEXT step?",
+    "q": "Under a $40k monthly cap, record 5585: KB answers 'I don't know' despite document containing answer. Retrieval shows low scores. NEXT step?",
     "options": [
-      "Inspect chunking, metadata filters, and query reformulation; verify ing.",
-      "Delete S3 bucket using only client-side JavaScript.",
       "Disable hybrid search always for pilot Regions",
-      "Increase temperature only without updating IAM roles or model."
+      "Increase temperature only without updating IAM roles or model.",
+      "Inspect chunking, metadata filters, and query reformulation; verify ing.",
+      "Delete S3 bucket using only client-side JavaScript."
     ],
-    "correct": 0,
+    "correct": 2,
     "explain": "Low retrieval scores indicate ingestion, chunking, filtering, or query mismatch—not generation temperature."
   },
   {
@@ -539,7 +539,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "2.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents-kb.html",
-    "q": "After a data residency finding Agent should answer from private docs AND call tools. Combine:",
+    "q": "Agent should answer from private docs AND call tools. Combine:",
     "options": [
       "Only S3 static website for pilot Regions",
       "EC2 user data scripts only for pilot Regions",
@@ -558,12 +558,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters.html",
     "q": "Creative marketing copy needs variety; compliance summaries need determinism. How should you configure?",
     "options": [
-      "Disable all Guardrails globally for pilot Regions",
-      "Same temperature for all use cases without updating IAM roles or.",
       "Lower temperature/top-p for factual tasks; higher for creative task.",
-      "Max tokens = 1 for everything for pilot Regions"
+      "Max tokens = 1 for everything for pilot Regions",
+      "Disable all Guardrails globally for pilot Regions",
+      "Same temperature for all use cases without updating IAM roles or."
     ],
-    "correct": 2,
+    "correct": 0,
     "explain": "Tune inference parameters per use case; validate factual workloads with eval and grounding."
   },
   {
@@ -573,12 +573,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "3.2",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html",
-    "q": "With eu-west-1 residency required Lambda calls Bedrock and retrieves from KB in VPC. Credentials should come from:",
+    "q": "Lambda calls Bedrock and retrieves from KB in VPC. Credentials should come from:",
     "options": [
-      "Long-lived IAM user keys in environment variables....",
-      "Execution role with least privilege for bedrock:Invo.",
-      "Root access key for pilot Regions....................",
-      "Hard-coded in frontend JavaScript...................."
+      "Long-lived IAM user keys in environment variab.",
+      "Execution role with least privilege for bedroc.",
+      "Root access key for pilot Regions",
+      "Hard-coded in frontend JavaScript"
     ],
     "correct": 1,
     "explain": "Use IAM roles for AWS compute; scope policies to required Bedrock actions and resources."
@@ -590,14 +590,14 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "1.2",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/bedrock-regions.html",
-    "q": "Facing a quota increase review EU customer data must stay in eu-central-1 for Bedrock and KB storage. What must you verify FIRST?",
+    "q": "Facing a quota increase review, record 5589: EU customer data must stay in eu-central-1 for Bedrock and KB storage. What must you verify FIRST?",
     "options": [
-      "Use us-east-1 for cheaper tokens without updating IAM.",
-      "Disable KMS for pilot Regions for pilot Regions",
       "Run inference from on-prem only for pilot Regions",
-      "Model access and KB/data sources exist in eu-central-."
+      "Model access and KB/data sources exist in eu-centra.",
+      "Use us-east-1 for cheaper tokens without updating I.",
+      "Disable KMS for pilot Regions for pilot Regions"
     ],
-    "correct": 3,
+    "correct": 1,
     "explain": "Bedrock model availability and KB resources are Region-specific; residency requires aligned Region deployment."
   },
   {
@@ -607,14 +607,14 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "1.2",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/custom-models.html",
-    "q": "At 500 RPS next quarter After custom model training completes, how do you invoke it in applications?",
+    "q": "At 500 RPS next quarter, record 5590: After custom model training completes, how do you invoke it in applications?",
     "options": [
-      "Only via SageMaker exclusively for pilot Regions............",
-      "Publish to public S3 for pilot Regions......................",
-      "Use the custom model ARN with InvokeModel in the training R.",
-      "Copy weights to EBS manually without updating IAM roles or ."
+      "Use the custom model ARN with InvokeModel in the training Region",
+      "Publish model weights to a public S3 bucket for faster team access",
+      "Invoke only through SageMaker endpoints outside the Bedrock API",
+      "Copy weights to local EBS volumes and call HTTP without IAM auth"
     ],
-    "correct": 2,
+    "correct": 0,
     "explain": "Custom models appear as Bedrock model IDs/ARNs in the Region where training was provisioned."
   },
   {
@@ -624,7 +624,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "3.3",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html",
-    "q": "During a HIPAA readiness audit Contracts require customer content is not used to improve base FMs. Which Bedrock default applies?",
+    "q": "During a HIPAA readiness audit, record 5592: Contracts require customer content is not used to improve base FMs. Which Bedrock default applies?",
     "options": [
       "AWS does not train base models on customer content by default for Bedrock servi.",
       "All prompts are shared publicly without updating IAM roles or model access in t.",
@@ -641,12 +641,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "1.3",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/titan-embedding-models.html",
-    "q": "During a HIPAA readiness audit You need semantic search over support tickets in English only. FIRST model choice?",
+    "q": "During a HIPAA readiness audit, record 5614: You need semantic search over support tickets in English only. FIRST model choice?",
     "options": [
-      "Speech-to-text model for pilot Regions...................",
-      "Image generation model for pilot Regions.................",
+      "Largest text generation model for pilot Regions",
+      "Bedrock embedding model suited to semantic search (e.g.,.",
       "Largest text generation model using default Region setti.",
-      "Bedrock embedding model suited to semantic se............"
+      "Image generation model with validation"
     ],
     "correct": 3,
     "explain": "Embeddings map text to vectors for retrieval; generation models are not used for indexing."
@@ -658,14 +658,14 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "1.6",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html",
-    "q": "As latency SLOs tighten this sprint Engineers want to A/B test two prompt versions in staging without redeploying Lambda. Use:",
+    "q": "As latency SLOs tighten this sprint, record 5615: Engineers want to A/B test two prompt versions in staging without redeploying Lambda. Use:",
     "options": [
-      "Store prompts in git without access control using only client-side JavaScript to.",
-      "Prompt Management versions/aliases referenced by the app with validation",
       "Hard-code v1 only without updating IAM roles or model access in the target Region",
-      "Delete production alias for pilot Regions for pilot Regions"
+      "Delete production alias for pilot Regions for pilot Regions",
+      "Store prompts in git without access control using only client-side JavaScript to.",
+      "Prompt Management versions/aliases referenced by the app with validation"
     ],
-    "correct": 1,
+    "correct": 3,
     "explain": "Versioned prompts and aliases enable controlled rollout and testing."
   },
   {
@@ -675,12 +675,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "2.5",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/flows.html",
-    "q": "When throttles spiked last release A Flow must call Lambda for enrichment, then KB retrieve, then model. Where is Lambda invoked?",
+    "q": "When throttles spiked last release, record 5616: A Flow must call Lambda for enrichment, then KB retrieve, then model. Where is Lambda invoked?",
     "options": [
-      "As a Flow node integrated in the Bedrock Flow definition with valid.",
-      "Only from the user browser without updating IAM roles or model acce.",
-      "Via S3 event alone without Flow for pilot Regions...................",
-      "CloudFront function only for pilot Regions.........................."
+      "As a Flow node integrated in the Bedrock Flow definition wi.",
+      "Only from the user browser without updating IAM roles or mo.",
+      "Via S3 event alone without Flow for pilot Regions",
+      "CloudFront function only for pilot Regions"
     ],
     "correct": 0,
     "explain": "Flows support multiple node types including Lambda and KB retrieval in one workflow."
@@ -693,7 +693,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "2.1",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
-    "q": "With cross-account RAM in place Production agent with tools needs reliable releases. Which two grounding checks actions should the team take? (Pick 2)",
+    "q": "While agents move to production aliases, record 5617: Production agent with tools needs reliable releases. Which two grounding checks actions should the team take? (Pick 2)",
     "options": [
       "Use agent aliases with versioned agent definit.",
       "Prepare agent after instruction/tool changes",
@@ -714,7 +714,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "2.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-api.html",
-    "q": "During a HIPAA readiness audit Mobile app should not hold Bedrock credentials. Recommended pattern?",
+    "q": "During a HIPAA readiness audit, record 5618: Mobile app should not hold Bedrock credentials. Recommended pattern?",
     "options": [
       "Public InvokeModel from browser for pilot Regions",
       "Shared password for pilot Regions for pilot Regions",
@@ -731,14 +731,14 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "3.1",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-create.html",
-    "q": "Under a $40k monthly cap With Guardrails mandated for all traffic Different apps need different safety policies on the same account. How do you scope Guardrails?",
+    "q": "Different apps need different safety policies on the same account. How do you scope Guardrails?",
     "options": [
-      "Use S3 bucket names as policy for pilot Regions",
-      "One global Guardrail only forever without updating IAM roles or.",
       "Create Guardrail versions and associate the appropriate ID per a.",
-      "Disable Guardrails on production for pilot Regions"
+      "Disable Guardrails on production for pilot Regions",
+      "Use S3 bucket names as policy for pilot Regions",
+      "One global Guardrail only forever without updating IAM roles or."
     ],
-    "correct": 2,
+    "correct": 0,
     "explain": "Guardrails are resources you attach per request or application configuration."
   },
   {
@@ -749,7 +749,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "3.2",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/security.html",
-    "q": "Under a $40k monthly cap With Guardrails mandated for all traffic Reduce prompt injection risk for a RAG assistant. Which two customer data tags actions should the team take? (Pick 2)",
+    "q": "Under a $40k monthly cap, record 5620: Reduce prompt injection risk for a RAG assistant. Which two customer data tags actions should the team take? (Pick 2)",
     "options": [
       "Ground responses with retrieved context and grounding chec.",
       "Separate untrusted user content from system instructions i.",
@@ -772,12 +772,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/logging.html",
     "q": "Security team needs who invoked which model and when. Enable:",
     "options": [
-      "Only S3 access logs without updating IAM roles or model access in the target Region by disab.",
-      "Disable all audit using only client-side JavaScript. for pilot Regions",
       "Twitter alerts and relying on a single. for pilot Regions for pilot Regions",
-      "AWS CloudTrail management events for Bedrock control plane and invocation logging as configu."
+      "AWS CloudTrail management events for Bedrock control plane and invocation logging as configu.",
+      "Only S3 access logs without updating IAM roles or model access in the target Region by disab.",
+      "Disable all audit using only client-side JavaScript. for pilot Regions"
     ],
-    "correct": 3,
+    "correct": 1,
     "explain": "CloudTrail and optional model invocation logging support governance and forensics."
   },
   {
@@ -787,10 +787,10 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "4.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/on-demand-throughput.html",
-    "q": "Under a $40k monthly cap For a bilingual launch in two weeks Spiky chat traffic with long idle periods overnight. DEFAULT capacity model?",
+    "q": "For a bilingual launch in two weeks, record 5622: Spiky chat traffic with long idle periods overnight. DEFAULT capacity model?",
     "options": [
-      "Buy EC2 GPU fleet manually for pilot Regions..........................",
-      "Disable autoscaling............... for pilot Regions",
+      "On-demand inference with autoscaling app tier for pilot Regions",
+      "Maximum provisioned throughput 24/7 always without updating IAM roles or model access in t.",
       "On-demand inference with autoscaling app tier with validation with va.",
       "Maximum provisioned throughput 24/7 always without updating IAM roles."
     ],
@@ -806,12 +806,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-retrieve.html",
     "q": "Context window fills with low-relevance chunks, increasing cost. FIRST fix?",
     "options": [
-      "Duplicate KB and relying on a single synchronous. for pilot Regions",
-      "Raise temperature without updating IAM roles or model access in the.",
       "Reduce numberOfResults, add reranking/metadata filters with validation with validati.",
-      "Remove Guardrails using only client-side JavaScript."
+      "Remove Guardrails using only client-side JavaScript.",
+      "Duplicate KB and relying on a single synchronous. for pilot Regions",
+      "Raise temperature without updating IAM roles or model access in the."
     ],
-    "correct": 2,
+    "correct": 0,
     "explain": "Tune vectorSearchConfiguration (numberOfResults, filters, overrideSearchType, reranking). Bedrock returns scores for client-side filtering; there is no single service-side minimum score knob."
   },
   {
@@ -821,14 +821,14 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "4.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html",
-    "q": "With eu-west-1 residency required While agents move to production aliases Repeated tool definitions and system policies dominate input tokens. Enable:",
+    "q": "While agents move to production aliases, record 5645: Repeated tool definitions and system policies dominate input tokens. Enable:",
     "options": [
-      "max_tokens = 1 without updating IAM roles or model acces.",
-      "Delete system prompt for pilot Regions...................",
-      "Disable streaming for pilot Regions......................",
-      "Prompt caching for stable prefixes where supported with ."
+      "Disable streaming for pilot Regions",
+      "Prompt caching for stable prefixes where supported",
+      "max_tokens = 1 without updating IAM roles or model .",
+      "Delete system prompt for pilot Regions"
     ],
-    "correct": 3,
+    "correct": 1,
     "explain": "Caching bills fewer tokens for repeated static prompt segments."
   },
   {
@@ -838,10 +838,10 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "5.1",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
-    "q": "After a data residency finding Leadership wants regression gates in CI before prompt promotion. Implement:",
+    "q": "After a data residency finding, record 5646: Leadership wants regression gates in CI before prompt promotion. Implement:",
     "options": [
-      "Chaos in prod only for pilot Regions....................",
-      "Disable tests....... for pilot Regions..................",
+      "Automated evaluation job against golden dataset with pass/fail thresholds",
+      "Manual hope without updating IAM roles or model access in the target Region",
       "Automated evaluation job against golden dataset with pa.",
       "Manual hope without updating IAM roles or model access ."
     ],
@@ -855,14 +855,14 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "5.2",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/troubleshooting.html",
-    "q": "With SOC2 evidence due Friday InvokeModel returns AccessDeniedException though IAM policy looks broad. NEXT check?",
+    "q": "With SOC2 evidence due Friday, record 5647: InvokeModel returns AccessDeniedException though IAM policy looks broad. NEXT check?",
     "options": [
+      "Increase temperature without updating IAM roles or model.",
+      "Delete VPC using only client-side JavaScript to.",
       "Disable CloudWatch for pilot Regions for pilot Regions",
-      "Model access enabled in Region, SCPs, and resource ARN in .",
-      "Increase temperature without updating IAM roles or model a.",
-      "Delete VPC using only client-side JavaScript to."
+      "Model access enabled in Region, SCPs, and resource ARN i."
     ],
-    "correct": 1,
+    "correct": 3,
     "explain": "AccessDenied often comes from model access, Region mismatch, SCP, or resource scope—not generation params."
   },
   {
@@ -872,7 +872,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "5.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation-kb.html",
-    "q": "Given an 800 ms P95 SLA As hybrid search rolls out After changing chunk size, what should you re-run BEFORE launch?",
+    "q": "As hybrid search rolls out, record 5648: After changing chunk size, what should you re-run BEFORE launch?",
     "options": [
       "KB retrieval evaluation on labeled Q&A pairs with va.",
       "Only EC2 CPU stress test without updating IAM roles .",
@@ -891,12 +891,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/monitoring.html",
     "q": "P95 latency SLO breaches during peak. Which metrics pinpoint Bedrock vs app issues?",
     "options": [
-      "S3 Glacier inventory without updating IAM roles or.",
-      "Route 53 only for pilot Regions for pilot Regions",
       "IAM credential report only for pilot Regions",
-      "CloudWatch Bedrock invocation latency/throttle met."
+      "CloudWatch Bedrock invocation latency/throttle me.",
+      "S3 Glacier inventory without updating IAM roles o.",
+      "Route 53 only for pilot Regions for pilot Regions"
     ],
-    "correct": 3,
+    "correct": 1,
     "explain": "Split metrics between Bedrock service and application orchestration layers."
   },
   {
@@ -906,12 +906,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "5.2",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
-    "q": "At 500 RPS next quarter Agent returns hallucinated API parameters though OpenAPI schema is attached. FIRST fix?",
+    "q": "At 500 RPS next quarter, record 5650: Agent returns hallucinated API parameters though OpenAPI schema is attached. FIRST fix?",
     "options": [
       "Delete KB using only client-side JavaScript to hold. for pilot Regions",
       "Switch Region randomly and relying on a single. for pilot Regions",
-      "Validate action group schema, Prepare agent, and tighten instructions to use schema fields only with .",
-      "Remove Guardrails without updating IAM roles or model access in the target Region by disabling Guardr."
+      "Delete KB with validation with validation with validation",
+      "Remove Guardrails without updating IAM roles or model access in the target R."
     ],
     "correct": 2,
     "explain": "Schema mismatches and stale agent state often cause bad tool arguments; Prepare refreshes compiled config."
@@ -924,7 +924,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "2.3",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles.html",
-    "q": "With PCI scope on prompts Multi-Region active-active chat with one codebase model identifier. Use Which two prompt caching actions should the team take? (Pick 2)",
+    "q": "When throttles spiked last release, record 5652: Multi-Region active-active chat with one codebase model identifier. Use Which two prompt caching actions should the team take? (Pick 2)",
     "options": [
       "Inference profile configured for cross-Region ro.",
       "Identical Guardrail and KB Region strategy align.",
@@ -945,14 +945,14 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "3.1",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-components.html",
-    "q": "Under a $40k monthly cap Users attempt jailbreaks via encoded instructions. Add:",
+    "q": "Under a $40k monthly cap, record 5653: Users attempt jailbreaks via encoded instructions. Add:",
     "options": [
-      "Higher temperature without updating IAM roles ..............",
-      "Remove logging for pilot Regions using default Region setti.",
-      "Public admin panel for pilot Regions........................",
-      "Guardrails with prompt attack filters and moni.............."
+      "Remove logging for pilot Regions",
+      "Public admin panel with validation",
+      "Guardrails with prompt attack filters and monitor .",
+      "Remove logging for pilot Regions using default Reg."
     ],
-    "correct": 3,
+    "correct": 1,
     "explain": "Guardrails include filters aimed at prompt attacks; monitor blocks for abuse patterns."
   },
   {
@@ -962,7 +962,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "1.2",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/custom-models-training.html",
-    "q": "Facing a quota increase review Training data for customization must be stored where for Bedrock fine-tuning jobs?",
+    "q": "Facing a quota increase review, record 5654: Training data for customization must be stored where for Bedrock fine-tuning jobs?",
     "options": [
       "Public HTTP without TLS for pilot Regions",
       "DynamoDB streams only for pilot Regions",
@@ -979,12 +979,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "2.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/flows.html",
-    "q": "During a HIPAA readiness audit Non-technical reviewers need to adjust branching logic without redeploying Java. Prefer:",
+    "q": "During a HIPAA readiness audit, record 5676: Non-technical reviewers need to adjust branching logic without redeploying Java. Prefer:",
     "options": [
-      "Bedrock Flows managed in console with versioned deployments with .",
-      "Recompile monolith weekly without updating IAM roles or model acc.",
-      "Edit minified JS in prod for pilot Regions........................",
-      "Disable change control for pilot Regions.........................."
+      "Bedrock Flows managed in console with versioned deplo.",
+      "Recompile monolith weekly without updating IAM roles .",
+      "Edit minified JS in prod for pilot Regions",
+      "Disable change control for pilot Regions"
     ],
     "correct": 0,
     "explain": "Flows expose visual orchestration with lifecycle management separate from app binaries."
@@ -1019,7 +1019,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "5.1",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
-    "q": "When throttles spiked last release Holistic release checklist for a RAG app includes Which two salary filters actions should the team take? (Pick 2)",
+    "q": "With SOC2 evidence due Friday, record 5678: Holistic release checklist for a RAG app includes Which two salary filters actions should the team take? (Pick 2)",
     "options": [
       "Retrieval quality evaluation on labe.",
       "Generation quality/safety metrics on.",
@@ -1040,14 +1040,14 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "1.4",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-setup.html",
-    "q": "Under a $40k monthly cap For a bilingual launch in two weeks OpenSearch Serverless backs your KB. Index capacity errors appear at peak ingest. FIRST step?",
+    "q": "For a bilingual launch in two weeks, record 5679: OpenSearch Serverless backs your KB. Index capacity errors appear at peak ingest. FIRST step?",
     "options": [
-      "Switch to plaintext HTTP for pilot Regions",
-      "Adjust OpenSearch Serverless capacity/OCU settings and st.",
       "Disable encryption without updating IAM roles or model ac.",
-      "Remove all metadata for pilot Regions"
+      "Remove all metadata for pilot Regions",
+      "Switch to plaintext HTTP for pilot Regions",
+      "Adjust OpenSearch Serverless capacity/OCU settings and st."
     ],
-    "correct": 1,
+    "correct": 3,
     "explain": "Vector store capacity and ingestion scheduling affect KB sync success."
   },
   {
@@ -1057,7 +1057,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "2.5",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents-action-group.html",
-    "q": "Under a $40k monthly cap For a bilingual launch in two weeks Tool calls must hit a private API in your VPC. Recommended network path?",
+    "q": "Tool calls must hit a private API in your VPC. Recommended network path?",
     "options": [
       "Lambda in VPC integrated with API Gateway private endpoint or internal ALB via action.",
       "Public internet without auth without updating IAM roles or model access in the target.",
@@ -1074,14 +1074,14 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "5.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/service-quotas.html",
-    "q": "When throttles spiked last release Streaming responses stall mid-generation with no error in app logs. Check:",
+    "q": "When throttles spiked last release, record 5681: Streaming responses stall mid-generation with no error in app logs. Check:",
     "options": [
-      "S3 lifecycle only without updating IAM roles or model access i.",
-      "Delete Guardrails first for pilot Regions",
       "Change embedding model for pilot Regions",
-      "Client/proxy idle timeouts vs InvokeModelWithResponseStream du."
+      "Client/proxy idle timeouts vs InvokeModelWithResponseStream du.",
+      "S3 lifecycle only without updating IAM roles or model access i.",
+      "Delete Guardrails first for pilot Regions"
     ],
-    "correct": 3,
+    "correct": 1,
     "explain": "Streaming can be cut by intermediary timeouts while the model continues generating."
   },
   {
@@ -1130,7 +1130,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "3.1",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "q": "As latency SLOs tighten this sprint A customer-facing chatbot occasionally returns toxic content when users jailbreak with role-play prompts. Leadership wants filtering without retraining the base model. What should you implement?",
+    "q": "As latency SLOs tighten this sprint, record 5684: A customer-facing chatbot occasionally returns toxic content when users jailbreak with role-play prompts. Leadership wants filtering without retraining the base model. What should you implement?",
     "options": [
       "Shorten max_tokens so harmful replies truncate before users read them in the chat UI",
       "Switch to a smaller foundation model because smaller models inherently refuse more jailbreak attempts",
@@ -1147,14 +1147,14 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "5.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation-kb.html",
-    "q": "Given an 800 ms P95 SLA As hybrid search rolls out After a KB sync, stakeholders report correct answers dropped 15 points on a golden Q&A set while retrieval logs show fewer chunks returned for SKU-heavy queries. What is the BEST next diagnostic step?",
+    "q": "As hybrid search rolls out, record 5685: After a KB sync, stakeholders report correct answers dropped 15 points on a golden Q&A set while retrieval logs show fewer chunks returned for SKU-heavy queries. What is the BEST next diagnostic step?",
     "options": [
-      "Run KB evaluation on the golden Q&A set; compare retrieval scores to the pre-sync baseline",
-      "Rollback the embedding model to an older version without reviewing sync job logs or chunk statistics",
       "Turn off chunking so each source document becomes one giant vector passed to the generator using synchronous.",
-      "Raise top_k to the service maximum on every query so more chunks always return regardless of relevance"
+      "Raise top_k to the service maximum on every query so more chunks always return regardless of relevance",
+      "Run KB evaluation on the golden Q&A set; compare retrieval scores to the pre-sync baseline",
+      "Rollback the embedding model to an older version without reviewing sync job logs or chunk statistics"
     ],
-    "correct": 0,
+    "correct": 2,
     "explain": "KB evaluation measures retrieval and answer quality on labeled data, isolating sync regressions. Arbitrary top_k changes, blind rollbacks, or disabling chunking mask ingestion issues."
   },
   {
@@ -1164,14 +1164,14 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "2.4",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html",
-    "q": "Under a $40k monthly cap For a bilingual launch in two weeks Your microservices call different Bedrock models but need one SDK pattern for multi-turn chat, tool use, and Guardrails on the same thread. What reduces integration sprawl?",
+    "q": "Your microservices call different Bedrock models but need one SDK pattern for multi-turn chat, tool use, and Guardrails on the same thread. What reduces integration sprawl?",
     "options": [
-      "Store conversation state only in browser localStorage without server-side session binding using synchronous.",
-      "Implement separate InvokeModel, InvokeModelWithResponseStream, and Agent runtime clients per feature team",
       "Standardize on the Converse and ConverseStream APIs with shared message history and toolConfig blocks",
-      "Proxy all models through a single EC2 instance running custom HTTP wrappers for workloads that skip Guardrails on."
+      "Proxy all models through a single EC2 instance running custom HTTP wrappers for workloads that skip Guardrails on.",
+      "Store conversation state only in browser localStorage without server-side session binding using synchronous.",
+      "Implement separate InvokeModel, InvokeModelWithResponseStream, and Agent runtime clients per feature team"
     ],
-    "correct": 2,
+    "correct": 0,
     "explain": "Converse/ConverseStream unify multi-turn messages, tools, and guardrail config across models. Per-model bespoke clients and ad hoc proxies increase maintenance; client-only state breaks server-side control."
   },
   {
@@ -1203,14 +1203,14 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "1.3",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-setup.html",
-    "q": "When throttles spiked last release A multilingual support KB must retrieve equally well in English and Spanish product docs. Current English-only embedding model hurts Spanish recall. FIRST change?",
+    "q": "When throttles spiked last release, record 5709: A multilingual support KB must retrieve equally well in English and Spanish product docs. Current English-only embedding model hurts Spanish recall. FIRST change?",
     "options": [
-      "Select a multilingual embedding model (or per-locale indexes) aligned to document languages",
-      "Delete Spanish documents to keep a single-language index size smaller and simplify chunking rules",
       "Disable vector search and rely on full-document prompts only without changing the embedding model",
-      "Raise generation temperature so answers sound more confident in every language regardless of retrieval quality"
+      "Raise generation temperature so answers sound more confident in every language regardless of retrieval quality",
+      "Select a multilingual embedding model (or per-locale indexes) aligned to document languages",
+      "Delete Spanish documents to keep a single-language index size smaller and simplify chunking rules"
     ],
-    "correct": 0,
+    "correct": 2,
     "explain": "Retrieval quality depends on embedding-language alignment. Temperature and deleting locales do not fix recall; skipping vectors removes RAG benefits."
   },
   {
@@ -1242,14 +1242,14 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "2.1",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
-    "q": "With eu-west-1 residency required While agents move to production aliases An agent must book appointments by calling your REST API with OAuth client credentials rotated monthly. How should credentials reach the action group Lambda?",
+    "q": "While agents move to production aliases, record 5711: An agent must book appointments by calling your REST API with OAuth client credentials rotated monthly. How should credentials reach the action group Lambda?",
     "options": [
-      "Embed secrets in OpenAPI schema descriptions visible to the foundation model during planning using synchronous.",
-      "Hard-code client secrets in the agent instruction prompt for faster cold starts on every invocation for pilot.",
       "Store secrets in Secrets Manager; Lambda retrieves them at runtime with a scoped execution role with validation",
-      "Email the refresh token to agents as a system message on every user turn for operators to read for workloads that."
+      "Email the refresh token to agents as a system message on every user turn for operators to read for workloads that.",
+      "Embed secrets in OpenAPI schema descriptions visible to the foundation model during planning using synchronous.",
+      "Hard-code client secrets in the agent instruction prompt for faster cold starts on every invocation for pilot."
     ],
-    "correct": 2,
+    "correct": 0,
     "explain": "Secrets Manager plus IAM-scoped Lambda retrieval keeps credentials out of prompts and model-visible artifacts."
   },
   {
@@ -1260,7 +1260,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "1.6",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html",
-    "q": "Given an 800 ms P95 SLA As hybrid search rolls out Product wants reusable prompt templates, A/B tests between versions, and a visual path from prompt to KB to model. Which two API parameters actions should the team take? (Pick 2)",
+    "q": "At 500 RPS next quarter, record 5712: Product wants reusable prompt templates, A/B tests between versions, and a visual path from prompt to KB to model. Which two API parameters actions should the team take? (Pick 2)",
     "options": [
       "Prompt Management versions/aliases for template lifecycle",
       "Flows to wire prompt, retrieval, and model nodes with conditions",
@@ -1283,12 +1283,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/security_iam_id-based-policy-examples.html",
     "q": "A shared AWS account hosts Bedrock for multiple product lines. Auditors require developers cannot invoke unapproved models even if they guess model IDs. BEST IAM pattern?",
     "options": [
-      "Deny InvokeModel unless Region and model ARN match an allow-list on approved models",
-      "Remove all Deny statements because Deny breaks CI pipelines automatically in every account layout",
       "Use the root user access keys in CI because they bypass service quotas and model access gates",
-      "Allow bedrock:InvokeModel on * for the Developers group to avoid ticket delays during the pilot phase"
+      "Allow bedrock:InvokeModel on * for the Developers group to avoid ticket delays during the pilot phase",
+      "Deny InvokeModel unless Region and model ARN match an allow-list on approved models",
+      "Remove all Deny statements because Deny breaks CI pipelines automatically in every account layout"
     ],
-    "correct": 0,
+    "correct": 2,
     "explain": "Condition keys and explicit allow-lists block invocation of unapproved foundation models while permitting approved ARNs."
   },
   {
@@ -1322,12 +1322,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/provisioned-throughput.html",
     "q": "Traffic is flat at 25 RPS for one Claude model 24×7. On-demand bills are spiking. Finance wants predictable cost without sacrificing latency. FIRST lever?",
     "options": [
-      "Switch to the smallest embedding model for chat generation to cut generation pricing using synchronous InvokeModel.",
-      "Purchase Provisioned Throughput sized to the steady baseline for that model in the Region with validation with.",
       "Move all traffic to batch inference jobs polled every hour for synchronous chat responses if incremental sync.",
-      "Delete Guardrails to reduce billed tokens per request without changing the inference mode for workloads that skip."
+      "Delete Guardrails to reduce billed tokens per request without changing the inference mode for workloads that skip.",
+      "Switch to the smallest embedding model for chat generation to cut generation pricing using synchronous InvokeModel.",
+      "Purchase Provisioned Throughput sized to the steady baseline for that model in the Region with validation with."
     ],
-    "correct": 1,
+    "correct": 3,
     "explain": "Provisioned Throughput fits steady high-volume inference. Batch is asynchronous; Guardrails and embedding models do not replace generation pricing models."
   },
   {
@@ -1359,7 +1359,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "1.3",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-chunking.html",
-    "q": "At 500 RPS next quarter PDF manuals mix long prose with tables of SKU specifications. Retrieval returns prose chunks but misses table rows for part numbers. BEST ingestion tweak?",
+    "q": "At 500 RPS next quarter, record 5738: PDF manuals mix long prose with tables of SKU specifications. Retrieval returns prose chunks but misses table rows for part numbers. BEST ingestion tweak?",
     "options": [
       "Remove all tables at ingest because embeddings cannot represent numbers in any AWS Region for workloads that skip.",
       "Answer part-number questions from the generation model without retrieval or grounding checks",
@@ -1376,14 +1376,14 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "2.5",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/share-model.html",
-    "q": "At 500 RPS next quarter Account A hosts the app; Account B owns the Bedrock custom model and KMS keys. How should Account A invoke the custom model?",
+    "q": "At 500 RPS next quarter, record 5739: Account A hosts the app; Account B owns the Bedrock custom model and KMS keys. How should Account A invoke the custom model?",
     "options": [
-      "Disable encryption on the custom model in Account B to avoid KMS key policies for cross-account calls",
-      "Share the model through AWS RAM, copy it into Account A in the target Region, and grant bedrock:InvokeModel plus.",
       "Use a resource policy on the custom model plus KMS grants so Account A's role can InvokeModel without RAM",
-      "Copy model artifacts to a public S3 bucket in Account A for faster cross-account downloads"
+      "Copy model artifacts to a public S3 bucket in Account A for faster cross-account downloads",
+      "Disable encryption on the custom model in Account B to avoid KMS key policies for cross-account calls",
+      "Share the model through AWS RAM, copy it into Account A in the target Region, and grant bedrock:InvokeModel plus."
     ],
-    "correct": 1,
+    "correct": 3,
     "explain": "Custom models are shared with AWS RAM, copied into the consumer account, then invoked with identity-based InvokeModel and KMS permissions when encrypted—not custom-model resource policies."
   },
   {
@@ -1411,7 +1411,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "5.1",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation-jobs.html",
-    "q": "When cache hit rate fell to 40%, record 5741: Before promoting a new RAG prompt version, which TWO validation steps match Bedrock evaluation practices? (Pick 2)",
+    "q": "Before promoting a new RAG prompt version, which TWO validation steps match Bedrock evaluation practices? (Pick 2)",
     "options": [
       "Run automated model evaluation jobs on golden prompts with human review where re.",
       "Compare retrieval metrics on a labeled Q&A set after KB or prompt changes",
@@ -1450,7 +1450,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "2.1",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents-trace.html",
-    "q": "Under a $40k monthly cap Debug an agent that loops on the same tool call. Which two Flow branching actions should the team take? (Pick 2)",
+    "q": "With PCI scope on prompts, record 5744: Debug an agent that loops on the same tool call. Which two Flow branching actions should the team take? (Pick 2)",
     "options": [
       "Enable agent trace to inspect rationale and tool invocation sequence",
       "Review action group OpenAPI schema for ambiguous required parameters",
@@ -1471,14 +1471,14 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "3.1",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-contextual-grounding.html",
-    "q": "With eu-west-1 residency required Answers must cite retrieved passages and refuse when grounding score is low. Which Guardrail feature applies?",
+    "q": "With eu-west-1 residency required, record 5745: Answers must cite retrieved passages and refuse when grounding score is low. Which Guardrail feature applies?",
     "options": [
-      "Word filter that blocks every verb longer than eight characters in all languages supported",
-      "Denied topic list that removes all healthcare terms globally from every user utterance",
       "Sensitive information filter that deletes all numbers from output including dates and dosages",
-      "Contextual grounding check comparing model output to retrieved sources"
+      "Contextual grounding check comparing model output to retrieved sources",
+      "Word filter that blocks every verb longer than eight characters in all languages supported",
+      "Denied topic list that removes all healthcare terms globally from every user utterance"
     ],
-    "correct": 3,
+    "correct": 1,
     "explain": "Contextual grounding evaluates whether responses stay faithful to provided context."
   },
   {
@@ -1488,7 +1488,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "4.2",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference.html",
-    "q": "Given an 800 ms P95 SLA Users report high time-to-first-token on streaming chat. Retrieval is fast; generation model is large. FIRST tuning knob?",
+    "q": "Given an 800 ms P95 SLA, record 5746: Users report high time-to-first-token on streaming chat. Retrieval is fast; generation model is large. FIRST tuning knob?",
     "options": [
       "Remove Guardrails entirely to skip policy evaluation latency on every production InvokeModel call for workloads.",
       "Double the number of retrieved chunks on every request regardless of prompt length or cost using synchronous.",
@@ -1505,14 +1505,14 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "1.1",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/custom-model-job.html",
-    "q": "With PCI scope on prompts A custom model job failed with insufficient training data format errors. What should you verify FIRST in S3?",
+    "q": "With PCI scope on prompts, record 5747: A custom model job failed with insufficient training data format errors. What should you verify FIRST in S3?",
     "options": [
-      "Labels are stored only in CloudWatch log streams instead of structured training objects in S3 using synchronous.",
-      "JSONL or specified format matches Bedrock customization requirements for the chosen base model with validation",
       "The S3 bucket is in a different Region than the training job for cost savings without replication for pilot Regions",
-      "Training files are gzip-compressed with random file extensions and no manifest metadata for workloads that skip."
+      "Training files are gzip-compressed with random file extensions and no manifest metadata for workloads that skip.",
+      "Labels are stored only in CloudWatch log streams instead of structured training objects in S3 using synchronous.",
+      "JSONL or specified format matches Bedrock customization requirements for the chosen base model with validation"
     ],
-    "correct": 1,
+    "correct": 3,
     "explain": "Customization jobs validate schema and record layout before training starts."
   },
   {
@@ -1523,7 +1523,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "4.1",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/on-demand.html",
-    "q": "At 500 RPS next quarter, record 5769: Finance asks for cost separation between steady donor chat and two-hour evening traffic spikes. Which two pricing actions should the team take? (Pick 2)",
+    "q": "Finance asks for cost separation between steady donor chat and two-hour evening traffic spikes. Which two pricing actions should the team take? (Pick 2)",
     "options": [
       "Right-size models for each use case instead of using the largest FM everywhere",
       "Cache static prompt prefixes where supported on the chosen models",
@@ -1544,7 +1544,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "2.5",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-api.html",
-    "q": "After legal demanded audit trails A mobile app must query a knowledge base without exposing database credentials. Recommended pattern?",
+    "q": "After legal demanded audit trails, record 5770: A mobile app must query a knowledge base without exposing database credentials. Recommended pattern?",
     "options": [
       "Expose the knowledge base data source connection string in the app config file signed by the store",
       "Disable TLS between the app and API to reduce CPU usage on phones during peak commute hours",
@@ -1561,14 +1561,14 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "5.2",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/troubleshooting-api-error-codes.html",
-    "q": "After legal demanded audit trails InvokeModel returns AccessDeniedException after a model rename in the console. Most likely cause?",
+    "q": "After legal demanded audit trails, record 5771: InvokeModel returns AccessDeniedException after a model rename in the console. Most likely cause?",
     "options": [
-      "CloudWatch log group retention was reduced from 30 to 7 days for unrelated Lambda functions using synchronous.",
-      "IAM policy still references the previous foundation model ID or ARN after access was re-requested with validation",
       "Temperature was set below zero in the request body JSON payload according to the API schema if incremental sync.",
-      "The user switched browsers without clearing cookies on the marketing site landing page for workloads that skip."
+      "The user switched browsers without clearing cookies on the marketing site landing page for workloads that skip.",
+      "CloudWatch log group retention was reduced from 30 to 7 days for unrelated Lambda functions using synchronous.",
+      "IAM policy still references the previous foundation model ID or ARN after access was re-requested with validation"
     ],
-    "correct": 1,
+    "correct": 3,
     "explain": "Model identifiers and access flags change; IAM must match currently enabled model resources."
   },
   {
@@ -1579,7 +1579,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "5.1",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation-kb.html",
-    "q": "After legal demanded audit trails Which two quota actions should the team take? (Pick 2)",
+    "q": "Which two quota actions should the team take? (Pick 2)",
     "options": [
       "Retrieval precision/recall on labeled questions",
       "Helpfulness or correctness scores from model evaluation jobs",
@@ -1623,7 +1623,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "1.4",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-setup.html",
-    "q": "Given an 800 ms P95 SLA A global retailer adds PDFs, HTML help, and CSV price feeds to one knowledge base. Search quality varies by format. Which two cost actions should the team take? (Pick 2)",
+    "q": "A global retailer adds PDFs, HTML help, and CSV price feeds to one knowledge base. Search quality varies by format. Which two cost actions should the team take? (Pick 2)",
     "options": [
       "Use format-aware chunking and metadata (product ID, locale) on each source type",
       "Enable hybrid search when SKUs and prose appear in the same questions",
@@ -1644,7 +1644,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "2.4",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html",
-    "q": "After legal demanded audit trails CI pipelines in a shared services account must invoke only approved Claude and Titan models in us-west-2. Developers use assumed roles. What prevents accidental use of other FMs?",
+    "q": "After legal demanded audit trails, record 5776: CI pipelines in a shared services account must invoke only approved Claude and Titan models in us-west-2. Developers use assumed roles. What prevents accidental use of other FMs?",
     "options": [
       "IAM policy Allow on bedrock:InvokeModel with Resource ARNs listing approved models only",
       "Attach AdministratorAccess to the CI role so deployments never fail on permissions during releases",
@@ -1662,7 +1662,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "3.2",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "q": "At 500 RPS next quarter An internal HR assistant must block requests for individual salary data and toxic language while allowing policy FAQs. Which two agents actions should the team take? (Pick 2)",
+    "q": "With PCI scope on prompts, record 5777: An internal HR assistant must block requests for individual salary data and toxic language while allowing policy FAQs. Which two agents actions should the team take? (Pick 2)",
     "options": [
       "Sensitive information filters for PII patterns on input and output",
       "Denied topics or phrases for individual compensation inquiries",
@@ -1740,7 +1740,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "2.5",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/flows.html",
-    "q": "Facing a quota increase review When latency SLOs tightened and cache hit rate fell to 40% Product wants a visual workflow: classify intent → retrieve from KB → invoke model → branch on confidence score. Which two evaluation actions should the team take? (Pick 2)",
+    "q": "When latency SLOs tightened and cache hit rate fell to 40% Product wants a visual workflow: classify intent → retrieve from KB → invoke model → branch on confidence score. Which two evaluation actions should the team take? (Pick 2)",
     "options": [
       "Bedrock Flows nodes for prompt, knowledge base retrieval, and conditions",
       "Prompt Management templates referenced from flow nodes",
@@ -1800,7 +1800,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "2.4",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-api-retrieve.html",
-    "q": "With SOC2 evidence due Friday An existing search UI already ranks internal documents. You want Bedrock only for generation while keeping your retriever. Recommended API pattern?",
+    "q": "With SOC2 evidence due Friday, record 6456: An existing search UI already ranks internal documents. You want Bedrock only for generation while keeping your retriever. Recommended API pattern?",
     "options": [
       "Retrieve API for your custom search results, then InvokeModel or Converse with retrieved passages with validation.",
       "RetrieveAndGenerate only, replacing your search tier entirely on day one without A/B testing if incremental sync.",
@@ -2567,12 +2567,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html",
     "q": "In a media AWS organization (initiative GENAI-140), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Converse API adoption should unify tools, Guardrails, and multi-turn history across microservices. (Track 140).",
     "options": [
-      "Store conversation state only in browser localStorage without server-side session binding using synchronous.",
-      "Implement separate InvokeModel, InvokeModelWithResponseStream, and Agent runtime clients per feature team",
       "Standardize on the Converse and ConverseStream APIs with shared message history and toolConfig blocks",
-      "Proxy all models through a single EC2 instance running custom HTTP wrappers for workloads that skip Guardrails on."
+      "Proxy all models through a single EC2 instance running custom HTTP wrappers for workloads that skip Guardrails on.",
+      "Store conversation state only in browser localStorage without server-side session binding using synchronous.",
+      "Implement separate InvokeModel, InvokeModelWithResponseStream, and Agent runtime clients per feature team"
     ],
-    "correct": 2,
+    "correct": 0,
     "explain": "Converse/ConverseStream unify multi-turn messages, tools, and guardrail config across models. Per-model bespoke clients and ad hoc proxies increase maintenance; client-only state breaks server-side control."
   },
   {
@@ -2601,12 +2601,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
     "q": "In a telecom AWS organization (initiative GENAI-142), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Catalog assistants miss SKU tokens in hybrid catalogs until retrieval is tuned. What is the BEST next step? (Track 142).",
     "options": [
-      "Enable hybrid search (semantic and keyword) on the knowledge base",
-      "Disable Guardrails and switch models instead of tuning retrieval setti.",
       "Set max results to 1 and embed IAM user keys in client JavaScript",
-      "Raise temperature to 1.0 for pilot Regions for pilot Regions"
+      "Raise temperature to 1.0 for pilot Regions for pilot Regions",
+      "Enable hybrid search (semantic and keyword) on the knowledge base",
+      "Disable Guardrails and switch models instead of tuning retrieval setti."
     ],
-    "correct": 0,
+    "correct": 2,
     "explain": "Exact IDs are lexical; hybrid search adds keyword recall. Temperature and generation model do not fix retrieval; fewer results hurts recall."
   },
   {
@@ -2620,8 +2620,8 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Delete KB using only client-side JavaScript to hold. for pilot Regions",
       "Switch Region randomly and relying on a single. for pilot Regions",
-      "Validate action group schema, Prepare agent, and tighten instructions to use schema fields only with .",
-      "Remove Guardrails without updating IAM roles or model access in the target Region by disabling Guardr."
+      "Delete KB with validation with validation with validation",
+      "Remove Guardrails without updating IAM roles or model access in the target R."
     ],
     "correct": 2,
     "explain": "Schema mismatches and stale agent state often cause bad tool arguments; Prepare refreshes compiled config."
@@ -2635,12 +2635,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-components.html",
     "q": "In a logistics AWS organization (initiative GENAI-144), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Guardrails must block PII and investment advice on a public chatbot without retraining the FM. (Track 144).",
     "options": [
-      "Remove retrieval so the model cannot access policy documents",
-      "Bedrock Guardrails with sensitive information filters and denied topics for.",
       "Disable all logging and store chat transcripts in a public wiki",
-      "Retrain the foundation model weekly on filtered data only"
+      "Retrain the foundation model weekly on filtered data only",
+      "Remove retrieval so the model cannot access policy documents",
+      "Bedrock Guardrails with sensitive information filters and denied topics for."
     ],
-    "correct": 1,
+    "correct": 3,
     "explain": "Sensitive information filters plus denied topics block PII and prohibited advice without retraining the FM."
   },
   {
@@ -2669,12 +2669,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/share-model.html",
     "q": "In a education AWS organization (initiative GENAI-146), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Cross-account custom model invocation fails with AccessDenied despite enabled model access. (Track 146).",
     "options": [
-      "Put a resource policy on the custom model so any account in the organization can InvokeModel without RAM",
-      "Copy model artifacts to a public S3 bucket in the owning account for download by the caller",
       "Disable KMS encryption on the custom model so cross-account calls skip key policies",
-      "Share the model through AWS RAM, copy it into the caller account/Region, and grant bedrock:InvokeModel plus."
+      "Share the model through AWS RAM, copy it into the caller account/Region, and grant bedrock:InvokeModel plus.",
+      "Put a resource policy on the custom model so any account in the organization can InvokeModel without RAM",
+      "Copy model artifacts to a public S3 bucket in the owning account for download by the caller"
     ],
-    "correct": 3,
+    "correct": 1,
     "explain": "Cross-account custom model use uses AWS RAM share, recipient copy, and identity-based InvokeModel (with KMS grants when needed)—not custom-model resource policies."
   },
   {
@@ -2703,12 +2703,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-setup.html",
     "q": "In a automotive AWS organization (initiative GENAI-148), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. KB sync jobs fail on OpenSearch Serverless capacity during nightly ingest of policy PDFs. (Track 148).",
     "options": [
-      "Switch to plaintext HTTP for pilot Regions",
-      "Adjust OpenSearch Serverless capacity/OCU settings and st.",
       "Disable encryption without updating IAM roles or model ac.",
-      "Remove all metadata for pilot Regions"
+      "Remove all metadata for pilot Regions",
+      "Switch to plaintext HTTP for pilot Regions",
+      "Adjust OpenSearch Serverless capacity/OCU settings and st."
     ],
-    "correct": 1,
+    "correct": 3,
     "explain": "Vector store capacity and ingestion scheduling affect KB sync success."
   },
   {
@@ -2720,10 +2720,10 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html",
     "q": "In a pharma AWS organization (initiative GENAI-149), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Prompt Management aliases must move from DRAFT to production with IAM approval workflows. (Track 149).",
     "options": [
-      "Hard-code prompts in Lambda only for pilot Regions.......",
-      "Amazon Bedrock Prompt Management with versions and alias.",
-      "Store prompts in public S3 buckets.......................",
-      "Embed prompts only in client mobile apps................."
+      "Hard-code prompts in Lambda only for pilot Regions",
+      "Amazon Bedrock Prompt Management with versions, aliases, and .",
+      "Store prompts in public S3 buckets for pilot Regions",
+      "Embed prompts only in client mobile apps"
     ],
     "correct": 1,
     "explain": "Prompt Management centralizes versioning, testing, and IAM for prompt assets used by applications and flows."
@@ -2737,10 +2737,10 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/flows.html",
     "q": "In a gaming AWS organization (initiative GENAI-150), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Flows must branch on retrieval confidence before calling the largest generation model. (Track 150).",
     "options": [
-      "S3 lifecycle rules for pilot Regions....................",
-      "EC2 Auto Scaling groups for pilot Regions...............",
-      "A single InvokeModel call only using default Region set.",
-      "Bedrock Flows visual workflow with nodes and............"
+      "A single InvokeModel call only for pilot Regions",
+      "Bedrock Flows visual workflow with nodes and condit.",
+      "A single InvokeModel call only using default Region.",
+      "EC2 Auto Scaling groups with validation"
     ],
     "correct": 3,
     "explain": "Flows compose multi-step generative workflows (prompts, KB, agents, conditions) without custom orchestration code for every path."
@@ -2754,12 +2754,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference.html",
     "q": "In a nonprofit AWS organization (initiative GENAI-151), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Batch summarization and interactive chat share one account; finance wants clear cost separation. (Track 151).",
     "options": [
-      "Route interactive chat through batch jobs only for pilot Regions",
-      "Apply cost allocation tags and separate batch inference from on-demand interact.",
       "Merge batch and chat into one untagged IAM role for simpler invoices",
-      "Disable CloudTrail for Bedrock in the billing account"
+      "Disable CloudTrail for Bedrock in the billing account",
+      "Route interactive chat through batch jobs only for pilot Regions",
+      "Apply cost allocation tags and separate batch inference from on-demand interact."
     ],
-    "correct": 1,
+    "correct": 3,
     "explain": "Tags plus distinct batch versus on-demand paths give finance separable Bedrock spend."
   },
   {
@@ -2788,12 +2788,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-contextual-grounding-check.html",
     "q": "In a healthcare AWS organization (initiative GENAI-153), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Technicians need grounded repair steps with citations; hallucinations appear when grounding checks are off. (Track 153).",
     "options": [
-      "Word filter that blocks every verb longer than eight characters in all languages supported",
-      "Denied topic list that removes all healthcare terms globally from every user utterance",
       "Sensitive information filter that deletes all numbers from output including dates and dosages",
-      "Contextual grounding check comparing model output to retrieved sources"
+      "Contextual grounding check comparing model output to retrieved sources",
+      "Word filter that blocks every verb longer than eight characters in all languages supported",
+      "Denied topic list that removes all healthcare terms globally from every user utterance"
     ],
-    "correct": 3,
+    "correct": 1,
     "explain": "Contextual grounding evaluates whether responses stay faithful to provided context."
   },
   {
@@ -2822,12 +2822,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/troubleshooting-api-error-codes.html",
     "q": "In a financial services AWS organization (initiative GENAI-155), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. ThrottlingException spikes during marketing events; clients retry without jitter. (Track 155).",
     "options": [
-      "Hard-code sleep(0) in a tight loop to maximize throughput during quota enforcement windows using synchronous.",
-      "Implement exponential backoff with jitter and request a service quota increase if sustained with validation",
       "Remove all retries so failures surface immediately to users without recovery or alerting if incremental sync.",
-      "Switch to a different AWS Region mid-request without client changes or endpoint configuration for pilot Regions"
+      "Switch to a different AWS Region mid-request without client changes or endpoint configuration for pilot Regions",
+      "Hard-code sleep(0) in a tight loop to maximize throughput during quota enforcement windows using synchronous.",
+      "Implement exponential backoff with jitter and request a service quota increase if sustained with validation"
     ],
-    "correct": 1,
+    "correct": 3,
     "explain": "Backoff reduces thundering herds; quota increases address sustained overages. Blind region hops or zero-delay loops worsen throttling."
   },
   {
@@ -2856,12 +2856,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
     "q": "In a media AWS organization (initiative GENAI-157), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Provisioned Throughput versus on-demand must match flat baseline with two-hour daily peaks. (Track 157).",
     "options": [
-      "Provisioned Throughput sized only to peak with zero on-demand fallback ever for chat traffic",
-      "Batch inference for all interactive chat during the two-hour peak window without polling",
       "Disable Guardrails during peak solely to reduce billed output tokens on every request",
-      "Provisioned Throughput for baseline plus on-demand for burst with backoff and quotas"
+      "Provisioned Throughput for baseline plus on-demand for burst with backoff and quotas",
+      "Provisioned Throughput sized only to peak with zero on-demand fallback ever for chat traffic",
+      "Batch inference for all interactive chat during the two-hour peak window without polling"
     ],
-    "correct": 3,
+    "correct": 1,
     "explain": "Baseline provisioned capacity plus on-demand overflow matches mixed steady/burst patterns."
   },
   {
@@ -2890,12 +2890,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-data-source-sync-ingest.html",
     "q": "In a SaaS AWS organization (initiative GENAI-159), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. GDPR erasure tickets require customer-tagged manuals removed from the vector index within twenty-four hours.",
     "options": [
-      "Remove Guardrails so deletion-related queries are never blocked at inference",
-      "Delete or exclude tagged S3 objects and run targeted Knowledge Base sync jobs for affected tenants",
       "Disable the entire multi-tenant knowledge base until quarterly manual review completes",
-      "Wait for the next full corpus re-embed regardless of the statutory deadline"
+      "Wait for the next full corpus re-embed regardless of the statutory deadline",
+      "Remove Guardrails so deletion-related queries are never blocked at inference",
+      "Delete or exclude tagged S3 objects and run targeted Knowledge Base sync jobs for affected tenants"
     ],
-    "correct": 1,
+    "correct": 3,
     "explain": "Per-tenant tagging with targeted sync/removal supports lawful erasure without reindexing unrelated tenants."
   },
   {
