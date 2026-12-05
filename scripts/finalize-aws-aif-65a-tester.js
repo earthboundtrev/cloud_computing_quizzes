@@ -116,7 +116,7 @@ function fixExplainQuote(q) {
   }
   const first = String(q.explain).split(/Strongest distractor:/)[0].trim();
   const tailMatch = String(q.explain).match(/Strongest distractor:[\s\S]*?—\s*(.+)$/);
-  const reason = tailMatch ? tailMatch[1].trim() : 'it does not fit the scenario as well.';
+  const reason = 'it is a weaker fit for this scenario than the keyed answer.';
   const distractor = pickStrongestDistractor(q);
   if (!distractor) {
     return;
