@@ -74,4 +74,36 @@ if (missOut.topicMissesFromImports['Retrieval mechanisms'] !== 2) {
   process.exit(1);
 }
 
+const sandboxProfile = vm.createContext({ window: {}, console: console });
+sandboxProfile.window = sandboxProfile;
+vm.runInContext(topics, sandboxProfile);
+vm.runInContext(migration, sandboxProfile);
+const attemptsOut2 = vm.runInContext(
+  'CloudCramAwsGenaiProfile.normalize(' +
+    JSON.stringify({
+      quizId: 'aws_genai',
+      sessionAttempts: {
+        session_a: { Bedrock: { correct: 1, total: 2 } },
+        session_b: { RAG: { correct: 0, total: 1 } }
+      },
+      importBatches: {
+        batch_1: { Bedrock: 2, RAG: 1 }
+      }
+    }) +
+    ')',
+  sandboxProfile
+);
+
+if (
+  !attemptsOut2.sessionAttempts.session_a ||
+  attemptsOut2.sessionAttempts.session_a['Foundation model selection'].total !== 2
+) {
+  console.error('Object sessionAttempts remap failed', attemptsOut2.sessionAttempts);
+  process.exit(1);
+}
+if (attemptsOut2.importBatches.batch_1['Foundation model selection'] !== 2) {
+  console.error('Object importBatches remap failed', attemptsOut2.importBatches);
+  process.exit(1);
+}
+
 console.log('✓ AWS GenAI topic migration test passed');

@@ -380,7 +380,8 @@ function main() {
   all.forEach(processQuestion);
 
   const retiredPath = 'data/retired-ids.json';
-  let retired = JSON.parse(fs.readFileSync(retiredPath, 'utf8'));
+  const retiredRaw = JSON.parse(fs.readFileSync(retiredPath, 'utf8'));
+  let retired = Array.isArray(retiredRaw) ? retiredRaw.slice() : Object.keys(retiredRaw);
 
   const trim15 = all
     .filter(function (q) {
@@ -421,18 +422,13 @@ function main() {
     q.q = cleanStem(q);
     balanceOptions(q);
   });
-  const retiredExisting = JSON.parse(fs.readFileSync(retiredPath, 'utf8'));
-  const retiredSet = new Set();
-  if (Array.isArray(retiredExisting)) {
-    retiredExisting.forEach(function (entry) {
-      retiredSet.add(entry && entry.id ? entry.id : entry);
-    });
-  }
-  retired.forEach(function (id) {
-    retiredSet.add(id);
-  });
+  const retiredSet = new Set(retired);
   saveAll(all);
   fs.writeFileSync(retiredPath, JSON.stringify(Array.from(retiredSet).sort(), null, 2) + '\n');
+  require('child_process').execSync('node scripts/build-aws-genai-retired-map.js', {
+    stdio: 'inherit',
+    cwd: require('path').join(__dirname, '..')
+  });
 
   console.log('Total:', all.length);
   console.log('By task:', countByTask(all));

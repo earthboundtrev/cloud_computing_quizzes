@@ -1528,7 +1528,15 @@
       var qid = k.slice(colon + 1);
       if (map.replace[qid]) {
         var nk = qKey(quizId, map.replace[qid]);
-        if (!state.items[nk]) state.items[nk] = state.items[k];
+        var incoming = state.items[k];
+        var existing = state.items[nk];
+        if (!existing) {
+          state.items[nk] = incoming;
+        } else if (incoming) {
+          if ((incoming.rev || 0) > (existing.rev || 0)) {
+            state.items[nk] = incoming;
+          }
+        }
         delete state.items[k];
         if (state.mastered[k]) {
           state.mastered[nk] = true;
@@ -1542,6 +1550,15 @@
         delete state.items[k];
         delete state.mastered[k];
       }
+    });
+  }
+
+  function applyRetiredBeforePrune() {
+    return fetchRetiredIdsIfNeeded().then(function () {
+      return withLockedWrite(function (state) {
+        applyRetiredMap(state);
+        return state;
+      });
     });
   }
 
@@ -1821,6 +1838,7 @@
     addDaysStr: addDaysStr,
     loadRetiredMapFromData: loadRetiredMapFromData,
     applyRetiredMap: applyRetiredMap,
+    applyRetiredBeforePrune: applyRetiredBeforePrune,
     resetSessionClearedCounter: function () {
       sessionClearedCounter = 0;
     },

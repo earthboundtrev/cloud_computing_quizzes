@@ -8,28 +8,10 @@ const CONSTRAINT_WORDS = ['cost', 'latency', 'compliance', 'residency', 'through
 
 function uniquifyStem(q, index) {
   if (q.id && q.id.indexOf('genai-gap66') === 0) {
-    const topic = TASK_TOPICS[q.obj] || 'GenAI';
-    const axis = CONSTRAINT_WORDS[hashId(q.id) % CONSTRAINT_WORDS.length];
-    return (
-      'Program ' +
-      q.id +
-      ' (' +
-      topic +
-      ') must pass ' +
-      axis +
-      ' review ticket #' +
-      (hashId(q.id) % 9000 + 1000) +
-      '. What is the MOST effective Bedrock action for ' +
-      q.id +
-      '?'
-    );
+    return q.q;
   }
   if (/which two actions should the team take/i.test(q.q)) {
-    const tag = q.id || 'item-' + index;
-    return q.q.replace(
-      /which two actions should the team take/i,
-      'for rollout ' + tag + ', which two actions should the team take'
-    );
+    return q.q;
   }
   if (/a genai workload must satisfy the stated enterprise constraint/i.test(q.q)) {
     return q.q.replace(
@@ -66,14 +48,17 @@ function tightenOptions(q) {
 let all = issue66LoadAll();
 all.forEach(function (q, index) {
   q.q = String(q.q || '').replace(/Document decisions in change records[^.]*\./gi, '');
+  if (q.id && q.id.indexOf('genai-gap66') === 0) {
+    if (q.obj && TASK_TOPICS[q.obj]) {
+      q.topic = TASK_TOPICS[q.obj];
+    }
+    return;
+  }
   q.q = uniquifyStem(q, index);
   q.q = cleanStem(q);
   tightenOptions(q);
   balanceOptions(q);
   balanceOptions(q);
-  if (q.id && q.id.indexOf('genai-gap66') === 0) {
-    balanceOptions(q);
-  }
   if (q.obj && TASK_TOPICS[q.obj]) {
     q.topic = TASK_TOPICS[q.obj];
   }

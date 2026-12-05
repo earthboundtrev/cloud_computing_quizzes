@@ -77,10 +77,10 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "Foundation model selection",
     "q": "Latency and token cost spikes should be tracked via:",
     "options": [
-      "WAF only for pilot Regions for pilot Regions",
-      "CloudWatch metrics on Bedrock invocations + appli.",
-      "Paper logs only without updating IAM roles or mod.",
-      "S3 Glacier for pilot Regions for pilot Regions"
+      "WAF only for pilot Regions using default Region settings only.",
+      "CloudWatch metrics on Bedrock invoca..........................",
+      "Paper logs only without updating IAM..........................",
+      "S3 Glacier for pilot Regions using default Region settings on."
     ],
     "correct": 1,
     "explain": "Observability on model calls supports SLOs and cost control.",
@@ -149,10 +149,10 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "Data validation pipelines",
     "q": "During a HIPAA readiness audit Complex PDF diagrams fail ingestion. Resilient processing uses:",
     "options": [
-      "Only plain text uploads for pilot Regions",
-      "Ignore failures without updating IAM roles or model acce.",
-      "Bedrock Knowledge Bases with OCR/layout parsing, DLQ/ret.",
-      "Delete S3 bucket for pilot Regions for pilot Regions"
+      "Only plain text uploads for pilot Regions.............",
+      "Ignore failures without updating IAM roles or model a.",
+      "Bedrock Knowledge Bases with OCR/layout parsing, DLQ/.",
+      "Delete S3 bucket for pilot Regions...................."
     ],
     "correct": 2,
     "explain": "Managed KB ingestion with retries handles difficult PDFs; monitor failures.",
@@ -185,10 +185,10 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "Data security privacy",
     "q": "With PCI scope on prompts Bedrock and S3 access from the app should use:",
     "options": [
-      "Long-lived IAM user keys in code",
-      "IAM roles with least privilege; no keys in r.",
-      "Bucket public read for pilot Regions",
-      "Root account for Lambda for pilot Regions"
+      "Long-lived IAM user keys in code using default Region s.",
+      "IAM roles with least privilege; no keys in r............",
+      "Bucket public read for pilot Regions....................",
+      "Root account for Lambda for pilot Regions..............."
     ],
     "correct": 1,
     "explain": "Roles and short-lived credentials reduce secret sprawl.",

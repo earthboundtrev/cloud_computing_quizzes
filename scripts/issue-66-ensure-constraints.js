@@ -6,6 +6,9 @@ const { issue66LoadAll, issue66SaveAll } = require('./lib/aws-genai-bank-io');
 
 let all = issue66LoadAll();
 all.forEach(function (q) {
+  if (q.id && q.id.indexOf('genai-gap66') === 0) {
+    return;
+  }
   q.q = cleanStem(q);
 });
 issue66SaveAll(all);

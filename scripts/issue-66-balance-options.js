@@ -24,6 +24,9 @@ function optionLengthSpread(q) {
 
 let all = issue66LoadAll();
 all.forEach(function (q) {
+  if (q.id && q.id.indexOf('genai-gap66') === 0) {
+    return;
+  }
   if ((q.type || 'single') !== 'single') {
     return;
   }

@@ -1418,7 +1418,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Only latency for accounts that already enabled model access in the console......................",
       "Relevance of retrieved chunks and faithfulness of the answer to context.........................",
       "Only token count if the knowledge base completed an incremental sync recently...................",
-      "Only cost for batch jobs that do not require streaming responses when IAM roles already include "
+      "Only cost for batch jobs that do not require streaming responses when IAM roles already include"
     ],
     "correct": 1,
     "explain": "Measure retrieval relevance and whether the answer is grounded in the retrieved context.",

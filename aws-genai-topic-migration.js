@@ -53,19 +53,37 @@
     if (profile.topicMissesFromImports) {
       profile.topicMissesFromImports = remapTopicMap(profile.topicMissesFromImports);
     }
-    if (profile.sessionAttempts && profile.sessionAttempts.length) {
-      profile.sessionAttempts.forEach(function (attempt) {
-        if (attempt && attempt.topicStats) {
-          attempt.topicStats = remapTopicMap(attempt.topicStats);
-        }
-      });
+    if (profile.sessionAttempts) {
+      if (Array.isArray(profile.sessionAttempts)) {
+        profile.sessionAttempts.forEach(function (attempt) {
+          if (attempt && attempt.topicStats) {
+            attempt.topicStats = remapTopicMap(attempt.topicStats);
+          }
+        });
+      } else if (typeof profile.sessionAttempts === 'object') {
+        Object.keys(profile.sessionAttempts).forEach(function (id) {
+          if (id.indexOf('__') === 0) {
+            return;
+          }
+          profile.sessionAttempts[id] = remapTopicMap(profile.sessionAttempts[id]);
+        });
+      }
     }
-    if (profile.importBatches && profile.importBatches.length) {
-      profile.importBatches.forEach(function (batch) {
-        if (batch && batch.topicMisses) {
-          batch.topicMisses = remapTopicMap(batch.topicMisses);
-        }
-      });
+    if (profile.importBatches) {
+      if (Array.isArray(profile.importBatches)) {
+        profile.importBatches.forEach(function (batch) {
+          if (batch && batch.topicMisses) {
+            batch.topicMisses = remapTopicMap(batch.topicMisses);
+          }
+        });
+      } else if (typeof profile.importBatches === 'object') {
+        Object.keys(profile.importBatches).forEach(function (id) {
+          if (id.indexOf('__') === 0) {
+            return;
+          }
+          profile.importBatches[id] = remapTopicMap(profile.importBatches[id]);
+        });
+      }
     }
     return profile;
   }
