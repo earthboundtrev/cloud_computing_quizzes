@@ -702,5 +702,37 @@ window.QUESTION_BANK_RHCSA10_GAP = [
     "explain": "ip/ss/nmcli replace net-tools; DNF provides packages.",
     "obj": "8.1",
     "level": 2
+  },
+  {
+    "id": "rhcsa10-0294",
+    "mode": "exam",
+    "topic": "RHCSA shell scripts",
+    "q": "Test if shell variable n is greater than zero in bash:",
+    "options": [
+      "[ \"$n\" -gt 0 ]",
+      "[ $n > 0 ] uses file redirect not numeric compare",
+      "test -f $n checks file not integer",
+      "[[ $n == 0 ]] tests equality not greater than"
+    ],
+    "correct": 0,
+    "explain": "test/[ use -gt -eq -lt for integers; > inside [ ] is not numeric (#170, obj 3.1).",
+    "obj": "3.1",
+    "level": 2
+  },
+  {
+    "id": "rhcsa10-0295",
+    "mode": "exam",
+    "topic": "RHCSA shell scripts",
+    "q": "Retry a command every 5 seconds until it succeeds:",
+    "options": [
+      "until mycmd; do sleep 5; done",
+      "while mycmd; do sleep 5; done stops when cmd fails",
+      "for mycmd; do sleep 5; done invalid syntax",
+      "mycmd && sleep 5 runs sleep once only"
+    ],
+    "correct": 0,
+    "explain": "until loops while the test command fails; opposite of while (#170, obj 3.2).",
+    "obj": "3.2",
+    "level": 2
   }
 ];

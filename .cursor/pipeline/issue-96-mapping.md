@@ -189,7 +189,7 @@ Generated for Curriculum Designer review. Data-only tagging; UI in #95.
 ## rhcsa10
 
 - Status: **Curriculum Designer approved (#167)**
-- Questions: **293**
+- Questions: **295**
 - General share: **0.00%**
 - Fallback-bucket count (default / general proposer): **0**
 
@@ -198,7 +198,7 @@ Generated for Curriculum Designer review. Data-only tagging; UI in #95.
 | 1 | 24 |
 | 10 | 26 |
 | 2 | 18 |
-| 3 | 8 |
+| 3 | 10 |
 | 4 | 51 |
 | 5 | 39 |
 | 6 | 20 |
@@ -432,4 +432,4 @@ Generated for Curriculum Designer review. Data-only tagging; UI in #95.
 | aws_genai | genai-ramp-058 | Safety | 3 | unmapped topic "Safety" |
 | aws_genai | genai-ramp-059 | Fine-Tuning | 1 | unmapped topic "Fine-Tuning" |
 
-_+1083 more low-confidence rows._
+_+1085 more low-confidence rows._
