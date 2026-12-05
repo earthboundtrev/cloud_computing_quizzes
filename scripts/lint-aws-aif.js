@@ -33,10 +33,10 @@ const PHASE_CONFIG = {
     multiMinPct: 10,
     multiMaxPct: 25,
     orderMin: 2,
-    longestSingleMax: 43,
+    longestSingleMax: 35,
     shortestSingleMax: 35,
     shortestMultiMax: 40,
-    longestMultiMax: 50,
+    longestMultiMax: 40,
     keyPositionMaxPct: 35,
     requireExplainDistractor: true
   },
@@ -162,6 +162,9 @@ function shortestLeak(questions, typeFilter) {
     if (typeFilter === 'single' && t !== 'single') {
       return;
     }
+    if (typeFilter === 'multi' && t !== 'multi') {
+      return;
+    }
     if (!q.options) {
       return;
     }
@@ -174,8 +177,13 @@ function shortestLeak(questions, typeFilter) {
         shortestIdx.push(i);
       }
     });
-    const ci = typeof q.correct === 'number' ? q.correct : -1;
-    if (shortestIdx.length === 1 && shortestIdx[0] === ci) {
+    let ci;
+    if (t === 'multi') {
+      ci = Array.isArray(q.correct) ? q.correct : [];
+    } else {
+      ci = typeof q.correct === 'number' ? [q.correct] : [];
+    }
+    if (shortestIdx.length === 1 && ci.indexOf(shortestIdx[0]) >= 0) {
       leak++;
     }
   });
@@ -185,7 +193,7 @@ function shortestLeak(questions, typeFilter) {
 const FILLER_RE =
   /\(alternative method\)|\(not applicable\)|\(none of the above\)|\(see AWS docs for scope\)|\(not best\)|, as described|, in this case|in typical AWS deployments|when considered for enterprise AI workloads|always the best|never the right/i;
 const CANNED_EXPLAIN_RE =
-  /weaker fit for this scenario than the keyed answer|does not fit the scenario as well|answers a different objective than the stem targets|it does not address the scenario/i;
+  /weaker fit for this scenario than the keyed answer|does not fit the scenario as well|answers a different objective than the stem targets|it does not address the scenario|does not match the concept named in the question stem|that option does not match the concept named in the question stem|different layer of the stack than the stem asks about/i;
 const STRONGEST_DISTRACTOR = /Strongest distractor:/;
 
 function validateQ(q, idx, validObj, validSub, allowedTasks) {
