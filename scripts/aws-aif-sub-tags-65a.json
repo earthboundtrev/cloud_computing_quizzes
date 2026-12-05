@@ -1,0 +1,282 @@
+{
+  "aws_aif-0001": {
+    "sub": "1.1.a",
+    "why": "Defines how AI differs from automation (basic AI concept)"
+  },
+  "aws_aif-0002": {
+    "sub": "1.1.b",
+    "why": "Supervised learning and the role of labels"
+  },
+  "aws_aif-0003": {
+    "sub": "1.1.c",
+    "why": "Deep learning as neural-network terminology"
+  },
+  "aws_aif-0004": {
+    "sub": "1.1.c",
+    "why": "Real-time inferencing on live traffic"
+  },
+  "aws_aif-0005": {
+    "sub": "1.1.e",
+    "why": "Unsupervised clustering paradigm"
+  },
+  "aws_aif-0006": {
+    "sub": "1.1.a",
+    "why": "Model fit / overfitting terminology"
+  },
+  "aws_aif-0007": {
+    "sub": "1.1.b",
+    "why": "Supervised classification problem type"
+  },
+  "aws_aif-0008": {
+    "sub": "1.1.c",
+    "why": "Regression as supervised learning for numeric targets"
+  },
+  "aws_aif-0009": {
+    "sub": "1.1.d",
+    "why": "Bias as a core ML concept"
+  },
+  "aws_aif-0010": {
+    "sub": "1.1.e",
+    "why": "NLP preprocessing tied to basic NLP terminology"
+  },
+  "aws_aif-0011": {
+    "sub": "1.1.a",
+    "why": "Computer vision capability terminology"
+  },
+  "aws_aif-0012": {
+    "sub": "1.1.b",
+    "why": "Reinforcement learning paradigm"
+  },
+  "aws_aif-0013": {
+    "sub": "1.2.a",
+    "why": "Amazon Comprehend managed NLP service"
+  },
+  "aws_aif-0014": {
+    "sub": "1.2.d",
+    "why": "Computer vision application (Rekognition)"
+  },
+  "aws_aif-0015": {
+    "sub": "1.2.c",
+    "why": "Regression for demand forecasting"
+  },
+  "aws_aif-0016": {
+    "sub": "1.2.d",
+    "why": "Fraud-detection style real-world ML application"
+  },
+  "aws_aif-0017": {
+    "sub": "1.2.e",
+    "why": "Recommendation-system application"
+  },
+  "aws_aif-0018": {
+    "sub": "1.2.f",
+    "why": "Document intelligence / managed extraction service fit"
+  },
+  "aws_aif-0019": {
+    "sub": "1.2.a",
+    "why": "Amazon Lex conversational AI service"
+  },
+  "aws_aif-0020": {
+    "sub": "1.2.b",
+    "why": "Amazon Transcribe speech-to-text use case (1.2.b)"
+  },
+  "aws_aif-0021": {
+    "sub": "1.2.c",
+    "why": "Amazon Translate managed service"
+  },
+  "aws_aif-0022": {
+    "sub": "1.2.d",
+    "why": "Amazon Polly speech synthesis service"
+  },
+  "aws_aif-0023": {
+    "sub": "1.2.e",
+    "why": "Custom CV when managed APIs are insufficient"
+  },
+  "aws_aif-0024": {
+    "sub": "1.2.f",
+    "why": "Contact-center speech/NLP application pattern"
+  },
+  "aws_aif-0025": {
+    "sub": "1.3.a",
+    "why": "Problem formulation stage of ML pipeline"
+  },
+  "aws_aif-0026": {
+    "sub": "1.3.b",
+    "why": "Data collection quality in pipeline"
+  },
+  "aws_aif-0027": {
+    "sub": "1.3.c",
+    "why": "Feature engineering in pipeline"
+  },
+  "aws_aif-0028": {
+    "sub": "1.3.d",
+    "why": "ML lifecycle / pipeline phase ordering"
+  },
+  "aws_aif-0029": {
+    "sub": "1.3.e",
+    "why": "SageMaker experimentation services in pipeline"
+  },
+  "aws_aif-0030": {
+    "sub": "1.3.f",
+    "why": "MLOps production handoff practices"
+  },
+  "aws_aif-0031": {
+    "sub": "1.3.a",
+    "why": "Holdout test set and evaluation metrics"
+  },
+  "aws_aif-0032": {
+    "sub": "1.3.b",
+    "why": "Label quality during data preparation"
+  },
+  "aws_aif-0033": {
+    "sub": "1.3.c",
+    "why": "Fair model comparison using metrics"
+  },
+  "aws_aif-0034": {
+    "sub": "1.3.d",
+    "why": "Production monitoring for data drift (MLOps)"
+  },
+  "aws_aif-0035": {
+    "sub": "1.3.e",
+    "why": "Retraining response after drift (MLOps)"
+  },
+  "aws_aif-0036": {
+    "sub": "1.3.f",
+    "why": "Versioned artifacts for reproducible MLOps runs"
+  },
+  "aws_aif-0037": {
+    "sub": "2.1.a",
+    "why": "Foundational GenAI concept (generation)"
+  },
+  "aws_aif-0038": {
+    "sub": "2.1.b",
+    "why": "Foundation model vs task-specific model concept"
+  },
+  "aws_aif-0039": {
+    "sub": "2.1.c",
+    "why": "Token representation in LLMs"
+  },
+  "aws_aif-0040": {
+    "sub": "2.1.a",
+    "why": "Diffusion-model concept"
+  },
+  "aws_aif-0041": {
+    "sub": "2.1.a",
+    "why": "Transformer / self-attention concept"
+  },
+  "aws_aif-0042": {
+    "sub": "2.1.f",
+    "why": "Agentic AI with Bedrock Agents (2.1.f)"
+  },
+  "aws_aif-0043": {
+    "sub": "2.1.a",
+    "why": "Embeddings and vector representations"
+  },
+  "aws_aif-0044": {
+    "sub": "2.1.b",
+    "why": "Multimodal model concept"
+  },
+  "aws_aif-0045": {
+    "sub": "2.1.c",
+    "why": "What model parameters store (FM concepts)"
+  },
+  "aws_aif-0046": {
+    "sub": "2.2.b",
+    "why": "Hallucination as GenAI limitation"
+  },
+  "aws_aif-0047": {
+    "sub": "2.1.c",
+    "why": "Pretraining step in FM lifecycle"
+  },
+  "aws_aif-0048": {
+    "sub": "2.1.b",
+    "why": "Generative output modalities / use cases"
+  },
+  "aws_aif-0049": {
+    "sub": "2.2.a",
+    "why": "GenAI adaptability advantage vs rigid templates"
+  },
+  "aws_aif-0050": {
+    "sub": "2.2.b",
+    "why": "GenAI limitations when a deterministic outcome is required"
+  },
+  "aws_aif-0051": {
+    "sub": "2.2.c",
+    "why": "Inference settings when selecting model behavior"
+  },
+  "aws_aif-0052": {
+    "sub": "2.2.d",
+    "why": "Stale/hallucinated answers without grounded retrieval"
+  },
+  "aws_aif-0053": {
+    "sub": "2.1.d",
+    "why": "Token-based inference pricing driver (2.1.d)"
+  },
+  "aws_aif-0054": {
+    "sub": "2.2.b",
+    "why": "Latency vs quality model-selection tradeoff"
+  },
+  "aws_aif-0055": {
+    "sub": "2.2.c",
+    "why": "Business governance before customer-facing claims"
+  },
+  "aws_aif-0056": {
+    "sub": "2.2.d",
+    "why": "GenAI limitations for regulated deterministic workflows"
+  },
+  "aws_aif-0057": {
+    "sub": "2.3.c",
+    "why": "Private VPC connectivity infrastructure benefit"
+  },
+  "aws_aif-0058": {
+    "sub": "2.1.e",
+    "why": "Context limits / context engineering (2.1.e)"
+  },
+  "aws_aif-0059": {
+    "sub": "2.2.c",
+    "why": "Pre-launch business evaluation criteria"
+  },
+  "aws_aif-0060": {
+    "sub": "2.3.a",
+    "why": "Amazon Bedrock as GenAI building-block service"
+  },
+  "aws_aif-0061": {
+    "sub": "2.3.b",
+    "why": "SageMaker AI for custom training control"
+  },
+  "aws_aif-0062": {
+    "sub": "2.3.c",
+    "why": "SageMaker JumpStart pretrained models"
+  },
+  "aws_aif-0063": {
+    "sub": "2.3.d",
+    "why": "Bedrock Knowledge Bases RAG service"
+  },
+  "aws_aif-0064": {
+    "sub": "2.3.a",
+    "why": "Bedrock Guardrails service feature"
+  },
+  "aws_aif-0065": {
+    "sub": "2.3.b",
+    "why": "SageMaker Canvas low-code ML service"
+  },
+  "aws_aif-0066": {
+    "sub": "2.3.c",
+    "why": "Bedrock + vector store RAG components"
+  },
+  "aws_aif-0067": {
+    "sub": "2.3.d",
+    "why": "IAM least-privilege for Bedrock API access"
+  },
+  "aws_aif-0068": {
+    "sub": "2.3.a",
+    "why": "Interface VPC endpoint private Bedrock access"
+  },
+  "aws_aif-0069": {
+    "sub": "2.3.a",
+    "why": "Bedrock Anthropic model access / use-case policy"
+  },
+  "aws_aif-0070": {
+    "sub": "2.3.c",
+    "why": "Safety/compliance layering (Guardrails) for PII workloads"
+  }
+}
