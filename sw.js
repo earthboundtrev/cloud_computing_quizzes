@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const CACHE_NAME = 'cloudcram-v79';
+const CACHE_NAME = 'cloudcram-v80';
 
 const PRECACHE_PATHS = [
   '/index.html',
@@ -20,6 +20,7 @@ const PRECACHE_PATHS = [
   '/aws_mlea_quiz.html',
   '/aws_data_engineering_quiz.html',
   '/aws_genai_quiz.html',
+  '/aws_aif_quiz.html',
   '/terraform_associate_quiz.html',
   '/cissp_quiz.html',
   '/secai_quiz.html',
@@ -79,6 +80,8 @@ const PRECACHE_PATHS = [
   '/data/aws-genai-objectives.js',
   '/data/aws-genai-task-topics.js',
   '/data/aws-genai-ramp-questions.js',
+  '/data/aws-aif-objectives.js',
+  '/data/aws-aif-questions.js',
   '/aws-genai-topic-migration.js',
   '/data/secai-case-studies.js',
   '/data/secai-scenario-questions.js',
@@ -105,6 +108,7 @@ const PRECACHE_PATHS = [
   '/quiz-init-aws-mlea.js',
   '/quiz-init-aws-data-engineering.js',
   '/quiz-init-aws-genai.js',
+  '/quiz-init-aws-aif.js',
   '/quiz-init-terraform.js',
   '/quiz-init-cissp.js',
   '/quiz-init-secai.js',

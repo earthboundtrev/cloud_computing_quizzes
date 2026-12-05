@@ -69,6 +69,11 @@ jobs:
     - name: AWS GenAI ramp metadata lint
       run: node scripts/lint-aws-genai-ramp.js --ci
 
+    - name: AWS AIF ramp metadata lint (#65a)
+      run: |
+        node scripts/lint-aws-aif.js --ci --phase 65a
+        node scripts/test-aws-aif-objectives-lint.js
+
     - name: AWS GenAI issue #66 unit tests
       run: |
         node scripts/test-aws-genai-objectives.js
@@ -206,7 +211,9 @@ jobs:
         node scripts/test-concurrent-quiz-tabs.mjs
 
     - name: Shared quiz smoke tests (#67)
-      run: node scripts/smoke-test-quiz.js --all
+      run: |
+        node scripts/smoke-test-quiz.js --all
+        node scripts/smoke-test-quiz.js aws_aif
 
     - name: Run CISSP lint
       run: node scripts/lint-cissp-questions.js

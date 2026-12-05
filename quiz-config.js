@@ -19,6 +19,18 @@ window.QUIZ_CONFIG = [
   { id: 'aws_dea', navLabel: 'AWS DEA', name: 'AWS Data Engineer Associate', href: 'aws_data_engineering_quiz.html', desc: '215+ Q • case-study blocks • Glue, Kinesis, Redshift, Lake Formation', cardClass: 'aws', closed: false, examCode: 'DEA-C01' },
   { id: 'terraform', navLabel: 'Terraform', name: 'HashiCorp Certified: Terraform Associate (004)', href: 'terraform_associate_quiz.html', desc: '004 • 500+ Q • labs in terraform-labs/ • lifecycle, validation, ephemeral, HCP', cardClass: 'terraform', closed: false, examCode: '004' },
   { id: 'aws_genai', navLabel: 'AWS GenAI', name: 'AWS Certified Generative AI Developer – Professional', href: 'aws_genai_quiz.html', desc: '300 Q • AIP-C01 • multi-select + scenarios', cardClass: 'aws', closed: false, examCode: 'AIP-C01' },
+  {
+    id: 'aws_aif',
+    navLabel: 'AWS AIF',
+    name: 'AWS Certified AI Practitioner (AIF-C01)',
+    href: 'aws_aif_quiz.html',
+    desc: '0 Q • AIF-C01 • fundamentals + GenAI (ramp)',
+    hubBankVar: 'QUESTION_BANK_AWS_AIF',
+    descTail: 'AIF-C01 • fundamentals + GenAI (ramp)',
+    cardClass: 'aws',
+    closed: false,
+    examCode: 'AIF-C01'
+  },
   { id: 'cissp', navLabel: 'CISSP', name: 'CISSP', href: 'cissp_quiz.html', desc: '8 domains • scenario blocks • CAT-style judgment questions', cardClass: 'cissp', closed: false, examCode: 'CISSP' },
   { id: 'secai', navLabel: 'SecAI+', name: 'CompTIA SecAI+', href: 'secai_quiz.html', desc: 'CY0-001 • scenario mini-exams • securing AI &amp; GRC', cardClass: 'secai', closed: false, examCode: 'CY0-001' },
   { id: 'rhcsa10', navLabel: 'RHCSA (RHEL 10)', name: 'RHCSA (EX200, RHEL 10)', href: 'rhcsa10_quiz.html', desc: 'EX200 • 295 Q • RHEL 10 • GPT, Flatpak, tuned, systemd timers', cardClass: 'redhat', closed: false, examCode: 'EX200' },
