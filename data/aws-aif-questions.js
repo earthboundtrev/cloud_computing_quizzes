@@ -104,7 +104,7 @@ window.QUESTION_BANK_AWS_AIF = [
     "options": [
       "Cold start on an empty endpoint",
       "Missing IAM role on the notebook",
-      "Overfitting to training noise",
+      "Overfitting to training noise on the labeled training set",
       "Underfitting due to too few features"
     ],
     "correct": 2,
@@ -706,13 +706,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/jumpstart-models.html",
     "q": "What distinguishes a foundation model from a small task-specific model?",
     "options": [
-      "It cannot be hosted on cloud GPUs or fine-tuned for downstream tasks",
+      "It is pretrained at scale but cannot be fine-tuned or adapted for downstream tasks",
       "Broad pretraining on large corpora, adapted by prompting or fine-tuning",
-      "It always fits on a laptop CPU without GPUs or specialized accelerators",
-      "It executes forward passes without storing any learned weight parameters"
+      "It is always smaller than task-specific models and never needs accelerator hardware",
+      "It runs inference without retaining any learned parameters in model weights"
     ],
     "correct": 1,
-    "explain": "FMs are large pretrained models adapted downstream. Strongest distractor: \"It executes forward passes without storing any learned weight parameters\" — neural networks require stored weights to perform forward inference."
+    "explain": "FMs are large pretrained models adapted downstream. Strongest distractor: \"It is pretrained at scale but cannot be fine-tuned or adapted for downstream tasks\" — foundation models are defined by large pretraining plus downstream adaptation, not by being frozen after pretraining."
   },
   {
     "id": "aws_aif-0039",
@@ -894,15 +894,15 @@ window.QUESTION_BANK_AWS_AIF = [
     "options": [
       "Natural language text and chat responses generated from user prompts",
       "Synthetic images or video frames synthesized from text or image inputs",
-      "Amazon Aurora OLTP row inserts for purchase transactions only without any generative model output",
-      "Amazon S3 server access logs listing HTTP GET requests in CSV format for static object downloads",
-      "Amazon EC2 instance CPU utilization percentages averaged per hour across unrelated batch instances"
+      "Dense embedding vectors from a text model without novel natural language generation",
+      "Batch speech-to-text transcripts exported from Amazon Transcribe offline jobs",
+      "Tabular classification labels from a gradient-boosted tree model trained on CSV columns"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "FMs commonly generate text and images among other modalities. Strongest distractor: \"Amazon S3 server access logs listing HTTP GET requests in CSV format for static object downloads\" — HTTP access logs record requests; they are not generative text or synthetic media outputs."
+    "explain": "FMs commonly generate text and images among other modalities. Strongest distractor: \"Batch speech-to-text transcripts exported from Amazon Transcribe offline jobs\" — ASR transcripts are speech conversion outputs, not the multimodal generative image-and-text synthesis the stem describes."
   },
   {
     "id": "aws_aif-0049",
@@ -1069,12 +1069,12 @@ window.QUESTION_BANK_AWS_AIF = [
     "q": "Operations sees sustained Bedrock InvokeModel traffic near service quotas. Which capacity model should they evaluate first?",
     "options": [
       "Provisioned throughput reserving units for predictable traffic",
-      "Relying only on default on-demand throttling with no capacity planning",
-      "Migrating all prompts to a different AWS Region without changing quotas",
-      "Increasing only the IAM policy character limit without buying model capacity"
+      "Relying on default on-demand throttling without reserving dedicated model capacity",
+      "Migrating steady traffic to another AWS Region without purchasing additional quota",
+      "Expanding IAM policy size limits instead of securing provisioned throughput units"
     ],
     "correct": 0,
-    "explain": "Provisioned throughput commits capacity for steady production load. Strongest distractor: \"Relying only on default on-demand throttling with no capacity planning\" — on-demand alone leaves traffic exposed to default quotas instead of reserved throughput."
+    "explain": "Provisioned throughput commits capacity for steady production load. Strongest distractor: \"Relying on default on-demand throttling without reserving dedicated model capacity\" — on-demand throttling does not reserve throughput units for sustained quota pressure."
   },
   {
     "id": "aws_aif-0058",
@@ -1253,13 +1253,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html",
     "q": "Which practice secures Bedrock API access in a shared account?",
     "options": [
-      "Sharing one root-user access key across all microservices invoking Bedrock",
+      "Rotating one shared IAM user access key stored in a team wiki for every service",
       "Least-privilege IAM policies granting only required Bedrock model API actions",
-      "Embedding long-term IAM access keys inside publicly distributed mobile binaries",
-      "Invoking Bedrock using the AWS account root user for everyday application traffic"
+      "Embedding the same long-term access key in every mobile build for convenience",
+      "Attaching AdministratorAccess to every developer principal invoking Bedrock APIs"
     ],
     "correct": 1,
-    "explain": "Scoped IAM limits blast radius for model APIs. Strongest distractor: \"Invoking Bedrock using the AWS account root user for everyday application traffic\" — everyday root invocation violates least-privilege IAM patterns for application traffic."
+    "explain": "Scoped IAM limits blast radius for model APIs. Strongest distractor: \"Attaching AdministratorAccess to every developer principal invoking Bedrock APIs\" — broad admin rights overscope Bedrock access compared with least-privilege model API policies."
   },
   {
     "id": "aws_aif-0068",
@@ -1273,7 +1273,7 @@ window.QUESTION_BANK_AWS_AIF = [
     "options": [
       "Routing all Bedrock traffic through a public NAT gateway and the internet",
       "Publishing Bedrock model artifact files to a public Amazon S3 website bucket",
-      "AWS PrivateLink interface VPC endpoint for Amazon Bedrock",
+      "AWS PrivateLink interface VPC endpoint for Amazon Bedrock in your VPC",
       "Invoking Bedrock over the public internet without TLS or IAM credentials"
     ],
     "correct": 2,
@@ -1307,13 +1307,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
     "q": "When rolling out a GenAI feature handling PII, which AWS-layer combination is MOST appropriate?",
     "options": [
-      "Private VPC links, scoped IAM, Guardrails, and audit logs",
-      "Storing database passwords as hard-coded Lambda environment variable",
-      "Disabling AWS CloudTrail logging to reduce perceived operational alert noise",
-      "Exposing anonymous public HTTPS endpoints without authentication controls"
+      "Private VPC links, scoped IAM, Bedrock Guardrails, and CloudTrail audit logs",
+      "Reusing one shared database credential across all Lambda environment configs",
+      "Lowering CloudTrail log retention to the minimum duration to cut storage costs",
+      "Allowing unauthenticated public InvokeModel calls during a short prototype phase"
     ],
     "correct": 0,
-    "explain": "Defense in depth combines network privacy, authZ, safety filters, and audit logs. Strongest distractor: \"Disabling AWS CloudTrail logging to reduce perceived operational alert noise\" — turning off audit trails removes evidence; it is not a GenAI defense-in-depth control."
+    "explain": "Defense in depth combines network privacy, authZ, safety filters, and audit logs. Strongest distractor: \"Lowering CloudTrail log retention to the minimum duration to cut storage costs\" — shorter retention weakens audit evidence; it is not a substitute for private links, IAM, and guardrails."
   },
   {
     "id": "aws_aif-0071",
@@ -1396,13 +1396,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
     "q": "A finance lead forecasts next quarter Bedrock spend from steady chat traffic. Which input should the model use?",
     "options": [
-      "Number of Route 53 hosted zones registered in the same AWS account",
+      "Average characters per user prompt before applying the model tokenizer",
       "Billable tokens in prompts and completions per InvokeModel call",
-      "Count of IAM users with console access unrelated to model APIs",
-      "Total EC2 vCPU-hours in the account unrelated to model inference"
+      "Count of Bedrock foundation models enabled in the Regional model catalog",
+      "Aggregate Amazon S3 storage terabytes in the same AWS Region as the workload"
     ],
     "correct": 1,
-    "explain": "Spend forecasts multiply per-call token usage by expected request volume. Strongest distractor: \"Number of Route 53 hosted zones registered in the same AWS account\" — DNS zone inventory does not estimate Bedrock token usage for spend forecasts.",
+    "explain": "Spend forecasts multiply per-call token usage by expected request volume. Strongest distractor: \"Average characters per user prompt before applying the model tokenizer\" — character counts approximate size but Bedrock billing and forecasts use tokenized input and output units.",
     "topic": "GenAI capabilities and limits"
   },
   {
@@ -1414,13 +1414,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
     "q": "Context engineering for LLMs primarily addresses which constraint?",
     "options": [
-      "Mandatory quarterly foundation-model pretraining from public web scrapes",
-      "Replacing TLS encryption on Bedrock HTTPS endpoints with plain HTTP",
+      "Running complete foundation-model pretraining before every minor prompt tweak",
+      "Raising TLS cipher strength so larger prompts fit inside the context window",
       "Finite context windows and what evidence fits inside one prompt",
-      "Eliminating IAM permissions because models run inside the VPC"
+      "Granting AdministratorAccess broadly so engineers can iterate on prompts faster"
     ],
     "correct": 2,
-    "explain": "Teams curate snippets that fit token limits while preserving task signal. Strongest distractor: \"Mandatory quarterly foundation-model pretraining from public web scrapes\" — periodic full pretraining is unrelated to fitting prompts, tools, and retrieval into context windows.",
+    "explain": "Teams curate snippets that fit token limits while preserving task signal. Strongest distractor: \"Running complete foundation-model pretraining before every minor prompt tweak\" — pretraining is unrelated to selecting and ordering evidence within an existing context window.",
     "topic": "GenAI concepts"
   },
   {
@@ -1447,16 +1447,16 @@ window.QUESTION_BANK_AWS_AIF = [
     "obj": "2.1",
     "sub": "2.1.f",
     "level": 2,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-context-protocol.html",
     "q": "In agentic Bedrock designs, what does the Model Context Protocol (MCP) standardize?",
     "options": [
       "Connect agents to approved external tools and data through a standard interface",
-      "Rotate KMS keys backing encrypted model artifacts automatically each hour",
-      "Replace foundation-model pretraining before every user query",
-      "Store prompts only inside visitor browser cookies without server-side retrieval"
+      "Wire each external tool through bespoke application HTTPS handlers with custom schemas",
+      "Expose tools exclusively via Bedrock Agent action groups with no MCP integration layer",
+      "Pull context solely from Knowledge Bases without any external tool contract standard"
     ],
     "correct": 0,
-    "explain": "MCP defines how agents reach tools and context providers consistently. Strongest distractor: \"Store prompts only inside visitor browser cookies without server-side retrieval\" — client cookies do not standardize tool and data access across agents the way MCP does.",
+    "explain": "MCP defines how agents reach tools and context providers consistently. Strongest distractor: \"Wire each external tool through bespoke application HTTPS handlers with custom schemas\" — custom one-off integrations lack the shared MCP contract for tools and context across agents.",
     "topic": "GenAI concepts"
   },
   {
