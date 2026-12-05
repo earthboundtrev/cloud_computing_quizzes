@@ -2,7 +2,7 @@
 
 - **Issue:** https://github.com/earthboundtrev/cloud_computing_quizzes/issues/65 (increment **65a** only; issue stays **OPEN**)
 - **Branch:** `cursor/aws-aif-65a-5082`
-- **Final code head (Bugbot + Architect + local CI):** `d57099e`
+- **Final code head (Bugbot + Architect + local CI):** `be3dfc4`
 - **PR:** https://github.com/earthboundtrev/cloud_computing_quizzes/pull/199
 - **Sub map:** `.cursor/pipeline/issue-65a-sub-map.md` and `scripts/aws-aif-sub-tags-65a.json`
 
