@@ -17,8 +17,8 @@ if (ociN !== 200) {
   console.error('Expected OCI bank 200 questions, got', ociN);
   process.exit(1);
 }
-if (genaiN < 120 || genaiN > 220) {
-  console.error('Expected aws_genai bank ~206 questions, got', genaiN);
+if (genaiN < 80 || genaiN > 100) {
+  console.error('Expected aws_genai main bank ~87 live questions after #66 pool cap, got', genaiN);
   process.exit(1);
 }
 if (ociN === genaiN) {

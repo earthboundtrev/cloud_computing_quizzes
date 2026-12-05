@@ -67,10 +67,17 @@
       if (!stat || typeof stat !== 'object' || Array.isArray(stat)) {
         return;
       }
-      out[topic] = {
-        correct: stat.correct || 0,
-        total: stat.total || 0
-      };
+      var c = typeof stat.correct === 'number' ? stat.correct : Number(stat.correct);
+      var t = typeof stat.total === 'number' ? stat.total : Number(stat.total);
+      if (!Number.isFinite(c)) {
+        c = 0;
+      }
+      if (!Number.isFinite(t)) {
+        t = 0;
+      }
+      c = Math.max(0, Math.min(1e9, Math.floor(c)));
+      t = Math.max(0, Math.min(1e9, Math.floor(t)));
+      out[topic] = { correct: c, total: t };
     });
     return out;
   }
@@ -518,6 +525,23 @@
     profile.appliedImportBatches[batch.id] = true;
     profile.importBatches[batch.id] = copyAllowedTopicMissMap(batch.topicMisses);
     rebuildTopicMissesFromImports(profile);
+    if (profile.quizId === 'aws_genai') {
+      profile = normalizeAwsGenaiTopicProfile(profile);
+    }
+    return profile;
+  }
+
+  function normalizeAwsGenaiTopicProfile(profile) {
+    if (!profile) return profile;
+    if (typeof window !== 'undefined' && window.CloudCramAwsGenaiProfile && window.CloudCramAwsGenaiProfile.normalize) {
+      return window.CloudCramAwsGenaiProfile.normalize(profile);
+    }
+    try {
+      var mig = require('./aws-genai-topic-migration.js');
+      if (mig && typeof mig.normalizeProfile === 'function') {
+        return mig.normalizeProfile(profile);
+      }
+    } catch (eMig) {}
     return profile;
   }
 

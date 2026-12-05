@@ -76,6 +76,52 @@
     return String(quizId) + ':' + String(questionId);
   }
 
+  function questionIdFromStorageKey(k) {
+    var colon = String(k).indexOf(':');
+    return colon >= 0 ? k.slice(colon + 1) : String(k);
+  }
+
+  function isRetiredOrReplaceQid(qid) {
+    var map = getRetiredMap();
+    if (!map) return false;
+    if (map.retired && map.retired[qid]) return true;
+    if (map.replace && map.replace[qid]) return true;
+    return false;
+  }
+
+  function promoteMasteredDestItem(state, destKey) {
+    if (!state.mastered[destKey]) return;
+    var it = state.items[destKey];
+    if (!it || it.phase !== 'ladder') return;
+    var today = todayStr(new Date(deps.now()));
+    it.phase = 'mastered_check';
+    it.step = STEP_INTERVALS.length;
+    it.due = scheduleMasteredCheck(today, getExamDate(), destKey);
+    it.rev = (it.rev || 0) + 1;
+    state.items[destKey] = it;
+  }
+
+  function applyReplacedMasteredMigrations(state, peerStates) {
+    if (!deps.retiredMap || !peerStates || !peerStates.length) return;
+    var map = getRetiredMap();
+    state.mastered = state.mastered || Object.create(null);
+    for (var p = 0; p < peerStates.length; p++) {
+      var raw = peerStates[p];
+      if (!raw || !raw.mastered || typeof raw.mastered !== 'object') continue;
+      Object.keys(raw.mastered).forEach(function (k) {
+        if (raw.mastered[k] !== true) return;
+        var qid = questionIdFromStorageKey(k);
+        var dest = map.replace[qid];
+        if (!dest) return;
+        var colon = String(k).indexOf(':');
+        if (colon <= 0) return;
+        var destKey = qKey(k.slice(0, colon), dest);
+        state.mastered[destKey] = true;
+        promoteMasteredDestItem(state, destKey);
+      });
+    }
+  }
+
   function rootGlobal() {
     if (typeof globalThis !== 'undefined') return globalThis;
     if (typeof window !== 'undefined') return window;
@@ -431,7 +477,11 @@
     }
     if (!diskState) diskState = defaultState();
     if (memoryState) diskState = mergeItems(diskState, sanitizeState(memoryState));
-    return mergePeerSnapshots(diskState);
+    diskState = mergePeerSnapshots(diskState);
+    if (deps.retiredMap) {
+      applyRetiredMap(diskState);
+    }
+    return diskState;
   }
 
   function readFreshStateForWrite() {
@@ -687,6 +737,9 @@
     if (!ls) return;
     maybePersistStorage();
     var toStore = sanitizeState(state);
+    if (deps.retiredMap) {
+      applyRetiredMap(toStore);
+    }
     var diskSeq = 0;
     try {
       var diskOnly = readStateFromDiskOnly();
@@ -836,6 +889,7 @@
     applyTombstonesToItems(out);
     Object.keys(other.mastered).forEach(function (k) {
       if (other.mastered[k] !== true) return;
+      if (isRetiredOrReplaceQid(questionIdFromStorageKey(k))) return;
       var it = out.items[k];
       var tomb = out.tombstones[k] || 0;
       if (it && (it.rev || 0) <= tomb) return;
@@ -855,10 +909,14 @@
       }
       if (it && it.phase === 'ladder') delete out.mastered[k];
     });
+    applyReplacedMasteredMigrations(out, [local, incoming]);
     if (other.writeSeq && (!out.writeSeq || other.writeSeq > out.writeSeq)) out.writeSeq = other.writeSeq;
     if (other.migratedAt && !out.migratedAt) out.migratedAt = other.migratedAt;
     if (other.lastSeenDate && (!out.lastSeenDate || compareDateStr(other.lastSeenDate, out.lastSeenDate) > 0)) {
       out.lastSeenDate = other.lastSeenDate;
+    }
+    if (deps.retiredMap) {
+      applyRetiredMap(out);
     }
     return out;
   }
@@ -1521,6 +1579,7 @@
 
   function applyRetiredMap(state) {
     var map = getRetiredMap();
+    state.mastered = state.mastered || Object.create(null);
     Object.keys(state.items).forEach(function (k) {
       var colon = k.indexOf(':');
       if (colon < 0) return;
@@ -1528,12 +1587,25 @@
       var qid = k.slice(colon + 1);
       if (map.replace[qid]) {
         var nk = qKey(quizId, map.replace[qid]);
-        if (!state.items[nk]) state.items[nk] = state.items[k];
-        delete state.items[k];
-        if (state.mastered[k]) {
-          state.mastered[nk] = true;
-          delete state.mastered[k];
+        var incoming = state.items[k];
+        var existing = state.items[nk];
+        if (incoming) {
+          var incRev = incoming.rev || 0;
+          var exRev = existing ? existing.rev || 0 : -1;
+          if (!existing || incRev > exRev) {
+            state.items[nk] = incoming;
+          }
+          if (state.mastered[k]) {
+            state.mastered[nk] = true;
+            promoteMasteredDestItem(state, nk);
+          }
+          var it = state.items[k];
+          if (it) {
+            noteDeletion(state, k, (it.rev || 0) + 1);
+          }
         }
+        delete state.items[k];
+        delete state.mastered[k];
         return;
       }
       if (map.retired[qid]) {
@@ -1543,19 +1615,94 @@
         delete state.mastered[k];
       }
     });
+    Object.keys(state.mastered).forEach(function (k) {
+      var colonM = k.indexOf(':');
+      if (colonM < 0) return;
+      var qidM = k.slice(colonM + 1);
+      if (map.replace[qidM]) {
+        var quizM = k.slice(0, colonM);
+        var destKey = qKey(quizM, map.replace[qidM]);
+        state.mastered[destKey] = true;
+        promoteMasteredDestItem(state, destKey);
+        delete state.mastered[k];
+        return;
+      }
+      if (map.retired[qidM]) {
+        delete state.mastered[k];
+      }
+    });
+  }
+
+  function isRetiredMapReady() {
+    return !!deps.retiredMap;
+  }
+
+  function applyRetiredBeforePrune() {
+    return fetchRetiredIdsIfNeeded().then(function (ready) {
+      if (!ready) {
+        return null;
+      }
+      return withLockedWrite(function (state) {
+        applyRetiredMap(state);
+        return state;
+      });
+    });
   }
 
   function fetchRetiredIdsIfNeeded() {
-    if (!deps.fetchRetired || deps.retiredMap || typeof fetch !== 'function') return Promise.resolve();
-    return fetch('/data/retired-ids.json')
-      .then(function (r) {
-        if (!r.ok) return null;
-        return r.json();
-      })
-      .then(function (data) {
-        if (data) deps.retiredMap = loadRetiredMapFromData(data);
-      })
-      .catch(function () {});
+    if (!deps.fetchRetired || deps.retiredMap) {
+      return Promise.resolve(true);
+    }
+    if (typeof fetch !== 'function') {
+      return Promise.resolve(false);
+    }
+    var timeoutMs =
+      typeof deps.retiredFetchTimeoutMs === 'number' && deps.retiredFetchTimeoutMs > 0
+        ? deps.retiredFetchTimeoutMs
+        : 5000;
+    return new Promise(function (resolve) {
+      var resolved = false;
+      var timedOut = false;
+      var timer = setTimeout(function () {
+        timedOut = true;
+        if (!resolved) {
+          resolved = true;
+          resolve(!!deps.retiredMap);
+        }
+      }, timeoutMs);
+      fetch('/data/retired-ids.json')
+        .then(function (r) {
+          if (!r.ok) return null;
+          return r.json();
+        })
+        .then(function (data) {
+          if (data) deps.retiredMap = loadRetiredMapFromData(data);
+        })
+        .catch(function () {})
+        .then(function () {
+          clearTimeout(timer);
+          if (timedOut && deps.retiredMap) {
+            return withLockedWrite(function (state) {
+              applyRetiredMap(state);
+              return state;
+            }).then(function () {
+              return true;
+            });
+          }
+          if (!resolved) {
+            resolved = true;
+            resolve(!!deps.retiredMap);
+          }
+          return null;
+        })
+        .catch(function () {
+          clearTimeout(timer);
+          if (!resolved) {
+            resolved = true;
+            resolve(!!deps.retiredMap);
+          }
+        });
+    });
   }
 
   function onUiRefresh(fn) {
@@ -1800,6 +1947,9 @@
       if (overrides.storageEventTarget !== undefined) deps.storageEventTarget = overrides.storageEventTarget;
       if (overrides.retiredMap !== undefined) deps.retiredMap = overrides.retiredMap;
       if (overrides.fetchRetired !== undefined) deps.fetchRetired = overrides.fetchRetired;
+      if (overrides.retiredFetchTimeoutMs !== undefined) {
+        deps.retiredFetchTimeoutMs = overrides.retiredFetchTimeoutMs;
+      }
       if (overrides.storagePersist !== undefined) deps.storagePersist = overrides.storagePersist;
       if (overrides.knownQuizIds !== undefined) deps.knownQuizIds = overrides.knownQuizIds;
       if (overrides.knownQuizIds === null) deps.knownQuizIds = null;
@@ -1821,6 +1971,9 @@
     addDaysStr: addDaysStr,
     loadRetiredMapFromData: loadRetiredMapFromData,
     applyRetiredMap: applyRetiredMap,
+    applyRetiredBeforePrune: applyRetiredBeforePrune,
+    fetchRetiredIdsIfNeeded: fetchRetiredIdsIfNeeded,
+    isRetiredMapReady: isRetiredMapReady,
     resetSessionClearedCounter: function () {
       sessionClearedCounter = 0;
     },
@@ -1845,6 +1998,10 @@
     getLatestSeenWriteSeqForTests: function () {
       return latestSeenWriteSeq;
     },
+    setMemoryStateForTests: function (raw) {
+      memoryState = raw ? sanitizeState(raw) : null;
+    },
+    readFreshStateForWriteForTests: readFreshStateForWrite,
     getPeerBroadcastRawForTests: function () {
       return peerBroadcastRaw;
     }

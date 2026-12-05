@@ -16,7 +16,7 @@
   <style>:root { --accent: #ff9900; --accent-dim: #ec7211; }</style>
   <script src="capacitor-env.js?v=1"></script>
   <script src="storage-write-guard.js?v=1"></script>
-  <script src="storage-tab-merge.js?v=7"></script>
+  <script src="storage-tab-merge.js?v=8"></script>
   <script src="data/rhcsa10-question-id-map.js?v=1"></script>
   <script src="reserved-key-names.js?v=1"></script>
   <script src="rhcsa10-question-id-utils.js?v=3"></script>
@@ -26,20 +26,22 @@
   <script src="brain-dump.js?v=2"></script>
   <script src="motivation.js?v=5"></script>
   <script src="gamification.js?v=13"></script>
-  <script src="srs.js?v=4"></script>
+  <script src="srs.js?v=12"></script>
   <script src="push-local-settings.js?v=2"></script>
   <script src="reminder-copy.js?v=2"></script>
   <script src="reminder-schedule.js?v=2"></script>
   <script src="reminder-native.js?v=2"></script>
   <script src="session-streak.js?v=3"></script>
   <script src="rich-text.js?v=1"></script>
-  <script src="quiz-engine.js?v=18"></script>
-  <script src="data/aws-genai-objectives.js?v=2"></script>
+  <script src="quiz-engine.js?v=20"></script>
+  <script src="data/aws-genai-objectives.js?v=3"></script>
+  <script src="data/aws-genai-task-topics.js?v=1"></script>
   <script src="data/aws-genai-case-studies.js?v=1"></script>
-  <script src="data/aws-genai-questions.js?v=6"></script>
-  <script src="data/aws-genai-scenario-questions.js?v=4"></script>
-  <script src="data/aws-genai-ramp-questions.js?v=9"></script>
-  <script src="quiz-init-aws-genai.js?v=6"></script>
+  <script src="data/aws-genai-questions.js?v=8"></script>
+  <script src="data/aws-genai-scenario-questions.js?v=6"></script>
+  <script src="data/aws-genai-ramp-questions.js?v=11"></script>
+  <script src="aws-genai-topic-migration.js?v=3"></script>
+  <script src="quiz-init-aws-genai.js?v=8"></script>
   <script src="quiz-nav.js?v=2"></script>
   <script src="storage-keys.js?v=3"></script>
   <script src="native-app.js?v=1"></script>
@@ -66,11 +68,11 @@
   </header>
   <div class="container">
     <h1>AWS Certified Generative AI Developer – Professional</h1>
-    <p class="subtitle">Production-ready GenAI with Amazon Bedrock • AIP-C01: 75 questions, 180 min (exam mode simulates 85)</p>
+    <p class="subtitle">Production-ready GenAI with Amazon Bedrock • AIP-C01: 75 questions, 180 min (exam mode simulates the full exam)</p>
 
     <div id="start-screen" class="start-screen">
       <a href="index.html" class="back-home">← Back to home</a>
-      <p>40 questions per session (85 in exam mode). Passing: 75%. Pool of 300 unique items (main + scenario + ramp). Target exam: <strong>AIP-C01</strong>.</p>
+      <p>40 questions per session (75 in exam mode). Passing: 75%. Pool of 300 unique items (main + scenario + ramp). Target exam: <strong>AIP-C01</strong>.</p>
       <p><strong>Readiness:</strong> Three consecutive exam-mode runs at ≥80% with every domain ≥70% (track scores locally; shared readiness meter UI follows issue #6).</p>
       <p>Choose your mode:</p>
       <p id="focus-hint" class="profile-hint hidden"></p>

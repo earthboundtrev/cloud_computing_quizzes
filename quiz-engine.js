@@ -1350,13 +1350,16 @@
       QUIZ_ID = config.quizId || 'quiz';
       PROFILE_KEY = 'study_sessions_profile_' + QUIZ_ID;
       questionBank = config.questionBank || [];
-      if (window.CloudCramSrs && window.CloudCramSrs.pruneBankIds) {
-        var validIds = Object.create(null);
-        questionBank.forEach(function (q) {
-          if (q && q.id) validIds[q.id] = true;
-        });
-        window.CloudCramSrs.pruneBankIds(QUIZ_ID, validIds);
+      var validIds = Object.create(null);
+      questionBank.forEach(function (q) {
+        if (q && q.id) validIds[q.id] = true;
+      });
+      var engineBootstrapped = false;
+      var startEngine = function () {
+      if (engineBootstrapped) {
+        return;
       }
+      engineBootstrapped = true;
       QUESTIONS_PER_QUIZ = config.questionsPerQuiz || 40;
       EXAM_MODE_QUESTIONS = config.examModeQuestions;
       PASSING_PERCENT = config.passingPercent != null ? config.passingPercent : 70;
@@ -1478,6 +1481,42 @@
         var elementsAtPoint = (rect && centerX > 0 && centerY > 0) ? document.elementsFromPoint(centerX, centerY) : [];
         console.log('[QuizEngine] diagnostic: mode-selector rect=', rect, 'elementsAtPoint=', elementsAtPoint.length, elementsAtPoint.map(function (e) { return e.id || e.className || e.tagName; }));
       }, 500);
+      };
+      var doPrune = function () {
+        if (
+          window.CloudCramSrs &&
+          window.CloudCramSrs.pruneBankIds &&
+          (!window.CloudCramSrs.isRetiredMapReady || window.CloudCramSrs.isRetiredMapReady())
+        ) {
+          window.CloudCramSrs.pruneBankIds(QUIZ_ID, validIds);
+        }
+        startEngine();
+      };
+      var retiredBootSettled = false;
+      var RETIRED_BOOT_TIMEOUT_MS = 8000;
+      function finishRetiredBoot() {
+        if (retiredBootSettled) {
+          return;
+        }
+        retiredBootSettled = true;
+        doPrune();
+      }
+      var retiredBootTimer = setTimeout(finishRetiredBoot, RETIRED_BOOT_TIMEOUT_MS);
+      if (window.CloudCramSrs && window.CloudCramSrs.applyRetiredBeforePrune) {
+        window.CloudCramSrs
+          .applyRetiredBeforePrune()
+          .then(function () {
+            clearTimeout(retiredBootTimer);
+            finishRetiredBoot();
+          })
+          .catch(function () {
+            clearTimeout(retiredBootTimer);
+            finishRetiredBoot();
+          });
+      } else {
+        clearTimeout(retiredBootTimer);
+        finishRetiredBoot();
+      }
     }
   };
 

@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const CACHE_NAME = 'cloudcram-v75';
+const CACHE_NAME = 'cloudcram-v77';
 
 const PRECACHE_PATHS = [
   '/index.html',
@@ -77,7 +77,9 @@ const PRECACHE_PATHS = [
   '/data/aws-genai-case-studies.js',
   '/data/aws-genai-scenario-questions.js',
   '/data/aws-genai-objectives.js',
+  '/data/aws-genai-task-topics.js',
   '/data/aws-genai-ramp-questions.js',
+  '/aws-genai-topic-migration.js',
   '/data/secai-case-studies.js',
   '/data/secai-scenario-questions.js',
   '/data/secai-questions.js',
