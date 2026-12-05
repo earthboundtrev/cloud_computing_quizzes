@@ -178,14 +178,14 @@ window.QUESTION_BANK_AWS_AIF = [
       "Tokenizing raw text into units the model vocabulary can represent",
       "Normalizing letter case and punctuation when tasks require consistency",
       "Stemming or lemmatizing tokens to reduce inflectional variants",
-      "Stop-word removal when rare terms are not needed for the task",
-      "Training a convolutional image classifier on token ID integers alone"
+      "Stop-word removal when rare terms are not needed for the task on large general-domain corpora",
+      "Building a fixed bag-of-words dictionary without modern subword byte-pair segmentation"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Tokenization and normalization prepare text for modeling. Strongest distractor: \"Training a convolutional image classifier on token ID integers alone\" — image CNN training is computer vision, not text token preprocessing."
+    "explain": "Tokenization and normalization prepare text for modeling. Strongest distractor: \"Stemming or lemmatizing tokens to reduce inflectional variants\" — classical stemming is optional; modern transformer pipelines usually rely on subword tokenization instead."
   },
   {
     "id": "aws_aif-0011",
@@ -575,13 +575,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/how-it-works-mlconcepts.html",
     "q": "What is the primary purpose of a held-out test set?",
     "options": [
-      "Replacing structured application logging exported to Amazon CloudWatch",
-      "Archiving Terraform module hyperparameters alongside infrastructure state",
+      "Tuning hyperparameters repeatedly on the same holdout rows each trial",
+      "Pooling training and evaluation labels into one split for convenience",
       "Serving as the sole labeled dataset used for both training and evaluation",
       "Estimating generalization on holdout data after hyperparameter selection"
     ],
     "correct": 3,
-    "explain": "Test sets provide unbiased final evaluation. Strongest distractor: \"Archiving Terraform module hyperparameters alongside infrastructure state\" — Terraform state tracks infrastructure config, not a blind held-out test dataset for evaluation."
+    "explain": "Test sets provide unbiased final evaluation. Strongest distractor: \"Serving as the sole labeled dataset used for both training and evaluation\" — reusing the same labels for training and scoring optimistically leaks signal and is not an unbiased holdout test."
   },
   {
     "id": "aws_aif-0032",
@@ -635,7 +635,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Holdout test accuracy improving while production precision on live traffic falls"
     ],
     "correct": 2,
-    "explain": "Drift shows up as changing input statistics. Strongest distractor: \"Holdout test accuracy improving while production precision on live traffic falls\" — a stale holdout can look fine while live feature distributions shift, so this pattern can accompany real drift."
+    "explain": "Drift shows up as changing input statistics. Strongest distractor: \"Holdout test accuracy improving while production precision on live traffic falls\" — that mismatch can appear when the holdout no longer mirrors live inputs, but shifting feature distributions is the direct drift signal called for in the stem."
   },
   {
     "id": "aws_aif-0035",
@@ -669,7 +669,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Training datasets and feature snapshots used for the approved model build",
       "Amazon SageMaker Feature Store tables used as the only reproducibility record",
       "Registered model packages and evaluation metric records from the training run",
-      "Ephemeral shell history on a data scientist laptop without job linkage",
+      "Ephemeral shell command history on a data scientist laptop without linkage to training job IDs",
       "Chart color palettes chosen for internal slide decks only"
     ],
     "correct": [
@@ -894,15 +894,15 @@ window.QUESTION_BANK_AWS_AIF = [
     "options": [
       "Natural language text and chat responses generated from user prompts",
       "Synthetic images or video frames synthesized from text or image inputs",
-      "Immutable Git commit hashes used only for infrastructure change auditing",
-      "Route 53 alias records pointing apex domains to CloudFront distributions",
-      "CloudWatch dashboard widget refresh intervals for operational metrics"
+      "Amazon Aurora OLTP row inserts for purchase transactions only without any generative model output",
+      "Amazon S3 server access logs listing HTTP GET requests in CSV format for static object downloads",
+      "Amazon EC2 instance CPU utilization percentages averaged per hour across unrelated batch instances"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "FMs commonly generate text and images among other modalities. Strongest distractor: \"Immutable Git commit hashes used only for infrastructure change auditing\" — Git commit IDs version code, not generative text or image outputs."
+    "explain": "FMs commonly generate text and images among other modalities. Strongest distractor: \"Amazon S3 server access logs listing HTTP GET requests in CSV format for static object downloads\" — HTTP access logs record requests; they are not generative text or synthetic media outputs."
   },
   {
     "id": "aws_aif-0049",
@@ -1142,8 +1142,8 @@ window.QUESTION_BANK_AWS_AIF = [
     "options": [
       "Amazon SageMaker AI for custom training pipelines and managed deployment",
       "Using Amazon Bedrock as the only service for arbitrary custom GPU training",
-      "Hosting live inference endpoints on Amazon S3 Glacier archival storage classes",
-      "Using AWS Cost Explorer forecasts to tune learning rates automatically"
+      "Running large-scale training only inside AWS Lambda with a fifteen-minute ceiling",
+      "Using AWS Cost Explorer spend forecasts to pick stochastic gradient learning rates"
     ],
     "correct": 0,
     "explain": "SageMaker supports custom training pipelines; Bedrock focuses on managed FMs. Strongest distractor: \"Using Amazon Bedrock as the only service for arbitrary custom GPU training\" — Bedrock consumes managed FMs; it is not the primary path for arbitrary custom container training."
@@ -1277,7 +1277,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Invoking Bedrock over the public internet without TLS or IAM credentials"
     ],
     "correct": 2,
-    "explain": "PrivateLink keeps Bedrock traffic off the public internet. Strongest distractor: \"Publishing Bedrock model artifact files to a public Amazon S3 website bucket\" — public website buckets expose files; PrivateLink keeps API traffic on private interfaces."
+    "explain": "PrivateLink keeps Bedrock traffic off the public internet. Strongest distractor: \"Routing all Bedrock traffic through a public NAT gateway and the internet\" — NAT still egresses to the public internet instead of a private interface endpoint to Bedrock."
   },
   {
     "id": "aws_aif-0069",
@@ -1379,12 +1379,12 @@ window.QUESTION_BANK_AWS_AIF = [
     "q": "A balanced spam filter must limit both missed spam and false blocks. Which metric pair is most informative?",
     "options": [
       "Precision and recall, often summarized with F1 when both matter",
-      "Peak GPU temperature readings during the training job only",
-      "S3 bucket name length compared across experiment branches",
-      "CloudTrail event rate unrelated to labeled evaluation outcomes"
+      "Overall accuracy on a balanced corpus ignoring per-class false positives",
+      "Mean absolute percentage error on continuous revenue forecasts",
+      "CloudWatch log ingestion volume in gigabytes per hour"
     ],
     "correct": 0,
-    "explain": "Precision/recall trade off false positives vs false negatives; F1 balances them. Strongest distractor: \"CloudTrail event rate unrelated to labeled evaluation outcomes\" — API logging volume does not measure precision or recall on scored predictions.",
+    "explain": "Precision/recall trade off false positives vs false negatives; F1 balances them. Strongest distractor: \"Overall accuracy on a balanced corpus ignoring per-class false positives\" — overall accuracy hides false blocks and missed spam when both error types matter.",
     "topic": "ML development lifecycle"
   },
   {
@@ -1399,7 +1399,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Number of Route 53 hosted zones registered in the same AWS account",
       "Billable tokens in prompts and completions per InvokeModel call",
       "Count of IAM users with console access unrelated to model APIs",
-      "Physical rack units occupied by on-premises backup tape"
+      "Total EC2 vCPU-hours in the account unrelated to model inference"
     ],
     "correct": 1,
     "explain": "Spend forecasts multiply per-call token usage by expected request volume. Strongest distractor: \"Number of Route 53 hosted zones registered in the same AWS account\" — DNS zone inventory does not estimate Bedrock token usage for spend forecasts.",
