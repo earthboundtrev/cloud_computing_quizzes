@@ -50,8 +50,13 @@ srs.applyRetiredMap(st);
 srs.persistState(st);
 
 const after = JSON.parse(shared.getItem(stateKey));
-if ((after.items['aws_genai:genai-main-new'].rev || 0) !== 4) {
-  console.error('Incoming higher rev should win on replace');
+const destIt = after.items['aws_genai:genai-main-new'];
+if ((destIt.rev || 0) !== 5) {
+  console.error('Incoming higher rev should win on replace (rev bumps +1 when promoting migrated mastered)');
+  process.exit(1);
+}
+if (destIt.phase !== 'mastered_check') {
+  console.error('Migrated mastered destination should promote off ladder');
   process.exit(1);
 }
 if (!after.mastered['aws_genai:genai-main-new']) {
