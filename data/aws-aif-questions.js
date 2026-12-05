@@ -221,7 +221,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Reinforcement learning"
     ],
     "correct": 3,
-    "explain": "RL optimizes actions from reward signals. Strongest distractor: \"Supervised batch classification\" — labeled batch classification needs reward-labeled pairs, unlike exploration from environmental feedback."
+    "explain": "RL optimizes actions from reward signals. Strongest distractor: \"Supervised batch classification\" — supervised classification needs fixed labeled examples, not rewards earned through trial-and-error interaction."
   },
   {
     "id": "aws_aif-0013",
@@ -512,9 +512,9 @@ window.QUESTION_BANK_AWS_AIF = [
       "Amazon Bedrock Knowledge Bases for vector retrieval indexing",
       "AWS CloudFormation for packaging only inference templates",
       "Amazon SageMaker training jobs on managed compute clusters",
-      "Amazon Route 53 health checks for endpoint availability probes"
+      "Amazon EventBridge rules scheduling only weekly report emails"
     ],
-    "explain": "SageMaker training jobs execute the model fitting stage. Strongest distractor: \"Amazon Route 53 health checks for endpoint availability probes\" — DNS health probes do not execute SageMaker training jobs that fit model weights on labeled data.",
+    "explain": "SageMaker training jobs execute the model fitting stage. Strongest distractor: \"Amazon Bedrock Knowledge Bases for vector retrieval indexing\" — retrieval indexes support inference RAG; they do not run the heavy model-fitting training jobs in the stem.",
     "correct": 2
   },
   {
@@ -635,7 +635,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Holdout test accuracy improving while production precision on live traffic falls"
     ],
     "correct": 2,
-    "explain": "Drift shows up as changing input statistics. Strongest distractor: \"Holdout test accuracy improving while production precision on live traffic falls\" — rising offline test accuracy while live precision falls is contradictory drift evidence, not the clearest production shift signal."
+    "explain": "Drift shows up as changing input statistics. Strongest distractor: \"Holdout test accuracy improving while production precision on live traffic falls\" — a stale holdout can look fine while live feature distributions shift, so this pattern can accompany real drift."
   },
   {
     "id": "aws_aif-0035",
@@ -648,9 +648,9 @@ window.QUESTION_BANK_AWS_AIF = [
     "q": "When production accuracy drops after a market shift, what is a sound ML ops response?",
     "options": [
       "Retraining on recent labeled examples with validation before staged rollout",
-      "Disabling SageMaker and CloudWatch alarms to silence perceived noise alerts",
+      "Monitoring dashboards only while refusing any refreshed training data",
       "Freezing model weights indefinitely to avoid any perceived production change risk",
-      "Deleting production endpoints immediately without any rollback contingency plan"
+      "Rolling back to the prior model version without measuring post-shift validation metrics"
     ],
     "correct": 0,
     "explain": "Concept drift often needs refreshed training and governed rollout. Strongest distractor: \"Freezing model weights indefinitely to avoid any perceived production change risk\" — never updating weights prevents retraining or refresh when the market distribution shifts."
@@ -786,10 +786,10 @@ window.QUESTION_BANK_AWS_AIF = [
       "A Bedrock Agent planning multi-step work and calling tools through action groups",
       "A one-shot InvokeModel response with no tools, memory, or orchestration loop",
       "A SageMaker training job fine-tuning embeddings without any runtime planner",
-      "An S3 lifecycle rule transitioning objects to Glacier without model reasoning"
+      "An Amazon S3 lifecycle expiration rule deleting objects after ninety days"
     ],
     "correct": 0,
-    "explain": "Agentic systems iterate toward goals with tools and memory. Strongest distractor: \"An S3 lifecycle rule transitioning objects to Glacier without model reasoning\" — storage lifecycle rules move objects; they do not plan tool-using agent workflows on Bedrock."
+    "explain": "Agentic systems iterate toward goals with tools and memory. Strongest distractor: \"A one-shot InvokeModel response with no tools, memory, or orchestration loop\" — single completions answer once; agents iterate with tools and memory across steps."
   },
   {
     "id": "aws_aif-0043",
@@ -938,7 +938,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Recall on the fraudulent class, even if precision on flagged cases drops"
     ],
     "correct": 3,
-    "explain": "High recall catches more fraud even when precision falls and reviews rise. Strongest distractor: \"Mean squared error treating fraud labels as continuous regression targets\" — MSE treats classes as continuous values and hides recall tradeoffs for rare fraud labels."
+    "explain": "High recall catches more fraud even when precision falls and reviews rise. Strongest distractor: \"Precision on the fraudulent class to minimize analyst review queue size\" — optimizing precision alone shrinks review queues but misses costly false negatives when fraud is rare."
   },
   {
     "id": "aws_aif-0051",
@@ -956,7 +956,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Disabling CloudTrail logging for Bedrock InvokeModel management events"
     ],
     "correct": 0,
-    "explain": "Lower temperature narrows sampling so repeated prompts produce more similar wording. Strongest distractor: \"Embedding long-lived IAM access keys directly inside application source\" — hard-coded keys are a credential risk, not a sampling control for repeatable wording."
+    "explain": "Lower temperature narrows sampling so repeated prompts produce more similar wording. Strongest distractor: \"Raising max output tokens without regard to latency or cost budgets\" — token limits cap length and spend; they do not make repeated sampling more deterministic."
   },
   {
     "id": "aws_aif-0052",
@@ -1070,11 +1070,11 @@ window.QUESTION_BANK_AWS_AIF = [
     "options": [
       "Provisioned throughput reserving units for predictable traffic",
       "Relying only on default on-demand throttling with no capacity planning",
-      "Disabling all model logging to avoid storing any inference request metadata",
-      "Routing prompts over the public internet without TLS or IAM authentication"
+      "Migrating all prompts to a different AWS Region without changing quotas",
+      "Increasing only the IAM policy character limit without buying model capacity"
     ],
     "correct": 0,
-    "explain": "Provisioned throughput commits capacity for steady production load. Strongest distractor: \"Disabling all model logging to avoid storing any inference request metadata\" — turning off logs blocks capacity planning and cannot add inference throughput."
+    "explain": "Provisioned throughput commits capacity for steady production load. Strongest distractor: \"Relying only on default on-demand throttling with no capacity planning\" — on-demand alone leaves traffic exposed to default quotas instead of reserved throughput."
   },
   {
     "id": "aws_aif-0058",
@@ -1088,11 +1088,11 @@ window.QUESTION_BANK_AWS_AIF = [
     "options": [
       "Finite context windows and what evidence fits inside one prompt at inference time",
       "Mandatory full foundation-model pretraining from scratch before each user query",
-      "Replacing TLS encryption on Bedrock HTTPS endpoints with plain HTTP traffic",
-      "Eliminating IAM permissions because models run inside a private VPC only"
+      "Retrieval chunking that failed to index the manual sections the user asked about",
+      "The model training knowledge cutoff date excluding content added after pretraining"
     ],
     "correct": 0,
-    "explain": "Models attend within a finite context window. Strongest distractor: \"Mandatory full foundation-model pretraining from scratch before each user query\" — inference reuses pretrained weights; it does not launch full pretraining for every prompt."
+    "explain": "Models attend within a finite context window. Strongest distractor: \"Retrieval chunking that failed to index the manual sections the user asked about\" — bad RAG can omit facts, but a 400-page paste still hits context limits even when retrieval is unrelated."
   },
   {
     "id": "aws_aif-0059",
@@ -1143,10 +1143,10 @@ window.QUESTION_BANK_AWS_AIF = [
       "Amazon SageMaker AI for custom training pipelines and managed deployment",
       "Using Amazon Bedrock as the only service for arbitrary custom GPU training",
       "Hosting live inference endpoints on Amazon S3 Glacier archival storage classes",
-      "Using AWS Budgets cost alerts to implement stochastic gradient-descent updates"
+      "Using AWS Cost Explorer forecasts to tune learning rates automatically"
     ],
     "correct": 0,
-    "explain": "SageMaker supports custom training pipelines; Bedrock focuses on managed FMs. Strongest distractor: \"Hosting live inference endpoints on Amazon S3 Glacier archival storage classes\" — Glacier is archival storage, not a platform for custom training pipelines or live endpoints."
+    "explain": "SageMaker supports custom training pipelines; Bedrock focuses on managed FMs. Strongest distractor: \"Using Amazon Bedrock as the only service for arbitrary custom GPU training\" — Bedrock consumes managed FMs; it is not the primary path for arbitrary custom container training."
   },
   {
     "id": "aws_aif-0062",
@@ -1330,7 +1330,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Training wall-clock duration logged in CloudWatch for the fit job only"
     ],
     "correct": 1,
-    "explain": "Model Monitor quality metrics on fraud should track recall on the rare positive class. Strongest distractor: \"Training wall-clock duration logged in CloudWatch for the fit job only\" — training job duration metrics do not track live precision and recall on scored events.",
+    "explain": "Model Monitor quality metrics on fraud should track recall on the rare positive class. Strongest distractor: \"Overall accuracy when negatives dominate the labeled evaluation set\" — accuracy looks high when negatives dominate and hides missed fraud on the rare positive class.",
     "topic": "ML development lifecycle"
   },
   {
@@ -1486,13 +1486,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
     "q": "Finance approved a budget for predictable high-volume Bedrock production traffic. Which purchase model fits?",
     "options": [
+      "On-demand InvokeModel billing with no provisioned throughput commitment",
+      "Bedrock provisioned throughput purchasing reserved model capacity units",
       "One-off exploratory prompts from a single developer laptop per month",
-      "Static marketing pages served from Amazon S3 without any model calls",
-      "Steady high-volume production traffic needing reserved model capacity",
-      "On-demand InvokeModel billing with no provisioned throughput commitment at all"
+      "Static marketing pages served from Amazon S3 without any model calls"
     ],
-    "correct": 2,
-    "explain": "Provisioned throughput commits capacity for predictable high volume. Strongest distractor: \"On-demand InvokeModel billing with no provisioned throughput commitment at all\" — pure on-demand tokens lack reserved capacity for finance-approved steady high-volume traffic.",
+    "correct": 1,
+    "explain": "Provisioned throughput commits capacity for predictable high volume. Strongest distractor: \"On-demand InvokeModel billing with no provisioned throughput commitment\" — pure on-demand tokens lack reserved capacity for finance-approved steady high-volume traffic.",
     "topic": "AWS GenAI infrastructure"
   }
 ];
