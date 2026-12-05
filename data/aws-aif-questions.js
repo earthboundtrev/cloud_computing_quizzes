@@ -49,7 +49,7 @@ window.QUESTION_BANK_AWS_AIF = [
     "q": "Deep learning is most closely associated with which model structure?",
     "options": [
       "k-means clustering that groups unlabeled records without neural layers, as described",
-      "Neural networks with multiple stacked hidden layers, as described, in this case",
+      "Neural networks with multiple stacked hidden layers, as described, as described",
       "Ordinary linear regression trained on a single numeric feature column",
       "Shallow decision trees trained without bagging or boosting ensembles"
     ],
@@ -185,7 +185,7 @@ window.QUESTION_BANK_AWS_AIF = [
       0,
       1
     ],
-    "explain": "Tokenization and normalization prepare text for modeling. Strongest distractor: \"Mounting dedicated EBS volumes per comma character in CSV training exports\" — it is a weaker fit for this scenario than the keyed answer."
+    "explain": "Tokenization and normalization prepare text for modeling. Strongest distractor: \"Rotating root-account access keys whenever the tokenizer cache rebuilds\" — key rotation is unrelated to NLP preprocessing."
   },
   {
     "id": "aws_aif-0011",
@@ -796,7 +796,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "An S3 lifecycle rule transitioning objects to Glacier without model reasoning, as described"
     ],
     "correct": 0,
-    "explain": "Agentic systems iterate toward goals with tools and memory. Strongest distractor: \"An S3 lifecycle rule transitioning objects to Glacier without model reasoning, as described\" — it is a weaker fit for this scenario than the keyed answer."
+    "explain": "Agentic systems iterate toward goals with tools and memory. Strongest distractor: \"A one-shot InvokeModel response with no tools, memory, or orchestration loop\" — completions alone lack goal-directed tool use."
   },
   {
     "id": "aws_aif-0043",
@@ -945,7 +945,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Number of S3 object tags applied to exported prediction CSV files"
     ],
     "correct": 0,
-    "explain": "High recall limits missed fraud when false negatives are costly. Strongest distractor: \"Average EC2 instance memory utilization during batch scoring jobs\" — it is a weaker fit for this scenario than the keyed answer."
+    "explain": "High recall limits missed fraud when false negatives are costly. Strongest distractor: \"Training loss on the final epoch without any holdout evaluation\" — loss alone ignores class-specific error costs."
   },
   {
     "id": "aws_aif-0051",
@@ -963,7 +963,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Disabling CloudTrail logging for Bedrock InvokeModel management events"
     ],
     "correct": 0,
-    "explain": "Lower temperature reduces randomness in generated wording. Strongest distractor: \"Embedding long-lived IAM access keys directly inside application source code\" — it is a weaker fit for this scenario than the keyed answer."
+    "explain": "Lower temperature reduces randomness in generated wording. Strongest distractor: \"Raising max output tokens without regard to latency or cost budgets\" — caps length but does not control randomness."
   },
   {
     "id": "aws_aif-0052",
@@ -999,7 +999,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Total size of CloudTrail log files stored unrelated to model traffic"
     ],
     "correct": 0,
-    "explain": "Inference billing is primarily token-based. Strongest distractor: \"Number of IAM roles in the account that could theoretically call Bedrock, as described\" — it is a weaker fit for this scenario than the keyed answer."
+    "explain": "Inference billing is primarily token-based. Strongest distractor: \"Count of Guardrails policies defined even when never attached to calls\" — policy count is not a usage meter."
   },
   {
     "id": "aws_aif-0054",
@@ -1040,7 +1040,7 @@ window.QUESTION_BANK_AWS_AIF = [
       0,
       3
     ],
-    "explain": "Filters and human review reduce harmful or non-compliant claims. Strongest distractor: \"Publishing raw model output without editorial or compliance checks\" — it is a weaker fit for this scenario than the keyed answer."
+    "explain": "Filters and human review reduce harmful or non-compliant claims. Strongest distractor: \"Publishing raw model output without editorial or compliance checks\" — risks false or off-brand content."
   },
   {
     "id": "aws_aif-0056",
@@ -1063,7 +1063,7 @@ window.QUESTION_BANK_AWS_AIF = [
       0,
       1
     ],
-    "explain": "Legal attestations and ledger posting need authoritative systems, not probabilistic drafts alone. Strongest distractor: \"Proposing marketing headline ideas for human editors to refine before publish\" — it is a weaker fit for this scenario than the keyed answer."
+    "explain": "Legal attestations and ledger posting need authoritative systems, not probabilistic drafts alone. Strongest distractor: \"Proposing marketing headline ideas for human editors to refine before publish\" — acceptable with human review."
   },
   {
     "id": "aws_aif-0057",
@@ -1081,7 +1081,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Routing prompts over the public internet without TLS or IAM authentication, as described"
     ],
     "correct": 0,
-    "explain": "Provisioned throughput commits capacity for steady production load. Strongest distractor: \"Routing prompts over the public internet without TLS or IAM authentication, as described\" — it is a weaker fit for this scenario than the keyed answer."
+    "explain": "Provisioned throughput commits capacity for steady production load. Strongest distractor: \"Relying only on default on-demand throttling with no capacity planning\" — risks throttling under sustained demand."
   },
   {
     "id": "aws_aif-0058",
@@ -1297,12 +1297,12 @@ window.QUESTION_BANK_AWS_AIF = [
     "q": "Which statement about Amazon Bedrock foundation model access in commercial AWS Regions is accurate?",
     "options": [
       "Most models are available on first successful use once IAM allows Bedrock and required marketplace actions; Anthropic models may need a one-time use case form",
-      "Every commercial account must open the Bedrock Model access page before any InvokeModel call in that Region, as described, in this case for the team on AWS, as described",
+      "Every commercial account must open the Bedrock Model access page before any InvokeModel call in that Region",
       "Foundation models stay disabled until you purchase dedicated Bedrock hardware per model ID",
       "Commercial Regions require the same GovCloud Model access console workflow for all providers"
     ],
     "correct": 0,
-    "explain": "Commercial Regions enable most models on first use; the separate Model access console page is for AWS GovCloud (US). Anthropic models may require a one-time use case submission. Strongest distractor: \"Every commercial account must open the Bedrock Model access page before any InvokeModel call in that Region, as described, in this case for the team on AWS, as described\" — it is a weaker fit for this scenario than the keyed answer."
+    "explain": "Commercial Regions enable most models on first use; the separate Model access console page is for AWS GovCloud (US). Anthropic models may require a one-time use case submission. Strongest distractor: \"Every commercial account must open the Bedrock Model access page before any InvokeModel call in that Region\" — that workflow targets GovCloud, not standard commercial Regions."
   },
   {
     "id": "aws_aif-0070",

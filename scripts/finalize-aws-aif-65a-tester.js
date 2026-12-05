@@ -375,6 +375,7 @@ const ID_PATCHES = {
       'High recall limits missed fraud when false negatives are costly. Strongest distractor: "Training loss on the final epoch without any holdout evaluation" — loss alone ignores class-specific error costs.'
   },
   'aws_aif-0051': {
+    correct: 0,
     options: [
       'Lowering inference temperature toward more deterministic token sampling',
       'Embedding long-lived IAM access keys directly inside application source code',
@@ -511,7 +512,10 @@ function main() {
       balanceSingleLengths(q);
     }
     if (q.type !== 'order') {
-      fixExplainQuote(q);
+      const pinnedExplain = ID_PATCHES[q.id] && ID_PATCHES[q.id].explain;
+      if (!pinnedExplain) {
+        fixExplainQuote(q);
+      }
     }
   });
 
