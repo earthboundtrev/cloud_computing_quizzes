@@ -1,84 +1,84 @@
-# Issue 65a — AIF sub-objective map
+# AWS AIF 65a sub map (generated from bank)
 
-| id | sub | why |
-|----|-----|-----|
-| aws_aif-0001 | 1.1.a | Defines how AI differs from automation (basic AI concept) |
-| aws_aif-0002 | 1.1.b | Supervised learning and the role of labels |
-| aws_aif-0003 | 1.1.c | Deep learning as neural-network terminology |
-| aws_aif-0004 | 1.1.c | Real-time inferencing on live traffic |
-| aws_aif-0005 | 1.1.e | Unsupervised clustering paradigm |
-| aws_aif-0006 | 1.1.a | Model fit / overfitting terminology |
-| aws_aif-0007 | 1.1.b | Supervised classification problem type |
-| aws_aif-0008 | 1.1.c | Regression as supervised learning for numeric targets |
-| aws_aif-0009 | 1.1.d | Bias as a core ML concept |
-| aws_aif-0010 | 1.1.e | NLP preprocessing tied to basic NLP terminology |
-| aws_aif-0011 | 1.1.a | Computer vision capability terminology |
-| aws_aif-0012 | 1.1.b | Reinforcement learning paradigm |
-| aws_aif-0013 | 1.2.a | Amazon Comprehend managed NLP service |
-| aws_aif-0014 | 1.2.d | Computer vision application (Rekognition) |
-| aws_aif-0015 | 1.2.c | Regression for demand forecasting |
-| aws_aif-0016 | 1.2.d | Fraud-detection style real-world ML application |
-| aws_aif-0017 | 1.2.e | Recommendation-system application |
-| aws_aif-0018 | 1.2.f | Document intelligence / managed extraction service fit |
-| aws_aif-0019 | 1.2.a | Amazon Lex conversational AI service |
-| aws_aif-0020 | 1.2.b | Amazon Transcribe speech-to-text use case (1.2.b) |
-| aws_aif-0021 | 1.2.c | Amazon Translate managed service |
-| aws_aif-0022 | 1.2.d | Amazon Polly speech synthesis service |
-| aws_aif-0023 | 1.2.e | Custom CV when managed APIs are insufficient |
-| aws_aif-0024 | 1.2.f | Contact-center speech/NLP application pattern |
-| aws_aif-0025 | 1.3.a | Problem formulation stage of ML pipeline |
-| aws_aif-0026 | 1.3.b | Data collection quality in pipeline |
-| aws_aif-0027 | 1.3.c | Feature engineering in pipeline |
-| aws_aif-0028 | 1.3.d | ML lifecycle / pipeline phase ordering |
-| aws_aif-0029 | 1.3.e | SageMaker experimentation services in pipeline |
-| aws_aif-0030 | 1.3.f | MLOps production handoff practices |
-| aws_aif-0031 | 1.3.a | Holdout test set and evaluation metrics |
-| aws_aif-0032 | 1.3.b | Label quality during data preparation |
-| aws_aif-0033 | 1.3.c | Fair model comparison using metrics |
-| aws_aif-0034 | 1.3.d | Production monitoring for data drift (MLOps) |
-| aws_aif-0035 | 1.3.e | Retraining response after drift (MLOps) |
-| aws_aif-0036 | 1.3.f | Versioned artifacts for reproducible MLOps runs |
-| aws_aif-0037 | 2.1.a | Foundational GenAI concept (generation) |
-| aws_aif-0038 | 2.1.b | Foundation model vs task-specific model concept |
-| aws_aif-0039 | 2.1.c | Token representation in LLMs |
-| aws_aif-0040 | 2.1.a | Diffusion-model concept |
-| aws_aif-0041 | 2.1.a | Transformer / self-attention concept |
-| aws_aif-0042 | 2.1.f | Agentic AI with Bedrock Agents (2.1.f) |
-| aws_aif-0043 | 2.1.a | Embeddings and vector representations |
-| aws_aif-0044 | 2.1.b | Multimodal model concept |
-| aws_aif-0045 | 2.1.c | What model parameters store (FM concepts) |
-| aws_aif-0046 | 2.2.b | Hallucination as GenAI limitation |
-| aws_aif-0047 | 2.1.c | Pretraining step in FM lifecycle |
-| aws_aif-0048 | 2.1.b | Generative output modalities / use cases |
-| aws_aif-0049 | 2.2.a | GenAI adaptability advantage vs rigid templates |
-| aws_aif-0050 | 2.2.b | GenAI limitations when a deterministic outcome is required |
-| aws_aif-0051 | 2.2.c | Inference settings when selecting model behavior |
-| aws_aif-0052 | 2.2.d | Stale/hallucinated answers without grounded retrieval |
-| aws_aif-0053 | 2.1.d | Token-based inference pricing driver (2.1.d) |
-| aws_aif-0054 | 2.2.b | Latency vs quality model-selection tradeoff |
-| aws_aif-0055 | 2.2.c | Business governance before customer-facing claims |
-| aws_aif-0056 | 2.2.d | GenAI limitations for regulated deterministic workflows |
-| aws_aif-0057 | 2.3.d | Provisioned throughput for steady Bedrock production traffic |
-| aws_aif-0058 | 2.1.e | Context limits / context engineering (2.1.e) |
-| aws_aif-0059 | 2.2.c | Pre-launch business evaluation criteria |
-| aws_aif-0060 | 2.3.a | Amazon Bedrock as GenAI building-block service |
-| aws_aif-0061 | 2.3.b | SageMaker AI for custom training control |
-| aws_aif-0062 | 2.3.c | SageMaker JumpStart pretrained models |
-| aws_aif-0063 | 2.3.d | Bedrock Knowledge Bases RAG service |
-| aws_aif-0064 | 2.3.a | Bedrock Guardrails service feature |
-| aws_aif-0065 | 2.3.b | SageMaker Canvas low-code ML service |
-| aws_aif-0066 | 2.3.c | Bedrock + vector store RAG components |
-| aws_aif-0067 | 2.3.d | IAM least-privilege for Bedrock API access |
-| aws_aif-0068 | 2.3.a | Interface VPC endpoint private Bedrock access |
-| aws_aif-0069 | 2.3.a | Bedrock Anthropic model access / use-case policy |
-| aws_aif-0070 | 2.3.c | Safety/compliance layering (Guardrails) for PII workloads |
-| aws_aif-0071 | 1.3.f | Recall metric when false negatives are costly |
-| aws_aif-0072 | 1.1.c | Real-time vs batch inference patterns |
-| aws_aif-0073 | 1.2.b | When deterministic rules beat ML (card checksums) |
-| aws_aif-0074 | 1.3.f | Precision, recall, and F1 for balanced error tradeoffs |
-| aws_aif-0075 | 2.1.d | Token volume as Bedrock spend driver |
-| aws_aif-0076 | 2.1.e | Context engineering and finite context windows |
-| aws_aif-0077 | 2.1.a | Foundation model definition (concept item) |
-| aws_aif-0078 | 2.2.b | Hallucination terminology (concept item) |
-| aws_aif-0079 | 2.3.a | Bedrock as managed GenAI service (concept item) |
-| aws_aif-0080 | 2.3.d | Provisioned throughput fit (concept item) |
+| ID | sub | level | mode | stem (short) |
+|----|-----|-------|------|--------------|
+| 0001 | 1.1.b | 1 | comparison | How does machine learning differ from hand-written rule-based automation |
+| 0002 | 1.1.e | 1 | exam | In supervised learning, what do labels provide during training? |
+| 0003 | 1.1.a | 2 | exam | Deep learning is most closely associated with which model structure? |
+| 0004 | 1.1.c | 1 | exam | When a deployed model scores new customer chats in real time, which phas |
+| 0005 | 1.1.e | 2 | exam | Which task is a classic unsupervised learning problem? |
+| 0006 | 1.1.a | 3 | exam | A model scores 99% on training data but 62% on a holdout set. What is th |
+| 0007 | 1.2.c | 1 | exam | Sentiment analysis that assigns positive, negative, or neutral is which  |
+| 0008 | 1.2.c | 2 | exam | Forecasting next-month energy consumption in kilowatt-hours is typically |
+| 0009 | 1.1.d | 3 | comparison | Which example best illustrates labeled versus unlabeled data for model t |
+| 0010 | 1.1.a | 2 | exam | Which TWO are core NLP preprocessing steps before transformer training?  |
+| 0011 | 1.2.d | 1 | exam | Detecting faces and bounding boxes in warehouse camera feeds is primaril |
+| 0012 | 1.1.e | 3 | exam | An agent learns warehouse robot paths by trial-and-error rewards. Which  |
+| 0013 | 1.2.e | 2 | exam | A support team wants automatic entity extraction from tickets without tr |
+| 0014 | 1.2.d | 2 | exam | Which scenario is a strong fit for Amazon Rekognition? |
+| 0015 | 1.2.c | 2 | comparison | Retail leadership needs probabilistic demand forecasts from historical s |
+| 0016 | 1.2.a | 3 | exam | Real-time card transaction scoring with millisecond latency at scale mos |
+| 0017 | 1.2.d | 2 | exam | A streaming app recommends shows from viewing history and metadata. Whic |
+| 0018 | 1.2.d | 2 | exam | Automating invoice field extraction from scanned PDFs in accounts payabl |
+| 0019 | 1.2.e | 1 | exam | Which AWS service helps build conversational interfaces with intent and  |
+| 0020 | 1.2.e | 1 | comparison | Converting call-center audio to searchable text should primarily use whi |
+| 0021 | 1.2.e | 1 | exam | A product catalog must be localized into twelve languages from a single  |
+| 0022 | 1.2.e | 2 | exam | Turning knowledge-base articles into natural-sounding audio for visually |
+| 0023 | 1.2.f | 3 | exam | When off-the-shelf APIs lack domain-specific defect patterns on factory  |
+| 0024 | 1.2.f | 3 | exam | Which TWO capabilities commonly combine for an AI-assisted contact cente |
+| 0025 | 1.3.a | 2 | exam | Which activity belongs in the problem formulation stage of an ML project |
+| 0026 | 1.3.c | 2 | exam | A team will expose a fine-tuned model to internal apps. Which production |
+| 0027 | 1.3.a | 3 | exam | Why is feature engineering still important with modern algorithms? |
+| 0028 | 1.3.d | 2 | exam | During the training stage of an ML pipeline on AWS, which service most d |
+| 0029 | 1.3.e | 3 | exam | Order these SageMaker experimentation steps from first to last for a new |
+| 0030 | 1.3.e | 3 | exam | Order responsible MLOps steps before shifting most production traffic to |
+| 0031 | 1.3.f | 2 | exam | What is the primary purpose of a held-out test set? |
+| 0032 | 1.3.a | 1 | exam | Which practice improves label quality for supervised training? |
+| 0033 | 1.3.f | 3 | exam | When comparing algorithms on the same dataset, what must stay constant f |
+| 0034 | 1.3.e | 2 | exam | After deployment, which signal best indicates data drift? |
+| 0035 | 1.3.e | 2 | exam | When production accuracy drops after a market shift, what is a sound ML  |
+| 0036 | 1.3.f | 3 | exam | Which TWO artifacts should be versioned for reproducible training and de |
+| 0037 | 2.1.a | 1 | exam | Generative AI models are best described as systems that do what? |
+| 0038 | 2.1.a | 2 | exam | What distinguishes a foundation model from a small task-specific model? |
+| 0039 | 2.1.a | 1 | exam | Large language models primarily operate on which type of input represent |
+| 0040 | 2.1.a | 3 | exam | Image generation models using iterative denoising are commonly associate |
+| 0041 | 2.1.a | 3 | exam | Which TWO describe benefits of transformer self-attention for language t |
+| 0042 | 2.1.f | 3 | comparison | Which description best captures agentic AI on Amazon Bedrock compared wi |
+| 0043 | 2.1.a | 1 | exam | Text embeddings are used to represent what? |
+| 0044 | 2.1.b | 3 | exam | A model that accepts an image and a text question about the image is cal |
+| 0045 | 2.1.a | 1 | exam | In GenAI, model parameters primarily store what? |
+| 0046 | 2.2.b | 2 | exam | When an LLM fabricates a plausible but false citation, this is commonly  |
+| 0047 | 2.1.c | 2 | exam | Pretraining a foundation model typically involves which activity? |
+| 0048 | 2.1.b | 2 | exam | Which TWO are common generative output modalities supported by modern FM |
+| 0049 | 2.2.a | 1 | exam | Which use case is a strong GenAI fit compared with rigid templates alone |
+| 0050 | 1.3.f | 3 | exam | A fraud team cares more about catching fraud than avoiding extra manual  |
+| 0051 | 2.2.c | 2 | exam | Which inference setting most reduces randomness in token sampling for si |
+| 0052 | 2.2.d | 3 | exam | A chatbot must cite internal policy PDFs that change monthly. Which patt |
+| 0053 | 2.1.d | 1 | exam | For pay-per-use Bedrock inference, which usage measure most directly map |
+| 0054 | 2.2.c | 2 | exam | For interactive chat, which model choice tradeoff is most important? |
+| 0055 | 2.2.c | 1 | exam | When GenAI drafts outward-facing marketing claims, which TWO governance  |
+| 0056 | 2.2.d | 3 | exam | Which TWO workflows are poor primary fits for unmanaged GenAI without au |
+| 0057 | 2.3.d | 2 | exam | For consistently high Bedrock traffic in production, which capacity choi |
+| 0058 | 2.1.e | 1 | exam | A user pastes a 400-page manual into one prompt and key facts are missin |
+| 0059 | 2.2.d | 4 | exam | Before launching a customer-facing GenAI assistant, which evaluation is  |
+| 0060 | 2.3.a | 1 | exam | Amazon Bedrock primarily provides what for builders? |
+| 0061 | 2.3.a | 2 | exam | When a team needs full control to train custom deep networks on propriet |
+| 0062 | 2.3.a | 1 | exam | SageMaker JumpStart helps teams do what faster? |
+| 0063 | 2.3.a | 3 | exam | Bedrock Knowledge Bases primarily automate which integration step for RA |
+| 0064 | 2.3.a | 2 | exam | Bedrock Guardrails are used to do what? |
+| 0065 | 2.3.a | 1 | exam | Which SageMaker tool targets business analysts building models without w |
+| 0066 | 2.3.a | 3 | exam | Which TWO AWS components commonly appear in a Bedrock RAG architecture?  |
+| 0067 | 2.3.c | 1 | exam | Which practice secures Bedrock API access in a shared account? |
+| 0068 | 2.3.c | 3 | exam | Private connectivity from a VPC to Bedrock without traversing the intern |
+| 0069 | 2.3.a | 2 | exam | Which statement about Amazon Bedrock foundation model access in commerci |
+| 0070 | 2.3.c | 4 | exam | When rolling out a GenAI feature handling PII, which AWS-layer combinati |
+| 0071 | 1.3.f | 2 | comparison | When false negatives are especially costly, which classification metric  |
+| 0072 | 1.1.c | 2 | comparison | Which inference pattern scores one user request at a time with low laten |
+| 0073 | 1.2.b | 2 | comparison | Which problem is usually a better fit for deterministic rules than train |
+| 0074 | 1.3.f | 2 | comparison | A balanced spam filter must limit both missed spam and false blocks. Whi |
+| 0075 | 2.2.d | 1 | comparison | Which metric best shows whether a GenAI assistant is improving customer  |
+| 0076 | 2.1.e | 2 | comparison | Context engineering for LLMs primarily addresses which constraint? |
+| 0077 | 1.3.b | 1 | comparison | Where can teams obtain pretrained foundation models without training fro |
+| 0078 | 2.1.f | 2 | comparison | What does the Model Context Protocol (MCP) help agentic systems do? |
+| 0079 | 2.3.b | 1 | comparison | What is a primary advantage of building GenAI apps on managed AWS servic |
+| 0080 | 2.3.d | 2 | comparison | When evaluating AWS GenAI cost tradeoffs, which choice improves availabi |

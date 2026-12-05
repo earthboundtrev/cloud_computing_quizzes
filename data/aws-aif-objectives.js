@@ -1,10 +1,10 @@
 /**
- * AWS Certified AI Practitioner (AIF-C01)
- * https://docs.aws.amazon.com/aws-certification/latest/ai-practitioner-01/ai-practitioner-01.html
+ * AWS Certified AI Practitioner (AIF-C01) — exam guide v1.2 (published 2026-10-29).
+ * Sub letters map to Objective bullets in task order on the domain pages.
  */
 window.OBJECTIVES_SOURCE =
   'https://docs.aws.amazon.com/aws-certification/latest/ai-practitioner-01/ai-practitioner-01.html';
-window.OBJECTIVES_VERIFIED = '2026-11-02';
+window.OBJECTIVES_VERIFIED = '2026-12-05';
 
 window.OBJECTIVES_AWS_AIF_DOMAINS = [
   { id: '1', domain: 1, title: 'Fundamentals of AI and ML', weight: 0.2 },
@@ -13,6 +13,41 @@ window.OBJECTIVES_AWS_AIF_DOMAINS = [
   { id: '4', domain: 4, title: 'Guidelines for Responsible AI', weight: 0.14 },
   { id: '5', domain: 5, title: 'Security, Compliance, and Governance for AI Solutions', weight: 0.14 }
 ];
+
+/** Human-readable sub bullets (guide order) for curriculum mapping. */
+window.OBJECTIVES_AWS_AIF_SUB_GUIDE = {
+  '1.1.a': 'Define basic AI terms (AI, ML, deep learning, NLP, bias, fairness, LLM, GenAI, agentic AI, …)',
+  '1.1.b': 'Similarities and differences among AI, ML, GenAI, deep learning, and agentic AI',
+  '1.1.c': 'Types of inferencing (batch, real-time, asynchronous, serverless)',
+  '1.1.d': 'Types of data in AI models (labeled/unlabeled, tabular, time-series, image, text, …)',
+  '1.1.e': 'AI/ML learning paradigms (supervised, unsupervised, reinforcement)',
+  '1.2.a': 'Recognize applications where AI/ML provides value',
+  '1.2.b': 'Determine when AI/ML solutions are not appropriate',
+  '1.2.c': 'Select appropriate AI/ML techniques for use cases',
+  '1.2.d': 'Real-world AI application examples',
+  '1.2.e': 'Capabilities of AWS managed AI/ML services',
+  '1.2.f': 'When traditional ML vs foundation models are appropriate',
+  '1.3.a': 'Describe and differentiate AI/ML pipeline components',
+  '1.3.b': 'Sources of foundation models (open source pre-trained, custom training)',
+  '1.3.c': 'Methods to use a model in production (managed API vs self-hosted API)',
+  '1.3.d': 'Relevant AWS services/features for AI/ML pipeline stages',
+  '1.3.e': 'MLOps fundamentals (experimentation, monitoring, retraining, production readiness)',
+  '1.3.f': 'Model performance and business metrics for evaluation',
+  '2.1.a': 'Foundational GenAI concepts (tokens, embeddings, transformers, FMs, diffusion, …)',
+  '2.1.b': 'Potential use cases for GenAI models',
+  '2.1.c': 'Foundation model lifecycle (data selection through deployment and feedback)',
+  '2.1.d': 'Token-based pricing and its effect on inference cost/performance',
+  '2.1.e': 'Role of context engineering in FM applications',
+  '2.1.f': 'Agentic AI concepts (multi-agent patterns, MCP, tools, memory, orchestration)',
+  '2.2.a': 'Advantages of GenAI',
+  '2.2.b': 'Disadvantages/limitations of GenAI (hallucinations, nondeterminism, …)',
+  '2.2.c': 'Factors when selecting GenAI models',
+  '2.2.d': 'Business value and metrics for GenAI applications',
+  '2.3.a': 'AWS services/features to develop GenAI applications',
+  '2.3.b': 'Advantages of using AWS GenAI services',
+  '2.3.c': 'Benefits of AWS infrastructure for GenAI (security, compliance, safety)',
+  '2.3.d': 'Cost tradeoffs of AWS GenAI services (tokens, provisioned throughput, …)'
+};
 
 /** Fourteen exam tasks; task weights sum to 1.00 (domain weight ÷ tasks in domain). */
 window.OBJECTIVES_AWS_AIF = [

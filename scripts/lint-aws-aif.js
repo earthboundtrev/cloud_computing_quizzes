@@ -37,6 +37,7 @@ const PHASE_CONFIG = {
     shortestSingleMax: 35,
     shortestMultiMax: 40,
     longestMultiMax: 40,
+    keyPositionMaxPct: 35,
     requireExplainDistractor: true
   },
   full: {
@@ -182,7 +183,9 @@ function shortestLeak(questions, typeFilter) {
 }
 
 const FILLER_RE =
-  /\(alternative method\)|\(not applicable\)|\(none of the above\)|\(see AWS docs for scope\)|in typical AWS deployments|when considered for enterprise AI workloads|always the best|never the right/i;
+  /\(alternative method\)|\(not applicable\)|\(none of the above\)|\(see AWS docs for scope\)|, as described|, in this case|in typical AWS deployments|when considered for enterprise AI workloads|always the best|never the right/i;
+const CANNED_EXPLAIN_RE =
+  /weaker fit for this scenario than the keyed answer|does not fit the scenario as well/i;
 const STRONGEST_DISTRACTOR = /Strongest distractor:/;
 
 function validateQ(q, idx, validObj, validSub, allowedTasks) {
@@ -222,6 +225,8 @@ function validateQ(q, idx, validObj, validSub, allowedTasks) {
       fail(label + ': explain must use Strongest distractor: "<exact option>" — reason');
     } else if ((q.options || []).indexOf(m[1]) < 0) {
       fail(label + ': strongest distractor quote must match an option string exactly');
+    } else if (CANNED_EXPLAIN_RE.test(ex)) {
+      fail(label + ': explain must give a specific factual reason, not the canned weaker-fit phrase');
     }
   }
   const t = q.type || 'single';
@@ -265,7 +270,7 @@ function taskDomain(taskId) {
   return parseInt(String(taskId).split('.')[0], 10);
 }
 
-function validateCoverage(bank, allowedTasks, allSubs) {
+function validateCoverage(bank, allowedTasks, allSubs, taskDefs) {
   const total = bank.length;
   if (total < cfg.poolMin || total > cfg.poolMax) {
     fail('pool size ' + total + ' (phase ' + PHASE + ' expected ' + cfg.poolMin + '–' + cfg.poolMax + ')');
@@ -310,18 +315,15 @@ function validateCoverage(bank, allowedTasks, allSubs) {
         fail('phase 65a: unexpected items in domain ' + domain);
       }
     });
-    const rampSubs = [
-      '1.1.c',
-      '1.1.d',
-      '1.2.b',
-      '1.3.b',
-      '1.3.c',
-      '1.3.d',
-      '1.3.f',
-      '2.1.d',
-      '2.1.e',
-      '2.1.f'
-    ];
+    const rampSubs = [];
+    (taskDefs || []).forEach(function (t) {
+      if (allowedTasks && allowedTasks.indexOf(String(t.id)) < 0) {
+        return;
+      }
+      (t.subs || []).forEach(function (s) {
+        rampSubs.push(String(s));
+      });
+    });
     rampSubs.forEach(function (sid) {
       if (!(bySub[sid] >= 1)) {
         fail('phase 65a: sub ' + sid + ' needs at least one tagged question');
@@ -390,6 +392,35 @@ function validateCoverage(bank, allowedTasks, allSubs) {
     fail('shortest multi key ' + shMulti.toFixed(1) + '% (max ' + cfg.shortestMultiMax + '%)');
   }
 
+  if (cfg.keyPositionMaxPct != null) {
+    const pos = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 };
+    let singles = 0;
+    bank.forEach(function (q) {
+      if ((q.type || 'single') !== 'single' || typeof q.correct !== 'number') {
+        return;
+      }
+      singles++;
+      pos[q.correct] = (pos[q.correct] || 0) + 1;
+    });
+    Object.keys(pos).forEach(function (k) {
+      if (!singles) {
+        return;
+      }
+      const pct = (pos[k] / singles) * 100;
+      if (pct > cfg.keyPositionMaxPct) {
+        fail(
+          'single-choice key position ' +
+            k +
+            ' ' +
+            pct.toFixed(1) +
+            '% (max ' +
+            cfg.keyPositionMaxPct +
+            '% per position)'
+        );
+      }
+    });
+  }
+
   repeatedSentenceErrors(bank, 'aws_aif').forEach(function (e) {
     fail(e);
   });
@@ -433,7 +464,7 @@ function main() {
   });
 
   if (CI) {
-    validateCoverage(bank, allowedTasks, loaded.subs);
+    validateCoverage(bank, allowedTasks, loaded.subs, loaded.tasks);
   }
 
   if (warnings.length) {
