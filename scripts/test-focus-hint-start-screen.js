@@ -31,7 +31,7 @@ assert(
   'wireStartScreenButtons waits for DOM'
 );
 assert(/selectMode[\s\S]*updateFocusHint\(\)/.test(engineSrc), 'selectMode refreshes hint');
-assert(/selectedMode === 'exam'[\s\S]*hintEl\.classList\.add\('hidden'\)/.test(engineSrc), 'exam mode hides hint');
+assert(/selectedMode === 'exam'[\s\S]*hintEl\.classList\.add\('profile-hint--off'\)/.test(engineSrc), 'exam mode hides hint');
 assert(/exitQuiz[\s\S]*updateFocusHint\(\)/.test(engineSrc), 'exitQuiz refreshes hint');
 assert(/importResults[\s\S]*updateFocusHint\(\)/.test(engineSrc), 'import refreshes hint');
 assert(/formatFocusHintLine/.test(engineSrc) && /\+' \+ extra \+ ' more/.test(engineSrc), '+N more formatting');
@@ -40,7 +40,8 @@ assert(/isExamOnlyStartScreen/.test(engineSrc), 'exam-only quizzes still show hi
 assert(/aria-label/.test(engineSrc) && /setAttribute\('title'/.test(engineSrc), 'full topic list in title/aria');
 assert(!/role\s*=\s*[\"']alert[\"']/.test(engineSrc), 'hint is not a live region');
 
-assert(/\.profile-hint:not\(\.hidden\)/.test(cssSrc), 'reserved min-height when hint visible');
+assert(/profile-hint--off/.test(cssSrc), 'off-state avoids display:none jump');
+assert(/\.profile-hint:not\(\.profile-hint--off\)/.test(cssSrc), 'reserved min-height when hint visible');
 
 (function testFormatters() {
   function truncateFocusTopicLabel(name) {

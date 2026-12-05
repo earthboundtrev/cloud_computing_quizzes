@@ -339,7 +339,7 @@
       hintEl.textContent = '';
       hintEl.removeAttribute('title');
       hintEl.removeAttribute('aria-label');
-      hintEl.classList.add('hidden');
+      hintEl.classList.add('profile-hint--off');
       return;
     }
     var profile = getProfile();
@@ -348,14 +348,14 @@
       hintEl.textContent = '';
       hintEl.removeAttribute('title');
       hintEl.removeAttribute('aria-label');
-      hintEl.classList.add('hidden');
+      hintEl.classList.add('profile-hint--off');
       return;
     }
     var fullList = formatFocusHintFullList(weak);
     hintEl.textContent = formatFocusHintLine(weak);
     hintEl.setAttribute('title', fullList);
     hintEl.setAttribute('aria-label', fullList);
-    hintEl.classList.remove('hidden');
+    hintEl.classList.remove('profile-hint--off');
   }
 
   function selectMode(mode) {

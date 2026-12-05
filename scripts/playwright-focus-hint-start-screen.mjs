@@ -112,10 +112,26 @@ const weakTopic = 'Cloud Concepts';
   assert(text && text.includes(weakTopic), 'hint names seeded topic before Start');
   assert(!text.includes('weak'), 'no negative wording');
 
-  const startBtnY1 = await page.locator('#start-btn').evaluate((el) => el.getBoundingClientRect().top);
-  await page.waitForTimeout(100);
-  const startBtnY2 = await page.locator('#start-btn').evaluate((el) => el.getBoundingClientRect().top);
-  assert(Math.abs(startBtnY1 - startBtnY2) < 0.5, 'start button does not shift after hint paint');
+  const domOrder = await page.evaluate(() => {
+    const hint = document.getElementById('focus-hint');
+    const start = document.getElementById('start-btn');
+  return !!(hint && start && (hint.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING));
+  });
+  assert(domOrder, '#focus-hint immediately precedes #start-btn in DOM');
+
+  const startBtnYBefore = await page.evaluate(() => {
+    const start = document.getElementById('start-btn');
+    return start ? start.getBoundingClientRect().top : 0;
+  });
+  await page.waitForFunction(() => {
+    const el = document.getElementById('focus-hint');
+    return el && !el.classList.contains('profile-hint--off') && el.textContent.length > 0;
+  });
+  const startBtnYAfter = await page.evaluate(() => {
+    const start = document.getElementById('start-btn');
+    return start ? start.getBoundingClientRect().top : 0;
+  });
+  assert(Math.abs(startBtnYBefore - startBtnYAfter) < 0.5, 'start button top unchanged when hint shows');
 
   await page.locator('#start-btn').click();
   await page.locator('#quiz-area').waitFor({ state: 'visible' });
@@ -142,8 +158,8 @@ const weakTopic = 'Cloud Concepts';
     const page = await context.newPage();
     await page.goto(base + path, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(500);
-    const hidden = await page.locator('#focus-hint').evaluate((el) => el.classList.contains('hidden'));
-    assert(hidden, 'hint hidden with no profile on ' + path);
+    const hidden = await page.locator('#focus-hint').evaluate((el) => el.classList.contains('profile-hint--off'));
+    assert(hidden, 'hint off with no profile on ' + path);
     await context.close();
   }
 }
@@ -167,7 +183,7 @@ const weakTopic = 'Cloud Concepts';
   await page.goto(base + '/az900_azure_fundamentals_quiz.html', { waitUntil: 'domcontentloaded' });
   await page.locator('#focus-hint').waitFor({ state: 'visible' });
   await page.locator('[data-mode="exam"]').click();
-  const hiddenExam = await page.locator('#focus-hint').evaluate((el) => el.classList.contains('hidden'));
+  const hiddenExam = await page.locator('#focus-hint').evaluate((el) => el.classList.contains('profile-hint--off'));
   assert(hiddenExam, 'hint hidden when exam mode selected');
   await page.locator('[data-mode="mixed"]').click();
   await page.locator('#focus-hint').waitFor({ state: 'visible' });
@@ -195,7 +211,7 @@ const weakTopic = 'Cloud Concepts';
   await hint.waitFor({ state: 'visible', timeout: 15000 });
   assert((await hint.textContent()).includes(migratedTopic), 'RHCSA start screen shows migrated weak topic');
   await page.locator('[data-mode="exam"]').click();
-  assert(!(await hint.evaluate((el) => el.classList.contains('hidden'))), 'RHCSA exam-only keeps hint after Exam click');
+  assert(!(await hint.evaluate((el) => el.classList.contains('profile-hint--off'))), 'RHCSA exam-only keeps hint after Exam click');
   await context.close();
 }
 
