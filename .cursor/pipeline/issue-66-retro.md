@@ -3,7 +3,7 @@
 **Issue:** https://github.com/earthboundtrev/cloud_computing_quizzes/issues/66  
 **PR:** https://github.com/earthboundtrev/cloud_computing_quizzes/pull/181  
 **Branch:** `cursor/aip-c01-gap-fill-66-4f8e`  
-**Final head:** *(after push — see checklist)*
+**Final head:** `55185e8`
 
 ## Pointer log
 
@@ -20,7 +20,7 @@
 | Head | Bugbot | Architect |
 |------|--------|-----------|
 | `2f808d5` | Not clean (`__` prefix reserved broke legacy snapshot keys) | merge-ready |
-| post-fix | Re-run after `isReservedTopicKey` tightens to named props only | — |
+| `55185e8` | **CLEAN** (cursor-grok-4.6-high-fast) | **merge-ready** (cursor-grok-4.6-high-fast, prior pass) |
 
 ## Curriculum pass 3
 

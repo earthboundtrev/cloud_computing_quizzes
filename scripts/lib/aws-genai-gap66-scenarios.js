@@ -72,7 +72,7 @@ module.exports.GAP66_BY_ID = {
     ],
     correct: [0, 1, 4],
     explain:
-      'Quota readiness combines measured observability, resilient retry behavior, and formal quota increases—not bypassing safety or embedding static credentials. Strongest distractor: "Rely on default InvokeModel TPS in the Region without Service Quotas cases or throttle dashboards before cutover" — an 800-store rollout needs measured throttles, backoff, and proactive quota increases, not assumed default limits.'
+      'Quota readiness combines measured observability, resilient retry behavior, and formal quota increases—not assumed default TPS or unmeasured provisioned buys. Strongest distractor: "Rely on default InvokeModel TPS in the Region without Service Quotas cases or throttle dashboards before cutover" — an 800-store rollout needs measured throttles, backoff, and proactive quota increases, not assumed default limits.'
   },
   'genai-gap66-11-006': {
     level: 5,
