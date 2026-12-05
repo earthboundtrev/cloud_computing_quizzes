@@ -2,86 +2,246 @@
 'use strict';
 
 /**
- * Real sync path: mergeItems then applyRetiredMap.
- * Retired genai-ramp-022 mastered must not survive beside genai-main-0036.
- * Check-pass tombstones are separate (see test-gamification.js).
+ * mergeItems + persist path: retired mastered must not survive in either argument
+ * order when the retired map is loaded; check-pass tombstone mastered must survive
+ * both orders (see also test-gamification.js).
  */
+const fs = require('fs');
 const path = require('path');
 const srsPath = path.join(__dirname, '..', 'srs.js');
+const retiredPath = path.join(__dirname, '..', 'data', 'retired-ids.json');
 
-function loadSrs() {
+class LocalStorageMock {
+  constructor(initial) {
+    this.store = Object.assign(Object.create(null), initial || {});
+  }
+  getItem(k) {
+    return Object.prototype.hasOwnProperty.call(this.store, k) ? this.store[k] : null;
+  }
+  setItem(k, v) {
+    this.store[k] = String(v);
+  }
+}
+
+function knownQuizIds() {
+  const o = Object.create(null);
+  ['t', 'aws_genai'].forEach(function (id) {
+    o[id] = true;
+  });
+  return o;
+}
+
+function loadSrs(deps) {
   delete require.cache[require.resolve(srsPath)];
   const srs = require(srsPath);
   srs.shutdownForTests();
-  srs.setDeps({ fetchRetired: false });
+  srs.setDeps(
+    Object.assign(
+      {
+        fetchRetired: false,
+        knownQuizIds: knownQuizIds()
+      },
+      deps || {}
+    )
+  );
   return srs;
 }
 
-const srs = loadSrs();
-const map = srs.loadRetiredMapFromData({ 'genai-ramp-022': 'genai-main-0036' });
-srs.setDeps({ retiredMap: map, fetchRetired: false });
-
-function mergeThenRetired(local, incoming) {
-  let merged = srs.mergeItems(local, incoming);
-  srs.applyRetiredMap(merged);
-  return merged;
-}
-
-const local = {
-  items: Object.create(null),
-  mastered: Object.create(null),
-  tombstones: Object.create(null),
-  writeSeq: 2
-};
-local.items['aws_genai:genai-main-0036'] = {
-  rev: 6,
-  step: 4,
-  due: '2026-12-10',
-  phase: 'mastered_check'
-};
-local.mastered['aws_genai:genai-main-0036'] = true;
-local.tombstones['aws_genai:genai-ramp-022'] = 12;
-
-const incoming = {
-  items: Object.create(null),
-  mastered: Object.create(null),
-  tombstones: Object.create(null),
-  writeSeq: 1
-};
-incoming.items['aws_genai:genai-ramp-022'] = {
-  rev: 3,
-  step: 2,
-  due: '2025-11-01',
-  phase: 'mastered_check'
-};
-incoming.mastered['aws_genai:genai-ramp-022'] = true;
-incoming.mastered['aws_genai:genai-main-0036'] = true;
-
-const merged = mergeThenRetired(local, incoming);
-
-if (merged.mastered['aws_genai:genai-ramp-022']) {
-  console.error('Retired genai-ramp-022 must not remain in mastered after merge+retired map');
-  process.exit(1);
-}
-if (!merged.mastered['aws_genai:genai-main-0036']) {
-  console.error('Replacement genai-main-0036 should remain mastered');
-  process.exit(1);
-}
-if (merged.items['aws_genai:genai-ramp-022']) {
-  console.error('Retired item key must not remain in items');
+function fail(msg) {
+  console.error(msg);
   process.exit(1);
 }
 
+function assertNoRetiredMastered(merged, label) {
+  if (merged.mastered['aws_genai:genai-ramp-022']) {
+    fail(label + ': genai-ramp-022 must not remain in mastered');
+  }
+  if (merged.items['aws_genai:genai-ramp-022']) {
+    fail(label + ': genai-ramp-022 must not remain in items when retired map applied');
+  }
+}
+
+function assertMainMastered(merged, label) {
+  if (!merged.mastered['aws_genai:genai-main-0036']) {
+    fail(label + ': genai-main-0036 should remain mastered');
+  }
+}
+
+const retiredJson = JSON.parse(fs.readFileSync(retiredPath, 'utf8'));
+const srsBoot = loadSrs({});
+const map = srsBoot.loadRetiredMapFromData(retiredJson);
+if (!map.replace['genai-ramp-022'] || map.replace['genai-ramp-022'] !== 'genai-main-0036') {
+  fail('fixture needs genai-ramp-022 -> genai-main-0036 in retired-ids.json');
+}
+
+function makeClean() {
+  return {
+    items: Object.create(null),
+    mastered: Object.create(null),
+    tombstones: Object.create(null),
+    writeSeq: 10
+  };
+}
+
+function makeDirty() {
+  const dirty = {
+    items: Object.create(null),
+    mastered: Object.create(null),
+    tombstones: Object.create(null),
+    writeSeq: 5
+  };
+  dirty.items['aws_genai:genai-main-0036'] = {
+    rev: 6,
+    step: 4,
+    due: '2026-12-10',
+    phase: 'mastered_check',
+    lastReviewed: '2026-11-01'
+  };
+  dirty.items['aws_genai:genai-ramp-022'] = {
+    rev: 8,
+    step: 3,
+    due: '2025-06-01',
+    phase: 'mastered_check',
+    lastReviewed: '2025-05-01'
+  };
+  dirty.mastered['aws_genai:genai-main-0036'] = true;
+  dirty.mastered['aws_genai:genai-ramp-022'] = true;
+  dirty.tombstones['aws_genai:genai-ramp-022'] = 12;
+  return dirty;
+}
+
+function clone(o) {
+  return JSON.parse(JSON.stringify(o));
+}
+
+const srs = loadSrs({ retiredMap: map });
+const clean = makeClean();
+clean.mastered['aws_genai:genai-main-0036'] = true;
+
+const dirty = makeDirty();
+const orders = [
+  ['clean', 'dirty'],
+  ['dirty', 'clean']
+];
+
+orders.forEach(function (pair) {
+  const local = pair[0] === 'clean' ? clone(clean) : clone(dirty);
+  const incoming = pair[1] === 'dirty' ? clone(dirty) : clone(clean);
+  const label = 'mergeItems(' + pair[0] + ',' + pair[1] + ')';
+  const merged = srs.mergeItems(local, incoming);
+  assertNoRetiredMastered(merged, label);
+  assertMainMastered(merged, label);
+});
+
+/* Incoming-only orphan mastered for replace id */
 const incomingOrphan = {
   items: Object.create(null),
   mastered: { 'aws_genai:genai-ramp-022': true },
   tombstones: Object.create(null),
   writeSeq: 1
 };
-const merged2 = mergeThenRetired(local, incomingOrphan);
-if (merged2.mastered['aws_genai:genai-ramp-022']) {
-  console.error('Incoming orphaned mastered for retired id must not survive merge+retired cleanup');
-  process.exit(1);
+const localBase = clone(dirty);
+delete localBase.mastered['aws_genai:genai-ramp-022'];
+orders.forEach(function (pair) {
+  const local = pair[0] === 'clean' ? clone(clean) : clone(localBase);
+  const incoming =
+    pair[1] === 'dirty' ? clone(Object.assign(makeDirty(), { items: incomingOrphan.items })) : clone(incomingOrphan);
+  if (pair[1] === 'dirty') {
+    incoming.mastered = clone(dirty.mastered);
+  }
+  const merged = srs.mergeItems(local, incoming);
+  assertNoRetiredMastered(merged, 'orphan ' + pair.join(','));
+});
+
+/* Check-pass tombstone: mastered survives with no live item (both orders) */
+const localItem = {
+  items: {
+    't:q': {
+      step: 5,
+      due: '2027-01-01',
+      rev: 5,
+      phase: 'mastered_check',
+      lastReviewed: '2026-11-02'
+    }
+  },
+  mastered: Object.create(null),
+  tombstones: Object.create(null),
+  writeSeq: 2
+};
+const passSide = {
+  items: Object.create(null),
+  mastered: { 't:q': true },
+  tombstones: { 't:q': 6 },
+  writeSeq: 3
+};
+[
+  [localItem, passSide],
+  [passSide, localItem]
+].forEach(function (pair, idx) {
+  const merged = srs.mergeItems(clone(pair[0]), clone(pair[1]));
+  if (merged.mastered['t:q'] !== true) {
+    fail('check-pass order ' + idx + ': mastered must survive tombstone without item');
+  }
+  if (merged.items['t:q']) {
+    fail('check-pass order ' + idx + ': item must be removed');
+  }
+});
+
+/* Persist path: disk dirty + in-memory clean (readFreshStateForWrite → persist) */
+const stateKey = 'cloudcram_srs_v1';
+const shared = new LocalStorageMock();
+const diskDirty = makeDirty();
+shared.setItem(stateKey, JSON.stringify(diskDirty));
+
+const srsPersist = loadSrs({ localStorage: shared, retiredMap: map, locks: null });
+const memClean = makeClean();
+memClean.mastered['aws_genai:genai-main-0036'] = true;
+memClean.writeSeq = 11;
+srsPersist.setMemoryStateForTests(memClean);
+
+const fresh = srsPersist.readFreshStateForWriteForTests();
+assertNoRetiredMastered(fresh, 'readFreshStateForWrite');
+assertMainMastered(fresh, 'readFreshStateForWrite');
+srsPersist.persistState(fresh);
+const onDisk = JSON.parse(shared.getItem(stateKey));
+if (onDisk.mastered['aws_genai:genai-ramp-022']) {
+  fail('persist after disk+memory merge must not keep retired mastered on disk');
+}
+if (!onDisk.mastered['aws_genai:genai-main-0036']) {
+  fail('persist must keep replacement main mastered');
 }
 
-console.log('✓ SRS mergeItems retired mastered guard');
+/* v75-style upgrade: orphaned mastered ramp-022 only on disk, map loads, init write */
+const shared2 = new LocalStorageMock();
+shared2.setItem(
+  stateKey,
+  JSON.stringify({
+    items: {
+      'aws_genai:genai-main-0036': {
+        rev: 4,
+        step: 2,
+        due: '2026-12-01',
+        phase: 'ladder',
+        lastReviewed: '2026-11-15'
+      }
+    },
+    mastered: {
+      'aws_genai:genai-ramp-022': true,
+      'aws_genai:genai-main-0036': true
+    },
+    tombstones: Object.create(null),
+    writeSeq: 42
+  })
+);
+const srsUpgrade = loadSrs({ localStorage: shared2, retiredMap: map, locks: null });
+const upgraded = srsUpgrade.readFreshStateForWriteForTests();
+assertNoRetiredMastered(upgraded, 'v75-style readFresh');
+srsUpgrade.persistState(upgraded);
+const after = JSON.parse(shared2.getItem(stateKey));
+if (after.mastered['aws_genai:genai-ramp-022']) {
+  fail('v75-style orphan mastered must be stripped on persist path');
+}
+if (!after.mastered['aws_genai:genai-main-0036']) {
+  fail('v75-style upgrade must keep main mastered');
+}
+console.log('✓ SRS mergeItems retired mastered guard (both orders + persist path)');

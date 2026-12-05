@@ -444,7 +444,11 @@
     }
     if (!diskState) diskState = defaultState();
     if (memoryState) diskState = mergeItems(diskState, sanitizeState(memoryState));
-    return mergePeerSnapshots(diskState);
+    diskState = mergePeerSnapshots(diskState);
+    if (deps.retiredMap) {
+      applyRetiredMap(diskState);
+    }
+    return diskState;
   }
 
   function readFreshStateForWrite() {
@@ -700,6 +704,9 @@
     if (!ls) return;
     maybePersistStorage();
     var toStore = sanitizeState(state);
+    if (deps.retiredMap) {
+      applyRetiredMap(toStore);
+    }
     var diskSeq = 0;
     try {
       var diskOnly = readStateFromDiskOnly();
@@ -877,6 +884,9 @@
     if (other.migratedAt && !out.migratedAt) out.migratedAt = other.migratedAt;
     if (other.lastSeenDate && (!out.lastSeenDate || compareDateStr(other.lastSeenDate, out.lastSeenDate) > 0)) {
       out.lastSeenDate = other.lastSeenDate;
+    }
+    if (deps.retiredMap) {
+      applyRetiredMap(out);
     }
     return out;
   }
@@ -1949,6 +1959,10 @@
     getLatestSeenWriteSeqForTests: function () {
       return latestSeenWriteSeq;
     },
+    setMemoryStateForTests: function (raw) {
+      memoryState = raw ? sanitizeState(raw) : null;
+    },
+    readFreshStateForWriteForTests: readFreshStateForWrite,
     getPeerBroadcastRawForTests: function () {
       return peerBroadcastRaw;
     }
