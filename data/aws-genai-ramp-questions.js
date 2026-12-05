@@ -2978,7 +2978,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Emit structured Bedrock latency and throttle metrics to Amazon CloudWatch dashboards",
       "Implement client-side exponential backoff and jitter on ThrottlingException responses",
       "Rely on default InvokeModel TPS in the Region without Service Quotas cases or throttle dashboards before cutover",
-      "Attach AdministratorAccess to the store tablets instance profile so throttling never blocks associate chats",
+      "Purchase maximum provisioned throughput for every model before pilot traffic metrics exist for the 800-store pattern",
       "Submit documented quota increase requests through the Service Quotas console"
     ],
     "correct": [

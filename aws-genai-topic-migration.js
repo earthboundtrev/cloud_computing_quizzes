@@ -20,10 +20,7 @@
     if (!key || typeof key !== 'string') {
       return true;
     }
-    if (RESERVED_TOPIC_KEYS[key]) {
-      return true;
-    }
-    return key.indexOf('__') === 0;
+    return !!RESERVED_TOPIC_KEYS[key];
   }
 
   function mapTable() {
