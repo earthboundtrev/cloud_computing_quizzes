@@ -185,7 +185,7 @@ function shortestLeak(questions, typeFilter) {
 const FILLER_RE =
   /\(alternative method\)|\(not applicable\)|\(none of the above\)|\(see AWS docs for scope\)|, as described|, in this case|in typical AWS deployments|when considered for enterprise AI workloads|always the best|never the right/i;
 const CANNED_EXPLAIN_RE =
-  /weaker fit for this scenario than the keyed answer|does not fit the scenario as well/i;
+  /weaker fit for this scenario than the keyed answer|does not fit the scenario as well|answers a different objective than the stem targets/i;
 const STRONGEST_DISTRACTOR = /Strongest distractor:/;
 
 function validateQ(q, idx, validObj, validSub, allowedTasks) {
