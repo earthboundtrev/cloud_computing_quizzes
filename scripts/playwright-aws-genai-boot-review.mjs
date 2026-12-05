@@ -70,12 +70,30 @@ function skipGamificationFirstRunInit() {
   };
 }
 
-// #190: slow retired-id fetch; one Start tap during loading auto-starts when ready
-{
-  const context = await browser.newContext({ timezoneId: 'America/New_York' });
+async function addTestInitScripts(context) {
+  await context.addInitScript(() => {
+    if (navigator.serviceWorker && navigator.serviceWorker.register) {
+      navigator.serviceWorker.register = function () {
+        return Promise.resolve({
+          unregister: async () => true,
+          update: async () => {},
+          installing: null,
+          waiting: null,
+          active: null,
+          addEventListener() {}
+        });
+      };
+    }
+  });
   await context.addInitScript((seed) => {
     Object.keys(seed).forEach((k) => localStorage.setItem(k, seed[k]));
   }, skipGamificationFirstRunInit());
+}
+
+// #190: slow retired-id fetch; one Start tap during loading auto-starts when ready
+{
+  const context = await browser.newContext({ timezoneId: 'America/New_York' });
+  await addTestInitScripts(context);
   const page = await context.newPage();
   await page.route('**/data/retired-ids.json', async (route) => {
     await new Promise((r) => setTimeout(r, 2500));
@@ -86,6 +104,10 @@ function skipGamificationFirstRunInit() {
   await start.waitFor({ state: 'visible', timeout: 8000 });
   const busy = await start.getAttribute('aria-busy');
   assert(busy === 'true', 'Start shows aria-busy while booting');
+  const disabled = await start.getAttribute('aria-disabled');
+  assert(disabled === 'true', 'Start shows aria-disabled while booting');
+  const startLabel = (await start.innerText()).trim();
+  assert(/Loading questions/.test(startLabel), 'Start shows Loading questions label');
   await start.click({ force: true });
   await page.locator('#quiz-area:not(.hidden)').waitFor({ state: 'visible', timeout: 20000 });
   await context.close();
@@ -94,9 +116,7 @@ function skipGamificationFirstRunInit() {
 // #191: failed retired fetch + due retired-only id → error, not All caught up
 {
   const context = await browser.newContext({ timezoneId: 'America/New_York' });
-  await context.addInitScript((seed) => {
-    Object.keys(seed).forEach((k) => localStorage.setItem(k, seed[k]));
-  }, skipGamificationFirstRunInit());
+  await addTestInitScripts(context);
   await context.addInitScript(() => {
     localStorage.setItem(
       'cloudcram_srs_v1',
@@ -128,12 +148,49 @@ function skipGamificationFirstRunInit() {
   await context.close();
 }
 
+// #191: focus stays on Try again after a failed retry (aria-disabled, not disabled)
+{
+  const context = await browser.newContext({ timezoneId: 'America/New_York' });
+  await addTestInitScripts(context);
+  await context.addInitScript(() => {
+    localStorage.setItem(
+      'cloudcram_srs_v1',
+      JSON.stringify({
+        v: 1,
+        migratedAt: '2026-12-05',
+        items: {
+          'aws_genai:genai-ramp-012': { step: 1, due: '2026-12-01', rev: 1, phase: 'ladder' }
+        },
+        mastered: {}
+      })
+    );
+  });
+  const page = await context.newPage();
+  await page.route('**/data/retired-ids.json', (route) => route.abort('failed'));
+  await page.goto(base + '/aws_genai_quiz.html?review=1', { waitUntil: 'networkidle' });
+  const retry = page.locator('.srs-review-retry-btn');
+  await retry.waitFor({ state: 'visible', timeout: 15000 });
+  await retry.focus();
+  await retry.click();
+  let sawRetryBusy = false;
+  for (let i = 0; i < 80; i++) {
+    const ad = await retry.getAttribute('aria-disabled');
+    if (ad === 'true') sawRetryBusy = true;
+    if (sawRetryBusy && ad !== 'true') break;
+    await page.waitForTimeout(25);
+  }
+  const focused = await page.evaluate(() => {
+    const btn = document.querySelector('.srs-review-retry-btn');
+    return !!(btn && document.activeElement === btn);
+  });
+  assert(focused, 'focus remains on Try again after failed retry');
+  await context.close();
+}
+
 // #191: offline copy when navigator.onLine is false
 {
   const context = await browser.newContext({ timezoneId: 'America/New_York' });
-  await context.addInitScript((seed) => {
-    Object.keys(seed).forEach((k) => localStorage.setItem(k, seed[k]));
-  }, skipGamificationFirstRunInit());
+  await addTestInitScripts(context);
   await context.addInitScript(() => {
     localStorage.setItem(
       'cloudcram_srs_v1',

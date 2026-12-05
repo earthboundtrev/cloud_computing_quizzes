@@ -469,17 +469,24 @@
     retryBtn.type = 'button';
     retryBtn.className = 'srs-review-retry-btn';
     retryBtn.appendChild(document.createTextNode('Try again'));
+    var reviewRetryInFlight = false;
     retryBtn.addEventListener('click', function () {
+      if (reviewRetryInFlight || retryBtn.getAttribute('aria-disabled') === 'true') {
+        return;
+      }
       if (!window.CloudCramSrs || !window.CloudCramSrs.retryRetiredFetch) {
         window.location.reload();
         return;
       }
-      retryBtn.disabled = true;
+      reviewRetryInFlight = true;
+      retryBtn.setAttribute('aria-disabled', 'true');
       window.CloudCramSrs.retryRetiredFetch()
         .then(function (ok) {
-          retryBtn.disabled = false;
+          reviewRetryInFlight = false;
+          retryBtn.removeAttribute('aria-disabled');
           if (!ok) {
             line.textContent = reviewFetchErrorMessage();
+            retryBtn.focus();
             return;
           }
           panel.classList.add('hidden');
@@ -488,8 +495,10 @@
           if (reviewOnlyFromUrl && !isExamSession()) startQuiz();
         })
         .catch(function () {
-          retryBtn.disabled = false;
+          reviewRetryInFlight = false;
+          retryBtn.removeAttribute('aria-disabled');
           line.textContent = reviewFetchErrorMessage();
+          retryBtn.focus();
         });
     });
     var practiceBtn = document.createElement('button');
