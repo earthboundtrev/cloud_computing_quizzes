@@ -187,6 +187,52 @@ async function addTestInitScripts(context) {
   await context.close();
 }
 
+// #191: retry cooldown — rapid re-click keeps focus and aria-disabled until cooldown ends
+{
+  const context = await browser.newContext({ timezoneId: 'America/New_York' });
+  await addTestInitScripts(context);
+  await context.addInitScript(() => {
+    localStorage.setItem(
+      'cloudcram_srs_v1',
+      JSON.stringify({
+        v: 1,
+        migratedAt: '2026-12-05',
+        items: {
+          'aws_genai:genai-ramp-012': { step: 1, due: '2026-12-01', rev: 1, phase: 'ladder' }
+        },
+        mastered: {}
+      })
+    );
+  });
+  const page = await context.newPage();
+  await page.route('**/data/retired-ids.json', (route) => route.abort('failed'));
+  await page.goto(base + '/aws_genai_quiz.html?review=1', { waitUntil: 'networkidle' });
+  const retry = page.locator('.srs-review-retry-btn');
+  await retry.waitFor({ state: 'visible', timeout: 15000 });
+  await retry.focus();
+  await retry.click();
+  let sawRetryBusy = false;
+  for (let i = 0; i < 80; i++) {
+    const ad = await retry.getAttribute('aria-disabled');
+    if (ad === 'true') sawRetryBusy = true;
+    if (sawRetryBusy && ad !== 'true') break;
+    await page.waitForTimeout(25);
+  }
+  assert(sawRetryBusy, 'retry sets aria-disabled while in flight');
+  await retry.click();
+  const focusedDuringCooldown = await page.evaluate(() => {
+    const btn = document.querySelector('.srs-review-retry-btn');
+    return !!(btn && document.activeElement === btn);
+  });
+  assert(focusedDuringCooldown, 'focus stays on Try again when click ignored during cooldown');
+  const disabledDuringCooldown = await retry.getAttribute('aria-disabled');
+  assert(disabledDuringCooldown === 'true', 'aria-disabled during cooldown after failed retry');
+  await page.waitForTimeout(2100);
+  const disabledAfterCooldown = await retry.getAttribute('aria-disabled');
+  assert(disabledAfterCooldown !== 'true', 'aria-disabled clears after cooldown');
+  await context.close();
+}
+
 // #191: offline copy when navigator.onLine is false
 {
   const context = await browser.newContext({ timezoneId: 'America/New_York' });

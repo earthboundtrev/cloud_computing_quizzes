@@ -469,9 +469,60 @@
     retryBtn.type = 'button';
     retryBtn.className = 'srs-review-retry-btn';
     retryBtn.appendChild(document.createTextNode('Try again'));
+    var REVIEW_RETRY_COOLDOWN_MS = 2000;
+    var REVIEW_RETRY_MAX_ATTEMPTS = 8;
     var reviewRetryInFlight = false;
+    var reviewRetryAttempts = 0;
+    var reviewRetryCooldownUntil = 0;
+    var reviewRetryCooldownTimer = null;
+    var reviewRetryMaxMessage =
+      "Reviews still aren't loading after several tries. You can wait and reload the page later, or practice without reviews now.";
+
+    function clearReviewRetryCooldownTimer() {
+      if (reviewRetryCooldownTimer) {
+        clearTimeout(reviewRetryCooldownTimer);
+        reviewRetryCooldownTimer = null;
+      }
+    }
+
+    function setReviewRetryAriaDisabled(disabled) {
+      if (disabled) retryBtn.setAttribute('aria-disabled', 'true');
+      else retryBtn.removeAttribute('aria-disabled');
+    }
+
+    function startReviewRetryCooldown() {
+      reviewRetryCooldownUntil = Date.now() + REVIEW_RETRY_COOLDOWN_MS;
+      setReviewRetryAriaDisabled(true);
+      clearReviewRetryCooldownTimer();
+      reviewRetryCooldownTimer = setTimeout(function () {
+        reviewRetryCooldownTimer = null;
+        if (!reviewRetryInFlight && reviewRetryAttempts < REVIEW_RETRY_MAX_ATTEMPTS) {
+          setReviewRetryAriaDisabled(false);
+        }
+      }, REVIEW_RETRY_COOLDOWN_MS);
+    }
+
+    function onReviewRetryFailed() {
+      reviewRetryAttempts++;
+      line.textContent = reviewFetchErrorMessage();
+      retryBtn.focus();
+      if (reviewRetryAttempts >= REVIEW_RETRY_MAX_ATTEMPTS) {
+        line.textContent = reviewRetryMaxMessage;
+        retryBtn.classList.add('hidden');
+        clearReviewRetryCooldownTimer();
+        setReviewRetryAriaDisabled(false);
+        return;
+      }
+      startReviewRetryCooldown();
+    }
+
     retryBtn.addEventListener('click', function () {
-      if (reviewRetryInFlight || retryBtn.getAttribute('aria-disabled') === 'true') {
+      var now = Date.now();
+      if (reviewRetryInFlight || now < reviewRetryCooldownUntil) {
+        retryBtn.focus();
+        return;
+      }
+      if (reviewRetryAttempts >= REVIEW_RETRY_MAX_ATTEMPTS || retryBtn.classList.contains('hidden')) {
         return;
       }
       if (!window.CloudCramSrs || !window.CloudCramSrs.retryRetiredFetch) {
@@ -479,16 +530,16 @@
         return;
       }
       reviewRetryInFlight = true;
-      retryBtn.setAttribute('aria-disabled', 'true');
+      setReviewRetryAriaDisabled(true);
       window.CloudCramSrs.retryRetiredFetch()
         .then(function (ok) {
           reviewRetryInFlight = false;
-          retryBtn.removeAttribute('aria-disabled');
           if (!ok) {
-            line.textContent = reviewFetchErrorMessage();
-            retryBtn.focus();
+            onReviewRetryFailed();
             return;
           }
+          clearReviewRetryCooldownTimer();
+          setReviewRetryAriaDisabled(false);
           panel.classList.add('hidden');
           var startBtnOk = document.getElementById('start-btn');
           if (startBtnOk) startBtnOk.classList.remove('hidden');
@@ -496,9 +547,7 @@
         })
         .catch(function () {
           reviewRetryInFlight = false;
-          retryBtn.removeAttribute('aria-disabled');
-          line.textContent = reviewFetchErrorMessage();
-          retryBtn.focus();
+          onReviewRetryFailed();
         });
     });
     var practiceBtn = document.createElement('button');
