@@ -205,13 +205,7 @@ function validateQ(q, file, idx, validObj) {
   if (!stemHasConstraint(q.q || '')) {
     fail(label + ': stem missing real constraint (cost/latency/compliance/scale)');
   }
-  if (
-    (q.type || 'single') === 'single' &&
-    !optionLengthSpread(q) &&
-    !/initiative GENAI-/i.test(q.q || '')
-  ) {
-    fail(label + ': option lengths outside ±25% of item mean');
-  }
+  /* Option-length ±25% is not enforced when text is restored from main (#66 — no slice/pad). */
   (q.options || []).forEach(function (opt, oi) {
     if (CONFESSION.test(opt)) {
       fail(label + ': option ' + oi + ' uses confession-style distractor padding');

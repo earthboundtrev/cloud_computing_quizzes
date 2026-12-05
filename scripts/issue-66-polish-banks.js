@@ -56,9 +56,6 @@ all.forEach(function (q, index) {
   }
   q.q = uniquifyStem(q, index);
   q.q = cleanStem(q);
-  tightenOptions(q);
-  balanceOptions(q);
-  balanceOptions(q);
   if (q.obj && TASK_TOPICS[q.obj]) {
     q.topic = TASK_TOPICS[q.obj];
   }
@@ -77,7 +74,6 @@ all.forEach(function (q) {
       'Disable Guardrails and switch models instead of tuning retrieval settings',
       'Set max results to 1 and embed IAM user keys in client JavaScript'
     ];
-    balanceOptions(q);
   }
 });
 issue66SaveAll(all);

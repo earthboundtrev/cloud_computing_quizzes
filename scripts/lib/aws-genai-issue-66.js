@@ -279,31 +279,8 @@ function cleanStem(q) {
 }
 
 function balanceOptions(q) {
-  if (!q.options || !q.options.length) {
-    return;
-  }
-  const opts = q.options.slice();
-  const lengths = opts.map(function (o) {
-    return String(o).length;
-  });
-  const mean = lengths.reduce(function (a, b) {
-    return a + b;
-  }, 0) / lengths.length;
-  const minLen = Math.floor(mean * 0.75);
-  const maxLen = Math.ceil(mean * 1.25);
-  const keyIdx =
-    q.type === 'multi' ? null : typeof q.correct === 'number' ? q.correct : 0;
-  q.options = opts.map(function (o, i) {
-    let out = String(o);
-    if (out.length > maxLen) {
-      out = out.slice(0, maxLen - 1) + '.';
-    }
-    let guard = 0;
-    while (out.length < minLen && guard++ < 12) {
-      out += ' in the target Region.';
-    }
-    return out;
-  });
+  const { scrubQuestionText } = require('./aws-genai-bank-pollution');
+  scrubQuestionText(q);
 }
 
 module.exports = {
