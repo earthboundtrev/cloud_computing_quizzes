@@ -422,6 +422,83 @@
     panel.classList.remove('hidden');
   }
 
+  function reviewFetchErrorMessage() {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return "You're offline, so reviews can't load right now.";
+    }
+    return "Couldn't load your reviews. Check your connection and try again.";
+  }
+
+  function shouldTreatReviewSessionAsLoadFailure(bankIds) {
+    if (!reviewOnlyFromUrl || isExamSession()) return false;
+    if (!window.CloudCramSrs) return false;
+    if (window.CloudCramSrs.hadRetiredFetchFailure && window.CloudCramSrs.hadRetiredFetchFailure()) {
+      return true;
+    }
+    if (
+      window.CloudCramSrs.reviewQueueBlockedByRetiredMap &&
+      window.CloudCramSrs.reviewQueueBlockedByRetiredMap(QUIZ_ID, bankIds)
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  function showReviewLoadErrorPanel() {
+    var startScreen = document.getElementById('start-screen');
+    if (!startScreen) return;
+    var caught = document.getElementById('srs-review-caught-up-panel');
+    if (caught) caught.classList.add('hidden');
+    var panel = document.getElementById('srs-review-load-error-panel');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = 'srs-review-load-error-panel';
+      panel.className = 'srs-review-load-error-panel';
+      panel.setAttribute('role', 'status');
+      startScreen.appendChild(panel);
+    }
+    panel.textContent = '';
+    var line = document.createElement('p');
+    line.className = 'srs-review-load-error-text';
+    line.appendChild(document.createTextNode(reviewFetchErrorMessage()));
+    var actions = document.createElement('div');
+    actions.className = 'srs-review-load-error-actions';
+    var retryBtn = document.createElement('button');
+    retryBtn.type = 'button';
+    retryBtn.className = 'srs-review-retry-btn';
+    retryBtn.appendChild(document.createTextNode('Try again'));
+    retryBtn.addEventListener('click', function () {
+      if (!window.CloudCramSrs || !window.CloudCramSrs.retryRetiredFetch) {
+        window.location.reload();
+        return;
+      }
+      retryBtn.disabled = true;
+      window.CloudCramSrs.retryRetiredFetch().then(function (ok) {
+        retryBtn.disabled = false;
+        if (!ok) {
+          line.textContent = reviewFetchErrorMessage();
+          return;
+        }
+        panel.classList.add('hidden');
+        if (reviewOnlyFromUrl && !isExamSession()) startQuiz();
+      });
+    });
+    var practiceBtn = document.createElement('button');
+    practiceBtn.type = 'button';
+    practiceBtn.className = 'srs-practice-anyway-btn srs-review-practice-secondary';
+    practiceBtn.appendChild(document.createTextNode('Practice anyway'));
+    practiceBtn.addEventListener('click', function () {
+      reviewOnlyFromUrl = false;
+      panel.classList.add('hidden');
+      startQuiz();
+    });
+    actions.appendChild(retryBtn);
+    actions.appendChild(practiceBtn);
+    panel.appendChild(line);
+    panel.appendChild(actions);
+    panel.classList.remove('hidden');
+  }
+
   function bankIdList(bank) {
     var ids = [];
     (bank || []).forEach(function (q) {
@@ -652,6 +729,10 @@
     if (sessionQuestions.length === 0) {
       console.warn('[QuizEngine] no questions for this mode/filter');
       if (reviewOnlyFromUrl && !isExamSession()) {
+        if (shouldTreatReviewSessionAsLoadFailure(bankIdList(filtered))) {
+          showReviewLoadErrorPanel();
+          return;
+        }
         showReviewCaughtUpPanel();
         return;
       }
@@ -1355,8 +1436,125 @@
         if (q && q.id) validIds[q.id] = true;
       });
       var engineBootstrapped = false;
+      var bootStartLoadingUi = !!config.bootStartLoadingUi;
+      var engineBootComplete = false;
+      var pendingStartWhileBooting = false;
+      var bootFailTimer = null;
+      var bootLoadingAnnouncer = null;
+      var ENGINE_BOOT_FAIL_MS = 15000;
+      var startBtnDefaultLabel = 'Start Quiz';
+
+      function ensureBootLoadingAnnouncer() {
+        if (bootLoadingAnnouncer || typeof document === 'undefined') return;
+        bootLoadingAnnouncer = document.createElement('div');
+        bootLoadingAnnouncer.className = 'visually-hidden';
+        bootLoadingAnnouncer.setAttribute('aria-live', 'polite');
+        bootLoadingAnnouncer.setAttribute('aria-atomic', 'true');
+        document.body.appendChild(bootLoadingAnnouncer);
+      }
+
+      function setStartButtonLoading(loading) {
+        if (!bootStartLoadingUi) return;
+        var startBtn = document.getElementById('start-btn');
+        if (!startBtn) return;
+        if (loading) {
+          startBtn.textContent = 'Loading questions\u2026';
+          startBtn.setAttribute('aria-busy', 'true');
+          startBtn.setAttribute('aria-disabled', 'true');
+          startBtn.classList.add('quiz-start-loading');
+        } else {
+          startBtn.textContent = startBtnDefaultLabel;
+          startBtn.removeAttribute('aria-busy');
+          startBtn.removeAttribute('aria-disabled');
+          startBtn.classList.remove('quiz-start-loading');
+          ensureBootLoadingAnnouncer();
+          if (bootLoadingAnnouncer) {
+            bootLoadingAnnouncer.textContent = startBtnDefaultLabel + ', ready';
+          }
+        }
+      }
+
+      function showStartBootFailurePanel() {
+        if (!bootStartLoadingUi || engineBootComplete) return;
+        var startBtn = document.getElementById('start-btn');
+        if (startBtn) startBtn.classList.add('hidden');
+        var panel = document.getElementById('quiz-boot-fail-panel');
+        if (!panel) {
+          panel = document.createElement('div');
+          panel.id = 'quiz-boot-fail-panel';
+          panel.className = 'quiz-boot-fail-panel';
+          panel.setAttribute('role', 'status');
+          var host = startBtn && startBtn.parentNode;
+          if (host) host.insertBefore(panel, startBtn.nextSibling);
+        }
+        panel.textContent = '';
+        var msg = document.createElement('p');
+        msg.className = 'quiz-boot-fail-text';
+        msg.appendChild(
+          document.createTextNode("Couldn't load the quiz. Check your connection and try again.")
+        );
+        var retryBtn = document.createElement('button');
+        retryBtn.type = 'button';
+        retryBtn.className = 'quiz-boot-retry-btn';
+        retryBtn.appendChild(document.createTextNode('Try again'));
+        retryBtn.addEventListener('click', function () {
+          window.location.reload();
+        });
+        panel.appendChild(msg);
+        panel.appendChild(retryBtn);
+        panel.classList.remove('hidden');
+      }
+
+      function markEngineBootComplete() {
+        engineBootComplete = true;
+        if (bootFailTimer) {
+          clearTimeout(bootFailTimer);
+          bootFailTimer = null;
+        }
+        if (bootStartLoadingUi) {
+          var failPanel = document.getElementById('quiz-boot-fail-panel');
+          if (failPanel) failPanel.classList.add('hidden');
+          var startBtn = document.getElementById('start-btn');
+          if (startBtn) startBtn.classList.remove('hidden');
+          setStartButtonLoading(false);
+          if (pendingStartWhileBooting) {
+            pendingStartWhileBooting = false;
+            startQuiz();
+          }
+        }
+      }
+
+      function wireBootAwareStartButton() {
+        var startBtn = document.getElementById('start-btn');
+        if (!startBtn || startBtn._bootStartWired) return;
+        startBtn._bootStartWired = true;
+        if (startBtn.textContent) startBtnDefaultLabel = startBtn.textContent.trim();
+        if (bootStartLoadingUi) {
+          setStartButtonLoading(true);
+          bootFailTimer = setTimeout(showStartBootFailurePanel, ENGINE_BOOT_FAIL_MS);
+        }
+        startBtn.addEventListener('click', function () {
+          if (bootStartLoadingUi && !engineBootComplete) {
+            pendingStartWhileBooting = true;
+            return;
+          }
+          startQuiz();
+        });
+      }
+
+      function scheduleBootStartUi() {
+        if (!bootStartLoadingUi) return;
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', wireBootAwareStartButton);
+        } else {
+          wireBootAwareStartButton();
+        }
+      }
+      scheduleBootStartUi();
+
       var startEngine = function () {
       if (engineBootstrapped) {
+        markEngineBootComplete();
         return;
       }
       engineBootstrapped = true;
@@ -1404,6 +1602,7 @@
       initFocusHint();
       /* Wire mode buttons and Start Quiz after DOM is ready (scripts run from head before body exists) */
       function wireStartScreenButtons() {
+        try {
         document.querySelectorAll('.mode-selector .mode-btn').forEach(function (btn) {
           var mode = btn.getAttribute('data-mode');
           if (mode) {
@@ -1414,7 +1613,9 @@
         var startBtn = document.getElementById('start-btn');
         if (startBtn) {
           startBtn.removeAttribute('onclick');
-          startBtn.addEventListener('click', function () { startQuiz(); });
+          if (!startBtn._bootStartWired) {
+            startBtn.addEventListener('click', function () { startQuiz(); });
+          }
         }
         var startMLConceptsBtn = document.getElementById('start-ml-concepts-btn');
         if (startMLConceptsBtn) {
@@ -1465,6 +1666,9 @@
           setTimeout(function () {
             if (reviewOnlyFromUrl && !isExamSession()) startQuiz();
           }, 0);
+        }
+        } finally {
+          markEngineBootComplete();
         }
       }
       if (document.readyState === 'loading') {

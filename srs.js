@@ -71,6 +71,8 @@
   var QUOTA_SHOW_KEY = 'cloudcram_srs_quota_show';
   var emittedReviewEventIds = Object.create(null);
   var cachedKnownQuizIds = null;
+  /** @type {'ready'|'failed'|'skipped'|null} */
+  var lastRetiredFetchOutcome = null;
 
   function qKey(quizId, questionId) {
     return String(quizId) + ':' + String(questionId);
@@ -1637,9 +1639,45 @@
     return !!deps.retiredMap;
   }
 
+  function hadRetiredFetchFailure() {
+    return !!deps.fetchRetired && lastRetiredFetchOutcome === 'failed';
+  }
+
+  function reviewQueueBlockedByRetiredMap(quizId, bankIds) {
+    if (isRetiredMapReady() || !deps.fetchRetired) return false;
+    var due = getDueItemsForQuiz(quizId);
+    if (!due.length) return false;
+    var valid = bankIdSet(bankIds);
+    for (var i = 0; i < due.length; i++) {
+      if (!valid[due[i].questionId]) return true;
+    }
+    return false;
+  }
+
+  function retryRetiredFetch() {
+    if (!deps.fetchRetired) {
+      return Promise.resolve(true);
+    }
+    lastRetiredFetchOutcome = null;
+    return fetchRetiredIdsIfNeeded().then(function (ready) {
+      if (!ready) {
+        lastRetiredFetchOutcome = 'failed';
+        return false;
+      }
+      return withLockedWrite(function (state) {
+        applyRetiredMap(state);
+        return state;
+      }).then(function () {
+        lastRetiredFetchOutcome = 'ready';
+        return true;
+      });
+    });
+  }
+
   function applyRetiredBeforePrune() {
     return fetchRetiredIdsIfNeeded().then(function (ready) {
       if (!ready) {
+        if (deps.fetchRetired) lastRetiredFetchOutcome = 'failed';
         return null;
       }
       return withLockedWrite(function (state) {
@@ -1651,9 +1689,12 @@
 
   function fetchRetiredIdsIfNeeded() {
     if (!deps.fetchRetired || deps.retiredMap) {
+      if (!deps.fetchRetired) lastRetiredFetchOutcome = 'skipped';
+      else if (deps.retiredMap) lastRetiredFetchOutcome = 'ready';
       return Promise.resolve(true);
     }
     if (typeof fetch !== 'function') {
+      lastRetiredFetchOutcome = 'failed';
       return Promise.resolve(false);
     }
     var timeoutMs =
@@ -1667,7 +1708,9 @@
         timedOut = true;
         if (!resolved) {
           resolved = true;
-          resolve(!!deps.retiredMap);
+          var timedOk = !!deps.retiredMap;
+          lastRetiredFetchOutcome = timedOk ? 'ready' : 'failed';
+          resolve(timedOk);
         }
       }, timeoutMs);
       fetch('/data/retired-ids.json')
@@ -1686,12 +1729,15 @@
               applyRetiredMap(state);
               return state;
             }).then(function () {
+              lastRetiredFetchOutcome = 'ready';
               return true;
             });
           }
           if (!resolved) {
             resolved = true;
-            resolve(!!deps.retiredMap);
+            var ok = !!deps.retiredMap;
+            lastRetiredFetchOutcome = ok ? 'ready' : 'failed';
+            resolve(ok);
           }
           return null;
         })
@@ -1699,7 +1745,9 @@
           clearTimeout(timer);
           if (!resolved) {
             resolved = true;
-            resolve(!!deps.retiredMap);
+            var okCatch = !!deps.retiredMap;
+            lastRetiredFetchOutcome = okCatch ? 'ready' : 'failed';
+            resolve(okCatch);
           }
         });
     });
@@ -1894,6 +1942,7 @@
     pendingAckOrder = [];
     peerSrsRaw = null;
     peerBroadcastRaw = null;
+    lastRetiredFetchOutcome = null;
   }
 
   if (typeof document !== 'undefined') {
@@ -1974,6 +2023,9 @@
     applyRetiredBeforePrune: applyRetiredBeforePrune,
     fetchRetiredIdsIfNeeded: fetchRetiredIdsIfNeeded,
     isRetiredMapReady: isRetiredMapReady,
+    hadRetiredFetchFailure: hadRetiredFetchFailure,
+    reviewQueueBlockedByRetiredMap: reviewQueueBlockedByRetiredMap,
+    retryRetiredFetch: retryRetiredFetch,
     resetSessionClearedCounter: function () {
       sessionClearedCounter = 0;
     },

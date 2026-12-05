@@ -83,6 +83,7 @@ jobs:
         node scripts/test-srs-retired-mastered-orphan.js
         node scripts/test-srs-retired-replace-mastered.js
         node scripts/test-srs-merge-retired-mastered.js
+        node scripts/test-aws-genai-boot-review-ux.js
 
     - name: Check service worker precache
       run: node scripts/check-sw-precache.js
@@ -172,6 +173,9 @@ jobs:
 
     - name: SRS review card Playwright (#75)
       run: node scripts/playwright-srs-review-card.mjs
+
+    - name: AWS GenAI boot/review UX Playwright (#190, #191)
+      run: node scripts/playwright-aws-genai-boot-review.mjs
 
     - name: SRS cross-tab Playwright stress (#75)
       run: node scripts/playwright-srs-cross-tab-stress.mjs

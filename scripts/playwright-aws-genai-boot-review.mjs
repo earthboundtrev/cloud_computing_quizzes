@@ -1,0 +1,162 @@
+#!/usr/bin/env node
+/**
+ * #190 boot loading + remembered Start tap; #191 review fetch failure UX.
+ */
+import fs from 'fs';
+import path from 'path';
+import http from 'http';
+import { fileURLToPath } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.join(__dirname, '..');
+
+let playwrightMod;
+try {
+  playwrightMod = await import('playwright');
+} catch (e) {
+  console.log('Skip: playwright is not installed.');
+  process.exit(0);
+}
+
+const { chromium } = playwrightMod;
+
+function listen(handler) {
+  const server = http.createServer(handler);
+  return new Promise((resolve) => {
+    server.listen(0, '127.0.0.1', () => {
+      resolve({ server, port: server.address().port });
+    });
+  });
+}
+
+function staticHandler(req, res) {
+  const url = new URL(req.url, 'http://127.0.0.1');
+  let filePath = url.pathname === '/' ? '/index.html' : url.pathname;
+  const abs = path.normalize(path.join(ROOT, filePath.replace(/^\//, '')));
+  if (!abs.startsWith(ROOT) || !fs.existsSync(abs) || fs.statSync(abs).isDirectory()) {
+    res.writeHead(404);
+    res.end('Not found');
+    return;
+  }
+  const ext = path.extname(abs);
+  const types = {
+    '.html': 'text/html',
+    '.js': 'application/javascript',
+    '.css': 'text/css',
+    '.json': 'application/json'
+  };
+  res.writeHead(200, { 'Content-Type': types[ext] || 'application/octet-stream' });
+  res.end(fs.readFileSync(abs));
+}
+
+function assert(cond, msg) {
+  if (!cond) throw new Error(msg || 'assertion failed');
+}
+
+const { port, server } = await listen(staticHandler);
+const base = 'http://127.0.0.1:' + port;
+const browser = await chromium.launch();
+
+function skipGamificationFirstRunInit() {
+  return {
+    cloudcram_game_v1: JSON.stringify({
+      v: 1,
+      firstRunDone: true,
+      dailyGoal: 20,
+      xp: 0,
+      streak: 0,
+      lastActiveDate: '2026-12-05'
+    })
+  };
+}
+
+// #190: slow retired-id fetch; one Start tap during loading auto-starts when ready
+{
+  const context = await browser.newContext({ timezoneId: 'America/New_York' });
+  await context.addInitScript((seed) => {
+    Object.keys(seed).forEach((k) => localStorage.setItem(k, seed[k]));
+  }, skipGamificationFirstRunInit());
+  const page = await context.newPage();
+  await page.route('**/data/retired-ids.json', async (route) => {
+    await new Promise((r) => setTimeout(r, 2500));
+    await route.continue();
+  });
+  await page.goto(base + '/aws_genai_quiz.html', { waitUntil: 'domcontentloaded' });
+  const start = page.locator('#start-btn');
+  await start.waitFor({ state: 'visible', timeout: 8000 });
+  const busy = await start.getAttribute('aria-busy');
+  assert(busy === 'true', 'Start shows aria-busy while booting');
+  await start.click({ force: true });
+  await page.locator('#quiz-area:not(.hidden)').waitFor({ state: 'visible', timeout: 20000 });
+  await context.close();
+}
+
+// #191: failed retired fetch + due retired-only id → error, not All caught up
+{
+  const context = await browser.newContext({ timezoneId: 'America/New_York' });
+  await context.addInitScript((seed) => {
+    Object.keys(seed).forEach((k) => localStorage.setItem(k, seed[k]));
+  }, skipGamificationFirstRunInit());
+  await context.addInitScript(() => {
+    localStorage.setItem(
+      'cloudcram_srs_v1',
+      JSON.stringify({
+        v: 1,
+        migratedAt: '2026-12-05',
+        items: {
+          'aws_genai:genai-ramp-012': {
+            step: 1,
+            due: '2026-12-01',
+            rev: 1,
+            phase: 'ladder'
+          }
+        },
+        mastered: {}
+      })
+    );
+  });
+  const page = await context.newPage();
+  await page.route('**/data/retired-ids.json', (route) => route.abort('failed'));
+  await page.goto(base + '/aws_genai_quiz.html?review=1', { waitUntil: 'networkidle' });
+  const panel = page.locator('#srs-review-load-error-panel');
+  await panel.waitFor({ state: 'visible', timeout: 15000 });
+  const text = await panel.innerText();
+  assert(/Couldn't load your reviews/.test(text), 'review load error copy');
+  assert(/Try again/.test(text), 'Try again primary');
+  assert(/Practice anyway/.test(text), 'Practice anyway secondary');
+  assert(!/All caught up/.test(text), 'never All caught up on fetch failure');
+  await context.close();
+}
+
+// #191: offline copy when navigator.onLine is false
+{
+  const context = await browser.newContext({ timezoneId: 'America/New_York' });
+  await context.addInitScript((seed) => {
+    Object.keys(seed).forEach((k) => localStorage.setItem(k, seed[k]));
+  }, skipGamificationFirstRunInit());
+  await context.addInitScript(() => {
+    localStorage.setItem(
+      'cloudcram_srs_v1',
+      JSON.stringify({
+        v: 1,
+        items: {
+          'aws_genai:genai-ramp-012': { step: 1, due: '2026-12-01', rev: 1, phase: 'ladder' }
+        },
+        mastered: {}
+      })
+    );
+    Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false });
+  });
+  const page = await context.newPage();
+  await page.route('**/data/retired-ids.json', (route) => route.abort('failed'));
+  await page.goto(base + '/aws_genai_quiz.html?review=1', { waitUntil: 'networkidle' });
+  const panel = page.locator('#srs-review-load-error-panel');
+  await panel.waitFor({ state: 'visible', timeout: 15000 });
+  const text = await panel.innerText();
+  assert(/You're offline/.test(text), 'offline review error copy');
+  await context.close();
+}
+
+console.log('✓ AWS GenAI boot/review playwright (#190, #191)');
+await browser.close();
+server.close();

@@ -12,7 +12,7 @@
   <link rel="icon" href="/favicon.ico">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <title>AWS Certified Generative AI Developer - Professional Practice Quiz</title>
-  <link rel="stylesheet" href="css/quiz-common.css?v=5">
+  <link rel="stylesheet" href="css/quiz-common.css?v=6">
   <style>:root { --accent: #ff9900; --accent-dim: #ec7211; }</style>
   <script src="capacitor-env.js?v=1"></script>
   <script src="storage-write-guard.js?v=1"></script>
@@ -26,14 +26,14 @@
   <script src="brain-dump.js?v=2"></script>
   <script src="motivation.js?v=5"></script>
   <script src="gamification.js?v=13"></script>
-  <script src="srs.js?v=12"></script>
+  <script src="srs.js?v=13"></script>
   <script src="push-local-settings.js?v=2"></script>
   <script src="reminder-copy.js?v=2"></script>
   <script src="reminder-schedule.js?v=2"></script>
   <script src="reminder-native.js?v=2"></script>
   <script src="session-streak.js?v=3"></script>
   <script src="rich-text.js?v=1"></script>
-  <script src="quiz-engine.js?v=20"></script>
+  <script src="quiz-engine.js?v=21"></script>
   <script src="data/aws-genai-objectives.js?v=3"></script>
   <script src="data/aws-genai-task-topics.js?v=1"></script>
   <script src="data/aws-genai-case-studies.js?v=1"></script>
@@ -41,7 +41,7 @@
   <script src="data/aws-genai-scenario-questions.js?v=6"></script>
   <script src="data/aws-genai-ramp-questions.js?v=11"></script>
   <script src="aws-genai-topic-migration.js?v=3"></script>
-  <script src="quiz-init-aws-genai.js?v=8"></script>
+  <script src="quiz-init-aws-genai.js?v=9"></script>
   <script src="quiz-nav.js?v=2"></script>
   <script src="storage-keys.js?v=3"></script>
   <script src="native-app.js?v=1"></script>
@@ -104,7 +104,7 @@
         </select>
         <input type="number" id="session-time-custom" min="1" max="240" placeholder="Custom" style="width: 4.5em; margin-left: 0.5rem; padding: 0.35rem; background: var(--surface); color: var(--text); border: 1px solid var(--accent-dim); border-radius: 4px;" title="Custom minutes">
       </div>
-      <button id="start-btn">Start Quiz</button>
+      <button id="start-btn">Start</button>
       <div id="case-study-exams" class="case-study-exams" data-heading="Case study mini-exams" data-intro="Compound GenAI business scenarios—six questions per case with context on screen."></div>
       <div class="import-area">
         <label for="import-results">Import past results (paste .md or choose file) to focus on weak topics:</label>
