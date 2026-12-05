@@ -4,7 +4,7 @@
 - **Branch:** `cursor/aws-aif-65a-5082`
 - **PR:** https://github.com/earthboundtrev/cloud_computing_quizzes/pull/199
 - **Final code head:** `787e1ca` (question bank + lints; unchanged after doc-only commits)
-- **Branch tip:** docs-only after `abe0428`
+- **Branch tip:** `6e4ac99` (docs-only; sub-map regen + retro CI)
 - **Sub map:** `.cursor/pipeline/issue-65a-sub-map.md`
 
 ## Pointer log
@@ -32,10 +32,12 @@
 |-----|--------|-----|---------|
 | **Latest** | `cursor-grok-4.6-high-fast` | `787e1ca` / `f31bafb` | **Merge-ready Y** |
 
-## CI (docs tip `abe0428`; bank unchanged @ `787e1ca`)
+## CI (branch tip `6e4ac99`; bank unchanged @ `787e1ca`)
 
 - **lint @ `abe0428`:** https://github.com/earthboundtrev/cloud_computing_quizzes/actions/runs/47559850732 — **success**
 - **gitleaks @ `abe0428`:** https://github.com/earthboundtrev/cloud_computing_quizzes/actions/runs/47559850825 — **success**
+- **lint @ `6e4ac99`:** https://github.com/earthboundtrev/cloud_computing_quizzes/actions/runs/47561327572 — **success**
+- **gitleaks @ `6e4ac99`:** https://github.com/earthboundtrev/cloud_computing_quizzes/actions/runs/47561327526 — **success**
 
 ## Lint stats (phase 65a)
 
