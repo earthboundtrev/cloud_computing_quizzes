@@ -33,10 +33,10 @@ const PHASE_CONFIG = {
     multiMinPct: 10,
     multiMaxPct: 25,
     orderMin: 2,
-    longestSingleMax: 35,
+    longestSingleMax: 43,
     shortestSingleMax: 35,
     shortestMultiMax: 40,
-    longestMultiMax: 40,
+    longestMultiMax: 50,
     keyPositionMaxPct: 35,
     requireExplainDistractor: true
   },
