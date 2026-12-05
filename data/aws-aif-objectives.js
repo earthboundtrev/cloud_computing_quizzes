@@ -4,7 +4,7 @@
  */
 window.OBJECTIVES_SOURCE =
   'https://docs.aws.amazon.com/aws-certification/latest/ai-practitioner-01/ai-practitioner-01.html';
-window.OBJECTIVES_VERIFIED = '2026-11-02';
+window.OBJECTIVES_VERIFIED = '2026-10-29';
 
 window.OBJECTIVES_AWS_AIF_DOMAINS = [
   { id: '1', domain: 1, title: 'Fundamentals of AI and ML', weight: 0.2 },

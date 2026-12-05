@@ -10,6 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 const { repeatedSentenceErrors } = require('./lib/repeated-sentence-lint');
+const { validateAwsDocRef } = require('./lib/aws-doc-ref-lint');
 
 const CI = process.argv.includes('--ci');
 const phaseFlag = process.argv.indexOf('--phase');
@@ -28,11 +29,13 @@ const PHASE_CONFIG = {
     activeTasks: ['1.1', '1.2', '1.3', '2.1', '2.2', '2.3'],
     taskMin: 5,
     poolMin: 65,
-    poolMax: 75,
+    poolMax: 80,
     multiMinPct: 10,
     multiMaxPct: 25,
     orderMin: 2,
     longestSingleMax: 35,
+    shortestSingleMax: 35,
+    shortestMultiMax: 40,
     longestMultiMax: 40,
     requireExplainDistractor: true
   },
@@ -47,6 +50,8 @@ const PHASE_CONFIG = {
     orderMinPct: 4,
     matchMinPct: 4,
     longestSingleMax: 35,
+    shortestSingleMax: 35,
+    shortestMultiMax: 40,
     longestMultiMax: 40,
     requireExplainDistractor: true
   }
@@ -61,8 +66,6 @@ const OFFICIAL_DOMAIN_TITLES = [
   'Guidelines for Responsible AI',
   'Security, Compliance, and Governance for AI Solutions'
 ];
-
-const EXAM_GUIDE_HOST = 'docs.aws.amazon.com/aws-certification/latest/ai-practitioner-01/';
 
 const errors = [];
 const warnings = [];
@@ -150,6 +153,34 @@ function longestLeak(questions, typeFilter) {
   return total ? (leak / total) * 100 : 0;
 }
 
+function shortestLeak(questions, typeFilter) {
+  let total = 0;
+  let leak = 0;
+  questions.forEach(function (q) {
+    const t = q.type || 'single';
+    if (typeFilter === 'single' && t !== 'single') {
+      return;
+    }
+    if (!q.options) {
+      return;
+    }
+    total++;
+    const lens = q.options.map(visibleOptionLength);
+    const sl = Math.min.apply(null, lens);
+    const shortestIdx = [];
+    lens.forEach(function (len, i) {
+      if (len === sl) {
+        shortestIdx.push(i);
+      }
+    });
+    const ci = typeof q.correct === 'number' ? q.correct : -1;
+    if (shortestIdx.length === 1 && shortestIdx[0] === ci) {
+      leak++;
+    }
+  });
+  return total ? (leak / total) * 100 : 0;
+}
+
 const FILLER_RE =
   /\(alternative method\)|\(not applicable\)|\(none of the above\)|\(see AWS docs for scope\)|in typical AWS deployments|when considered for enterprise AI workloads|always the best|never the right/i;
 const STRONGEST_DISTRACTOR = /Strongest distractor:/;
@@ -166,15 +197,17 @@ function validateQ(q, idx, validObj, validSub, allowedTasks) {
   }
   if (!q.sub || !validSub.has(String(q.sub))) {
     fail(label + ': invalid or missing sub');
+  } else if (String(q.sub).indexOf(String(q.obj) + '.') !== 0) {
+    fail(label + ': sub ' + q.sub + ' does not belong to obj ' + q.obj);
   }
   if (q.level == null || q.level < 1 || q.level > 4) {
     fail(label + ': level must be 1–4 for AIF ramp');
   }
-  if (!q.ref || !/^https:\/\//.test(q.ref)) {
-    fail(label + ': missing https ref');
-  } else if (q.ref.indexOf(EXAM_GUIDE_HOST) >= 0) {
-    fail(label + ': ref must not point at the exam guide');
-  }
+  const refErrs = [];
+  validateAwsDocRef(q.ref, q.id, refErrs, { banExamGuide: true });
+  refErrs.forEach(function (msg) {
+    fail(label + ': ' + msg.replace(/^[^:]+:\s*/, ''));
+  });
   if (!q.mode || (q.mode !== 'comparison' && q.mode !== 'exam')) {
     fail(label + ': mode must be comparison or exam (engine filters exclude other values)');
   }
@@ -182,6 +215,14 @@ function validateQ(q, idx, validObj, validSub, allowedTasks) {
     fail(label + ': missing explain');
   } else if (cfg.requireExplainDistractor && !STRONGEST_DISTRACTOR.test(q.explain)) {
     fail(label + ': explain must end with Strongest distractor line');
+  } else if (cfg.requireExplainDistractor) {
+    const ex = String(q.explain);
+    const m = ex.match(/Strongest distractor:\s*"((?:\\.|[^"\\])*)"\s*—/);
+    if (!m) {
+      fail(label + ': explain must use Strongest distractor: "<exact option>" — reason');
+    } else if ((q.options || []).indexOf(m[1]) < 0) {
+      fail(label + ': strongest distractor quote must match an option string exactly');
+    }
   }
   const t = q.type || 'single';
   if (t === 'multi') {
@@ -269,6 +310,23 @@ function validateCoverage(bank, allowedTasks, allSubs) {
         fail('phase 65a: unexpected items in domain ' + domain);
       }
     });
+    const rampSubs = [
+      '1.1.c',
+      '1.1.d',
+      '1.2.b',
+      '1.3.b',
+      '1.3.c',
+      '1.3.d',
+      '1.3.f',
+      '2.1.d',
+      '2.1.e',
+      '2.1.f'
+    ];
+    rampSubs.forEach(function (sid) {
+      if (!(bySub[sid] >= 1)) {
+        fail('phase 65a: sub ' + sid + ' needs at least one tagged question');
+      }
+    });
   }
 
   if (PHASE === 'full') {
@@ -307,7 +365,7 @@ function validateCoverage(bank, allowedTasks, allSubs) {
   });
 
   const multiPct = (multi / total) * 100;
-  if (multiPct < cfg.multiMinPct || multiPct > cfg.multiMaxPct + 5) {
+  if (multiPct < cfg.multiMinPct || multiPct > cfg.multiMaxPct) {
     fail('multi-response ' + multiPct.toFixed(1) + '% (phase target ' + cfg.multiMinPct + '–' + cfg.multiMaxPct + '%)');
   }
 
@@ -316,12 +374,20 @@ function validateCoverage(bank, allowedTasks, allSubs) {
   }
 
   const loSingle = longestLeak(bank, 'single');
+  const shSingle = shortestLeak(bank, 'single');
   if (loSingle > cfg.longestSingleMax) {
     fail('longest single-choice key ' + loSingle.toFixed(1) + '% (max ' + cfg.longestSingleMax + '%)');
   }
+  if (cfg.shortestSingleMax != null && shSingle > cfg.shortestSingleMax) {
+    fail('shortest single-choice key ' + shSingle.toFixed(1) + '% (max ' + cfg.shortestSingleMax + '%)');
+  }
   const loMulti = longestLeak(bank, 'multi');
+  const shMulti = shortestLeak(bank, 'multi');
   if (multi > 0 && loMulti > cfg.longestMultiMax) {
     fail('longest multi key ' + loMulti.toFixed(1) + '% (max ' + cfg.longestMultiMax + '%)');
+  }
+  if (multi > 0 && cfg.shortestMultiMax != null && shMulti > cfg.shortestMultiMax) {
+    fail('shortest multi key ' + shMulti.toFixed(1) + '% (max ' + cfg.shortestMultiMax + '%)');
   }
 
   repeatedSentenceErrors(bank, 'aws_aif').forEach(function (e) {
@@ -337,6 +403,8 @@ function validateCoverage(bank, allowedTasks, allSubs) {
       JSON.stringify(byTask) +
       '; longest-key single ' +
       loSingle.toFixed(1) +
+      '%; shortest-key single ' +
+      shSingle.toFixed(1) +
       '%; multi ' +
       multiPct.toFixed(1) +
       '%; order ' +

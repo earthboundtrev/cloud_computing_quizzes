@@ -76,8 +76,8 @@
     "why": "Amazon Lex conversational AI service"
   },
   "aws_aif-0020": {
-    "sub": "1.2.b",
-    "why": "Amazon Transcribe speech-to-text use case (1.2.b)"
+    "sub": "1.2.a",
+    "why": "Amazon Transcribe speech-to-text use case (1.2.a)"
   },
   "aws_aif-0021": {
     "sub": "1.2.c",
