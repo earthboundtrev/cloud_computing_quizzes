@@ -2,18 +2,13 @@
 'use strict';
 
 /**
- * Non-truncating clean pass (#66): restore q/options/explain/correct from origin/main
- * for pre-existing ids; keep audit metadata (obj, topic, level, ref, mode) from live bank.
- * Skips genai-gap66-* (official scenario overlay applied separately).
+ * Restore q/options/correct/explain exactly from origin/main for non-gap66 ids.
+ * Stem-only cleanup: record NNNN and templated constraint-prefix chains (no option text).
+ * Keeps live audit metadata (obj, topic, level, ref, mode).
  */
 const { execSync } = require('child_process');
 const vm = require('vm');
-const {
-  stripLegacyPadding,
-  stripConstraintPrefixChain,
-  cleanStem,
-} = require('./lib/aws-genai-issue-66');
-const { scrubQuestionText } = require('./lib/aws-genai-bank-pollution');
+const { cleanStem } = require('./lib/aws-genai-issue-66');
 const { issue66LoadAll, issue66SaveAll, FILES } = require('./lib/aws-genai-bank-io');
 const { GAP66_BY_ID } = require('./lib/aws-genai-gap66-scenarios');
 
@@ -40,9 +35,12 @@ function legacyById(ref) {
   return map;
 }
 
+function cleanStemOnly(q) {
+  return cleanStem(q);
+}
+
 const legacy = legacyById('origin/main');
 let restored = 0;
-let scrubbedOnly = 0;
 const all = issue66LoadAll();
 
 all.forEach(function (q) {
@@ -58,40 +56,25 @@ all.forEach(function (q) {
   };
   const leg = legacy[q.id];
   if (leg) {
-    q.q = stripMechanicalStem(leg.q, q.id);
-    q.options = leg.options.map(String);
+    q.q = cleanStemOnly(Object.assign({}, leg, { q: leg.q }));
+    q.options = (leg.options || []).map(String);
     q.correct = leg.correct;
     if (leg.type) {
       q.type = leg.type;
+    } else {
+      delete q.type;
     }
-    if (leg.explain) {
+    if (leg.explain != null) {
       q.explain = String(leg.explain);
     }
     restored++;
   }
-  scrubQuestionText(q);
-  q.q = cleanStem({ id: q.id, q: q.q });
-  scrubQuestionText(q);
   Object.keys(meta).forEach(function (k) {
     if (meta[k] != null && meta[k] !== '') {
       q[k] = meta[k];
     }
   });
-  if (!leg) {
-    scrubbedOnly++;
-  }
 });
 
-function stripMechanicalStem(stem) {
-  let s = stripConstraintPrefixChain(stripLegacyPadding(stem));
-  return scrubQuestionText({ q: s }).q;
-}
-
 issue66SaveAll(all);
-console.log(
-  'Clean pass: restored',
-  restored,
-  'from origin/main, scrubbed',
-  scrubbedOnly,
-  'new ids; kept obj/topic metadata'
-);
+console.log('Restored', restored, 'non-gap66 items from origin/main (exact options/explain)');

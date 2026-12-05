@@ -3,6 +3,19 @@
 const FILLER_BANNED =
   'document the decision in the change record validate in non-production and confirm retrieval quality on labeled examples before promoting to production aliases';
 
+/** Shared multi-select stem closers (normalized); not treated as cross-bank duplication. */
+const GLOBAL_SENTENCE_ALLOWLIST = new Set([
+  'which two actions should the team take',
+  'which two actions should the team take pick 2',
+  'which three actions belong in the readiness plan select three',
+  'which three capabilities should the design use select three',
+  'which three controls should the team implement select three',
+  'which three deliverables should the program produce select three',
+  'which three measures fit select three',
+  'which three steps belong in that plan select three',
+  'which three steps should platform engineering take select three'
+]);
+
 function normalizeSentence(s) {
   return String(s || '')
     .toLowerCase()
@@ -42,7 +55,7 @@ function repeatedSentenceErrors(questions, label) {
   });
 
   globalCounts.forEach(function (count, sent) {
-    if (count > 3) {
+    if (count > 3 && !GLOBAL_SENTENCE_ALLOWLIST.has(sent)) {
       errors.push(label + ': sentence appears in ' + count + ' stems (>3): ' + sent.slice(0, 80));
     }
   });

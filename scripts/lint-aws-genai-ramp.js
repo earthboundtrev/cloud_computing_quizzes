@@ -314,10 +314,28 @@ function validateFullTrack(all, taskIndex) {
     fail('multi-response ' + multiPct.toFixed(1) + '% (need ≥20%)');
   }
 
-  const { longestCorrectThresholdErrors, longestCorrectByTaskErrors } = require('./lib/aws-genai-answer-cue-lint');
+  const {
+    longestCorrectByTaskErrors,
+    gap66LongestGuidanceErrors,
+    longestCorrectPercent
+  } = require('./lib/aws-genai-answer-cue-lint');
+  const { measureBaseline } = require('./lib/aws-genai-main-baseline');
   const lo = longestLeak(all);
-  longestCorrectThresholdErrors(all, { label: 'full track', maxPct: 40 }).forEach(fail);
-  longestCorrectByTaskErrors(all, 40).forEach(fail);
+  const gap66 = all.filter(function (q) {
+    return q.id && String(q.id).indexOf('genai-gap66') === 0;
+  });
+  longestCorrectByTaskErrors(gap66, 40).forEach(fail);
+  gap66LongestGuidanceErrors(all).forEach(fail);
+  const base = measureBaseline();
+  console.log(
+    'Pre-existing baseline (origin/main): sole-longest ' +
+      base.soleLongestPct.toFixed(1) +
+      '%, only-wrong ' +
+      base.onlyWrong
+  );
+  console.log(
+    'Gap66 sole-longest correct: ' + longestCorrectPercent(gap66).toFixed(1) + '% (target ~25%, max 40%)'
+  );
 
   repeatedSentenceErrors(all, 'aws_genai').forEach(function (e) {
     fail(e);

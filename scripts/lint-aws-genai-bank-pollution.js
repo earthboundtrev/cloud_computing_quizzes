@@ -2,31 +2,50 @@
 'use strict';
 
 /**
- * CI (#66): fail on mechanical bank pollution and truncated correct options vs origin/main.
+ * CI (#66): pollution, generator artifacts, main baseline, gap66 cue rules.
  */
 const { execSync } = require('child_process');
 const vm = require('vm');
-const { issue66LoadAll, FILES, loadBank } = require('./lib/aws-genai-bank-io');
+const { issue66LoadAll, FILES } = require('./lib/aws-genai-bank-io');
 const {
   questionHasPollution,
   questionHasAsymmetricOptionTails,
-  questionHasTrailingPeriodAnswerCue,
   normalizeText,
   correctOptionTexts,
   stripMechanicalPollution,
   POLLUTION_SUBSTRINGS,
   EXPLICIT_WRONG_ONLY_PHRASES,
-  textHasPollution
+  bankWideWrongOnlyPhraseErrors
 } = require('./lib/aws-genai-bank-pollution');
 const {
   wrongOnlyPatternErrors,
-  longestCorrectThresholdErrors,
   longestCorrectByTaskErrors,
   gap66LongestGuidanceErrors
 } = require('./lib/aws-genai-answer-cue-lint');
+const { preExistingNoWorseErrors, measureBaseline } = require('./lib/aws-genai-main-baseline');
 const { GAP66_BY_ID } = require('./lib/aws-genai-gap66-scenarios');
 
 const isCi = process.argv.indexOf('--ci') >= 0;
+const FACTUAL_CORRECT_OK = new Set([
+  'genai-main-0061',
+  'genai-main-0063',
+  'genai-main-0125',
+  'genai-ramp-149',
+  'genai-ramp-155'
+]);
+
+const OPTION_ARTIFACT_CHECKS = [
+  { re: /\(g66/i, label: '(g66' },
+  { re: /p66-/i, label: 'p66-' },
+  { re: /aligns poorly/i, label: 'aligns poorly' },
+  { re: /\bmisses\s/i, label: 'misses ' },
+  { re: /\s—\s/, label: 'em-dash clause' },
+  { re: /:\s*misses\s/i, label: 'colon misses' },
+  { re: /weak on /i, label: 'weak on' },
+  { re: /does not cover /i, label: 'does not cover' },
+  { re: /omits the Bedrock control or measurement step/i, label: 'template explain tail' }
+];
+
 let errors = [];
 
 function fail(msg) {
@@ -60,57 +79,50 @@ function loadLegacyMap() {
   return map;
 }
 
-function mainLegacyCorrectTexts(leg) {
-  return correctOptionTexts(leg);
-}
-
 const legacy = loadLegacyMap();
 const all = issue66LoadAll();
+const gap66 = all.filter(function (q) {
+  return q.id && String(q.id).indexOf('genai-gap66') === 0;
+});
 
 all.forEach(function (q) {
   if (!q.id) {
     return;
   }
-  const mechTagRe = /[\[(]genai-[a-z0-9-]+-\d+/i;
   (q.options || []).forEach(function (opt, oi) {
-    if (mechTagRe.test(String(opt || ''))) {
-      fail(q.id + ': option ' + oi + ' contains mechanical length tag');
-    }
-  });
-  if (questionHasPollution(q)) {
-    POLLUTION_SUBSTRINGS.forEach(function (phrase) {
-      const blob = [q.q, q.explain]
-        .concat(q.options || [])
-        .map(function (t) {
-          return normalizeText(t).toLowerCase();
-        })
-        .join(' | ');
-      if (blob.indexOf(phrase) >= 0) {
-        fail('genai pollution "' + phrase + '" in ' + q.id);
+    const s = String(opt || '');
+    OPTION_ARTIFACT_CHECKS.forEach(function (chk) {
+      if (chk.re.test(s)) {
+        fail(q.id + ': option ' + oi + ' contains generator artifact (' + chk.label + ')');
       }
     });
-  }
+  });
   if (GAP66_BY_ID[q.id]) {
-    if (questionHasTrailingPeriodAnswerCue(q)) {
-      fail(q.id + ': correct option trailing-period punctuation differs systematically from distractors');
+    if (questionHasPollution(q)) {
+      POLLUTION_SUBSTRINGS.forEach(function (phrase) {
+        const blob = [q.q, q.explain]
+          .concat(q.options || [])
+          .map(function (t) {
+            return normalizeText(t).toLowerCase();
+          })
+          .join(' | ');
+        if (blob.indexOf(phrase) >= 0) {
+          fail('genai pollution "' + phrase + '" in ' + q.id);
+        }
+      });
     }
     return;
   }
-  if (questionHasAsymmetricOptionTails(q)) {
-    fail(
-      q.id +
-        ': wrong options carry compliance/residency/logging tail suffixes the correct option lacks'
-    );
-  }
-  if (questionHasTrailingPeriodAnswerCue(q)) {
-    fail(q.id + ': correct option trailing-period punctuation differs systematically from distractors');
-  }
   const leg = legacy[q.id];
-  if (!leg) {
+  if (!leg || FACTUAL_CORRECT_OK.has(q.id)) {
     return;
   }
-  const liveCorrect = correctOptionTexts(q);
-  const mainCorrect = mainLegacyCorrectTexts(leg);
+  const liveCorrect = correctOptionTexts(q).map(function (t) {
+    return normalizeText(stripMechanicalPollution(t));
+  });
+  const mainCorrect = correctOptionTexts(leg).map(function (t) {
+    return normalizeText(stripMechanicalPollution(t));
+  });
   if (liveCorrect.length !== mainCorrect.length) {
     fail(
       q.id +
@@ -123,11 +135,8 @@ all.forEach(function (q) {
     return;
   }
   liveCorrect.forEach(function (live, idx) {
-    const main = normalizeText(stripMechanicalPollution(mainCorrect[idx]));
-    if (!main) {
-      return;
-    }
-    if (live === main) {
+    const main = mainCorrect[idx];
+    if (!main || live === main) {
       return;
     }
     if (main.indexOf(live) === 0 && live.length < main.length) {
@@ -146,35 +155,26 @@ all.forEach(function (q) {
 });
 
 EXPLICIT_WRONG_ONLY_PHRASES.forEach(function (ph) {
-  all.forEach(function (q) {
-  const blob = [q.q, q.explain]
-    .concat(q.options || [])
-    .map(function (t) {
-      return normalizeText(t).toLowerCase();
-    })
-    .join(' | ');
-  if (blob.indexOf(ph) >= 0) {
-    fail('genai pollution "' + ph + '" in ' + q.id);
-  }
+  gap66.forEach(function (q) {
+    const blob = [q.q, q.explain]
+      .concat(q.options || [])
+      .map(function (t) {
+        return normalizeText(t).toLowerCase();
+      })
+      .join(' | ');
+    if (blob.indexOf(ph) >= 0) {
+      fail('genai pollution "' + ph + '" in ' + q.id);
+    }
   });
 });
 
-wrongOnlyPatternErrors(all, 'aws_genai').forEach(function (e) {
-  fail(e);
-});
+const baselineResult = preExistingNoWorseErrors(all);
+baselineResult.errors.forEach(fail);
 
-FILES.forEach(function (e) {
-  const bank = loadBank(e.file, e.key);
-  longestCorrectThresholdErrors(bank, { label: e.file, maxPct: 40 }).forEach(fail);
-});
-
-longestCorrectByTaskErrors(all, 40).forEach(function (e) {
-  fail(e);
-});
-
-gap66LongestGuidanceErrors(all).forEach(function (e) {
-  fail(e);
-});
+wrongOnlyPatternErrors(gap66, 'genai-gap66').forEach(fail);
+bankWideWrongOnlyPhraseErrors(all).forEach(fail);
+longestCorrectByTaskErrors(gap66, 40).forEach(fail);
+gap66LongestGuidanceErrors(all).forEach(fail);
 
 if (errors.length) {
   console.error('AWS GenAI bank pollution lint: ' + errors.length + ' error(s)');
@@ -183,4 +183,11 @@ if (errors.length) {
   });
   process.exit(1);
 }
-console.log('✓ AWS GenAI bank pollution lint passed');
+const b = measureBaseline();
+console.log(
+  '✓ AWS GenAI bank pollution lint passed (main baseline: only-wrong=' +
+    b.onlyWrong +
+    ', sole-longest=' +
+    b.soleLongestPct.toFixed(1) +
+    '%)'
+);

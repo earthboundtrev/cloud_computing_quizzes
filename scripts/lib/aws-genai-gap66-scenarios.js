@@ -33,8 +33,8 @@ module.exports.GAP66_BY_ID = {
     ref: 'https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html',
     q: 'Finance capped monthly Bedrock spend for a customer-support GenAI program. Product still wants high answer quality on long policy documents. Architects must pick among RAG depth, model tier, and caching strategies. What should they produce FIRST?',
     options: [
-      'A cost projection using on-demand pricing only, ignoring retrieval and prompt reuse patterns',
-      'Immediate production cutover to the smallest model without regression testing',
+      'A cost projection using on-demand pricing only, ignoring retrieval, prompt reuse, and Knowledge Base storage patterns',
+      'Immediate production cutover to the smallest model without regression testing or quality benchmarks',
       'A requirements-backed cost model comparing options with token, storage, and inference estimates',
       'A mandate to disable Guardrails so fewer input tokens are billed on each request'
     ],
@@ -46,9 +46,9 @@ module.exports.GAP66_BY_ID = {
     ref: 'https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html',
     q: 'Marketing plans a product-launch chatbot that may spike from 50 to 5,000 concurrent Bedrock sessions within minutes. Security requires the same guardrail policy in every Region you use. How should architects frame the scale decision?',
     options: [
-      'Assume on-demand quotas will absorb any spike without backoff or quota review',
-      'Host the UI on CloudFront only and keep a single synchronous InvokeModel in one AZ',
-      'Recommend one Region and the largest model to avoid horizontal scaling complexity',
+      'Assume on-demand quotas will absorb any spike without backoff, queueing, or Service Quotas review',
+      'Host the UI on CloudFront only and keep a single synchronous InvokeModel in one Availability Zone',
+      'Recommend one Region and the largest model to avoid horizontal scaling complexity across accounts',
       'Document scale NFRs and compare autoscaling, queueing, and provisioned throughput patterns'
     ],
     correct: 3,
@@ -74,9 +74,9 @@ module.exports.GAP66_BY_ID = {
     ref: 'https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html',
     q: 'A logistics firm needs batch summarization of shipment notes plus real-time exception chat on the same Bedrock account. Throughput planners worry that bursty batch jobs will starve interactive users. What design artifact should precede implementation?',
     options: [
-      'A single shared API key distributed to all warehouse clients for simplicity',
+      'A single shared API key distributed to all warehouse clients for simplicity and fast rollout',
       'An architecture comparison separating batch queues, interactive pools, and throughput limits',
-      'A decision to run batch and chat on one synchronous endpoint without prioritization',
+      'A decision to run batch and chat on one synchronous endpoint without prioritization or separate pools',
       'Removal of all rate limiting so Bedrock throttles are the only backpressure mechanism'
     ],
     correct: 1,
@@ -87,10 +87,10 @@ module.exports.GAP66_BY_ID = {
     ref: 'https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html',
     q: 'Regulators require data residency: EU customer prompts, embeddings, and logs for a Bedrock knowledge assistant must remain in eu-central-1. The program spans dev, test, and prod accounts. What should solution design emphasize?',
     options: [
-      'Mirroring prompts to us-east-1 nightly for centralized analytics and model tuning',
-      'Enabling cross-Region inference profiles so requests fail over to the nearest Region',
+      'Mirroring prompts to us-east-1 nightly for centralized analytics, model tuning, and cross-Region log aggregation',
+      'Enabling cross-Region inference profiles so requests fail over to the nearest Region automatically',
       'Regional resource placement, account boundaries, and IAM constraints documented in the architecture',
-      'Storing retrieval indexes in a global Aurora cluster with automatic cross-Region replication'
+      'Storing retrieval indexes in a global Aurora cluster with automatic cross-Region replication enabled'
     ],
     correct: 2,
     explain: 'Residency is enforced through Regional Bedrock/KB resources, logging scope, and IAM—not replication or automatic cross-Region routing.'
@@ -100,7 +100,7 @@ module.exports.GAP66_BY_ID = {
     ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/kb-data-source-sync-ingest.html',
     q: 'Compliance added a rule that every PDF ingested into a Bedrock Knowledge Base must pass virus scan and PII redaction before embedding. Ingestion currently starts within seconds of S3 upload. How should you reshape the validation pipeline while keeping latency acceptable?',
     options: [
-      'Let operators manually approve each object in the S3 console before every sync job runs',
+      'Let operators manually approve each object in the S3 console before every scheduled data-source sync job runs',
       'Chain scan and redaction Lambdas, then mark objects ready for the data-source sync trigger',
       'Disable the knowledge base sync and re-embed the entire corpus every Sunday night only',
       'Skip validation for files under 1 MB so the hourly sync finishes before business hours'
@@ -143,10 +143,10 @@ module.exports.GAP66_BY_ID = {
     ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-setup.html',
     q: 'Support engineers report slow retrieve-and-generate responses after the knowledge base grew to twelve million chunks on OpenSearch Serverless. P95 retrieval latency doubled though generation time is flat. What should you tune FIRST on the vector tier?',
     options: [
-      'Raise the generation model temperature so answers feel faster to end users',
-      'Re-create the Bedrock Knowledge Base in another Region without changing index settings',
+      'Raise the generation model temperature so answers feel faster to end users during support chats',
+      'Re-create the Bedrock Knowledge Base in another Region without changing index settings or OCU plans',
       'Increase OpenSearch Serverless OCUs and align collection compute capacity with query-heavy retrieval load',
-      'Turn off hybrid search permanently so only dense vectors are evaluated each query'
+      'Turn off hybrid search permanently so only dense vectors are evaluated on every query at scale'
     ],
     correct: 2,
     explain: 'Retrieval latency on OpenSearch Serverless is driven by collection OCU capacity and index design; generation temperature does not shorten vector queries.'
@@ -156,9 +156,9 @@ module.exports.GAP66_BY_ID = {
     ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-setup.html',
     q: 'Finance asked why the Bedrock Knowledge Base monthly bill jumped after enabling high-dimensional embeddings on a five-terabyte document set. Storage dominates cost. What vector-store change best balances recall and spend?',
     options: [
-      'Duplicate every chunk in two OpenSearch indices for A/B tests without lifecycle rules',
-      'Move to the highest-dimensional embedding model available regardless of query patterns',
-      'Migrate the knowledge base to a larger instance class while keeping the same embedding model',
+      'Duplicate every chunk in two OpenSearch indices for A/B tests without lifecycle rules or tiering policies',
+      'Move to the highest-dimensional embedding model available regardless of query patterns or storage unit cost',
+      'Migrate the knowledge base to a larger instance class while keeping the same embedding model dimensions',
       'Evaluate smaller embedding models and dimension-reduced indexes against labeled retrieval tests'
     ],
     correct: 3,
@@ -182,10 +182,10 @@ module.exports.GAP66_BY_ID = {
     ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/kb-data-source-sync-ingest.html',
     q: 'At peak catalog scale, operators see knowledge base ingestion jobs end in FAILED status during nightly sync to Pinecone-backed vectors because Bedrock ingestion TPS hits service limits when millions of new SKU records arrive. What is the MOST appropriate mitigation?',
     options: [
-      'Delete half the catalog from S3 so ingestion finishes within the default quota',
+      'Delete half the catalog from S3 so ingestion finishes within the default Bedrock ingestion quota window',
       'Stagger sync jobs, batch documents with backoff on throttling, and reduce per-run ingest volume',
-      'Turn off vector metadata fields entirely so Pinecone accepts records faster',
-      'Switch the knowledge base to public HTTP endpoints without authentication'
+      'Turn off vector metadata fields entirely so Pinecone accepts records faster during nightly sync',
+      'Switch the knowledge base to public HTTP endpoints without authentication for the vector provider'
     ],
     correct: 1,
     explain:
@@ -212,9 +212,9 @@ module.exports.GAP66_BY_ID = {
     ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management-deploy.html',
     q: 'Compliance auditors found developers editing production system prompts directly in Lambda environment variables without review. Leadership wants centralized governance while keeping CI/CD for application code. What should you implement?',
     options: [
-      'Grant every developer admin on Bedrock in all Regions to avoid deployment bottlenecks',
+      'Grant every developer admin on Bedrock in all Regions to avoid deployment bottlenecks on prompt edits',
       'Store prompts in Prompt Management, reference version IDs from Lambda, and gate production version deployment',
-      'Email prompt text changes to a mailing list and deploy manually from engineer laptops',
+      'Email prompt text changes to a mailing list and deploy manually from engineer laptops without Prompt Management version IDs or IAM gates',
       'Disable versioning so only the latest prompt string is ever stored anywhere'
     ],
     correct: 1,
@@ -239,9 +239,9 @@ module.exports.GAP66_BY_ID = {
     ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-resource-based-policies.html',
     q: 'The central AI platform account hosts Bedrock Guardrails and foundation models. Three business-unit accounts must invoke them without duplicating guardrail definitions. Cost allocation must stay per unit. What should architects deploy?',
     options: [
-      'One shared root access key stored in Parameter Store readable by all accounts',
-      'Duplicate identical guardrails in every account and disable consolidated billing tags',
-      'Disable cross-account access and require each unit to rebuild the same policies locally',
+      'One shared root access key stored in Parameter Store readable by all accounts for InvokeModel calls',
+      'Duplicate identical guardrails in every account and disable consolidated billing tags on usage',
+      'Disable cross-account access and require each unit to rebuild the same guardrail policies and models locally',
       'Central guardrails with resource-based policies and cross-account IAM roles for ApplyGuardrail and InvokeModel'
     ],
     correct: 3,
@@ -307,10 +307,10 @@ module.exports.GAP66_BY_ID = {
     ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html',
     q: 'An acquisition added a subsidiary AWS account that must call the parent Bedrock Knowledge Base APIs without exposing the KB to the public internet. Security requires private connectivity only. What should you configure?',
     options: [
-      'Expose RetrieveAndGenerate through a public API Gateway stage that uses NONE authorization',
+      'Expose RetrieveAndGenerate through a public API Gateway stage that uses NONE authorization and no VPC links',
       'Cross-account IAM roles, PrivateLink or VPC paths, and Retrieve or Agent APIs invoked in the owning account',
       'Replicate embedding exports to a subsidiary S3 bucket policy that grants ListBucket to every AWS principal',
-      'Require engineers to VPN from home laptops directly into the parent production VPC'
+      'Require engineers to VPN from home laptops directly into the parent production VPC for each query'
     ],
     correct: 1,
     explain:
@@ -321,10 +321,10 @@ module.exports.GAP66_BY_ID = {
     ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html',
     q: 'Latency tracing shows 200 ms of round-trip time when HR bots leave the VPC to reach Bedrock over the internet gateway. Security will not relax the no-public-egress rule. What change removes the delay?',
     options: [
-      'Increase NAT gateway instance size without adding interface endpoints for Bedrock',
+      'Increase NAT gateway instance size without adding interface endpoints for Bedrock Runtime in the VPC',
       'Deploy interface VPC endpoints for Bedrock in the same Availability Zones as the bots',
-      'Cache model weights on local EBS volumes attached to each chat container',
-      'Switch to invoking Bedrock from engineer laptops over the corporate guest Wi-Fi'
+      'Cache model weights on local EBS volumes attached to each chat container for offline inference',
+      'Switch to invoking Bedrock from engineer laptops over the corporate guest Wi-Fi network'
     ],
     correct: 1,
     explain: 'Private interface endpoints shorten path length and keep traffic off the public internet compared with NAT egress.'
@@ -362,8 +362,8 @@ module.exports.GAP66_BY_ID = {
     ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-resource-based-policies.html',
     q: 'After publishing a centralized Bedrock guardrail through a resource-based policy to partner accounts, application teams report AccessDenied when invoking models with that guardrail. Service quota is sufficient. What is the MOST likely missing piece?',
     options: [
-      'Guardrails do not need IAM permissions when shared; only S3 bucket policies matter',
-      'Teams must delete local guardrails and disable CloudTrail to refresh policy attachments',
+      'Guardrails do not need IAM permissions when shared; only S3 bucket policies on training data matter for invoke',
+      'Teams must delete local guardrails and disable CloudTrail to refresh policy attachments on the guardrail',
       'Consumer-account IAM roles lack bedrock:ApplyGuardrail and invoke permissions on the shared guardrail ARN',
       'Service Quotas automatically reset to zero when resource policies cross organizational units'
     ],
@@ -376,10 +376,10 @@ module.exports.GAP66_BY_ID = {
     ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html',
     q: 'A mobile app must stream assistant tokens to users while minimizing billed input cost on repeated tool instructions. Product asked engineers to standardize on one Bedrock API for multi-turn chat and tool calls. Which API choice fits?',
     options: [
-      'Raw InvokeModel with a new base64 payload handcrafted per message type',
+      'Raw InvokeModel with a new base64 payload handcrafted per message type and tool call in application code',
       'ConverseStream API with structured messages, tool definitions, and token streaming to clients',
-      'S3 Select queries against prior transcripts instead of calling a foundation model',
-      'AWS Batch jobs that email completed answers hours after the user closes the app'
+      'S3 Select queries against prior transcripts instead of calling a foundation model for live chat',
+      'AWS Batch jobs that email completed answers hours after the user closes the mobile application'
     ],
     correct: 1,
     explain:
@@ -391,9 +391,9 @@ module.exports.GAP66_BY_ID = {
     q: 'Operations must support fifty thousand concurrent users at scale, receiving long Bedrock answers without proxy latency timeouts killing streams mid-response. The API tier already uses InvokeModel synchronously today. What API change should architects prioritize?',
     options: [
       'InvokeModelWithResponseStream with adjusted idle timeouts on load balancers and clients',
-      'Switch all traffic to blocking InvokeModel with max_tokens set to the model maximum',
-      'Poll S3 every second for completed answers written by an offline batch transform job',
-      'Disable TLS between clients and the API tier so chunks arrive faster on the wire'
+      'Switch all traffic to blocking InvokeModel with max_tokens set to the model maximum on every call',
+      'Poll S3 every second for completed answers written by an offline batch transform job during peaks',
+      'Disable TLS between clients and the API tier so chunks arrive faster on the wire without encryption'
     ],
     correct: 0,
     explain: 'Response streaming improves time-to-first-token and requires aligned timeout settings on intermediaries.'
@@ -419,10 +419,10 @@ module.exports.GAP66_BY_ID = {
     ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html',
     q: 'A regulated insurer must prove Bedrock prompts and completions are not retained beyond seven days outside ap-southeast-2. Security wants encryption and auditability. What should the compliance design include?',
     options: [
-      'Export full prompts to a US analytics SaaS for long-term model improvement studies',
-      'Disable KMS on log buckets so auditors can download objects faster during reviews',
+      'Export full prompts to a US analytics SaaS for long-term model improvement studies and retraining pipelines',
+      'Disable KMS on log buckets so auditors can download objects faster during periodic compliance reviews',
       'KMS-encrypted CloudWatch Logs in ap-southeast-2 with retention lifecycle and access auditing',
-      'Mirror all inference payloads to a second Region for disaster recovery without encryption'
+      'Mirror all inference payloads to a second Region for disaster recovery without encryption controls'
     ],
     correct: 2,
     explain: 'Regional encrypted logging with defined retention and audit trails meets residency and evidence requirements.'
@@ -432,9 +432,9 @@ module.exports.GAP66_BY_ID = {
     ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html',
     q: 'Before launching a Bedrock resume-screening assistant, HR wants evidence that recommendations do not disadvantage qualified candidates from underrepresented backgrounds. Legal will not accept engineer-only spot checks. What should the team run?',
     options: [
-      'Ship to production and monitor social media for complaints about biased outcomes',
-      'Prompt the model once with leading questions and declare fairness proven if answers sound polite',
-      'Disable guardrails temporarily so evaluators can observe raw model behavior without filters',
+      'Ship to production and monitor social media for complaints about biased outcomes after launch week without evaluation',
+      'Prompt the model once with leading questions and declare fairness proven if answers sound polite in executive demos',
+      'Disable guardrails temporarily so evaluators can observe raw model behavior without policy filters applied during screening',
       'Bedrock model evaluation jobs on diverse labeled datasets with human review and documented accuracy metrics'
     ],
     correct: 3,
@@ -460,10 +460,10 @@ module.exports.GAP66_BY_ID = {
     ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html',
     q: 'A public-sector chatbot must stay in ca-central-1, yet policymakers want transparency reports showing how often answers hallucinate on citizen FAQ data. Which evaluation approach respects residency while producing publishable metrics?',
     options: [
-      'Copy citizen transcripts to us-east-1 nightly and run evaluations only in that Region',
+      'Copy citizen transcripts to us-east-1 nightly and run evaluations only in that Region for faster GPUs',
       'Run in-Region Bedrock evaluations on held-out FAQ pairs with grounding and accuracy metrics',
-      'Publish model weights internally so citizens can manually verify each response themselves',
-      'Disable retrieval entirely and ask users to trust the model without measurement'
+      'Publish model weights internally so citizens can manually verify each response themselves at home',
+      'Disable retrieval entirely and ask users to trust the model without published hallucination measurement'
     ],
     correct: 1,
     explain: 'Model evaluation jobs can run in the residency Region on curated datasets to produce hallucination and grounding metrics.'
@@ -514,10 +514,10 @@ module.exports.GAP66_BY_ID = {
     ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html',
     q: 'At production scale, a retailer expands a Bedrock sizing assistant to ten million monthly users. Early pilots showed body-type descriptors sometimes skewed recommendations. Leadership wants continuous fairness monitoring after launch. What should the operations playbook add?',
     options: [
-      'Ignore user feedback because Guardrails block all denied topics configured at launch',
-      'Periodic re-evaluation on fresh samples with drift dashboards and escalation thresholds',
-      'Delete historical chat logs weekly so storage costs do not grow with user volume',
-      'Manual review only when a executive complains on social media about a single answer'
+      'Ignore user feedback because Guardrails block all denied topics configured at initial production launch regardless of drift',
+      'Periodic re-evaluation on fresh samples with drift dashboards and escalation thresholds for fairness KPIs',
+      'Delete historical chat logs weekly so storage costs do not grow with ten million monthly active users',
+      'Manual review only when an executive complains on social media about a single sizing recommendation'
     ],
     correct: 1,
     explain: 'At scale, responsible AI needs ongoing evaluation samples and drift monitoring—not one-time guardrails or ad hoc social listening.'
@@ -527,9 +527,9 @@ module.exports.GAP66_BY_ID = {
     ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html',
     q: 'Compliance requires certification, but tight evaluation capacity limits mean only a few concurrent Bedrock model evaluation jobs can run. The team must still certify a major prompt change affecting credit-eligibility explanations. How should they prioritize evaluation scope?',
     options: [
-      'Skip documentation and rely on the model brand name for regulator trust',
-      'Run evaluation only on prompts engineers like personally in the playground session',
-      'Disable guardrails for the eval window so scores appear artificially high',
+      'Skip documentation and rely on the foundation model brand name for regulator trust during certification',
+      'Run evaluation only on prompts engineers like personally in the Bedrock playground console session',
+      'Disable guardrails for the eval window so scores appear artificially high on sensitive credit scenarios',
       'Focus jobs on regulated explanation scenarios with stratified samples and stored metrics'
     ],
     correct: 3,
@@ -555,10 +555,10 @@ module.exports.GAP66_BY_ID = {
     ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html',
     q: 'Data residency rules keep employee Bedrock transcripts in the EU, yet works councils request transparency about automated scoring bias. Which evaluation workflow respects both constraints?',
     options: [
-      'Ship transcripts to a US third party because their dashboard has prettier charts',
+      'Ship transcripts to a US third party because their dashboard has prettier charts for works council reviews',
       'Run EU-region evaluations on pseudonymized samples with metrics shared in executive summaries',
-      'Stop logging inference entirely so works councils cannot request any reports',
-      'Publish raw employee names beside model scores on an internal wiki for openness'
+      'Stop logging inference entirely so works councils cannot request any transparency reports at all',
+      'Publish raw employee names beside model scores on an internal wiki for maximum openness to staff'
     ],
     correct: 1,
     explain: 'In-Region evaluation on pseudonymized data yields bias transparency without exporting personal data outside residency boundaries.'
@@ -569,9 +569,9 @@ module.exports.GAP66_BY_ID = {
     ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html',
     q: 'Compliance challenged a Bedrock contract analyzer because prior testing used only sanitized lawyer-written examples. Real customer PDFs vary widely in formatting. What adjustment makes the next evaluation audit-defensible?',
     options: [
-      'Continue using only handcrafted prompts since they are easier for engineers to maintain',
-      'Remove all customer documents from tests to avoid handling sensitive contractual language',
-      'Disable safety filters during evaluation so the model can freely invent clauses',
+      'Continue using only handcrafted prompts since they are easier for engineers to maintain each sprint',
+      'Remove all customer documents from tests to avoid handling sensitive contractual language during audit',
+      'Disable safety filters during evaluation so the model can freely invent clauses on PDF uploads',
       'Expand datasets with redacted real agreements and measure accuracy on stratified document types'
     ],
     correct: 3,
@@ -624,9 +624,9 @@ module.exports.GAP66_BY_ID = {
     ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles.html',
     q: 'Users in Sydney complain about slow first tokens while your Bedrock application is pinned to a single US Region for compliance reasons. Leadership will not move data residency. What latency tactic remains available?',
     options: [
-      'Place CloudFront in front of Bedrock without changing where inference executes',
-      'Use blocking InvokeModel with very large max_tokens so answers feel more substantial',
-      'Disable TLS handshakes between microservices to save CPU cycles in the US Region',
+      'Place CloudFront in front of Bedrock without changing where foundation model inference actually executes',
+      'Use blocking InvokeModel with very large max_tokens so answers feel more substantial to Sydney users',
+      'Disable TLS handshakes between microservices to save CPU cycles in the approved US Region only',
       'Optimize application tiers in the approved Region and stream responses to Sydney clients'
     ],
     correct: 3,
@@ -652,10 +652,10 @@ module.exports.GAP66_BY_ID = {
     ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html',
     q: 'FinOps noted that nightly Bedrock batch reports resend the same 8,000-token schema description on every line item call. Quality must stay identical while cutting cost. What change addresses the waste?',
     options: [
-      'Switch to the largest model so fewer calls are needed regardless of schema size',
+      'Switch to the largest model so fewer calls are needed regardless of repeated schema token volume',
       'Enable prompt caching or refactor prompts so the shared schema is a cached static prefix',
-      'Turn off JSON response formatting so the model outputs unstructured prose instead',
-      'Disable CloudWatch metrics to avoid paying for custom namespace charges on batch jobs'
+      'Turn off JSON response formatting so the model outputs unstructured prose instead of batch reports',
+      'Disable CloudWatch metrics to avoid paying for custom namespace charges on nightly batch inference jobs'
     ],
     correct: 1,
     explain: 'Repeated static prefixes are prime candidates for prompt caching or structural prompt refactors without changing output requirements.'

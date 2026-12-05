@@ -215,6 +215,7 @@ module.exports = {
   GAP66_LONGEST_MAX_PCT,
   visibleOptionLength,
   longestCorrectPercent,
+  collectPatternBuckets,
   wrongOnlyPatternErrors,
   longestCorrectThresholdErrors,
   longestCorrectByTaskErrors,
