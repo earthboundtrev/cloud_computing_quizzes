@@ -702,5 +702,39 @@ window.QUESTION_BANK_RHCSA10_GAP = [
     "explain": "ip/ss/nmcli replace net-tools; DNF provides packages.",
     "obj": "8.1",
     "level": 2
+  },
+  {
+    "id": "rhcsa10-0294",
+    "mode": "exam",
+    "topic": "RHCSA shell scripts",
+    "q": "Test if shell variable n is greater than zero in bash:",
+    "options": [
+      "[ \"$n\" -gt 0 ]",
+      "[ $n > 0 ]",
+      "test -f $n",
+      "[[ $n == 0 ]]"
+    ],
+    "correct": 0,
+    "explain": "Use -gt for integer comparisons in test or [. Strongest distractor: [ $n > 0 ] — inside [ ], > redirects stdout to a file named 0; it does not compare numbers. test -f tests a path, not an integer; [[ $n == 0 ]] checks equality to zero only.",
+    "ref": "https://www.gnu.org/software/bash/manual/html_node/Bash-Conditional-Expressions.html",
+    "obj": "3.1",
+    "level": 2
+  },
+  {
+    "id": "rhcsa10-0295",
+    "mode": "exam",
+    "topic": "RHCSA shell scripts",
+    "q": "Retry a command every 5 seconds until it succeeds:",
+    "options": [
+      "until mycmd; do sleep 5; done",
+      "while mycmd; do sleep 5; done",
+      "for mycmd; do sleep 5; done",
+      "mycmd && sleep 5"
+    ],
+    "correct": 0,
+    "explain": "until repeats while the test command fails (non-zero exit). Strongest distractor: while mycmd; do sleep 5; done — while runs only while mycmd succeeds, so the loop exits as soon as mycmd fails, not after success. for mycmd iterates words in $@; && runs sleep once after a single successful mycmd.",
+    "ref": "https://www.gnu.org/software/bash/manual/html_node/Looping-Constructs.html",
+    "obj": "3.2",
+    "level": 2
   }
 ];
