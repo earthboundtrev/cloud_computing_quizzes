@@ -58,7 +58,7 @@
 | aws_aif-0054 | 2.2.b | Latency vs quality model-selection tradeoff |
 | aws_aif-0055 | 2.2.c | Business governance before customer-facing claims |
 | aws_aif-0056 | 2.2.d | GenAI limitations for regulated deterministic workflows |
-| aws_aif-0057 | 2.3.c | Private VPC connectivity infrastructure benefit |
+| aws_aif-0057 | 2.3.d | Provisioned throughput for steady Bedrock production traffic |
 | aws_aif-0058 | 2.1.e | Context limits / context engineering (2.1.e) |
 | aws_aif-0059 | 2.2.c | Pre-launch business evaluation criteria |
 | aws_aif-0060 | 2.3.a | Amazon Bedrock as GenAI building-block service |
@@ -72,3 +72,13 @@
 | aws_aif-0068 | 2.3.a | Interface VPC endpoint private Bedrock access |
 | aws_aif-0069 | 2.3.a | Bedrock Anthropic model access / use-case policy |
 | aws_aif-0070 | 2.3.c | Safety/compliance layering (Guardrails) for PII workloads |
+| aws_aif-0071 | 1.3.f | Recall metric when false negatives are costly |
+| aws_aif-0072 | 1.1.c | Real-time vs batch inference patterns |
+| aws_aif-0073 | 1.2.b | When deterministic rules beat ML (card checksums) |
+| aws_aif-0074 | 1.3.f | Precision, recall, and F1 for balanced error tradeoffs |
+| aws_aif-0075 | 2.1.d | Token volume as Bedrock spend driver |
+| aws_aif-0076 | 2.1.e | Context engineering and finite context windows |
+| aws_aif-0077 | 2.1.a | Foundation model definition (concept item) |
+| aws_aif-0078 | 2.2.b | Hallucination terminology (concept item) |
+| aws_aif-0079 | 2.3.a | Bedrock as managed GenAI service (concept item) |
+| aws_aif-0080 | 2.3.d | Provisioned throughput fit (concept item) |

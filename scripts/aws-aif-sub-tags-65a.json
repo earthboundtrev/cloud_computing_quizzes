@@ -224,8 +224,8 @@
     "why": "GenAI limitations for regulated deterministic workflows"
   },
   "aws_aif-0057": {
-    "sub": "2.3.c",
-    "why": "Private VPC connectivity infrastructure benefit"
+    "sub": "2.3.d",
+    "why": "Provisioned throughput for steady Bedrock production traffic"
   },
   "aws_aif-0058": {
     "sub": "2.1.e",
@@ -278,5 +278,45 @@
   "aws_aif-0070": {
     "sub": "2.3.c",
     "why": "Safety/compliance layering (Guardrails) for PII workloads"
+  },
+  "aws_aif-0071": {
+    "sub": "1.3.f",
+    "why": "Recall metric when false negatives are costly"
+  },
+  "aws_aif-0072": {
+    "sub": "1.1.c",
+    "why": "Real-time vs batch inference patterns"
+  },
+  "aws_aif-0073": {
+    "sub": "1.2.b",
+    "why": "When deterministic rules beat ML (card checksums)"
+  },
+  "aws_aif-0074": {
+    "sub": "1.3.f",
+    "why": "Precision, recall, and F1 for balanced error tradeoffs"
+  },
+  "aws_aif-0075": {
+    "sub": "2.1.d",
+    "why": "Token volume as Bedrock spend driver"
+  },
+  "aws_aif-0076": {
+    "sub": "2.1.e",
+    "why": "Context engineering and finite context windows"
+  },
+  "aws_aif-0077": {
+    "sub": "2.1.a",
+    "why": "Foundation model definition (concept item)"
+  },
+  "aws_aif-0078": {
+    "sub": "2.2.b",
+    "why": "Hallucination terminology (concept item)"
+  },
+  "aws_aif-0079": {
+    "sub": "2.3.a",
+    "why": "Bedrock as managed GenAI service (concept item)"
+  },
+  "aws_aif-0080": {
+    "sub": "2.3.d",
+    "why": "Provisioned throughput fit (concept item)"
   }
 }
