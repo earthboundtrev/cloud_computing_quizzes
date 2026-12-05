@@ -727,7 +727,7 @@ window.QUESTION_BANK_RHCSA10_GAP = [
     "options": [
       "until mycmd; do sleep 5; done",
       "while mycmd; do sleep 5; done stops when cmd fails",
-      "for mycmd; do sleep 5; done invalid syntax",
+      "for mycmd; do sleep 5; done iterates in list not retry on failure",
       "mycmd && sleep 5 runs sleep once only"
     ],
     "correct": 0,
