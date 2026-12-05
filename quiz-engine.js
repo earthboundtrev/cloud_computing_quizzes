@@ -284,6 +284,81 @@
     return [];
   }
 
+  function getWeakTopicsForHint(profile, topN) {
+    var scores = [];
+    var topics = new Set(
+      Object.keys(profile.topicStats || {}).concat(Object.keys(profile.topicMissesFromImports || {}))
+    );
+    topics.forEach(function (t) {
+      var weakness = 0;
+      if (profile.topicStats[t] && profile.topicStats[t].total > 0) {
+        weakness = 1 - (profile.topicStats[t].correct / profile.topicStats[t].total);
+      }
+      weakness += (profile.topicMissesFromImports[t] || 0) * 0.15;
+      scores.push({ topic: t, weakness: weakness });
+    });
+    scores.sort(function (a, b) { return b.weakness - a.weakness; });
+    return scores.slice(0, topN).filter(function (x) { return x.weakness > 0.1; }).map(function (x) { return x.topic; });
+  }
+
+  function isExamOnlyStartScreen() {
+    if (typeof document === 'undefined') return false;
+    var modes = [];
+    document.querySelectorAll('.mode-selector .mode-btn').forEach(function (btn) {
+      var m = btn.getAttribute('data-mode');
+      if (m) modes.push(m);
+    });
+    return modes.length === 1 && modes[0] === 'exam';
+  }
+
+  var FOCUS_HINT_TOPIC_MAX_LEN = 36;
+  var FOCUS_HINT_OFF_PLACEHOLDER = '\u00a0';
+
+  function truncateFocusTopicLabel(name) {
+    if (!name || name.length <= FOCUS_HINT_TOPIC_MAX_LEN) return name;
+    return name.slice(0, FOCUS_HINT_TOPIC_MAX_LEN - 1) + '\u2026';
+  }
+
+  function formatFocusHintLine(topics) {
+    if (!topics || topics.length === 0) return '';
+    var shown = topics.slice(0, 3).map(truncateFocusTopicLabel);
+    var line = shown.join(', ');
+    var extra = topics.length - 3;
+    if (extra > 0) line += ' +' + extra + ' more';
+    return "We'll focus more on: " + line + '.';
+  }
+
+  function formatFocusHintFullList(topics) {
+    if (!topics || topics.length === 0) return '';
+    return "We'll focus more on: " + topics.join(', ') + '.';
+  }
+
+  function updateFocusHint() {
+    var hintEl = document.getElementById('focus-hint');
+    if (!hintEl) return;
+    if (selectedMode === 'exam' && !isExamOnlyStartScreen()) {
+      hintEl.textContent = FOCUS_HINT_OFF_PLACEHOLDER;
+      hintEl.removeAttribute('title');
+      hintEl.removeAttribute('aria-label');
+      hintEl.classList.add('profile-hint--off');
+      return;
+    }
+    var profile = getProfile();
+    var weak = getWeakTopicsForHint(profile, 99);
+    if (weak.length === 0) {
+      hintEl.textContent = FOCUS_HINT_OFF_PLACEHOLDER;
+      hintEl.removeAttribute('title');
+      hintEl.removeAttribute('aria-label');
+      hintEl.classList.add('profile-hint--off');
+      return;
+    }
+    var fullList = formatFocusHintFullList(weak);
+    hintEl.textContent = formatFocusHintLine(weak);
+    hintEl.setAttribute('title', fullList);
+    hintEl.setAttribute('aria-label', fullList);
+    hintEl.classList.remove('profile-hint--off');
+  }
+
   function selectMode(mode) {
     console.log('[QuizEngine] selectMode called, mode=', mode);
     selectedMode = mode;
@@ -293,6 +368,7 @@
     document.querySelectorAll('.mode-btn').forEach(function (b) { b.classList.remove('selected'); });
     var el = document.querySelector('[data-mode="' + mode + '"]');
     if (el) el.classList.add('selected');
+    updateFocusHint();
     console.log('[QuizEngine] selectMode done, el=', el);
   }
 
@@ -818,16 +894,7 @@
     score = 0;
     answered = [];
     quizSessionId = newQuizSessionId();
-    var hintEl = document.getElementById('focus-hint');
-    var weak = getWeakTopics(profile, 3);
-    if (hintEl) {
-      if (weak.length > 0) {
-        hintEl.textContent = "We'll focus more on: " + weak.join(', ') + '.';
-        hintEl.classList.remove('hidden');
-      } else {
-        hintEl.classList.add('hidden');
-      }
-    }
+    updateFocusHint();
     var caughtPanel = document.getElementById('srs-review-caught-up-panel');
     if (caughtPanel) caughtPanel.classList.add('hidden');
     document.getElementById('start-screen').classList.add('hidden');
@@ -1212,6 +1279,7 @@
     document.getElementById('quiz-area').classList.add('hidden');
     document.getElementById('start-screen').classList.remove('hidden');
     document.getElementById('results-screen').classList.add('hidden');
+    updateFocusHint();
   }
 
   function saveSessionToProfile() {
@@ -1444,6 +1512,7 @@
     var top = Object.keys(result.topicMisses).sort(function (a, b) { return result.topicMisses[b] - result.topicMisses[a]; }).slice(0, 3);
     showImportToast('Imported. We\'ll focus more on: ' + top.join(', ') + '.', false);
     if (ta) ta.value = '';
+    updateFocusHint();
   }
 
   function onImportFile(ev) {
@@ -1466,16 +1535,6 @@
     el.className = 'import-toast ' + (isError ? 'err' : 'success');
     el.classList.remove('hidden');
     setTimeout(function () { el.classList.add('hidden'); }, 4000);
-  }
-
-  function initFocusHint() {
-    var profile = getProfile();
-    var weak = getWeakTopics(profile, 3);
-    var hintEl = document.getElementById('focus-hint');
-    if (hintEl && weak.length > 0) {
-      hintEl.textContent = "We'll focus more on: " + weak.join(', ') + '.';
-      hintEl.classList.remove('hidden');
-    }
   }
 
   function isQuizActive() {
@@ -1501,6 +1560,22 @@
       config = config || {};
       QUIZ_ID = config.quizId || 'quiz';
       PROFILE_KEY = 'study_sessions_profile_' + QUIZ_ID;
+      (function scheduleFocusHintOnDomReady() {
+        function paintFocusHint() {
+          var selectedBtn = document.querySelector('.mode-selector .mode-btn.selected');
+          if (selectedBtn) {
+            var domMode = selectedBtn.getAttribute('data-mode');
+            if (domMode) selectedMode = domMode;
+          }
+          updateFocusHint();
+        }
+        if (typeof document === 'undefined') return;
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', paintFocusHint);
+        } else {
+          paintFocusHint();
+        }
+      })();
       questionBank = config.questionBank || [];
       var validIds = Object.create(null);
       questionBank.forEach(function (q) {
@@ -1670,10 +1745,15 @@
       window.downloadResults = downloadResults;
       window.copyResultsToClipboard = copyResultsToClipboard;
 
-      initFocusHint();
       /* Wire mode buttons and Start Quiz after DOM is ready (scripts run from head before body exists) */
       function wireStartScreenButtons() {
         try {
+        var selectedBtn = document.querySelector('.mode-selector .mode-btn.selected');
+        if (selectedBtn) {
+          var domMode = selectedBtn.getAttribute('data-mode');
+          if (domMode) selectedMode = domMode;
+        }
+        updateFocusHint();
         document.querySelectorAll('.mode-selector .mode-btn').forEach(function (btn) {
           var mode = btn.getAttribute('data-mode');
           if (mode) {

@@ -12,7 +12,7 @@
   <link rel="icon" href="/favicon.ico">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <title>RHCSA (EX200, RHEL 10) Practice Quiz</title>
-  <link rel="stylesheet" href="css/quiz-common.css?v=9">
+  <link rel="stylesheet" href="css/quiz-common.css?v=13">
   <style>:root { --accent: #ee0000; --accent-dim: #cc0000; }</style>
   <script src="capacitor-env.js?v=1"></script>
   <script src="storage-write-guard.js?v=1"></script>
@@ -34,7 +34,7 @@
   <script src="reminder-native.js?v=2"></script>
   <script src="session-streak.js?v=3"></script>
   <script src="rich-text.js?v=1"></script>
-  <script src="quiz-engine.js?v=24"></script>
+  <script src="quiz-engine.js?v=28"></script>
   <script src="data/rhcsa10-objectives.js?v=2"></script>
   <script src="data/rhcsa10-questions.js?v=5"></script>
   <script src="data/rhcsa10-extra-questions.js?v=6"></script>
@@ -70,7 +70,6 @@
     <div id="start-screen" class="start-screen">
       <a href="index.html" class="back-home">← Back to home</a>
       <p>40 questions per session. Passing: 70%. Pool of 295. EX200 is performance-based (hands-on tasks); configurations must persist after reboot. These MCQs build command recall. Choose your mode:</p>
-      <p id="focus-hint" class="profile-hint hidden"></p>
       <div class="mode-selector">
         <button type="button" class="mode-btn selected" data-mode="exam">
           <span class="label">Exam (RHEL 10 objectives)</span>
@@ -87,6 +86,7 @@
         </select>
         <input type="number" id="session-time-custom" min="1" max="240" placeholder="Custom" style="width: 4.5em; margin-left: 0.5rem; padding: 0.35rem; background: var(--surface); color: var(--text); border: 1px solid var(--accent-dim); border-radius: 4px;" title="Custom minutes">
       </div>
+      <p id="focus-hint" class="profile-hint profile-hint--off">&nbsp;</p>
       <button id="start-btn">Start Quiz</button>
       <div class="import-area">
         <label for="import-results">Import past results (paste .md or choose file) to focus on weak topics:</label>

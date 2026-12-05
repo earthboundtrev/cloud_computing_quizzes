@@ -12,7 +12,7 @@
   <link rel="icon" href="/favicon.ico">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <title>CompTIA SecAI+ Practice Quiz</title>
-  <link rel="stylesheet" href="css/quiz-common.css?v=9">
+  <link rel="stylesheet" href="css/quiz-common.css?v=13">
   <style>:root { --accent: #c41e3a; --accent-dim: #9a1830; }</style>
   <script src="capacitor-env.js?v=1"></script>
   <script src="storage-write-guard.js?v=1"></script>
@@ -33,7 +33,7 @@
   <script src="reminder-native.js?v=2"></script>
   <script src="session-streak.js?v=3"></script>
   <script src="rich-text.js?v=1"></script>
-  <script src="quiz-engine.js?v=24"></script>
+  <script src="quiz-engine.js?v=28"></script>
   <script src="data/secai-case-studies.js?v=1"></script>
   <script src="data/secai-questions.js?v=2"></script>
   <script src="data/secai-scenario-questions.js?v=1"></script>
@@ -60,7 +60,6 @@
     <div id="start-screen" class="start-screen">
       <a href="index.html" class="back-home">← Back to home</a>
       <p>40 questions per session (60 in exam mode). Passing: 70% (live exam: 600/900). Pool of 238+ with PBQ-style scenario blocks. Choose your mode:</p>
-      <p id="focus-hint" class="profile-hint hidden"></p>
       <div class="mode-selector">
         <button type="button" class="mode-btn" data-mode="comparison">
           <span class="label">Domain Focus</span>
@@ -88,6 +87,7 @@
         </select>
         <input type="number" id="session-time-custom" min="1" max="240" placeholder="Custom" style="width: 4.5em; margin-left: 0.5rem; padding: 0.35rem; background: var(--surface); color: var(--text); border: 1px solid var(--accent-dim); border-radius: 4px;" title="Custom minutes">
       </div>
+      <p id="focus-hint" class="profile-hint profile-hint--off">&nbsp;</p>
       <button id="start-btn">Start Quiz</button>
       <div id="case-study-exams" class="case-study-exams" data-heading="Scenario mini-exams" data-intro="Practice multi-step AI security situations (drag-and-drop PBQs on the live exam are separate)."></div>
       <div class="import-area">

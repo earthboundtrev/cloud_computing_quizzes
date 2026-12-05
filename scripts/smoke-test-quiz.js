@@ -338,7 +338,7 @@ function createMinimalDocument() {
   });
   startScreen.appendChild(modeSelector);
   startScreen.appendChild(reg('start-btn', 'button', ''));
-  startScreen.appendChild(reg('focus-hint', 'div', 'profile-hint hidden'));
+  startScreen.appendChild(reg('focus-hint', 'div', 'profile-hint profile-hint--off'));
   startScreen.appendChild(reg('case-study-exams', 'div', 'case-study-exams'));
   const timeLimit = reg('session-time-limit', 'select', '');
   const timeOpt = makeElement(doc, 'option', {});
