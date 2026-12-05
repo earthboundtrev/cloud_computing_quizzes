@@ -22,6 +22,7 @@ function assert(cond, msg) {
 assert(/function updateFocusHint\(\)/.test(engineSrc), 'updateFocusHint defined');
 assert(!/function initFocusHint\(\)/.test(engineSrc), 'legacy initFocusHint removed');
 assert(!/initFocusHint\(\)/.test(engineSrc), 'no initFocusHint calls remain');
+assert(/scheduleFocusHintOnDomReady/.test(engineSrc), 'focus hint paints on DOMContentLoaded before SRS boot');
 assert(
   /wireStartScreenButtons[\s\S]*try \{[\s\S]*updateFocusHint\(\)/.test(engineSrc),
   'updateFocusHint runs inside wireStartScreenButtons before wiring'

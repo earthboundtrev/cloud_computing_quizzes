@@ -1559,6 +1559,22 @@
       config = config || {};
       QUIZ_ID = config.quizId || 'quiz';
       PROFILE_KEY = 'study_sessions_profile_' + QUIZ_ID;
+      (function scheduleFocusHintOnDomReady() {
+        function paintFocusHint() {
+          var selectedBtn = document.querySelector('.mode-selector .mode-btn.selected');
+          if (selectedBtn) {
+            var domMode = selectedBtn.getAttribute('data-mode');
+            if (domMode) selectedMode = domMode;
+          }
+          updateFocusHint();
+        }
+        if (typeof document === 'undefined') return;
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', paintFocusHint);
+        } else {
+          paintFocusHint();
+        }
+      })();
       questionBank = config.questionBank || [];
       var validIds = Object.create(null);
       questionBank.forEach(function (q) {
