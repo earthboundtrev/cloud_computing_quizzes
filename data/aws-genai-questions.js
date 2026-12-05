@@ -174,12 +174,12 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "With Guardrails mandated for all traffic, record 4965: Prepared prompts (prompt templates) in Bedrock Agents help with:",
     "options": [
-      "Only action groups for batch jobs that do not require streaming responses..",
-      "Only logging for accounts that already enabled model access in the console.",
       "Only logging for accounts that already enabled model access in the console",
-      "Only streaming if the knowledge base completed an incremental sync recently"
+      "Consistent, reusable prompt structure and variables",
+      "Only streaming if the knowledge base completed an incremental sync recently",
+      "Only action groups for batch jobs that do not require streaming responses"
     ],
-    "correct": 2,
+    "correct": 1,
     "explain": "Prepared prompts = templates with placeholders; standardize and reuse prompt structure.",
     "obj": "2.1",
     "level": 3,
@@ -208,12 +208,12 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Foundation model selection",
     "q": "With cross-account RAM in place, record 4941: Bedrock supports which type of models for text generation?",
     "options": [
-      "Only custom for batch jobs that do not require streaming responses when IAM roles already includ",
-      "Only custom for batch jobs that do not require streaming responses when IAM roles already include broad Amazon S3 p.",
-      "Only Amazon models for accounts that already enabled model access in the console",
-      "Amazon (Titan, etc.) and third-party (Anthropic, Cohere, Meta, etc.) for pilot Regions"
+      "Only first-party Amazon Titan models without third-party access",
+      "Amazon (Titan, etc.) and third-party (Anthropic, Cohere, Meta, etc.)",
+      "Only self-hosted open-source weights on EC2 without Bedrock APIs",
+      "Only custom models trained outside AWS without Bedrock hosting"
     ],
-    "correct": 2,
+    "correct": 1,
     "explain": "Bedrock = multi-provider; Amazon Titan, Anthropic Claude, Cohere, Meta Llama, etc.; enable per model.",
     "obj": "1.2",
     "level": 3,
@@ -1314,11 +1314,11 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "For a proof-of-concept with low traffic, the most cost-effective option is usually:",
     "options": [
       "Provisioned Throughput for accounts that already enabled model access in the console",
-      "On-Demand or Serverless (pay per use, no commitment) for pilot Regions",
-      "Provisioned Throughput for accounts that already enabled model access in the console",
+      "On-Demand or Serverless (pay per use, no commitment)",
+      "Only batch if the knowledge base completed an incremental sync recently",
       "Only custom model for batch jobs that do not require streaming responses"
     ],
-    "correct": 3,
+    "correct": 1,
     "explain": "POC = low volume; on-demand/serverless avoids upfront commitment.",
     "obj": "1.2",
     "level": 3,
@@ -1330,12 +1330,12 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Monitoring systems",
     "q": "With cross-account RAM in place, record 4041: Key metrics to monitor for a Bedrock-based API include:",
     "options": [
-      "Only Guardrails for batch jobs that do not require streaming responses..",
-      "Only cost for accounts that already enabled model access in the console.",
-      "Only cost for accounts that already enabled model access in the console",
-      "Only tokens if the knowledge base completed an incremental sync recently"
+      "Only billing totals without latency, errors, or throttle visibility",
+      "Latency, error rate, token usage, and throttling events",
+      "Only token counts without error rates or throttle alarms",
+      "Only Guardrails counts without API latency or error metrics"
     ],
-    "correct": 2,
+    "correct": 1,
     "explain": "Monitor InvocationLatency, errors, token counts, and throttles for health and cost.",
     "obj": "4.3",
     "level": 3,
@@ -1347,10 +1347,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Monitoring systems",
     "q": "For a bilingual launch in two weeks, record 4040: To detect when a model response is off-topic or low quality, you can:",
     "options": [
-      "Only use more tokens for accounts that already enabled model access in the console",
-      "Log inputs/outputs (redacted) and use evaluation or Guardrails metrics",
-      "Only use one model if the knowledge base completed an incremental sync recently",
-      "Only use batch for batch jobs that do not require streaming responses when IAM roles already inc"
+      "Increase max tokens only without logging outputs or evaluation metrics",
+      "Log redacted inputs/outputs and use evaluation or Guardrails metrics",
+      "Rely on a single model version without quality or topic drift checks",
+      "Run batch inference only and skip online quality monitoring for chat"
     ],
     "correct": 1,
     "explain": "Evaluate outputs (relevance, safety) and use Guardrails; log for analysis (with PII redaction).",

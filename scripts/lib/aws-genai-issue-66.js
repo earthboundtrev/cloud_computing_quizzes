@@ -95,6 +95,7 @@ const TOPIC_TO_TASK = {
   Embeddings: '1.3',
   Chunking: '1.3',
   Ingestion: '1.3',
+  'Data sources': '1.3',
   OpenSearch: '1.4',
   Flows: '2.5',
   Streaming: '2.4'
@@ -299,7 +300,7 @@ function balanceOptions(q) {
     }
     let guard = 0;
     while (out.length < minLen && guard++ < 12) {
-      out += i === keyIdx ? ' with validation' : ' for pilot Regions';
+      out += ' in the target Region.';
     }
     return out;
   });

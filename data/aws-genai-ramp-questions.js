@@ -11,12 +11,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
     "q": "With eu-west-1 residency required, record 5491: A Bedrock Knowledge Base chatbot answers policy FAQs well, but queries with internal part numbers (PN-44817-B) return irrelevant passages. Embeddings use a general model. What is the MOST effective fix?",
     "options": [
+      "Raise temperature to 1.0 in the target Region.",
+      "Enable hybrid search (semantic + keyword) on the.",
       "Switch to the largest generation model only",
-      "Switch to the largest generation model only by disabling Guar.",
-      "Raise temperature to 1.0 for pilot Regions",
-      "Enable hybrid search (semantic + keyword) on the knowledge ba."
+      "Set retrieval results to 1 in the target Region."
     ],
-    "correct": 0,
+    "correct": 1,
     "explain": "Exact IDs are lexical; hybrid search adds keyword recall. Temperature and generation model do not fix retrieval; fewer results hurts recall."
   },
   {
@@ -67,12 +67,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/flows.html",
     "q": "For a bilingual launch in two weeks, record 5494: You must orchestrate prompt → knowledge base retrieval → model invocation with branching on confidence. Which Bedrock feature fits?",
     "options": [
-      "A single InvokeModel call only for pilot Regions",
-      "Bedrock Flows visual workflow with nodes and condit.",
-      "A single InvokeModel call only using default Region.",
-      "EC2 Auto Scaling groups with validation"
+      "A single InvokeModel call only",
+      "Bedrock Flows visual workflow with node.",
+      "S3 lifecycle rules in the target Region.",
+      "EC2 Auto Scaling groups in the target Region."
     ],
-    "correct": 3,
+    "correct": 1,
     "explain": "Flows compose multi-step generative workflows (prompts, KB, agents, conditions) without custom orchestration code for every path."
   },
   {
@@ -154,7 +154,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Bedrock Guardrails with PII filters and topic policies o.",
       "Public API Gateway without auth for pilot Regions",
-      "Raise temperature for pilot Regions for pilot Regions",
+      "Raise temperature in the target Region.",
       "Only S3 encryption without updating IAM roles or model a."
     ],
     "correct": 0,
@@ -225,7 +225,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/troubleshooting.html",
     "q": "Given an 800 ms P95 SLA, record 5525: Agent action calls fail with 403 from API Gateway though the agent plan looks correct. MOST likely cause?",
     "options": [
-      "KB ingestion incomplete for pilot Regions for pilot Regions",
+      "KB ingestion incomplete in the target Region.",
       "Wrong embedding model without updating IAM roles or model ac.",
       "Agent execution role lacks invoke permission on the API or a.",
       "Agent execution role lacks invoke permission on the API or authori."
@@ -293,7 +293,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html",
     "q": "With PCI scope on prompts, record 5529: You must invoke a model in us-east-1 but it is only enabled in us-west-2. FIRST step?",
     "options": [
-      "Disable CloudTrail for pilot Regions for pilot Regions",
+      "Disable CloudTrail in the target Region.",
       "Enable model access in the target Region and ensure inferen.",
       "Confirm the model is offered in us-east-1, call the matchin.",
       "Use Guardrails instead of a model for pilot Regions"
@@ -311,7 +311,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Nightly job generates summaries for 2M archived tickets; latency can be hours. MOST cost-effective pattern?",
     "options": [
       "Provisioned Throughput for chat UI by disabling Guardrail.",
-      "Manual copy/paste for pilot Regions for pilot Regions",
+      "Manual copy/paste in the target Region.",
       "Real-time InvokeModel at max TPS for pilot Regions",
       "Batch inference job with input/output in S3 with validati."
     ],
@@ -349,12 +349,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/monitoring.html",
     "q": "Ops needs dashboards for model latency, token usage, and throttling. PRIMARY service?",
     "options": [
-      "AWS Budgets only for pilot Regions using default Region sett.",
-      "AWS Budgets only with validation with validation",
       "Amazon CloudWatch metrics and logs for Bedrock",
-      "Route 53 health checks only without updating IAM roles or model ac."
+      "Route 53 health checks only without updating IAM role.",
+      "S3 access logs only in the target Region.",
+      "AWS Budgets only in the target Region."
     ],
-    "correct": 1,
+    "correct": 0,
     "explain": "CloudWatch captures Bedrock invocation metrics; combine with X-Ray for traces."
   },
   {
@@ -385,7 +385,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Hard-code one Region endpoint using default Region settings only",
       "Inference profile that routes across Reg. with validation",
-      "Local laptop model for pilot Regions for pilot Regions",
+      "Local laptop model in the target Region. in the target Region.",
       "DynamoDB streams for pilot Regions using default Region setting."
     ],
     "correct": 1,
@@ -419,7 +419,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Ask politely in one word without updating IAM roles or model access in the target Region",
       "Use tool/structured output or response schema features where supported; validate with pos.",
-      "Set temperature to maximum for pilot Regions for pilot Regions",
+      "Set temperature to maximum in the target Region. in the target Region.",
       "Use tool/structured output or response schema features where supported; validate w."
     ],
     "correct": 3,
@@ -473,9 +473,9 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents-prepare.html",
     "q": "After a data residency finding, record 5561: After updating agent instructions and action schemas, what must you do before testing in console?",
     "options": [
-      "Remove KB for pilot Regions for pilot Regions",
-      "Prepare the agent to rebuild internal orches.",
-      "Delete the AWS account without updating IAM .",
+      "Remove KB in the target Region.",
+      "Prepare the agent to rebuild internal orch.",
+      "Delete the AWS account without updating IA.",
       "Disable CloudTrail for pilot Regions"
     ],
     "correct": 1,
@@ -507,9 +507,9 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/logging.html",
     "q": "Audit requires retaining model invocation logs with sensitive fields redacted. BEST pattern?",
     "options": [
-      "No logging for privacy without updating IAM roles or model access i.",
-      "Model invocation logging to encrypted S3/CloudWatch with Guardrails.",
-      "Tweet request IDs for pilot Regions for pilot Regions",
+      "No logging for privacy without updating IAM roles or model acce.",
+      "Model invocation logging to encrypted S3/CloudWatch with Guardr.",
+      "Tweet request IDs in the target Region. in the target Region.",
       "Log full prompts to public repo for pilot Regions"
     ],
     "correct": 1,
@@ -595,7 +595,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Run inference from on-prem only for pilot Regions",
       "Model access and KB/data sources exist in eu-centra.",
       "Use us-east-1 for cheaper tokens without updating I.",
-      "Disable KMS for pilot Regions for pilot Regions"
+      "Disable KMS in the target Region. in the target Region."
     ],
     "correct": 1,
     "explain": "Bedrock model availability and KB resources are Region-specific; residency requires aligned Region deployment."
@@ -643,12 +643,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/titan-embedding-models.html",
     "q": "During a HIPAA readiness audit, record 5614: You need semantic search over support tickets in English only. FIRST model choice?",
     "options": [
-      "Largest text generation model for pilot Regions",
-      "Bedrock embedding model suited to semantic search (e.g.,.",
-      "Largest text generation model using default Region setti.",
-      "Image generation model with validation"
+      "Largest text generation model in the target Region.",
+      "Bedrock embedding model suited to semantic se.",
+      "Speech-to-text model in the target Region.",
+      "Image generation model in the target Region."
     ],
-    "correct": 3,
+    "correct": 1,
     "explain": "Embeddings map text to vectors for retrieval; generation models are not used for indexing."
   },
   {
@@ -661,7 +661,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "As latency SLOs tighten this sprint, record 5615: Engineers want to A/B test two prompt versions in staging without redeploying Lambda. Use:",
     "options": [
       "Hard-code v1 only without updating IAM roles or model access in the target Region",
-      "Delete production alias for pilot Regions for pilot Regions",
+      "Delete production alias in the target Region. in the target Region.",
       "Store prompts in git without access control using only client-side JavaScript to.",
       "Prompt Management versions/aliases referenced by the app with validation"
     ],
@@ -717,7 +717,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "During a HIPAA readiness audit, record 5618: Mobile app should not hold Bedrock credentials. Recommended pattern?",
     "options": [
       "Public InvokeModel from browser for pilot Regions",
-      "Shared password for pilot Regions for pilot Regions",
+      "Shared password in the target Region.",
       "Backend API (Lambda/API Gateway) assumes role to call .",
       "Long-lived keys in the app without updating IAM roles ."
     ],
@@ -772,7 +772,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/logging.html",
     "q": "Security team needs who invoked which model and when. Enable:",
     "options": [
-      "Twitter alerts and relying on a single. for pilot Regions for pilot Regions",
+      "Twitter alerts and relying on a single. in the target Region.",
       "AWS CloudTrail management events for Bedrock control plane and invocation logging as configu.",
       "Only S3 access logs without updating IAM roles or model access in the target Region by disab.",
       "Disable all audit using only client-side JavaScript. for pilot Regions"
@@ -859,7 +859,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Increase temperature without updating IAM roles or model.",
       "Delete VPC using only client-side JavaScript to.",
-      "Disable CloudWatch for pilot Regions for pilot Regions",
+      "Disable CloudWatch in the target Region.",
       "Model access enabled in Region, SCPs, and resource ARN i."
     ],
     "correct": 3,
@@ -876,7 +876,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "KB retrieval evaluation on labeled Q&A pairs with va.",
       "Only EC2 CPU stress test without updating IAM roles .",
-      "Delete indexes for pilot Regions for pilot Regions",
+      "Delete indexes in the target Region.",
       "Turn off hybrid search always for pilot Regions"
     ],
     "correct": 0,
@@ -894,7 +894,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "IAM credential report only for pilot Regions",
       "CloudWatch Bedrock invocation latency/throttle me.",
       "S3 Glacier inventory without updating IAM roles o.",
-      "Route 53 only for pilot Regions for pilot Regions"
+      "Route 53 only in the target Region."
     ],
     "correct": 1,
     "explain": "Split metrics between Bedrock service and application orchestration layers."
@@ -908,12 +908,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
     "q": "At 500 RPS next quarter, record 5650: Agent returns hallucinated API parameters though OpenAPI schema is attached. FIRST fix?",
     "options": [
-      "Delete KB using only client-side JavaScript to hold. for pilot Regions",
-      "Switch Region randomly and relying on a single. for pilot Regions",
-      "Delete KB with validation with validation with validation",
-      "Remove Guardrails without updating IAM roles or model access in the target R."
+      "Validate action group schema, Prepare agent, and tighten instructions to use schema fi.",
+      "Remove Guardrails without updating IAM roles or model access in the target Region",
+      "Delete KB in the target Region. in the target Region. in the target Region.",
+      "Switch Region randomly and relying on a single synchronous InvokeModel call for all tr."
     ],
-    "correct": 2,
+    "correct": 0,
     "explain": "Schema mismatches and stale agent state often cause bad tool arguments; Prepare refreshes compiled config."
   },
   {
@@ -947,12 +947,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-components.html",
     "q": "Under a $40k monthly cap, record 5653: Users attempt jailbreaks via encoded instructions. Add:",
     "options": [
-      "Remove logging for pilot Regions",
-      "Public admin panel with validation",
-      "Guardrails with prompt attack filters and monitor .",
-      "Remove logging for pilot Regions using default Reg."
+      "Guardrails with prompt attack filters and monitor blocked.",
+      "Higher temperature without updating IAM roles or model ac.",
+      "Remove logging in the target Region.",
+      "Public admin panel in the target Region."
     ],
-    "correct": 1,
+    "correct": 0,
     "explain": "Guardrails include filters aimed at prompt attacks; monitor blocks for abuse patterns."
   },
   {
@@ -2618,12 +2618,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
     "q": "In a energy AWS organization (initiative GENAI-143), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Agents loop on tool calls against a private CRM API. What should engineers inspect FIRST? (Track 143).",
     "options": [
-      "Delete KB using only client-side JavaScript to hold. for pilot Regions",
-      "Switch Region randomly and relying on a single. for pilot Regions",
-      "Delete KB with validation with validation with validation",
-      "Remove Guardrails without updating IAM roles or model access in the target R."
+      "Validate action group schema, Prepare agent, and tighten instructions to use schema fields only",
+      "Remove Guardrails without updating IAM roles or model access in the target Region by disabling Guardrails instead of tuning retrieval parameters",
+      "Delete KB by disabling Guardrails instead of tuning retrieval parameters using only client-side JavaScript to hold long-lived credentials",
+      "Switch Region randomly using only client-side JavaScript to hold long-lived credentials and relying on a single synchronous InvokeModel call for all traffic"
     ],
-    "correct": 2,
+    "correct": 0,
     "explain": "Schema mismatches and stale agent state often cause bad tool arguments; Prepare refreshes compiled config."
   },
   {
@@ -2737,12 +2737,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/flows.html",
     "q": "In a gaming AWS organization (initiative GENAI-150), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Flows must branch on retrieval confidence before calling the largest generation model. (Track 150).",
     "options": [
-      "A single InvokeModel call only for pilot Regions",
-      "Bedrock Flows visual workflow with nodes and condit.",
-      "A single InvokeModel call only using default Region.",
-      "EC2 Auto Scaling groups with validation"
+      "A single InvokeModel call only while leaving retrieval and chunking unchanged",
+      "Bedrock Flows visual workflow with nodes and conditions",
+      "S3 lifecycle rules by disabling Guardrails instead of tuning retrieval parameters",
+      "EC2 Auto Scaling groups using only client-side JavaScript to hold long-lived credentials"
     ],
-    "correct": 3,
+    "correct": 1,
     "explain": "Flows compose multi-step generative workflows (prompts, KB, agents, conditions) without custom orchestration code for every path."
   },
   {

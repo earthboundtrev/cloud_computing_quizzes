@@ -61,7 +61,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "options": [
       "Shared admin password without updating IAM roles or model access in the target Region",
       "Amazon Cognito (or federated IdP) with tenant claims mapped to IAM/KB acce.",
-      "API keys in mobile app binary for pilot Regions for pilot Regions",
+      "API keys in mobile app binary in the target Region. in the target Region.",
       "Disable TLS and relying on a single synchronous InvokeModel call for all traffic"
     ],
     "correct": 1,
@@ -77,12 +77,12 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "Foundation model selection",
     "q": "Latency and token cost spikes should be tracked via:",
     "options": [
-      "S3 Glacier for pilot Regions for pilot Regions",
-      "S3 Glacier for pilot Regions using default Region settings on.",
-      "WAF only for pilot Regions using default Region settings only.",
-      "Paper logs only without updating IAM roles or model access in."
+      "CloudWatch metrics on Bedrock invocations plus application dashboards",
+      "Paper logs stored offline without structured metric aggregation",
+      "S3 Glacier inventory reports without invocation-level telemetry",
+      "AWS WAF counters only without model latency or token metrics"
     ],
-    "correct": 3,
+    "correct": 0,
     "explain": "Observability on model calls supports SLOs and cost control.",
     "obj": "1.2",
     "level": 3,
@@ -113,12 +113,12 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "FM API integrations",
     "q": "Under change-freeze weekend rules, record 5001: Summaries miss nuance despite relevant chunks. What improves quality FIRST?",
     "options": [
-      "Remove guardrails for pilot Regions for pilot Regions for pilot Regions",
-      "Use smaller context window and relying on a single synchronous InvokeModel call for all.",
       "Lower temperature only without updating IAM roles or model access in the target Region",
-      "Tune chunking, metadata filters, and hybrid retrieval; refine system prompts with domai."
+      "Tune chunking, metadata filters, and hybrid retrieval; refine system prompts with domain inst.",
+      "Remove guardrails in the target Region. in the target Region. in the target Region.",
+      "Use smaller context window and relying on a single synchronous InvokeModel call for all traff."
     ],
-    "correct": 2,
+    "correct": 1,
     "explain": "Retrieval quality and prompt design drive financial nuance more than temperature alone.",
     "obj": "2.4",
     "level": 3,
@@ -167,7 +167,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "AI governance compliance",
     "q": "Facing a quota increase review, record 4977: All queries must be auditable. What should you enable?",
     "options": [
-      "Public CloudWatch dashboard for pilot Regions for pilot Regions",
+      "Public CloudWatch dashboard in the target Region. in the target Region.",
       "Disable KMS and relying on a single synchronous InvokeModel call for all traffic",
       "CloudTrail for API calls + application logs of prompts/responses stored securely wi.",
       "CloudTrail for API calls + application logs of prompts/responses stored securely with r."
