@@ -1447,7 +1447,7 @@ window.QUESTION_BANK_AWS_AIF = [
     "obj": "2.1",
     "sub": "2.1.f",
     "level": 2,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-context-protocol.html",
+    "ref": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-mcp.html",
     "q": "In agentic Bedrock designs, what does the Model Context Protocol (MCP) standardize?",
     "options": [
       "Connect agents to approved external tools and data through a standard interface",

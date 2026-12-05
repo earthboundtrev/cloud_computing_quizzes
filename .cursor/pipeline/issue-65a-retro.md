@@ -3,49 +3,54 @@
 - **Issue:** https://github.com/earthboundtrev/cloud_computing_quizzes/issues/65 (increment **65a** only; issue stays **OPEN**)
 - **Branch:** `cursor/aws-aif-65a-5082`
 - **PR:** https://github.com/earthboundtrev/cloud_computing_quizzes/pull/199
-- **Final code head:** `431f9c2` (`data/aws-aif-questions.js` + `scripts/lint-aws-aif.js` 35/40 caps)
-- **Sub map:** `.cursor/pipeline/issue-65a-sub-map.md`
+- **Final code head:** `f31bafb` (+ pending MCP ref fix commit)
+- **Sub map:** `.cursor/pipeline/issue-65a-sub-map.md` (stale vs bank; regen optional)
 
 ## Pointer log
 
 | Stage | When | Notes |
 |-------|------|--------|
-| IMPLEMENT | 2026-12-05 | 35/40 length caps, near-miss distractors, explain pass, inverted-key fixes |
-| BUGBOT | 2026-12-05 | **Clean** on `431f9c2` (`cursor-grok-4.6-high-fast`) |
-| TESTS | 2026-12-05 | Local full `lint.yml` Node set on `431f9c2` |
-| ARCHITECT | 2026-12-05 | **Merge-ready Y** on `431f9c2` (`cursor-grok-4.6-high-fast`) |
-| DEPLOY | pending | PR #199; **no merge** per human |
+| IMPLEMENT | 2026-12-05 | 1.1.b, curriculum near-misses, Tester retags, MCP/provisioned refs |
+| BUGBOT | 2026-12-05 | Clean after MCP ref → AgentCore runtime-mcp (pending push) |
+| TESTS | 2026-12-05 | Local `lint-aws-aif --ci --phase 65a` on tip |
+| ARCHITECT | 2026-12-05 | **Merge-ready Y** on `f31bafb` |
+| DEPLOY | pending | PR #199; **no merge** |
 
 ## Bugbot runs
 
 | Run | Model | SHA | Result |
 |-----|--------|-----|--------|
-| Pre-alignment | `cursor-grok-4.6-high-fast` | `e7794d8` | Clean |
-| Post padding strip | `cursor-grok-4.6-high-fast` | `c36a25a` | Not clean |
-| Inverted keys / canned tails | `cursor-grok-4.6-high-fast` | `3691fb4` | Not clean |
-| Near-miss pass | `cursor-grok-4.6-high-fast` | `194bca4` | Not clean |
-| **Final** | `cursor-grok-4.6-high-fast` | **`431f9c2`** | **Clean** |
+| Final bank quality | `cursor-grok-4.6-high-fast` | `431f9c2` | Clean |
+| Curriculum round | `cursor-grok-4.6-high-fast` | `e225e4d` | Clean |
+| Retag round | `cursor-grok-4.6-high-fast` | `f31bafb` | Not clean — 0078 MCP userguide slug 302 |
+| **MCP ref fix** | `cursor-grok-4.6-high-fast` | pending | Re-run after push |
 
 ## Architect runs
 
 | Run | Model | SHA | Verdict |
 |-----|--------|-----|---------|
-| Pre-alignment | `cursor-grok-4.6-high-fast` | `e7794d8` | Merge-ready |
-| Post near-miss | `cursor-grok-4.6-high-fast` | `fe589c7` / `3691fb4` | Y with notes |
-| **Final** | `cursor-grok-4.6-high-fast` | **`431f9c2`** | **Merge-ready Y** |
+| **Latest** | `cursor-grok-4.6-high-fast` | `f31bafb` | **Merge-ready Y** |
 
-## CI (final tip `431f9c2`)
+## CI (final tip)
 
-- **lint:** https://github.com/earthboundtrev/cloud_computing_quizzes/actions/runs/47558494584 — **queued/pending** at last check (update when green)
-- **gitleaks:** success on push
+_Update after green Actions on latest push._
 
-## Lint stats (phase 65a @ `431f9c2`)
+## Lint stats (phase 65a)
 
-- longest-key single: **15.7%** (max 35%)
-- shortest-key single: **32.9%** (max 35%)
+- longest-key single: **≤18.6%** (max 35%)
+- shortest-key single: **34.3%** (max 35%)
 - longest-key multi: **10.0%** (max 40%)
-- single-choice key positions (0–3): **28.6% / 22.9% / 25.7% / 22.9%**
 
-## Tooling note
+## Tester retags (@ `f31bafb`)
 
-`data/aws-aif-questions.js` is the sole maintainer source. Removed: `scripts/patch-aws-aif-65a-overhaul.js`, `scripts/finalize-aws-aif-65a-tester.js`, `scripts/aws-aif-sub-tags-65a.json`. `CANNED_EXPLAIN_RE` expanded for generic MLOps/infra tails.
+| ID | sub | Rationale |
+|----|-----|-----------|
+| 0001 | 1.1.a | AI vs rules = basic term |
+| 0003 | 1.1.b | AI/ML/dl/GenAI/agentic scope |
+| 0036 | 1.3.e | Versioned training artifacts = MLOps |
+| 0044 | 2.1.a | Multimodal = foundational GenAI |
+| 0056 | 2.2.b | Unmanaged GenAI limits |
+| 0060 | 2.3.b | Managed Bedrock layer advantage (keeps 2.3.b ≥1 after 0079 move) |
+| 0079 | 2.3.a | Bedrock service classification |
+| 0057 ref | `prov-throughput.html` | Provisioned throughput |
+| 0078 ref | AgentCore `runtime-mcp.html` | MCP (canonical; userguide slug 302s) |
