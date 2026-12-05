@@ -7,7 +7,7 @@ window.QUESTION_BANK_AWS_AIF = [
     "mode": "comparison",
     "topic": "AI and ML concepts",
     "obj": "1.1",
-    "sub": "1.1.b",
+    "sub": "1.1.a",
     "level": 1,
     "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/how-it-works-mlconcepts.html",
     "q": "Which statement best distinguishes artificial intelligence from simple rule-based automation?",
@@ -43,18 +43,18 @@ window.QUESTION_BANK_AWS_AIF = [
     "mode": "exam",
     "topic": "AI and ML concepts",
     "obj": "1.1",
-    "sub": "1.1.a",
+    "sub": "1.1.b",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/how-it-works-mlconcepts.html",
-    "q": "Deep learning is most closely associated with which model structure?",
+    "q": "How do AI, machine learning, deep learning, generative AI, and agentic AI relate in scope?",
     "options": [
-      "k-means clustering that groups unlabeled records without neural layers",
-      "Ordinary linear regression trained on a single numeric feature column",
-      "Shallow decision trees trained without bagging or boosting ensembles",
-      "Neural networks with multiple stacked hidden layers"
+      "Machine learning is unrelated to AI and excludes every neural-network-based approach",
+      "Agentic AI and generative AI are only rule engines that never use learned neural models",
+      "ML and deep learning nest within AI; GenAI uses learned models; agentic adds tools on GenAI",
+      "Deep learning is broader than AI and covers symbolic expert systems without any learning"
     ],
-    "correct": 3,
-    "explain": "Deep learning uses deep neural networks to learn hierarchical representations. Strongest distractor: \"k-means clustering that groups unlabeled records without neural layers\" — centroid clustering is classical ML grouping, not multi-layer neural representation learning."
+    "correct": 2,
+    "explain": "AI is broad; ML learns from data; deep learning is multi-layer neural ML; GenAI creates content; agentic systems orchestrate GenAI with tools and goals. Strongest distractor: \"Agentic AI and generative AI are only rule engines that never use learned neural models\" — modern GenAI and agents typically rely on trained neural foundation models, not fixed rule lists."
   },
   {
     "id": "aws_aif-0004",
