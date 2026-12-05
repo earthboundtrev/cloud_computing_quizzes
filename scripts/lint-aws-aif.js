@@ -151,7 +151,7 @@ function longestLeak(questions, typeFilter) {
 }
 
 const FILLER_RE =
-  /\(alternative method\)|\(not applicable\)|\(none of the above\)|\(see AWS docs for scope\)|always the best|never the right/i;
+  /\(alternative method\)|\(not applicable\)|\(none of the above\)|\(see AWS docs for scope\)|in typical AWS deployments|when considered for enterprise AI workloads|always the best|never the right/i;
 const STRONGEST_DISTRACTOR = /Strongest distractor:/;
 
 function validateQ(q, idx, validObj, validSub, allowedTasks) {
