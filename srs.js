@@ -89,6 +89,26 @@
     return false;
   }
 
+  function applyReplacedMasteredMigrations(state, peerStates) {
+    if (!deps.retiredMap || !peerStates || !peerStates.length) return;
+    var map = getRetiredMap();
+    state.mastered = state.mastered || Object.create(null);
+    for (var p = 0; p < peerStates.length; p++) {
+      var raw = peerStates[p];
+      if (!raw || !raw.mastered || typeof raw.mastered !== 'object') continue;
+      Object.keys(raw.mastered).forEach(function (k) {
+        if (raw.mastered[k] !== true) return;
+        var qid = questionIdFromStorageKey(k);
+        var dest = map.replace[qid];
+        if (!dest) return;
+        var colon = String(k).indexOf(':');
+        if (colon > 0) {
+          state.mastered[qKey(k.slice(0, colon), dest)] = true;
+        }
+      });
+    }
+  }
+
   function rootGlobal() {
     if (typeof globalThis !== 'undefined') return globalThis;
     if (typeof window !== 'undefined') return window;
@@ -868,10 +888,6 @@
         delete out.mastered[k];
         return;
       }
-      if (isRetiredOrReplaceQid(questionIdFromStorageKey(k))) {
-        delete out.mastered[k];
-        return;
-      }
       var it = out.items[k];
       var tomb = out.tombstones[k] || 0;
       if (it && (it.rev || 0) <= tomb) {
@@ -880,6 +896,7 @@
       }
       if (it && it.phase === 'ladder') delete out.mastered[k];
     });
+    applyReplacedMasteredMigrations(out, [local, incoming]);
     if (other.writeSeq && (!out.writeSeq || other.writeSeq > out.writeSeq)) out.writeSeq = other.writeSeq;
     if (other.migratedAt && !out.migratedAt) out.migratedAt = other.migratedAt;
     if (other.lastSeenDate && (!out.lastSeenDate || compareDateStr(other.lastSeenDate, out.lastSeenDate) > 0)) {
@@ -1588,7 +1605,14 @@
       var colonM = k.indexOf(':');
       if (colonM < 0) return;
       var qidM = k.slice(colonM + 1);
-      if (map.retired[qidM] || map.replace[qidM]) {
+      if (map.replace[qidM]) {
+        var quizM = k.slice(0, colonM);
+        var destKey = qKey(quizM, map.replace[qidM]);
+        state.mastered[destKey] = true;
+        delete state.mastered[k];
+        return;
+      }
+      if (map.retired[qidM]) {
         delete state.mastered[k];
       }
     });

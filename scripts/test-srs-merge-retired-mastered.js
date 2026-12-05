@@ -244,4 +244,38 @@ if (after.mastered['aws_genai:genai-ramp-022']) {
 if (!after.mastered['aws_genai:genai-main-0036']) {
   fail('v75-style upgrade must keep main mastered');
 }
+/* Orphan mastered on replace id migrates to destination (import / disk-only upgrade) */
+const orphanOnly = {
+  items: Object.create(null),
+  mastered: { 'aws_genai:genai-ramp-022': true },
+  tombstones: Object.create(null),
+  writeSeq: 3
+};
+const incomingDest = {
+  items: {
+    'aws_genai:genai-main-0036': {
+      rev: 5,
+      step: 2,
+      due: '2026-12-01',
+      phase: 'ladder',
+      lastReviewed: '2026-11-20'
+    }
+  },
+  mastered: Object.create(null),
+  tombstones: Object.create(null),
+  writeSeq: 4
+};
+[
+  [orphanOnly, incomingDest],
+  [incomingDest, orphanOnly]
+].forEach(function (pair, idx) {
+  const merged = srs.mergeItems(clone(pair[0]), clone(pair[1]));
+  if (merged.mastered['aws_genai:genai-ramp-022']) {
+    fail('orphan migrate order ' + idx + ': replace id must not stay in mastered');
+  }
+  if (merged.mastered['aws_genai:genai-main-0036'] !== true) {
+    fail('orphan migrate order ' + idx + ': mastered must move to replacement qid');
+  }
+});
+
 console.log('✓ SRS mergeItems retired mastered guard (both orders + persist path)');
