@@ -69,6 +69,12 @@ jobs:
     - name: AWS GenAI ramp metadata lint
       run: node scripts/lint-aws-genai-ramp.js --ci
 
+    - name: AWS GenAI issue #66 unit tests
+      run: |
+        node scripts/test-aws-genai-objectives.js
+        node scripts/test-aws-genai-migration.js
+        node scripts/test-repeated-sentence-lint.js
+
     - name: Check service worker precache
       run: node scripts/check-sw-precache.js
 

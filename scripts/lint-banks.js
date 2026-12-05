@@ -27,6 +27,7 @@ const {
   resolveDomainId,
   validateDomainWeightsSum,
 } = require(path.join(__dirname, 'lib', 'exam-domain.js'));
+const { repeatedSentenceErrors } = require(path.join(__dirname, 'lib', 'repeated-sentence-lint'));
 
 // ===========================
 // Configuration
@@ -567,7 +568,10 @@ function checkRetiredIds(allQuestions) {
     const retired = JSON.parse(fs.readFileSync(retiredFile, 'utf8'));
     const retiredSet = new Set();
     if (Array.isArray(retired)) {
-      retired.forEach((id) => retiredSet.add(id));
+      retired.forEach((entry) => {
+        if (entry && typeof entry === 'object' && entry.id) retiredSet.add(entry.id);
+        else retiredSet.add(entry);
+      });
     } else if (retired && typeof retired === 'object') {
       Object.keys(retired).forEach((k) => retiredSet.add(k));
     }
@@ -748,6 +752,11 @@ function main() {
 
     if (trackQuestions.length > 0) {
       checkDuplicateStems(trackQuestions, trackId);
+      if (CI_MODE) {
+        repeatedSentenceErrors(trackQuestions, trackId).forEach(function (msg) {
+          error(msg);
+        });
+      }
       validateObjectives(trackQuestions, trackId, objectives, objectivesFile);
       checkUniqueIds(trackQuestions, trackId);
       const longestPct = analyzeLongestOption(trackQuestions, trackId);

@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 /**
- * AWS GenAI Developer (AIP-C01) ramp metadata and quality gates (#13).
+ * AWS GenAI Developer (AIP-C01) ramp metadata and quality gates (#13, #66).
  */
 'use strict';
 
 const fs = require('fs');
 const path = require('path');
+const { repeatedSentenceErrors } = require('./lib/repeated-sentence-lint');
+const { TASK_TOPICS } = require('./lib/aws-genai-issue-66');
 
 const CI = process.argv.includes('--ci');
 const TRACK_FILES = [
@@ -13,20 +15,38 @@ const TRACK_FILES = [
   'data/aws-genai-scenario-questions.js',
   'data/aws-genai-ramp-questions.js'
 ];
-const DOMAIN_TARGET = { '1': 93, '2': 78, '3': 60, '4': 36, '5': 33 };
+
+const DOMAIN_PCT = { 1: 0.31, 2: 0.26, 3: 0.2, 4: 0.12, 5: 0.11 };
+const DOMAIN_PCT_TOL = 0.03;
+const TASK_MIN = 12;
+const LEVEL_TARGET = { 2: 0.1, 3: 0.4, 4: 0.35, 5: 0.15 };
+const LEVEL_TOL = 0.05;
 
 const STRICT_FILES = [
   'data/aws-genai-ramp-questions.js',
   'data/aws-genai-scenario-questions.js'
 ];
+
+const OFFICIAL_DOMAIN_TITLES = [
+  'Foundation Model Integration, Data Management, and Compliance',
+  'Implementation and Integration',
+  'AI Safety, Security, and Governance',
+  'Operational Efficiency and Optimization for GenAI Applications',
+  'Testing, Validation, and Troubleshooting'
+];
+
+const CONSTRAINT_RE =
+  /\b(cost|latency|compliance|scale|scaling|budget|SLA|residency|throughput|regulat|HIPAA|PCI|SOC2|deadline|quota|encrypt|security|legal|throttl\w*|cap|spike|RPS|PII|audit|auditors|validation|spend|freeze|cross-account)\b/i;
+
 const errors = [];
 const warnings = [];
-function warn(msg) {
-  warnings.push(msg);
-}
 
 function fail(msg) {
   errors.push(msg);
+}
+
+function warn(msg) {
+  warnings.push(msg);
 }
 
 function loadBank(file) {
@@ -48,31 +68,27 @@ function loadObjectives() {
   require(path.resolve('data/aws-genai-objectives.js'));
   if (!global.window.OBJECTIVES_AWS_GENAI) {
     fail('aws-genai-objectives.js must export OBJECTIVES_AWS_GENAI');
-    return [];
+    return { tasks: [], domains: [] };
   }
-  return global.window.OBJECTIVES_AWS_GENAI;
+  return {
+    tasks: global.window.OBJECTIVES_AWS_GENAI,
+    domains: global.window.OBJECTIVES_AWS_GENAI_DOMAINS || []
+  };
 }
 
 const CONFESSION = / — (not the recommended|increases risk|a distractor|incomplete or wrong|does not fix retrieval)/;
+const ALLOWED_TOPICS = new Set(Object.values(TASK_TOPICS));
 
-function validateQ(q, file, idx, validObj) {
-  const label = file + '[' + idx + '] id=' + (q.id || idx);
-  if (!q.obj) {
-    fail(label + ': missing obj');
-  } else if (!validObj.has(String(q.obj))) {
-    fail(label + ': invalid obj ' + q.obj);
-  }
-  if (q.level == null) {
-    fail(label + ': missing level');
-  }
-  if (!q.ref || !String(q.ref).match(/^https:\/\//)) {
-    fail(label + ': missing ref URL');
-  }
-  (q.options || []).forEach(function (opt, oi) {
-    if (CONFESSION.test(opt)) {
-      fail(label + ': option ' + oi + ' uses confession-style distractor padding (rewrite plausibly)');
-    }
-  });
+function wordCount(s) {
+  return String(s || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length;
+}
+
+function taskDomain(taskId, taskIndex) {
+  const row = taskIndex.get(String(taskId));
+  return row ? row.domain : parseInt(String(taskId).split('.')[0], 10);
 }
 
 function longestLeak(questions) {
@@ -98,11 +114,19 @@ function longestLeak(questions) {
   return total ? (leak / total) * 100 : 0;
 }
 
-function wordCount(s) {
-  return String(s || '')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean).length;
+function optionLengthSpread(q) {
+  if (!q.options || !q.options.length) {
+    return false;
+  }
+  const lengths = q.options.map(function (o) {
+    return String(o).length;
+  });
+  const mean = lengths.reduce(function (a, b) {
+    return a + b;
+  }, 0) / lengths.length;
+  return lengths.every(function (len) {
+    return len >= mean * 0.75 && len <= mean * 1.25;
+  });
 }
 
 function normalizeStem(str) {
@@ -123,7 +147,6 @@ function checkDuplicateStems(questions, label) {
     const normalized = normalizeStem(q.q);
     if (stemMap.has(normalized)) {
       duplicates.push({
-        indices: [stemMap.get(normalized), idx],
         ids: [questions[stemMap.get(normalized)].id, q.id]
       });
     } else {
@@ -135,7 +158,7 @@ function checkDuplicateStems(questions, label) {
       label +
         ': ' +
         duplicates.length +
-        ' duplicate question stem(s) — ' +
+        ' duplicate stem(s) — ' +
         duplicates
           .slice(0, 5)
           .map(function (d) {
@@ -146,97 +169,152 @@ function checkDuplicateStems(questions, label) {
   }
 }
 
+function validateQ(q, file, idx, validObj) {
+  const label = file + '[' + idx + '] id=' + (q.id || idx);
+  if (!q.obj) {
+    fail(label + ': missing obj');
+  } else if (!validObj.has(String(q.obj))) {
+    fail(label + ': invalid obj ' + q.obj);
+  } else if (!/^\d+\.\d+$/.test(String(q.obj))) {
+    fail(label + ': obj must be task id N.M, got ' + q.obj);
+  }
+  if (q.topic && !ALLOWED_TOPICS.has(q.topic)) {
+    fail(label + ': topic not in allow-list: ' + q.topic);
+  }
+  if (q.level == null) {
+    fail(label + ': missing level');
+  }
+  if (!q.ref || !String(q.ref).match(/^https:\/\//)) {
+    fail(label + ': missing ref URL');
+  }
+  if (wordCount(q.q) > 120) {
+    fail(label + ': stem exceeds 120 words (' + wordCount(q.q) + ')');
+  }
+  if (!CONSTRAINT_RE.test(q.q || '')) {
+    fail(label + ': stem missing real constraint (cost/latency/compliance/scale)');
+  }
+  if ((q.type || 'single') === 'single' && !optionLengthSpread(q)) {
+    fail(label + ': option lengths outside ±25% of item mean');
+  }
+  (q.options || []).forEach(function (opt, oi) {
+    if (CONFESSION.test(opt)) {
+      fail(label + ': option ' + oi + ' uses confession-style distractor padding');
+    }
+  });
+}
+
+function validateDomainTitles(domains) {
+  if (domains.length !== 5) {
+    fail('OBJECTIVES_AWS_GENAI_DOMAINS must list 5 domains');
+    return;
+  }
+  domains.forEach(function (d, i) {
+    if (d.title !== OFFICIAL_DOMAIN_TITLES[i]) {
+      fail('Domain title mismatch for domain ' + d.domain + ': ' + d.title);
+    }
+  });
+}
+
+function validateFullTrack(all, taskIndex) {
+  const total = all.length;
+  if (total < 285 || total > 315) {
+    fail('pool size ' + total + ' (target ~300 ±5%)');
+  }
+
+  const byTask = {};
+  const byDomain = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  const levelCounts = { 2: 0, 3: 0, 4: 0, 5: 0 };
+  let multi = 0;
+
+  all.forEach(function (q) {
+    byTask[q.obj] = (byTask[q.obj] || 0) + 1;
+    const d = taskDomain(q.obj, taskIndex);
+    byDomain[d] = (byDomain[d] || 0) + 1;
+    if (levelCounts[q.level] != null) levelCounts[q.level]++;
+    if ((q.type || 'single') === 'multi') multi++;
+  });
+
+  Object.keys(TASK_TOPICS).forEach(function (taskId) {
+    const n = byTask[taskId] || 0;
+    if (n < TASK_MIN) {
+      fail('task ' + taskId + ' has ' + n + ' items (need ≥' + TASK_MIN + ')');
+    }
+  });
+
+  Object.keys(DOMAIN_PCT).forEach(function (k) {
+    const domain = parseInt(k, 10);
+    const pct = byDomain[domain] / total;
+    if (pct < DOMAIN_PCT[k] - DOMAIN_PCT_TOL || pct > DOMAIN_PCT[k] + DOMAIN_PCT_TOL) {
+      fail(
+        'domain ' +
+          k +
+          ' share ' +
+          (pct * 100).toFixed(1) +
+          '% (target ' +
+          (DOMAIN_PCT[k] * 100).toFixed(0) +
+          '% ±3 pts)'
+      );
+    }
+  });
+
+  Object.keys(LEVEL_TARGET).forEach(function (lv) {
+    const pct = (levelCounts[lv] || 0) / total;
+    if (pct < LEVEL_TARGET[lv] - LEVEL_TOL || pct > LEVEL_TARGET[lv] + LEVEL_TOL) {
+      fail(
+        'level L' + lv + ' share ' + (pct * 100).toFixed(1) + '% (target ' + LEVEL_TARGET[lv] * 100 + '% ±5 pts)'
+      );
+    }
+  });
+
+  const multiPct = (multi / total) * 100;
+  if (multiPct < 20) {
+    fail('multi-response ' + multiPct.toFixed(1) + '% (need ≥20%)');
+  }
+
+  const lo = longestLeak(all);
+  if (lo > 35) {
+    fail('longest-key ' + lo.toFixed(1) + '% on singles (need ≤35%)');
+  }
+
+  repeatedSentenceErrors(all, 'aws_genai').forEach(function (e) {
+    fail(e);
+  });
+
+  console.log(
+    'Full track: ' +
+      total +
+      ' Q; domains ' +
+      JSON.stringify(byDomain) +
+      '; longest-key ' +
+      lo.toFixed(1) +
+      '%; multi ' +
+      multiPct.toFixed(1) +
+      '%'
+  );
+}
+
 function loadTrack() {
   const all = [];
   TRACK_FILES.forEach(function (file) {
-    if (!fs.existsSync(file)) {
-      return;
+    if (fs.existsSync(file)) {
+      all.push.apply(all, loadBank(file));
     }
-    const bank = loadBank(file);
-    all.push.apply(all, bank);
   });
   return all;
 }
 
-function validateFullTrack(all) {
-  const total = all.length;
-  if (total < 285 || total > 315) {
-    fail('#13 pool size ' + total + ' (target ~300 ±5%)');
-  }
-  let missingMeta = 0;
-  let d3plus = 0;
-  let multi = 0;
-  let scen100 = 0;
-  let evalTrouble = 0;
-  const by = { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0 };
-  all.forEach(function (q) {
-    if (!q.obj || q.level == null) {
-      missingMeta++;
-    }
-    if (q.level >= 3) {
-      d3plus++;
-    }
-    if ((q.type || 'single') === 'multi') {
-      multi++;
-    }
-    if (wordCount(q.q) >= 100) {
-      scen100++;
-    }
-    if (q.obj === '5' || /troubleshoot|evaluat|validation|debug|diagnos/i.test((q.topic || '') + (q.q || ''))) {
-      evalTrouble++;
-    }
-    if (q.obj) {
-      by[q.obj] = (by[q.obj] || 0) + 1;
-    }
-  });
-  if (missingMeta) {
-    fail('#13 missing obj/level on ' + missingMeta + ' questions');
-  }
-  const multiPct = (multi / total) * 100;
-  if (multiPct < 20) {
-    fail('#13 multi-response ' + multiPct.toFixed(1) + '% (need ≥20%)');
-  }
-  const lo = longestLeak(all);
-  if (lo > 40) {
-    fail('#13 longest-key ' + lo.toFixed(1) + '% on singles (need ≤40%)');
-  }
-  if (d3plus / total < 0.5) {
-    fail('#13 level≥3 ' + ((d3plus / total) * 100).toFixed(1) + '% (need ≥50%)');
-  }
-  if (scen100 / total < 0.6) {
-    fail('#13 scenario stems (100+ words) ' + ((scen100 / total) * 100).toFixed(1) + '% (need ≥60%)');
-  }
-  if (evalTrouble < 25) {
-    fail('#13 eval/troubleshooting items ' + evalTrouble + ' (need ≥25)');
-  }
-  Object.keys(DOMAIN_TARGET).forEach(function (k) {
-    const t = DOMAIN_TARGET[k];
-    const n = by[k] || 0;
-    if (n < t * 0.95 || n > t * 1.05) {
-      fail('#13 domain ' + k + ' count ' + n + ' (target ' + t + ' ±5%)');
-    }
-  });
-  console.log(
-    'Full track #13: ' +
-      total +
-      ' Q; multi ' +
-      multiPct.toFixed(1) +
-      '%; longest-key ' +
-      lo.toFixed(1) +
-      '%; 100+ word stems ' +
-      ((scen100 / total) * 100).toFixed(1) +
-      '%; eval/trouble ' +
-      evalTrouble
-  );
-}
-
 function main() {
-  const objectives = loadObjectives();
-  const validObj = new Set(objectives.map(function (o) {
+  const loaded = loadObjectives();
+  validateDomainTitles(loaded.domains);
+  const taskIndex = new Map();
+  loaded.tasks.forEach(function (t) {
+    taskIndex.set(String(t.id), t);
+  });
+  const validObj = new Set(loaded.tasks.map(function (o) {
     return String(o.id);
   }));
-  let strictAll = [];
 
+  let strictAll = [];
   STRICT_FILES.forEach(function (file) {
     if (!fs.existsSync(file)) {
       fail('Missing ' + file);
@@ -247,43 +325,27 @@ function main() {
       validateQ(q, file, idx, validObj);
     });
     strictAll = strictAll.concat(bank);
-    const pct = longestLeak(bank);
-    console.log(file + ': ' + bank.length + ' Q, longest-key ' + pct.toFixed(1) + '%');
-    if (file.indexOf('ramp') >= 0 && pct > 40 && bank.length >= 10) {
-      warn(file + ': ramp single-choice longest-key ' + pct.toFixed(1) + '% (#13 target ≤40% after distractor rewrite)');
-    }
+    console.log(file + ': ' + bank.length + ' Q, longest-key ' + longestLeak(bank).toFixed(1) + '%');
   });
-
-  const multi = strictAll.filter(function (q) {
-    return (q.type || 'single') === 'multi';
-  }).length;
-  const multiPct = strictAll.length ? (multi / strictAll.length * 100) : 0;
-  console.log('Strict bank multi-response: ' + multi + '/' + strictAll.length + ' (' + multiPct.toFixed(1) + '%)');
-
-  const scenario = strictAll.filter(function (q) {
-    return /\b(MOST|MUST|should you|What is the|A .* team|Leadership|You must|queries with|chatbot|Bedrock)\b/i.test(q.q || '');
-  }).length;
-  const sPct = strictAll.length ? (scenario / strictAll.length * 100) : 0;
-  console.log('Strict bank scenario-style stems: ' + scenario + '/' + strictAll.length + ' (' + sPct.toFixed(1) + '%)');
 
   if (warnings.length) {
     warnings.forEach(function (w) {
       console.warn('⚠ ' + w);
     });
   }
+
   if (CI) {
     TRACK_FILES.forEach(function (file) {
-      if (!fs.existsSync(file)) {
-        return;
+      if (fs.existsSync(file)) {
+        checkDuplicateStems(loadBank(file), file);
       }
-      checkDuplicateStems(loadBank(file), file);
     });
     const track = loadTrack();
     track.forEach(function (q, idx) {
       validateQ(q, 'track', idx, validObj);
     });
     checkDuplicateStems(track, 'aws_genai full track');
-    validateFullTrack(track);
+    validateFullTrack(track, taskIndex);
   }
 
   if (errors.length) {
@@ -292,7 +354,7 @@ function main() {
     });
     process.exit(1);
   }
-  console.log('✅ AWS GenAI ramp lint passed' + (CI ? ' (#13 full track)' : ''));
+  console.log('✅ AWS GenAI ramp lint passed' + (CI ? ' (#66 full track)' : ''));
 }
 
 main();

@@ -1,4 +1,15 @@
 (function () {
+  if (window.CloudCramStorageMerge && window.CloudCramStorageMerge.parseProfile && window.CloudCramAwsGenaiProfile) {
+    var _parse = window.CloudCramStorageMerge.parseProfile;
+    window.CloudCramStorageMerge.parseProfile = function (raw, quizId) {
+      var profile = _parse(raw, quizId);
+      if (quizId === 'aws_genai' && window.CloudCramAwsGenaiProfile.normalize) {
+        profile = window.CloudCramAwsGenaiProfile.normalize(profile);
+      }
+      return profile;
+    };
+  }
+
   var bank = (window.QUESTION_BANK_AWS_GENAI || [])
     .concat(window.QUESTION_BANK_AWS_GENAI_SCENARIOS || [])
     .concat(window.QUESTION_BANK_AWS_GENAI_RAMP || []);
