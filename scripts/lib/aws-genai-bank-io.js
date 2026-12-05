@@ -51,4 +51,4 @@ function issue66SaveAll(all) {
   });
 }
 
-module.exports = { issue66LoadAll, issue66SaveAll, FILES };
+module.exports = { issue66LoadAll, issue66SaveAll, FILES, loadBank };

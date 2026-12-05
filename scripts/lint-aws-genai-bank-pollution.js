@@ -6,7 +6,7 @@
  */
 const { execSync } = require('child_process');
 const vm = require('vm');
-const { issue66LoadAll, FILES } = require('./lib/aws-genai-bank-io');
+const { issue66LoadAll, FILES, loadBank } = require('./lib/aws-genai-bank-io');
 const {
   questionHasPollution,
   questionHasAsymmetricOptionTails,
@@ -14,8 +14,16 @@ const {
   normalizeText,
   correctOptionTexts,
   stripMechanicalPollution,
-  POLLUTION_SUBSTRINGS
+  POLLUTION_SUBSTRINGS,
+  EXPLICIT_WRONG_ONLY_PHRASES,
+  textHasPollution
 } = require('./lib/aws-genai-bank-pollution');
+const {
+  wrongOnlyPatternErrors,
+  longestCorrectThresholdErrors,
+  longestCorrectByTaskErrors,
+  gap66LongestGuidanceErrors
+} = require('./lib/aws-genai-answer-cue-lint');
 const { GAP66_BY_ID } = require('./lib/aws-genai-gap66-scenarios');
 
 const isCi = process.argv.indexOf('--ci') >= 0;
@@ -63,6 +71,12 @@ all.forEach(function (q) {
   if (!q.id) {
     return;
   }
+  const mechTagRe = /[\[(]genai-[a-z0-9-]+-\d+/i;
+  (q.options || []).forEach(function (opt, oi) {
+    if (mechTagRe.test(String(opt || ''))) {
+      fail(q.id + ': option ' + oi + ' contains mechanical length tag');
+    }
+  });
   if (questionHasPollution(q)) {
     POLLUTION_SUBSTRINGS.forEach(function (phrase) {
       const blob = [q.q, q.explain]
@@ -129,6 +143,37 @@ all.forEach(function (q) {
       );
     }
   });
+});
+
+EXPLICIT_WRONG_ONLY_PHRASES.forEach(function (ph) {
+  all.forEach(function (q) {
+  const blob = [q.q, q.explain]
+    .concat(q.options || [])
+    .map(function (t) {
+      return normalizeText(t).toLowerCase();
+    })
+    .join(' | ');
+  if (blob.indexOf(ph) >= 0) {
+    fail('genai pollution "' + ph + '" in ' + q.id);
+  }
+  });
+});
+
+wrongOnlyPatternErrors(all, 'aws_genai').forEach(function (e) {
+  fail(e);
+});
+
+FILES.forEach(function (e) {
+  const bank = loadBank(e.file, e.key);
+  longestCorrectThresholdErrors(bank, { label: e.file, maxPct: 40 }).forEach(fail);
+});
+
+longestCorrectByTaskErrors(all, 40).forEach(function (e) {
+  fail(e);
+});
+
+gap66LongestGuidanceErrors(all).forEach(function (e) {
+  fail(e);
 });
 
 if (errors.length) {

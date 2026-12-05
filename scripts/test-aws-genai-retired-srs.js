@@ -114,8 +114,12 @@ if (!after.items['aws_genai:' + destMain]) {
   console.error('Replacement SRS item missing for main retiree');
   process.exit(1);
 }
-if (!after.mastered['aws_genai:' + destMain]) {
-  console.error('Mastered flag not migrated');
+if (after.mastered['aws_genai:' + destMain]) {
+  console.error('Mastered flag must migrate only when incoming rev wins (dest had higher rev)');
+  process.exit(1);
+}
+if (!after.tombstones['aws_genai:' + sampleMain]) {
+  console.error('Replaced SRS key must record a noteDeletion tombstone');
   process.exit(1);
 }
 if ((after.items['aws_genai:' + destMain].rev || 0) !== 5) {

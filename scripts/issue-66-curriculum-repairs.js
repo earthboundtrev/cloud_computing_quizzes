@@ -4,7 +4,7 @@
 /**
  * Post–gap66-apply curriculum repairs (#181): stems, objs, punctuation, prompt-deploy wording.
  */
-const { TASK_TOPICS, hashId } = require('./lib/aws-genai-issue-66');
+const { TASK_TOPICS, hashId, cleanStem } = require('./lib/aws-genai-issue-66');
 const { scrubQuestionText } = require('./lib/aws-genai-bank-pollution');
 const { issue66LoadAll, issue66SaveAll } = require('./lib/aws-genai-bank-io');
 
@@ -14,35 +14,45 @@ const STEM_BY_ID = {
   'genai-ramp-090':
     'Finance asks which TWO levers reduce on-demand spend without removing Guardrails from production chat? (Pick 2)',
   'genai-ramp-141':
-    'In a public sector AWS organization (initiative GENAI-141), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Data erasure requests require customer-tagged S3 objects to leave the vector index within twenty-four hours. (Track 141). What should engineers implement to meet the erasure SLA?',
+    'Customer-tagged S3 objects must leave the vector index within twenty-four hours after erasure requests. What should engineers implement to meet the erasure SLA?',
   'genai-ramp-144':
-    'In a logistics AWS organization (initiative GENAI-144), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Guardrails must block PII and investment advice on a public chatbot without retraining the FM. (Track 144). What should you configure?',
+    'Guardrails must block PII and investment advice on a public chatbot without retraining the foundation model. What should you configure?',
   'genai-ramp-145':
-    'In a hospitality AWS organization (initiative GENAI-145), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Steady forty RPS chat traffic spikes on-demand cost after adding a six-thousand-token system prefix. (Track 145). What should you enable to cut prefix cost?',
+    'Steady forty RPS chat traffic spikes on-demand cost after adding a six-thousand-token system prefix. What should you enable to cut prefix cost?',
   'genai-ramp-146':
-    'In a education AWS organization (initiative GENAI-146), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Cross-account custom model invocation fails with AccessDenied despite enabled model access. (Track 146). What should you configure for cross-account invoke?',
+    'Cross-account custom model invocation fails with AccessDenied despite enabled model access. What should you configure for cross-account invoke?',
+  'genai-ramp-147':
+    'Streaming chat stalls mid-answer behind corporate proxies while CloudWatch shows model activity. What should you investigate first?',
+  'genai-ramp-155':
+    'Sustained InvokeModel throttling appears during peak hours with retry storms. What should you implement?',
   'genai-ramp-148':
-    'In a automotive AWS organization (initiative GENAI-148), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. KB sync jobs fail on OpenSearch Serverless capacity during nightly ingest of policy PDFs. (Track 148). What should you adjust first?',
+    'KB sync jobs fail on OpenSearch Serverless capacity during nightly ingest of policy PDFs. What should you adjust first?',
   'genai-ramp-149':
-    'In a pharma AWS organization (initiative GENAI-149), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Regulated summaries must use versioned Bedrock prompts with IAM approval before production deployment. (Track 149). What should you implement?',
+    'Regulated summaries must use versioned Bedrock prompts with IAM approval before production deployment. What should you implement?',
   'genai-ramp-150':
-    'In a gaming AWS organization (initiative GENAI-150), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Flows must branch on retrieval confidence before calling the largest generation model. (Track 150). What should orchestrate that workflow?',
+    'Flows must branch on retrieval confidence before calling the largest generation model. What should orchestrate that workflow?',
   'genai-ramp-151':
-    'In a nonprofit AWS organization (initiative GENAI-151), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Batch summarization and interactive chat share one account; finance wants clear cost separation. (Track 151). What approach should you use?',
+    'Batch summarization and interactive chat share one account; finance wants clear cost separation. What approach should you use?',
   'genai-ramp-152':
-    'In a airline AWS organization (initiative GENAI-152), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Multilingual KB recall drops for Spanish PDFs after English-only embeddings were selected. (Track 152). What should you change?',
+    'Multilingual KB recall drops for Spanish PDFs after English-only embeddings were selected. What should you change?',
   'genai-ramp-153':
-    'In a healthcare AWS organization (initiative GENAI-153), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Technicians need grounded repair steps with citations; hallucinations appear when grounding checks are off. (Track 153). Which Guardrail feature should you enable?',
+    'Technicians need grounded repair steps with citations; hallucinations appear when grounding checks are off. Which Guardrail feature should you enable?',
   'genai-ramp-154':
-    'In a retail AWS organization (initiative GENAI-154), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Release managers must gate a new retrieve-and-generate prompt on labeled Q&A metrics before production rollout. (Track 154). What should they run?',
+    'For compliance, release managers must gate a new retrieve-and-generate prompt on labeled Q&A metrics before production rollout. What should they run?',
   'genai-ramp-156':
-    'In a manufacturing AWS organization (initiative GENAI-156), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Sensitive information filters must apply to uploads and model outputs for HR policy chat. (Track 156). What should you configure?',
+    'Sensitive information filters must apply to uploads and model outputs for HR policy chat under compliance review. What should you configure?',
   'genai-ramp-157':
-    'In a media AWS organization (initiative GENAI-157), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Provisioned Throughput versus on-demand must match flat baseline with two-hour daily peaks. (Track 157). What capacity mix fits best?',
+    'Provisioned Throughput versus on-demand must match flat baseline with two-hour daily peaks. What capacity mix fits best?',
   'genai-ramp-158':
-    'In a software AWS organization (initiative GENAI-158), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. Polyglot microservices need one chat API shape that carries tools, guardrails, and prior user/assistant turns. Which APIs should you standardize on?',
+    'Polyglot microservices need one chat API shape that carries tools, guardrails, and prior user/assistant turns. Which APIs should you standardize on?',
   'genai-ramp-159':
-    'In a SaaS AWS organization (initiative GENAI-159), platform engineers support Bedrock with Knowledge Bases, Agents, and Guardrails under IAM and Regional residency rules. GDPR erasure tickets require customer-tagged manuals removed from the vector index within twenty-four hours. What process should you use?'
+    'GDPR compliance erasure tickets require customer-tagged manuals removed from the vector index within twenty-four hours. What process should you use?',
+  'genai-ramp-140':
+    'Microservices need one Converse API shape carrying tools, Guardrails, and multi-turn chat history under IAM and Regional residency rules. What should platform engineers standardize on?',
+  'genai-ramp-142':
+    'Catalog assistants miss SKU tokens in hybrid catalogs until retrieval is tuned under enterprise Guardrails and IAM. What is the BEST next troubleshooting step?',
+  'genai-scenario-0006':
+    'Cost-sensitive tenants need fast models while premium tenants need capable Bedrock models per tier. How should you route models per tenant tier?'
 };
 
 const OBJ_PATCH = {
@@ -132,6 +142,12 @@ all.forEach(function (q) {
   if (OBJ_PATCH[q.id]) {
     q.obj = OBJ_PATCH[q.id].obj;
     q.topic = TASK_TOPICS[q.obj];
+  }
+  if (q.id && q.id.indexOf('genai-ramp') === 0 && !STEM_BY_ID[q.id]) {
+    q.q = cleanStem({ id: q.id, q: q.q });
+  }
+  if (q.id && q.id.indexOf('genai-main') === 0) {
+    q.q = cleanStem({ id: q.id, q: q.q });
   }
   scrubQuestionText(q);
   normalizeOptionPunctuation(q);

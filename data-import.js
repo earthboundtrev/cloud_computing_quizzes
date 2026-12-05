@@ -43,6 +43,22 @@
     return key === '__proto__' || key === 'constructor' || key === 'prototype';
   }
   var PROFILE_PREFIX = 'study_sessions_profile_';
+
+  function normalizeAwsGenaiProfile(profile) {
+    if (!profile || typeof profile !== 'object') {
+      return profile;
+    }
+    if (typeof CloudCramAwsGenaiProfile !== 'undefined' && CloudCramAwsGenaiProfile.normalize) {
+      return CloudCramAwsGenaiProfile.normalize(profile);
+    }
+    try {
+      var mig = require('./aws-genai-topic-migration.js');
+      if (mig && typeof mig.normalizeProfile === 'function') {
+        return mig.normalizeProfile(profile);
+      }
+    } catch (eNorm) {}
+    return profile;
+  }
   var GAME_KEY = 'cloudcram_game_v1';
   var SRS_KEY = 'cloudcram_srs_v1';
   var PUSH_LOCAL_KEY = 'cloudcram_push_local_v1';
@@ -905,6 +921,9 @@
         var localProf = mergeApi.parseProfile(mergedRaw, quizId);
         var importProf = mergeApi.parseProfile(importRaw, quizId);
         var nextProf = mergeApi.mergeProfiles(localProf, importProf);
+        if (quizId === 'aws_genai') {
+          nextProf = normalizeAwsGenaiProfile(nextProf);
+        }
         var serialized = JSON.stringify(nextProf);
         if (serialized === before) return false;
         try {

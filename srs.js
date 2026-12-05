@@ -1521,6 +1521,7 @@
 
   function applyRetiredMap(state) {
     var map = getRetiredMap();
+    state.mastered = state.mastered || Object.create(null);
     Object.keys(state.items).forEach(function (k) {
       var colon = k.indexOf(':');
       if (colon < 0) return;
@@ -1530,24 +1531,36 @@
         var nk = qKey(quizId, map.replace[qid]);
         var incoming = state.items[k];
         var existing = state.items[nk];
-        if (!existing) {
-          state.items[nk] = incoming;
-        } else if (incoming) {
-          if ((incoming.rev || 0) > (existing.rev || 0)) {
+        if (incoming) {
+          var incRev = incoming.rev || 0;
+          var exRev = existing ? existing.rev || 0 : -1;
+          if (!existing || incRev > exRev) {
             state.items[nk] = incoming;
+            if (state.mastered[k]) {
+              state.mastered[nk] = true;
+            }
+          }
+          var it = state.items[k];
+          if (it) {
+            noteDeletion(state, k, (it.rev || 0) + 1);
           }
         }
         delete state.items[k];
-        if (state.mastered[k]) {
-          state.mastered[nk] = true;
-          delete state.mastered[k];
-        }
+        delete state.mastered[k];
         return;
       }
       if (map.retired[qid]) {
         var it = state.items[k];
         if (it) noteDeletion(state, k, (it.rev || 0) + 1);
         delete state.items[k];
+        delete state.mastered[k];
+      }
+    });
+    Object.keys(state.mastered).forEach(function (k) {
+      var colonM = k.indexOf(':');
+      if (colonM < 0) return;
+      var qidM = k.slice(colonM + 1);
+      if (map.retired[qidM] || map.replace[qidM]) {
         delete state.mastered[k];
       }
     });
@@ -1581,16 +1594,14 @@
         ? deps.retiredFetchTimeoutMs
         : 5000;
     return new Promise(function (resolve) {
-      var done = false;
-      function finish(ok) {
-        if (done) {
-          return;
+      var resolved = false;
+      var timedOut = false;
+      var timer = setTimeout(function () {
+        timedOut = true;
+        if (!resolved) {
+          resolved = true;
+          resolve(!!deps.retiredMap);
         }
-        done = true;
-        resolve(!!ok && !!deps.retiredMap);
-      }
-      setTimeout(function () {
-        finish(false);
       }, timeoutMs);
       fetch('/data/retired-ids.json')
         .then(function (r) {
@@ -1602,7 +1613,27 @@
         })
         .catch(function () {})
         .then(function () {
-          finish(!!deps.retiredMap);
+          clearTimeout(timer);
+          if (timedOut && deps.retiredMap) {
+            return withLockedWrite(function (state) {
+              applyRetiredMap(state);
+              return state;
+            }).then(function () {
+              return true;
+            });
+          }
+          if (!resolved) {
+            resolved = true;
+            resolve(!!deps.retiredMap);
+          }
+          return null;
+        })
+        .catch(function () {
+          clearTimeout(timer);
+          if (!resolved) {
+            resolved = true;
+            resolve(!!deps.retiredMap);
+          }
         });
     });
   }
@@ -1849,6 +1880,9 @@
       if (overrides.storageEventTarget !== undefined) deps.storageEventTarget = overrides.storageEventTarget;
       if (overrides.retiredMap !== undefined) deps.retiredMap = overrides.retiredMap;
       if (overrides.fetchRetired !== undefined) deps.fetchRetired = overrides.fetchRetired;
+      if (overrides.retiredFetchTimeoutMs !== undefined) {
+        deps.retiredFetchTimeoutMs = overrides.retiredFetchTimeoutMs;
+      }
       if (overrides.storagePersist !== undefined) deps.storagePersist = overrides.storagePersist;
       if (overrides.knownQuizIds !== undefined) deps.knownQuizIds = overrides.knownQuizIds;
       if (overrides.knownQuizIds === null) deps.knownQuizIds = null;
@@ -1871,6 +1905,7 @@
     loadRetiredMapFromData: loadRetiredMapFromData,
     applyRetiredMap: applyRetiredMap,
     applyRetiredBeforePrune: applyRetiredBeforePrune,
+    fetchRetiredIdsIfNeeded: fetchRetiredIdsIfNeeded,
     isRetiredMapReady: isRetiredMapReady,
     resetSessionClearedCounter: function () {
       sessionClearedCounter = 0;

@@ -2,49 +2,57 @@
 'use strict';
 
 /**
- * Fail CI on aws_genai question refs that return HTTP 404.
+ * Static AWS GenAI ref URLs for PR CI — no network calls.
+ * Live 404 checks: run without --ci when needed (manual).
  */
-const { execSync } = require('child_process');
 const { issue66LoadAll } = require('./lib/aws-genai-bank-io');
 
 const isCi = process.argv.indexOf('--ci') >= 0;
-const errors = [];
+const ALLOWED_HOSTS = Object.create(null);
+ALLOWED_HOSTS['docs.aws.amazon.com'] = true;
+ALLOWED_HOSTS['aws.amazon.com'] = true;
 
-function checkUrl(url) {
+const errors = [];
+const seen = Object.create(null);
+
+function validateRef(url) {
+  if (!url || seen[url]) {
+    return;
+  }
+  seen[url] = true;
+  let parsed;
   try {
-    const out = execSync(
-      'curl -sI -o /dev/null -w "%{http_code}" --max-redirs 5 -L ' +
-        JSON.stringify(url),
-      { encoding: 'utf8', timeout: 30000 }
-    ).trim();
-  const code = parseInt(out, 10);
-    if (code === 404) {
-      errors.push(url + ' -> 404');
-    }
+    parsed = new URL(String(url));
   } catch (err) {
-    if (!isCi) {
-      console.warn('skip ref check (network):', url);
-    }
+    errors.push(url + ' -> invalid URL');
+    return;
+  }
+  if (parsed.protocol !== 'https:') {
+    errors.push(url + ' -> must use https:');
+    return;
+  }
+  if (!ALLOWED_HOSTS[parsed.hostname]) {
+    errors.push(url + ' -> hostname not allow-listed: ' + parsed.hostname);
   }
 }
 
-const seen = Object.create(null);
 issue66LoadAll().forEach(function (q) {
-  if (!q.ref || seen[q.ref]) {
-    return;
+  if (q.ref) {
+    validateRef(q.ref);
   }
-  seen[q.ref] = true;
-  if (q.ref.indexOf('docs.aws.amazon.com') < 0 && q.ref.indexOf('aws.amazon.com') < 0) {
-    return;
-  }
-  checkUrl(q.ref);
 });
 
 if (errors.length) {
-  console.error('AWS GenAI ref lint: 404 refs');
+  console.error('AWS GenAI ref lint: ' + errors.length + ' error(s)');
   errors.forEach(function (e) {
     console.error('✗', e);
   });
   process.exit(1);
 }
-console.log('✓ AWS GenAI ref lint passed (' + Object.keys(seen).length + ' unique refs checked)');
+console.log(
+  '✓ AWS GenAI ref lint passed (' +
+    Object.keys(seen).length +
+    ' unique refs, static' +
+    (isCi ? ' CI' : '') +
+    ')'
+);

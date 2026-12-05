@@ -11,6 +11,11 @@ const POLLUTION_SUBSTRINGS = [
   'by disabling guardrails instead of tuning retrieval parameters',
   'while leaving retrieval and chunking unchanged',
   'without updating iam roles or model access in the target region',
+  'without updating iam roles or model access',
+  'for typical interactive chat traffic',
+  'when vpc and iam boundaries apply',
+  'if operators need documented change control',
+  'under steady production inference load',
   'under common compliance review expectations',
   'given typical residency and logging requirements',
   'when audit evidence and iam boundaries matter',
@@ -26,7 +31,21 @@ const ASYMMETRIC_WRONG_OPTION_TAIL_RES = [
   /\s+under common compliance review expectations\.?$/i,
   /\s+given typical residency and logging requirements\.?$/i,
   /\s+when audit evidence and IAM boundaries matter\.?$/i,
-  /\s+for most enterprise GenAI production deployments\.?$/i
+  /\s+for most enterprise GenAI production deployments\.?$/i,
+  /\s+for typical interactive chat traffic\.?$/i,
+  /\s+when VPC and IAM boundaries apply\.?$/i,
+  /\s+if operators need documented change control\.?$/i,
+  /\s+under steady production inference load\.?$/i
+];
+
+/** Explicit wrong-only tails blocked in CI (curriculum #66). */
+const EXPLICIT_WRONG_ONLY_PHRASES = [
+  'for typical interactive chat traffic',
+  'when vpc and iam boundaries apply',
+  'if operators need documented change control',
+  'under steady production inference load',
+  'without updating iam roles or model access in the target region',
+  'without updating iam roles or model access'
 ];
 
 const RECORD_STEM_RE = /,?\s*record\s+\d+:\s*/i;
@@ -46,6 +65,9 @@ function normalizeText(s) {
 
 function stripMechanicalPollution(text) {
   let s = String(text || '');
+  s = s.replace(/\s*[\[(]genai-[a-z0-9-]+-\d+[^)\]]*[\])]\.?/gi, '');
+  s = s.replace(/\s*—\s*genai-[a-z0-9-]+-\d+[^.]*\.?/gi, '');
+  s = s.replace(/\s*·ref\d+(\s*·ref\d+)*\s*/g, ' ');
   POLLUTION_REGEXES.forEach(function (re) {
     s = s.replace(re, '');
   });
@@ -63,10 +85,18 @@ function stripMechanicalPollution(text) {
     /\s+when IAM roles already include broad[^.]*\.?/gi,
     ''
   );
-  s = s.replace(/\s+for workloads that skip Guardrails on production traffic[^.]*\.?/gi, '');
+  s = s.replace(/\s+without updating IAM roles or model access in the target Region\.?/gi, '');
+  s = s.replace(/\s+without updating IAM roles or model access\.?/gi, '');
+  s = s.replace(
+    /\s+using synchronous InvokeModel only without exponential backoff on throttling\.?/gi,
+    ''
+  );
+  s = s.replace(/\s+without labeled evaluation on golden prompts\.?/gi, '');
+  s = s.replace(/\s+if incremental sync completed\.?$/gi, '');
   ASYMMETRIC_WRONG_OPTION_TAIL_RES.forEach(function (re) {
     s = s.replace(re, '');
   });
+  s = s.replace(/\s+for workloads that skip Guardrails on production traffic[^.]*\.?/gi, '');
   s = s.replace(RECORD_STEM_RE, ' ');
   return s.replace(/\s+/g, ' ').trim();
 }
@@ -208,8 +238,120 @@ function correctOptionTexts(q) {
   return [normalizeText(opts[ci])];
 }
 
+function wrongOptionIndices(q) {
+  const opts = q.options || [];
+  const out = [];
+  if ((q.type || 'single') === 'multi' && Array.isArray(q.correct)) {
+    for (let i = 0; i < opts.length; i++) {
+      if (q.correct.indexOf(i) < 0) {
+        out.push(i);
+      }
+    }
+    return out;
+  }
+  const ci = typeof q.correct === 'number' ? q.correct : 0;
+  for (let i = 0; i < opts.length; i++) {
+    if (i !== ci) {
+      out.push(i);
+    }
+  }
+  return out;
+}
+
+function leadingPhrase(text, wordCount) {
+  const words = normalizeText(text)
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (words.length < wordCount) {
+    return null;
+  }
+  return words.slice(0, wordCount).join(' ');
+}
+
+function trailingPhrase(text, wordCount) {
+  const words = normalizeText(text)
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (words.length < wordCount) {
+    return null;
+  }
+  return words.slice(-wordCount).join(' ');
+}
+
+/**
+ * Fail when a 3+ word leading/trailing phrase appears on >=5 wrong options and on no correct option.
+ */
+function bankWideWrongOnlyPhraseErrors(questions) {
+  const wrongCounts = Object.create(null);
+  const correctHas = Object.create(null);
+  const explicit = EXPLICIT_WRONG_ONLY_PHRASES.slice();
+
+  function bump(phrase, bucket) {
+    if (!phrase) {
+      return;
+    }
+    bucket[phrase] = (bucket[phrase] || 0) + 1;
+  }
+
+  function markCorrectPhrases(text) {
+    const lower = normalizeText(text).toLowerCase();
+    explicit.forEach(function (ph) {
+      if (lower.indexOf(ph) >= 0) {
+        correctHas[ph] = true;
+      }
+    });
+    for (let n = 3; n <= 6; n++) {
+      const lead = leadingPhrase(lower, n);
+      const trail = trailingPhrase(lower, n);
+      if (lead) {
+        correctHas[lead] = true;
+      }
+      if (trail) {
+        correctHas[trail] = true;
+      }
+    }
+  }
+
+  questions.forEach(function (q) {
+    if (!q.options || !q.options.length) {
+      return;
+    }
+    wrongOptionIndices(q).forEach(function (wi) {
+      const opt = String(q.options[wi] || '');
+      for (let n = 3; n <= 6; n++) {
+        bump(leadingPhrase(opt, n), wrongCounts);
+        bump(trailingPhrase(opt, n), wrongCounts);
+      }
+      explicit.forEach(function (ph) {
+        if (normalizeText(opt).toLowerCase().indexOf(ph) >= 0) {
+          bump(ph, wrongCounts);
+        }
+      });
+    });
+    correctOptionTexts(q).forEach(markCorrectPhrases);
+  });
+
+  const errors = [];
+  Object.keys(wrongCounts).forEach(function (ph) {
+    if (wrongCounts[ph] >= 5 && !correctHas[ph]) {
+      errors.push(
+        'wrong-only phrase cue "' + ph + '" on ' + wrongCounts[ph] + ' distractor option(s), never on a correct answer'
+      );
+    }
+  });
+  explicit.forEach(function (ph) {
+    if (wrongCounts[ph] > 0 && !correctHas[ph]) {
+      errors.push('forbidden wrong-only tail "' + ph + '" on distractors (0 correct)');
+    }
+  });
+  return errors;
+}
+
 module.exports = {
   POLLUTION_SUBSTRINGS,
+  EXPLICIT_WRONG_ONLY_PHRASES,
   ASYMMETRIC_WRONG_OPTION_TAIL_RES,
   RECORD_STEM_RE,
   normalizeText,
@@ -219,5 +361,7 @@ module.exports = {
   questionHasAsymmetricOptionTails,
   questionHasTrailingPeriodAnswerCue,
   scrubQuestionText,
-  correctOptionTexts
+  correctOptionTexts,
+  wrongOptionIndices,
+  bankWideWrongOnlyPhraseErrors
 };

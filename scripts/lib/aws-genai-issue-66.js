@@ -106,7 +106,7 @@ const FILLER_RE =
 const BOILERPLATE_RE =
   /^(Case genai-[a-z]+-\d+:\s*)?A multi-account AWS organization deploys Amazon Bedrock with Knowledge Bases, Agents, and Guardrails under enterprise IAM and Regional residency rules\.\s*/i;
 const CONSTRAINT_RE =
-  /\b(cost|latency|compliance|scale|scaling|budget|SLA|residency|throughput|regulat|HIPAA|PCI|SOC2|deadline|quota|encrypt|security|legal|throttl\w*|cap|spike|RPS|PII|audit|auditors|validation|spend|freeze|cross-account|bilingual|Guardrails|VPC|private)\b/i;
+  /\b(cost|latency|compliance|scale|scaling|budget|SLA|residency|throughput|regulat|HIPAA|PCI|SOC2|deadline|quota|encrypt|security|legal|throttl\w*|cap|spike|RPS|PII|audit|auditors|validation|spend|freeze|cross-account|bilingual|Guardrails|VPC|private|irrelevant|inaccurate|hallucin|retriev|embedding|troubleshoot|ThrottlingException|denied|blocked|fail|error|exception|timeout|slow|policy|GDPR|erasure|streaming|proxy|retry|on-demand|provisioned|multilingual|grounded|citation|OpenSearch|ingest|sync|marketing|peak|sensitive|finance|token|billing|billed)\b/i;
 
 const CONSTRAINT_PREFIXES = [
   'Under a $40k monthly cap,',
@@ -264,10 +264,7 @@ function cleanStem(q) {
     /Document decisions in change records[^.]*\./gi,
     ''
   );
-  if (!CONSTRAINT_RE.test(stem)) {
-    const prefix = CONSTRAINT_PREFIXES[(hashId(q.id) + wordCount(stem)) % CONSTRAINT_PREFIXES.length];
-    stem = prefix + ' ' + stem;
-  }
+  /* Do not inject synthetic constraint prefixes (#66 curriculum — irrelevant templated stems). */
   if (wordCount(stem) > 120) {
     const words = stem.split(/\s+/);
     stem = words.slice(0, 120).join(' ');

@@ -84,6 +84,15 @@
 
   global.CloudCramAwsGenaiProfile = { normalize: normalizeProfile };
 
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+      FLAG: FLAG,
+      PROFILE_KEY: PROFILE_KEY,
+      remapTopicMap: remapTopicMap,
+      normalizeProfile: normalizeProfile
+    };
+  }
+
   if (
     global.cloudCramStorageWritesBlocked &&
     global.cloudCramStorageWritesBlocked()

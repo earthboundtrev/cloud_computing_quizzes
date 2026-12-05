@@ -12,7 +12,6 @@ const {
   stripLegacyPadding,
   stripConstraintPrefixChain,
   cleanStem,
-  hashId
 } = require('./lib/aws-genai-issue-66');
 const { scrubQuestionText } = require('./lib/aws-genai-bank-pollution');
 const { issue66LoadAll, issue66SaveAll, FILES } = require('./lib/aws-genai-bank-io');
@@ -73,7 +72,6 @@ all.forEach(function (q) {
   scrubQuestionText(q);
   q.q = cleanStem({ id: q.id, q: q.q });
   scrubQuestionText(q);
-  widenWrongOptionsVisible(q);
   Object.keys(meta).forEach(function (k) {
     if (meta[k] != null && meta[k] !== '') {
       q[k] = meta[k];
@@ -83,47 +81,6 @@ all.forEach(function (q) {
     scrubbedOnly++;
   }
 });
-
-function visibleLen(text) {
-  return String(text || '')
-    .replace(/[\u200b-\u200d\ufeff]/g, '')
-    .trim()
-    .length;
-}
-
-function widenWrongOptionsVisible(q) {
-  if ((q.type || 'single') !== 'single' || !q.options || q.options.length < 2) {
-    return;
-  }
-  const opts = q.options.map(String);
-  const lens = opts.map(visibleLen);
-  const max = Math.max.apply(null, lens);
-  const ci = typeof q.correct === 'number' ? q.correct : 0;
-  if (lens[ci] !== max) {
-    return;
-  }
-  if (lens.filter(function (l) {
-    return l === max;
-  }).length > 1) {
-    return;
-  }
-  if (max - Math.min.apply(null, lens) < 12) {
-    return;
-  }
-  const suffixes = [
-    ' for typical interactive chat traffic.',
-    ' when VPC and IAM boundaries apply.',
-    ' if operators need documented change control.',
-    ' under steady production inference load.'
-  ];
-  q.options = opts.map(function (o, i) {
-    if (i === ci) {
-      return o;
-    }
-    const s = o.replace(/[.?!]+\s*$/, '').trim();
-    return s + suffixes[(hashId(q.id) + i) % suffixes.length];
-  });
-}
 
 function stripMechanicalStem(stem) {
   let s = stripConstraintPrefixChain(stripLegacyPadding(stem));

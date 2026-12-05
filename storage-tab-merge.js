@@ -518,6 +518,23 @@
     profile.appliedImportBatches[batch.id] = true;
     profile.importBatches[batch.id] = copyAllowedTopicMissMap(batch.topicMisses);
     rebuildTopicMissesFromImports(profile);
+    if (profile.quizId === 'aws_genai') {
+      profile = normalizeAwsGenaiTopicProfile(profile);
+    }
+    return profile;
+  }
+
+  function normalizeAwsGenaiTopicProfile(profile) {
+    if (!profile) return profile;
+    if (typeof window !== 'undefined' && window.CloudCramAwsGenaiProfile && window.CloudCramAwsGenaiProfile.normalize) {
+      return window.CloudCramAwsGenaiProfile.normalize(profile);
+    }
+    try {
+      var mig = require('./aws-genai-topic-migration.js');
+      if (mig && typeof mig.normalizeProfile === 'function') {
+        return mig.normalizeProfile(profile);
+      }
+    } catch (eMig) {}
     return profile;
   }
 

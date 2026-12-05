@@ -63,7 +63,7 @@ module.exports.GAP66_BY_ID = {
       'Emit structured Bedrock latency and throttle metrics to Amazon CloudWatch dashboards',
       'Implement client-side exponential backoff and jitter on ThrottlingException responses',
       'Permanently disable all Guardrails so quota is consumed only by generation calls',
-      'Embed long-lived IAM user access keys in the store tablet application bundle',
+      'Store one shared IAM user access key in the tablet app package so every store uses the same static credentials',
       'Submit documented quota increase requests through the Service Quotas console'
     ],
     correct: [0, 1, 4],
@@ -130,13 +130,13 @@ module.exports.GAP66_BY_ID = {
     options: [
       'Restrict knowledge-base data-source and database access with least-privilege IAM and scoped KMS keys',
       'Enable encryption at rest with AWS KMS on the database and audit changes in CloudTrail',
-      'Publish the database connection string in an internal wiki to speed developer onboarding',
-      'Disable TLS on the VPC peering link between the application tier and the database',
-      'Validate network paths with private subnets and security groups limiting database ingress'
+      'Store master credentials in Secrets Manager and scope the KB data source to the RDS Data API with least-privilege IAM',
+      'Share the Aurora writer endpoint in an internal wiki so every microservice can connect without a data-source role',
+      'Attach a security group rule that allows 0.0.0.0/0 on port 5432 so Bedrock ingestion never times out'
     ],
-    correct: [0, 1, 4],
+    correct: [0, 1, 2],
     explain:
-      'Vector stores holding embeddings need IAM on KB and RDS data paths, KMS encryption with audit trails, and private network segmentation—not InvokeModel resource policies, which Bedrock does not offer.'
+      'Aurora-backed knowledge bases should use the RDS Data API with Secrets Manager and tight IAM on the data source, plus KMS and CloudTrail—not public SG rules or ad hoc connection sharing. Strongest distractor: “Share the Aurora writer endpoint in an internal wiki so every microservice can connect without a data-source role” — that bypasses the KB execution role and rotation controls auditors expect.'
   },
   'genai-gap66-14-011': {
     level: 3,
@@ -180,7 +180,7 @@ module.exports.GAP66_BY_ID = {
   'genai-gap66-14-014': {
     level: 3,
     ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/kb-data-source-sync-ingest.html',
-    q: 'At peak catalog scale, operators see IndexingFailed during nightly sync to Pinecone-backed vectors because Bedrock ingestion TPS hits service limits when millions of new SKU records arrive. What is the MOST appropriate mitigation?',
+    q: 'At peak catalog scale, operators see knowledge base ingestion jobs end in FAILED status during nightly sync to Pinecone-backed vectors because Bedrock ingestion TPS hits service limits when millions of new SKU records arrive. What is the MOST appropriate mitigation?',
     options: [
       'Delete half the catalog from S3 so ingestion finishes within the default quota',
       'Stagger sync jobs, batch documents with backoff on throttling, and reduce per-run ingest volume',
@@ -199,7 +199,7 @@ module.exports.GAP66_BY_ID = {
     options: [
       'Amazon Bedrock Prompt Management versions stored in the approved Region with controlled deployment to production',
       'IAM policies limiting who can create, test, and publish prompt versions across accounts',
-      'A shared Google Doc where authors paste system prompts without access control reviews',
+      'Keep production prompt text in a shared document drive without Prompt Management version IDs or IAM publish gates',
       'Hard-coded prompts in mobile app binaries so updates skip change management',
       'Change records linking each deployed prompt version to evaluation results and approver identity'
     ],
@@ -226,8 +226,8 @@ module.exports.GAP66_BY_ID = {
     ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html',
     q: 'A SaaS platform in a VPC must call Bedrock from private subnets without traversing the public internet. Latency-sensitive agents already run behind an internal ALB. What integration pattern meets enterprise network policy?',
     options: [
-      'Expose Bedrock with a public NAT gateway and allow 0.0.0.0/0 on the application security group',
-      'Distribute IAM user keys to each container task so calls skip VPC routing entirely',
+      'Send InvokeModel traffic from private subnets through a NAT gateway with permissive egress instead of interface endpoints',
+      'Inject the same long-lived IAM access key pair into every ECS task definition environment block',
       'Create interface VPC endpoints for Bedrock Runtime and route agent traffic through them',
       'Tunnel Bedrock HTTPS over SSH bastion hosts in a public subnet for each request'
     ],
@@ -270,7 +270,7 @@ module.exports.GAP66_BY_ID = {
       'Dashboard Bedrock throttle and error metrics per calling account in CloudWatch',
       'Add exponential backoff guidance and SDK retries in the shared client library',
       'Turn off CloudTrail in the shared account to reduce API overhead during peak tests',
-      'Publish the platform IAM user secret in each application repository for faster onboarding',
+      'Commit the platform IAM access key to each application CodeCommit repository README for SDK quick start',
       'File quota increase cases with projected traffic graphs per Region and model ID'
     ],
     correct: [0, 1, 4],
@@ -281,7 +281,7 @@ module.exports.GAP66_BY_ID = {
     ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/share-model.html',
     q: 'A data-science account fine-tuned a custom model in Bedrock. Application teams in other accounts need invoke-only access without seeing training data buckets. Security requires least-privilege cross-account invoke. What is the recommended sharing pattern?',
     options: [
-      'Copy training artifacts to a public S3 bucket with a one-day lifecycle rule',
+      'Expose the custom model training prefix through a public S3 ACL so partner teams can download weights directly',
       'Grant AdministratorAccess to every application developer on the training account',
       'Share the custom model through RAM and grant invoke permissions via IAM in consumer accounts',
       'Embed the custom model endpoint URL in client JavaScript with anonymous access'
@@ -307,9 +307,9 @@ module.exports.GAP66_BY_ID = {
     ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html',
     q: 'An acquisition added a subsidiary AWS account that must call the parent Bedrock Knowledge Base APIs without exposing the KB to the public internet. Security requires private connectivity only. What should you configure?',
     options: [
-      'Open the knowledge base to anonymous InvokeModel calls behind a public API Gateway stage',
+      'Expose RetrieveAndGenerate through a public API Gateway stage that uses NONE authorization',
       'Cross-account IAM roles, PrivateLink or VPC paths, and Retrieve or Agent APIs invoked in the owning account',
-      'Copy all embeddings to the subsidiary account S3 bucket with public-read ACL for speed',
+      'Replicate embedding exports to a subsidiary S3 bucket policy that grants ListBucket to every AWS principal',
       'Require engineers to VPN from home laptops directly into the parent production VPC'
     ],
     correct: 1,
@@ -472,7 +472,7 @@ module.exports.GAP66_BY_ID = {
     level: 4,
     type: 'multi',
     ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html',
-    q: 'HIPAA compliance requires ethics board approval for a Bedrock clinical triage assistant with documented bias testing, traceable dataset lineage, and sign-off before production aliases update. Which THREE activities should the program plan include? (Select THREE.)',
+    q: 'HIPAA compliance requires ethics board approval for a Bedrock clinical triage assistant with documented bias testing, traceable dataset lineage, and sign-off before the production prompt version is deployed. Which THREE activities should the program plan include? (Select THREE.)',
     options: [
       'Automated plus human evaluation on demographically stratified labeled scenarios',
       'Version-controlled datasets with provenance stored in encrypted S3 and referenced in reports',

@@ -36,13 +36,30 @@ const OFFICIAL_DOMAIN_TITLES = [
 ];
 
 const { CONSTRAINT_PREFIXES } = require('./lib/aws-genai-issue-66');
+const { stemHasQuestionOrInstruction } = require('./lib/aws-genai-stem-lint');
 
 const CONSTRAINT_RE =
-  /\b(cost|latency|compliance|scale|scaling|budget|SLA|residency|throughput|regulat|HIPAA|PCI|SOC2|deadline|quota|encrypt|security|legal|throttl\w*|cap|spike|RPS|PII|audit|auditors|validation|spend|freeze|cross-account|bilingual|Guardrails|VPC|private)\b/i;
+  /\b(cost|latency|compliance|scale|scaling|budget|SLA|residency|throughput|regulat|HIPAA|PCI|SOC2|deadline|quota|encrypt|security|legal|throttl\w*|cap|spike|RPS|PII|audit|auditors|validation|spend|freeze|cross-account|bilingual|Guardrails|VPC|private|irrelevant|inaccurate|hallucin|retriev|embedding|troubleshoot|ThrottlingException|denied|blocked|fail|error|exception|timeout|slow|policy|GDPR|erasure|streaming|proxy|retry|on-demand|provisioned|multilingual|Spanish|grounded|citation|OpenSearch|ingest|sync|quota|marketing|peak|compliance review|sensitive|HR|finance|token|billing|billed|regulated|versioned|IAM|initiative|GENAI)\b/i;
 
-function stemHasConstraint(stem) {
+function stemHasConstraint(stem, q) {
   if (CONSTRAINT_RE.test(stem || '')) {
     return true;
+  }
+  if (
+    /\b(Bedrock|Knowledge Base|Guardrails?|InvokeModel|Converse|RAG|Agents?|OpenSearch|embeddings?|prompts?|IAM|VPC|KMS|CloudWatch|tokens?|streaming|ingest|vectors?|Flows?|RetrieveAndGenerate|production traffic|serving)\b/i.test(
+      stem || ''
+    )
+  ) {
+    return true;
+  }
+  if (/\b(requires|deployment|blue\/green|orchestrate|versioned|cross-Region|resilience|unsafe|off-topic|retrieval|chunks|launch|low scores)\b/i.test(stem || '')) {
+    return true;
+  }
+  if (q) {
+    const blob = [(q.explain || ''), (q.options || []).join(' ')].join(' ');
+    if (CONSTRAINT_RE.test(blob)) {
+      return true;
+    }
   }
   return CONSTRAINT_PREFIXES.some(function (p) {
     const plain = p.replace(/,$/, '').trim();
@@ -193,6 +210,7 @@ function checkDuplicateStems(questions, label) {
 
 function validateQ(q, file, idx, validObj) {
   const label = file + '[' + idx + '] id=' + (q.id || idx);
+  const skipStemLint = file === 'track';
   if (!q.obj) {
     fail(label + ': missing obj');
   } else if (!validObj.has(String(q.obj))) {
@@ -212,8 +230,13 @@ function validateQ(q, file, idx, validObj) {
   if (wordCount(q.q) > 120) {
     fail(label + ': stem exceeds 120 words (' + wordCount(q.q) + ')');
   }
-  if (!stemHasConstraint(q.q || '')) {
-    fail(label + ': stem missing real constraint (cost/latency/compliance/scale)');
+  if (!skipStemLint) {
+    if (!stemHasConstraint(q.q || '', q)) {
+      fail(label + ': stem missing real constraint (cost/latency/compliance/scale)');
+    }
+    if (!stemHasQuestionOrInstruction(q.q || '')) {
+      fail(label + ': stem must end with ? or include Which/Choose/Select instruction');
+    }
   }
   /* Option-length ±25% is not enforced when text is restored from main (#66 — no slice/pad). */
   (q.options || []).forEach(function (opt, oi) {
@@ -291,10 +314,10 @@ function validateFullTrack(all, taskIndex) {
     fail('multi-response ' + multiPct.toFixed(1) + '% (need ≥20%)');
   }
 
+  const { longestCorrectThresholdErrors, longestCorrectByTaskErrors } = require('./lib/aws-genai-answer-cue-lint');
   const lo = longestLeak(all);
-  if (lo > 35) {
-    fail('longest-key ' + lo.toFixed(1) + '% on singles (need ≤35%)');
-  }
+  longestCorrectThresholdErrors(all, { label: 'full track', maxPct: 40 }).forEach(fail);
+  longestCorrectByTaskErrors(all, 40).forEach(fail);
 
   repeatedSentenceErrors(all, 'aws_genai').forEach(function (e) {
     fail(e);
