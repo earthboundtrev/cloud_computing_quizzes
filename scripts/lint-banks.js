@@ -48,6 +48,7 @@ const EXPECTED_EXAM_CODES = {
   'aws_mlea': 'MLA-C02',  // Updated from MLA-C01
   'aws_dea': 'DEA-C01',
   'aws_genai': 'AIP-C01',
+  'aws_aif': 'AIF-C01',
   'terraform': '004',
   'cissp': 'CISSP',
   'secai': 'CY0-001',
@@ -84,6 +85,7 @@ const BANK_FILES = {
   'aws_mlea': ['data/aws-mlea-questions.js', 'data/aws-mlea-extra-questions.js', 'data/aws-mlea-case-studies.js', 'data/aws-mlea-scenario-questions.js'],
   'aws_dea': ['data/aws-data-engineering-questions.js', 'data/aws-dea-extra-questions.js', 'data/aws-dea-case-studies.js', 'data/aws-dea-scenario-questions.js'],
   'aws_genai': ['data/aws-genai-questions.js', 'data/aws-genai-case-studies.js', 'data/aws-genai-scenario-questions.js', 'data/aws-genai-ramp-questions.js'],
+  'aws_aif': ['data/aws-aif-questions.js'],
   'terraform': ['data/terraform-questions.js', 'data/terraform-extra-questions.js', 'data/terraform-ramp-questions.js'],
   'cissp': ['data/cissp-questions.js', 'data/cissp-ramp-questions.js', 'data/cissp-case-studies.js', 'data/cissp-scenario-questions.js'],
   'secai': ['data/secai-questions.js', 'data/secai-case-studies.js', 'data/secai-scenario-questions.js'],
@@ -103,6 +105,7 @@ const OBJECTIVES_FILES = {
   'aws_mlea': 'data/aws-mlea-objectives.js',
   'aws_dea': 'data/aws-dea-objectives.js',
   'aws_genai': 'data/aws-genai-objectives.js',
+  'aws_aif': 'data/aws-aif-objectives.js',
   'terraform': 'data/terraform-objectives.js',
   'cissp': 'data/cissp-objectives.js',
   'secai': 'data/secai-objectives.js',
@@ -199,7 +202,13 @@ function loadObjectives(file) {
     delete require.cache[require.resolve(path.resolve(file))];
     require(path.resolve(file));
     const w = global.window;
-    const items = w.OBJECTIVES_AWS_GENAI || w.OBJECTIVES_CISSP || w.OBJECTIVES_RHCSA10 || w.OBJECTIVES || null;
+    const items =
+      w.OBJECTIVES_AWS_AIF ||
+      w.OBJECTIVES_AWS_GENAI ||
+      w.OBJECTIVES_CISSP ||
+      w.OBJECTIVES_RHCSA10 ||
+      w.OBJECTIVES ||
+      null;
     if (!items) {
       return null;
     }

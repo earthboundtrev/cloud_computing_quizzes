@@ -199,6 +199,15 @@
     initSortable(listEl);
   }
 
+  function hubCardDesc(q) {
+    if (q.hubBankVar && window[q.hubBankVar] && Array.isArray(window[q.hubBankVar])) {
+      var n = window[q.hubBankVar].length;
+      var tail = q.descTail || q.examCode || '';
+      return String(n) + ' Q • ' + tail;
+    }
+    return q.desc;
+  }
+
   function renderQuizList() {
     var getOrdered = window.getQuizOrderedConfig;
     var getCompleted = window.getQuizCompletedIds;
@@ -245,7 +254,7 @@
           ? window.CloudCramSrs.renderTrackChip(q.id)
           : '') +
         '</span>' +
-        '<span class="desc">' + q.desc + '</span>' +
+        '<span class="desc">' + (q.hubBankVar ? escapeHtml(hubCardDesc(q)) : q.desc) + '</span>' +
         (isCompleted ? '<span class="completed-badge">Completed</span>' : '') +
         '</a>' +
         (function () {

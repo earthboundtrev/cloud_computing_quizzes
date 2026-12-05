@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'">
+  <meta name="theme-color" content="#0f1419">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <title>AWS Certified AI Practitioner (AIF-C01) Practice Quiz</title>
+  <link rel="stylesheet" href="css/quiz-common.css?v=13">
+  <style>:root { --accent: #ff9900; --accent-dim: #ec7211; }</style>
+  <script src="capacitor-env.js?v=1"></script>
+  <script src="storage-write-guard.js?v=1"></script>
+  <script src="storage-tab-merge.js?v=8"></script>
+  <script src="data/rhcsa10-question-id-map.js?v=1"></script>
+  <script src="reserved-key-names.js?v=1"></script>
+  <script src="rhcsa10-question-id-utils.js?v=3"></script>
+  <script src="rhcsa10-question-id-migration.js?v=2"></script>
+  <script src="quiz-config.js?v=12"></script>
+  <script src="sw-register.js?v=6"></script>
+  <script src="brain-dump.js?v=2"></script>
+  <script src="motivation.js?v=5"></script>
+  <script src="gamification.js?v=13"></script>
+  <script src="srs.js?v=14"></script>
+  <script src="push-local-settings.js?v=2"></script>
+  <script src="reminder-copy.js?v=2"></script>
+  <script src="reminder-schedule.js?v=2"></script>
+  <script src="reminder-native.js?v=2"></script>
+  <script src="session-streak.js?v=3"></script>
+  <script src="rich-text.js?v=1"></script>
+  <script src="quiz-engine.js?v=28"></script>
+  <script src="data/aws-aif-objectives.js?v=1"></script>
+  <script src="data/aws-aif-questions.js?v=2"></script>
+  <script src="quiz-init-aws-aif.js?v=1"></script>
+  <script src="quiz-nav.js?v=3"></script>
+  <script src="storage-keys.js?v=3"></script>
+  <script src="native-app.js?v=1"></script>
+  <script src="app-reset.js?v=6"></script>
+</head>
+<body>
+  <header class="site-nav">
+    <a href="index.html" class="nav-brand">Study Sessions</a>
+    <nav class="nav-links">
+      <span id="quiz-nav-links"></span>
+      <button type="button" class="nav-dumps-btn" id="review-dumps-btn">Review Dumps</button>
+      <button type="button" class="nav-update-btn" id="update-app-btn" aria-describedby="nav-update-help">Update app</button>
+      <span id="nav-update-help" class="visually-hidden">Update app keeps your progress and reminders</span>
+    </nav>
+  </header>
+  <div class="container">
+    <h1>AWS Certified AI Practitioner (AIF-C01)</h1>
+    <p class="subtitle">AI and ML fundamentals • GenAI on AWS • exam guide domains 1–2 (ramp)</p>
+
+    <div id="start-screen" class="start-screen">
+      <a href="index.html" class="back-home">← Back to home</a>
+      <p id="aws-aif-pool-hint">40 questions per session (65 in exam mode). Passing: 70%. Pool ramps toward ~350 items for full AIF-C01 coverage.</p>
+      <div class="mode-selector">
+        <button type="button" class="mode-btn" data-mode="comparison">
+          <span class="label">Concept focus</span>
+          <span class="desc">Shorter terminology session — uses every concept-tagged item in the 65a pool (not the full 40-question mixed set).</span>
+        </button>
+        <button type="button" class="mode-btn" data-mode="exam">
+          <span class="label">Exam-style</span>
+          <span class="desc">Scenario judgment across AI/ML and GenAI fundamentals.</span>
+        </button>
+        <button type="button" class="mode-btn selected" data-mode="mixed">
+          <span class="label">Mixed</span>
+          <span class="desc">Concept and exam-style items together.</span>
+        </button>
+      </div>
+      <div class="session-time-row" style="margin: 1rem 0; font-size: 0.9rem; color: var(--text-muted);">
+        <label for="session-time-limit">Timed session (simulate exam):</label>
+        <select id="session-time-limit" style="margin-left: 0.5rem; padding: 0.35rem; background: var(--surface); color: var(--text); border: 1px solid var(--accent-dim); border-radius: 4px;">
+          <option value="0">Off</option>
+          <option value="90">90 min</option>
+          <option value="120">120 min</option>
+        </select>
+        <input type="number" id="session-time-custom" min="1" max="240" placeholder="Custom" style="width: 4.5em; margin-left: 0.5rem; padding: 0.35rem; background: var(--surface); color: var(--text); border: 1px solid var(--accent-dim); border-radius: 4px;" title="Custom minutes">
+      </div>
+      <p id="focus-hint" class="profile-hint profile-hint--off">&nbsp;</p>
+      <button id="start-btn">Start Quiz</button>
+      <div class="import-area">
+        <label for="import-results">Import past results (paste .md or choose file) to focus on weak topics:</label>
+        <textarea id="import-results" placeholder="Paste quiz results markdown here..."></textarea>
+        <button type="button" class="secondary" id="import-submit-btn" style="margin-top: 0.5rem;">Import results</button>
+        <input type="file" id="import-file" accept=".md,text/markdown" style="display: none;">
+        <button type="button" class="secondary" id="import-choose-file-btn" style="margin-top: 0.5rem; margin-left: 0.5rem;">Choose file</button>
+        <p id="import-toast" class="import-toast hidden"></p>
+      </div>
+    </div>
+
+    <div id="quiz-area" class="hidden">
+      <div class="stats">
+        <span>Question <span id="q-num">1</span> of <span id="q-total">40</span></span>
+        <span>Correct: <span id="score-display">0</span></span>
+      </div>
+      <div class="question-card">
+        <div class="question-text" id="question-text"></div>
+        <div class="options" id="options"></div>
+        <div id="feedback" class="feedback hidden"></div>
+        <div id="brain-dump-wrap" class="brain-dump-wrap">
+          <label class="brain-dump-label" for="brain-dump-textarea">Dump your thoughts here (30–60 sec)</label>
+          <textarea id="brain-dump-textarea" placeholder="Dump your thoughts here (30–60 sec)" rows="3"></textarea>
+          <div class="brain-dump-actions">
+            <button type="button" id="brain-dump-save-next">Save &amp; Next</button>
+            <button type="button" id="brain-dump-mic" class="btn-mic" aria-label="Voice input" title="Voice input">🎤</button>
+          </div>
+        </div>
+      </div>
+      <div class="nav-row">
+        <button id="prev-btn" class="secondary">← Previous</button>
+        <button id="next-btn">Next →</button>
+      </div>
+    </div>
+
+    <div id="results-screen" class="results hidden">
+      <h2>Quiz Complete</h2>
+      <div class="score" id="final-score"></div>
+      <p id="result-msg" style="margin-bottom: 1.5rem; color: var(--text-muted);"></p>
+      <div class="results-actions">
+        <button type="button" id="quiz-retry-btn">Try Again</button>
+        <a href="index.html" class="btn-link">Back to home</a>
+        <button type="button" class="secondary" id="quiz-download-results-btn">Download Results</button>
+        <button type="button" class="secondary" id="quiz-copy-results-btn">Copy to Clipboard</button>
+      </div>
+      <p id="copy-toast" class="copy-toast hidden">Copied! Paste into Cursor chat for AI refactoring.</p>
+    </div>
+  </div>
+
+</body>
+</html>
