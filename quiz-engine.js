@@ -312,6 +312,7 @@
   }
 
   var FOCUS_HINT_TOPIC_MAX_LEN = 36;
+  var FOCUS_HINT_OFF_PLACEHOLDER = '\u00a0';
 
   function truncateFocusTopicLabel(name) {
     if (!name || name.length <= FOCUS_HINT_TOPIC_MAX_LEN) return name;
@@ -336,7 +337,7 @@
     var hintEl = document.getElementById('focus-hint');
     if (!hintEl) return;
     if (selectedMode === 'exam' && !isExamOnlyStartScreen()) {
-      hintEl.textContent = '';
+      hintEl.textContent = FOCUS_HINT_OFF_PLACEHOLDER;
       hintEl.removeAttribute('title');
       hintEl.removeAttribute('aria-label');
       hintEl.classList.add('profile-hint--off');
@@ -345,7 +346,7 @@
     var profile = getProfile();
     var weak = getWeakTopicsForHint(profile, 99);
     if (weak.length === 0) {
-      hintEl.textContent = '';
+      hintEl.textContent = FOCUS_HINT_OFF_PLACEHOLDER;
       hintEl.removeAttribute('title');
       hintEl.removeAttribute('aria-label');
       hintEl.classList.add('profile-hint--off');

@@ -12,7 +12,7 @@
   <link rel="icon" href="/favicon.ico">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <title>GCP Professional Cloud Architect Practice Quiz</title>
-  <link rel="stylesheet" href="css/quiz-common.css?v=12">
+  <link rel="stylesheet" href="css/quiz-common.css?v=13">
   <style>:root { --accent: #4285f4; --accent-dim: #1a73e8; }</style>
   <script src="capacitor-env.js?v=1"></script>
   <script src="storage-write-guard.js?v=1"></script>
@@ -33,7 +33,7 @@
   <script src="reminder-native.js?v=2"></script>
   <script src="session-streak.js?v=3"></script>
   <script src="rich-text.js?v=1"></script>
-  <script src="quiz-engine.js?v=27"></script>
+  <script src="quiz-engine.js?v=28"></script>
   <script src="data/gcp-pca-case-studies.js?v=1"></script>
   <script src="data/gcp-pca-questions.js?v=1"></script>
   <script src="data/gcp-pca-scenario-questions.js?v=1"></script>
@@ -88,7 +88,7 @@
         </select>
         <input type="number" id="session-time-custom" min="1" max="240" placeholder="Custom" style="width: 4.5em; margin-left: 0.5rem; padding: 0.35rem; background: var(--surface); color: var(--text); border: 1px solid var(--accent-dim); border-radius: 4px;" title="Custom minutes">
       </div>
-      <p id="focus-hint" class="profile-hint profile-hint--off"></p>
+      <p id="focus-hint" class="profile-hint profile-hint--off">&nbsp;</p>
       <button id="start-btn">Start Quiz</button>
       <div id="case-study-exams" class="case-study-exams" data-heading="Case study mini-exams (like the real PCA)" data-intro="Each exam shows the full case on the left and 8 questions in sequence—similar to Google&apos;s split-screen case blocks (20–30% of the sitting)."></div>
       <div class="import-area">

@@ -41,8 +41,16 @@ assert(/isExamOnlyStartScreen/.test(engineSrc), 'exam-only quizzes still show hi
 assert(/aria-label/.test(engineSrc) && /setAttribute\('title'/.test(engineSrc), 'full topic list in title/aria');
 assert(!/role\s*=\s*[\"']alert[\"']/.test(engineSrc), 'hint is not a live region');
 
-assert(/profile-hint--off/.test(cssSrc), 'off-state avoids display:none jump');
-assert(/\.profile-hint:not\(\.profile-hint--off\)/.test(cssSrc), 'reserved min-height when hint visible');
+assert(
+  /\.start-screen p\.profile-hint\.profile-hint--off\s*\{[^}]*visibility:\s*hidden/.test(cssSrc),
+  'off-state uses visibility only'
+);
+assert(
+  !/\.profile-hint\.profile-hint--off\s*\{[^}]*height:\s*0/.test(cssSrc) &&
+    !/\.profile-hint\.profile-hint--off\s*\{[^}]*margin-bottom:\s*0/.test(cssSrc),
+  'off-state does not collapse height or margin'
+);
+assert(/start-screen p\.profile-hint[\s\S]*height:\s*1\.35em/.test(cssSrc), 'hint slot always reserves fixed height');
 
 (function testFormatters() {
   function truncateFocusTopicLabel(name) {

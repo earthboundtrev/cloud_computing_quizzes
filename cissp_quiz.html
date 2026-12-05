@@ -12,7 +12,7 @@
   <link rel="icon" href="/favicon.ico">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <title>CISSP Practice Quiz</title>
-  <link rel="stylesheet" href="css/quiz-common.css?v=12">
+  <link rel="stylesheet" href="css/quiz-common.css?v=13">
   <style>:root { --accent: #0066cc; --accent-dim: #0052a3; }</style>
   <script src="capacitor-env.js?v=1"></script>
   <script src="storage-write-guard.js?v=1"></script>
@@ -33,7 +33,7 @@
   <script src="reminder-native.js?v=2"></script>
   <script src="session-streak.js?v=3"></script>
   <script src="rich-text.js?v=1"></script>
-  <script src="quiz-engine.js?v=27"></script>
+  <script src="quiz-engine.js?v=28"></script>
   <script src="data/cissp-objectives.js?v=1"></script>
   <script src="data/cissp-case-studies.js?v=2"></script>
   <script src="data/cissp-questions.js?v=4"></script>
@@ -98,7 +98,7 @@
         </select>
         <input type="number" id="session-time-custom" min="1" max="240" placeholder="Custom" style="width: 4.5em; margin-left: 0.5rem; padding: 0.35rem; background: var(--surface); color: var(--text); border: 1px solid var(--accent-dim); border-radius: 4px;" title="Custom minutes">
       </div>
-      <p id="focus-hint" class="profile-hint profile-hint--off"></p>
+      <p id="focus-hint" class="profile-hint profile-hint--off">&nbsp;</p>
       <button id="start-btn">Start Quiz</button>
       <div id="case-study-exams" class="case-study-exams" data-heading="Scenario mini-exams" data-intro="Each block keeps the organization context on screen while you answer 6 linked judgment questions."></div>
       <div class="import-area">

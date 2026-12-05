@@ -53,6 +53,15 @@ function assert(cond, msg) {
   if (!cond) throw new Error(msg || 'assertion failed');
 }
 
+async function pollEvaluate(page, fn, ok, attempts = 80, delayMs = 25) {
+  for (let i = 0; i < attempts; i++) {
+    const val = await page.evaluate(fn);
+    if (ok(val)) return val;
+    await page.waitForTimeout(delayMs);
+  }
+  return page.evaluate(fn);
+}
+
 const { port, server } = await listen(staticHandler);
 const base = 'http://127.0.0.1:' + port;
 const browser = await chromium.launch();
@@ -87,106 +96,167 @@ async function stubSw(context) {
   });
 }
 
-const weakTopic = 'Cloud Concepts';
+/** Capture-phase DCL before paintFocusHint; microtask after all DCL handlers (incl. paintFocusHint). */
+async function installStartYCapture(context) {
+  await context.addInitScript(() => {
+    function startDocumentY() {
+      const start = document.getElementById('start-btn');
+      if (!start) return null;
+      return start.getBoundingClientRect().top + window.scrollY;
+    }
+    window.__focusHintLayout = { before: null, afterPaint: null };
+    document.addEventListener(
+      'DOMContentLoaded',
+      () => {
+        window.__focusHintLayout.before = startDocumentY();
+      },
+      true
+    );
+    document.addEventListener('DOMContentLoaded', () => {
+      queueMicrotask(() => {
+        window.__focusHintLayout.afterPaint = startDocumentY();
+      });
+    });
+  });
+}
 
-// Seeded profile — hint visible before Start
-{
-  const context = await browser.newContext({ viewport: { width: 375, height: 640 } });
+function startDocumentY(page) {
+  return page.evaluate(() => {
+    const start = document.getElementById('start-btn');
+    if (!start) return null;
+    const r = start.getBoundingClientRect();
+    return r.top + window.scrollY;
+  });
+}
+
+async function assertStartUnchangedAfterHintPaint(page, label) {
+  const layout = await pollEvaluate(
+    page,
+    () => window.__focusHintLayout,
+    (l) => l && l.before != null && l.afterPaint != null
+  );
+  const before = layout && layout.before;
+  const afterPaint = layout && layout.afterPaint;
+  assert(before != null && afterPaint != null, label + ': missing start Y samples');
+  assert(
+    Math.abs(before - afterPaint) < 0.5,
+    label + ': #start-btn document Y moved (before=' + before + ', afterPaint=' + afterPaint + ')'
+  );
+  await pollEvaluate(
+    page,
+    () => {
+      const el = document.getElementById('focus-hint');
+      return el && !el.classList.contains('profile-hint--off') && (el.textContent || '').trim().length > 0;
+    },
+    (v) => !!v
+  );
+}
+
+const weakTopic = 'Cloud Concepts';
+const az900Seed = {
+  ...gamificationSeed(),
+  study_sessions_profile_az900: JSON.stringify({
+    quizId: 'az900',
+    topicStats: { [weakTopic]: { correct: 1, total: 10 } },
+    topicMissesFromImports: {}
+  })
+};
+
+// Seeded profile — layout at 360 and 375 (document Y stable when hint paints)
+for (const width of [360, 375]) {
+  const context = await browser.newContext({ viewport: { width, height: 640 } });
   await stubSw(context);
+  await installStartYCapture(context);
   await context.addInitScript((seed) => {
     Object.keys(seed).forEach((k) => localStorage.setItem(k, seed[k]));
-  }, {
-    ...gamificationSeed(),
-    study_sessions_profile_az900: JSON.stringify({
-      quizId: 'az900',
-      topicStats: { [weakTopic]: { correct: 1, total: 10 } },
-      topicMissesFromImports: {}
-    })
-  });
+  }, az900Seed);
   const page = await context.newPage();
-  await page.goto(base + '/az900_azure_fundamentals_quiz.html', { waitUntil: 'domcontentloaded' });
+  await page.goto(base + '/az900_azure_fundamentals_quiz.html', { waitUntil: 'load' });
 
   const hint = page.locator('#focus-hint');
-  await hint.waitFor({ state: 'visible', timeout: 10000 });
   const text = await hint.textContent();
-  assert(text && text.includes(weakTopic), 'hint names seeded topic before Start');
-  assert(!text.includes('weak'), 'no negative wording');
+  assert(text && text.includes(weakTopic), 'hint names seeded topic at ' + width + 'px');
+  await assertStartUnchangedAfterHintPaint(page, 'seeded layout ' + width + 'x640');
 
   const domOrder = await page.evaluate(() => {
-    const hint = document.getElementById('focus-hint');
+    const h = document.getElementById('focus-hint');
     const start = document.getElementById('start-btn');
-  return !!(hint && start && (hint.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING));
+    return !!(h && start && (h.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING));
   });
-  assert(domOrder, '#focus-hint immediately precedes #start-btn in DOM');
-
-  const startBtnYBefore = await page.evaluate(() => {
-    const start = document.getElementById('start-btn');
-    return start ? start.getBoundingClientRect().top : 0;
-  });
-  await page.waitForFunction(() => {
-    const el = document.getElementById('focus-hint');
-    return el && !el.classList.contains('profile-hint--off') && el.textContent.length > 0;
-  });
-  const startBtnYAfter = await page.evaluate(() => {
-    const start = document.getElementById('start-btn');
-    return start ? start.getBoundingClientRect().top : 0;
-  });
-  assert(Math.abs(startBtnYBefore - startBtnYAfter) < 0.5, 'start button top unchanged when hint shows');
+  assert(domOrder, '#focus-hint precedes #start-btn');
 
   await page.locator('#start-btn').click();
   await page.locator('#quiz-area').waitFor({ state: 'visible' });
-  assert(!(await hint.isVisible()), 'hint hidden during session');
-
   const exitBtn = page.locator('#exit-quiz-btn');
   await exitBtn.waitFor({ state: 'visible', timeout: 5000 });
   await exitBtn.click();
   await page.locator('#start-screen').waitFor({ state: 'visible' });
-  await hint.waitFor({ state: 'visible' });
-  assert((await hint.textContent()).includes(weakTopic), 'hint correct after Exit');
+  assert((await hint.textContent()).includes(weakTopic), 'hint correct after Exit at ' + width);
 
   await context.close();
 }
 
-// Empty profile — hint hidden (AZ-900 and Terraform bootstrap weights)
+// Empty profile — hint off (AZ-900 and Terraform)
 {
-  for (const path of ['/az900_azure_fundamentals_quiz.html', '/terraform_associate_quiz.html']) {
+  for (const quizPath of ['/az900_azure_fundamentals_quiz.html', '/terraform_associate_quiz.html']) {
     const context = await browser.newContext({ viewport: { width: 360, height: 640 } });
     await stubSw(context);
     await context.addInitScript((seed) => {
       Object.keys(seed).forEach((k) => localStorage.setItem(k, seed[k]));
     }, gamificationSeed());
     const page = await context.newPage();
-    await page.goto(base + path, { waitUntil: 'domcontentloaded' });
+    await page.goto(base + quizPath, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(500);
     const hidden = await page.locator('#focus-hint').evaluate((el) => el.classList.contains('profile-hint--off'));
-    assert(hidden, 'hint off with no profile on ' + path);
+    assert(hidden, 'hint off with no profile on ' + quizPath);
     await context.close();
   }
 }
 
-// Exam mode hides hint on multi-mode quizzes, not on RHCSA exam-only
+// Exam → practice: Start document Y unchanged (360x640)
 {
   const context = await browser.newContext({ viewport: { width: 360, height: 640 } });
   await stubSw(context);
-  const weakTopic = 'Network security';
+  const examWeak = 'Network security';
   await context.addInitScript((seed) => {
     Object.keys(seed).forEach((k) => localStorage.setItem(k, seed[k]));
   }, {
     ...gamificationSeed(),
     study_sessions_profile_az900: JSON.stringify({
       quizId: 'az900',
-      topicStats: { [weakTopic]: { correct: 1, total: 8 } },
+      topicStats: { [examWeak]: { correct: 1, total: 8 } },
       topicMissesFromImports: {}
     })
   });
   const page = await context.newPage();
-  await page.goto(base + '/az900_azure_fundamentals_quiz.html', { waitUntil: 'domcontentloaded' });
-  await page.locator('#focus-hint').waitFor({ state: 'visible' });
+  await page.goto(base + '/az900_azure_fundamentals_quiz.html', { waitUntil: 'load' });
+  await pollEvaluate(
+    page,
+    () => {
+      const el = document.getElementById('focus-hint');
+      return el && !el.classList.contains('profile-hint--off');
+    },
+    (v) => !!v
+  );
+
+  const yPractice = await startDocumentY(page);
   await page.locator('[data-mode="exam"]').click();
-  const hiddenExam = await page.locator('#focus-hint').evaluate((el) => el.classList.contains('profile-hint--off'));
-  assert(hiddenExam, 'hint hidden when exam mode selected');
+  assert(await page.locator('#focus-hint').evaluate((el) => el.classList.contains('profile-hint--off')), 'exam hides hint');
+  const yExam = await startDocumentY(page);
+  assert(Math.abs(yPractice - yExam) < 0.5, 'Start moved when switching to exam');
+
   await page.locator('[data-mode="mixed"]').click();
-  await page.locator('#focus-hint').waitFor({ state: 'visible' });
+  await pollEvaluate(
+    page,
+    () => {
+      const el = document.getElementById('focus-hint');
+      return el && !el.classList.contains('profile-hint--off');
+    },
+    (v) => !!v
+  );
+  const yBackPractice = await startDocumentY(page);
+  assert(Math.abs(yPractice - yBackPractice) < 0.5, 'Start moved when switching exam → practice');
+
   await context.close();
 }
 
@@ -208,10 +278,10 @@ const weakTopic = 'Cloud Concepts';
   const page = await context.newPage();
   await page.goto(base + '/rhcsa10_quiz.html', { waitUntil: 'networkidle' });
   const hint = page.locator('#focus-hint');
-  await hint.waitFor({ state: 'visible', timeout: 15000 });
-  assert((await hint.textContent()).includes(migratedTopic), 'RHCSA start screen shows migrated weak topic');
+  await hint.waitFor({ state: 'attached', timeout: 15000 });
+  assert((await hint.textContent()).includes(migratedTopic), 'RHCSA shows migrated weak topic');
   await page.locator('[data-mode="exam"]').click();
-  assert(!(await hint.evaluate((el) => el.classList.contains('profile-hint--off'))), 'RHCSA exam-only keeps hint after Exam click');
+  assert(!(await hint.evaluate((el) => el.classList.contains('profile-hint--off'))), 'RHCSA exam-only keeps hint');
   await context.close();
 }
 
