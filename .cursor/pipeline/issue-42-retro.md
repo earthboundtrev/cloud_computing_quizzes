@@ -9,10 +9,10 @@
 | Stage | Status |
 |-------|--------|
 | IMPLEMENT | Done — `updateFocusHint` on DOMContentLoaded (before SRS boot); hint above Start on 16 quiz pages |
-| BUGBOT | Clean on final diff (see below) |
-| TESTS | Local full `lint.yml` equivalent green (`ALL_LINT_STEPS_OK`, exit 0); focus-hint unit + Playwright on final HEAD |
+| BUGBOT | See table below (`2f60347` clean; `8c66ad4` nit; Architect merge-ready) |
+| TESTS | Local full `lint.yml` green; GitHub **Lint Question Banks** on PR head `ecc418b` — **7/7 success** (2026-12-05) |
 | ARCHITECT | Merge-ready on `8c66ad4` |
-| DEPLOY | PR opened; **not merged** (human sign-off) |
+| DEPLOY | PR [#197](https://github.com/earthboundtrev/cloud_computing_quizzes/pull/197) ready for human merge; **not merged** |
 
 ## Bugbot runs (final HEAD `8c66ad4`)
 
