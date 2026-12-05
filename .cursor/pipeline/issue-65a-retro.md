@@ -3,15 +3,16 @@
 - **Issue:** https://github.com/earthboundtrev/cloud_computing_quizzes/issues/65 (increment **65a** only; issue stays **OPEN**)
 - **Branch:** `cursor/aws-aif-65a-5082`
 - **PR:** https://github.com/earthboundtrev/cloud_computing_quizzes/pull/199
-- **Final code head:** `787e1ca`
-- **Sub map:** `.cursor/pipeline/issue-65a-sub-map.md` (stale vs bank; regen optional)
+- **Final code head:** `787e1ca` (question bank + lints; unchanged after doc-only commits)
+- **Branch tip:** docs-only after `abe0428`
+- **Sub map:** `.cursor/pipeline/issue-65a-sub-map.md`
 
 ## Pointer log
 
 | Stage | When | Notes |
 |-------|------|--------|
 | IMPLEMENT | 2026-12-05 | 1.1.b, curriculum near-misses, Tester retags, MCP/provisioned refs |
-| BUGBOT | 2026-12-05 | Clean after MCP ref → AgentCore runtime-mcp (pending push) |
+| BUGBOT | 2026-12-05 | **Clean** on `787e1ca` (MCP ref → AgentCore runtime-mcp) |
 | TESTS | 2026-12-05 | Local `lint-aws-aif --ci --phase 65a` on tip |
 | ARCHITECT | 2026-12-05 | **Merge-ready Y** on `f31bafb` |
 | DEPLOY | pending | PR #199; **no merge** |
@@ -31,9 +32,10 @@
 |-----|--------|-----|---------|
 | **Latest** | `cursor-grok-4.6-high-fast` | `787e1ca` / `f31bafb` | **Merge-ready Y** |
 
-## CI (final tip)
+## CI (docs tip `abe0428`; bank unchanged @ `787e1ca`)
 
-_Update after green Actions on latest push._
+- **lint @ `abe0428`:** https://github.com/earthboundtrev/cloud_computing_quizzes/actions/runs/47559850732 — **success**
+- **gitleaks @ `abe0428`:** https://github.com/earthboundtrev/cloud_computing_quizzes/actions/runs/47559850825 — **success**
 
 ## Lint stats (phase 65a)
 

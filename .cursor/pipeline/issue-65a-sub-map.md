@@ -2,9 +2,9 @@
 
 | ID | sub | level | mode | stem (short) |
 |----|-----|-------|------|--------------|
-| 0001 | 1.1.b | 1 | comparison | Which statement best distinguishes artificial intelligence from simple r |
+| 0001 | 1.1.a | 1 | comparison | Which statement best distinguishes artificial intelligence from simple r |
 | 0002 | 1.1.e | 1 | exam | In supervised learning, what do labels provide during training? |
-| 0003 | 1.1.a | 2 | exam | Deep learning is most closely associated with which model structure? |
+| 0003 | 1.1.b | 2 | exam | How do AI, machine learning, deep learning, generative AI, and agentic A |
 | 0004 | 1.1.c | 1 | exam | After training finishes, which phase describes scoring live customer cha |
 | 0005 | 1.1.e | 2 | exam | Which task is a classic unsupervised learning problem? |
 | 0006 | 1.1.a | 3 | exam | A model scores 99% on training data but 62% on a holdout set. What is th |
@@ -37,7 +37,7 @@
 | 0033 | 1.3.f | 3 | exam | When comparing algorithms on the same dataset, what must stay constant f |
 | 0034 | 1.3.e | 2 | exam | After deployment, which signal best indicates data drift? |
 | 0035 | 1.3.e | 2 | exam | When production accuracy drops after a market shift, what is a sound ML  |
-| 0036 | 1.3.f | 3 | exam | Which TWO artifacts should be versioned for reproducible training and de |
+| 0036 | 1.3.e | 3 | exam | Which TWO artifacts should be versioned for reproducible training and de |
 | 0037 | 2.1.a | 1 | exam | Generative AI models are best described as systems that do what? |
 | 0038 | 2.1.a | 2 | exam | What distinguishes a foundation model from a small task-specific model? |
 | 0039 | 2.1.a | 1 | exam | Large language models primarily operate on which type of input represent |
@@ -45,7 +45,7 @@
 | 0041 | 2.1.a | 3 | exam | Which TWO describe benefits of transformer self-attention for language t |
 | 0042 | 2.1.f | 3 | comparison | Which description best captures agentic AI on Amazon Bedrock compared wi |
 | 0043 | 2.1.a | 1 | exam | Text embeddings are used to represent what? |
-| 0044 | 2.1.b | 3 | exam | A model that accepts an image and a text question about the image is cal |
+| 0044 | 2.1.a | 3 | exam | A model that accepts an image and a text question about the image is cal |
 | 0045 | 2.1.a | 1 | exam | In GenAI, model parameters primarily store what? |
 | 0046 | 2.2.b | 2 | exam | When an LLM fabricates a plausible but false citation, this is commonly  |
 | 0047 | 2.1.c | 2 | exam | Pretraining a foundation model typically involves which activity? |
@@ -57,11 +57,11 @@
 | 0053 | 2.1.d | 1 | exam | For on-demand Amazon Bedrock pricing, which usage dimension most directl |
 | 0054 | 2.2.c | 2 | exam | For interactive chat, which model choice tradeoff is most important? |
 | 0055 | 2.2.c | 1 | exam | When GenAI drafts outward-facing marketing claims, which TWO governance  |
-| 0056 | 2.2.d | 3 | exam | Which TWO workflows are poor primary fits for unmanaged GenAI without au |
+| 0056 | 2.2.b | 3 | exam | Which TWO workflows are poor primary fits for unmanaged GenAI without au |
 | 0057 | 2.3.d | 2 | exam | Operations sees sustained Bedrock InvokeModel traffic near service quota |
 | 0058 | 2.1.e | 1 | exam | A user pastes a 400-page manual into one prompt and key facts are missin |
 | 0059 | 2.2.d | 4 | exam | Before launching a customer-facing GenAI assistant, which evaluation is  |
-| 0060 | 2.3.a | 1 | exam | Which capability do builders get from Amazon Bedrock as a managed genera |
+| 0060 | 2.3.b | 1 | exam | Which capability do builders get from Amazon Bedrock as a managed genera |
 | 0061 | 2.3.a | 2 | exam | When a team needs full control to train custom deep networks on propriet |
 | 0062 | 2.3.a | 1 | exam | SageMaker JumpStart helps teams do what faster? |
 | 0063 | 2.3.a | 3 | exam | Bedrock Knowledge Bases primarily automate which integration step for RA |
@@ -80,5 +80,5 @@
 | 0076 | 2.1.e | 2 | comparison | Context engineering for LLMs primarily addresses which constraint? |
 | 0077 | 1.3.b | 1 | comparison | Where can teams obtain pretrained foundation models without training fro |
 | 0078 | 2.1.f | 2 | comparison | In agentic Bedrock designs, what does the Model Context Protocol (MCP) s |
-| 0079 | 2.3.b | 1 | comparison | How is Amazon Bedrock classified in the AWS service portfolio for exam p |
+| 0079 | 2.3.a | 1 | comparison | How is Amazon Bedrock classified in the AWS service portfolio for exam p |
 | 0080 | 2.3.d | 2 | comparison | Finance approved a budget for predictable high-volume Bedrock production |
