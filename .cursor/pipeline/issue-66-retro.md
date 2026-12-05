@@ -3,7 +3,7 @@
 **Issue:** https://github.com/earthboundtrev/cloud_computing_quizzes/issues/66  
 **PR:** https://github.com/earthboundtrev/cloud_computing_quizzes/pull/181  
 **Branch:** `cursor/aip-c01-gap-fill-66-4f8e`  
-**Final head:** _(see latest push — curriculum + tester fixes)_
+**Final head:** `71c2326`
 
 ## Pointer log
 
@@ -32,7 +32,7 @@
 |------|--------|-----------|
 | `85f3f41` | CLEAN | merge-ready |
 | `47c0d4d` | — | REQUEST CHANGES (curriculum) |
-| Final | Re-run after push | Re-run after push |
+| `71c2326` | **BUGBOT CLEAN** (cursor-grok-4.6-high-fast) | **merge-ready** (cursor-grok-4.6-high-fast) |
 
 ## Tests (final head)
 
