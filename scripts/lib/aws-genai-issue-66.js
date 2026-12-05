@@ -259,14 +259,14 @@ function cleanStem(q) {
     const escP = p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     stem = stem.replace(new RegExp('(' + escP + '\\s*){2,}', 'gi'), p + ' ');
   });
-  stem = stem.replace(/^,\s*record\s+\d+:\s*/i, '').trim();
+  stem = stem.replace(/,?\s*record\s+\d+:\s*/gi, ' ').trim();
   stem = stem.replace(
     /Document decisions in change records[^.]*\./gi,
     ''
   );
   if (!CONSTRAINT_RE.test(stem)) {
     const prefix = CONSTRAINT_PREFIXES[(hashId(q.id) + wordCount(stem)) % CONSTRAINT_PREFIXES.length];
-    stem = prefix + ' record ' + (hashId(q.id) % 9000 + 1000) + ': ' + stem;
+    stem = prefix + ' ' + stem;
   }
   if (wordCount(stem) > 120) {
     const words = stem.split(/\s+/);

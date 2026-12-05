@@ -1564,7 +1564,11 @@
 
   function fetchRetiredIdsIfNeeded() {
     if (!deps.fetchRetired || deps.retiredMap || typeof fetch !== 'function') return Promise.resolve();
-    return fetch('/data/retired-ids.json')
+    var timeoutMs =
+      typeof deps.retiredFetchTimeoutMs === 'number' && deps.retiredFetchTimeoutMs > 0
+        ? deps.retiredFetchTimeoutMs
+        : 5000;
+    var fetchP = fetch('/data/retired-ids.json')
       .then(function (r) {
         if (!r.ok) return null;
         return r.json();
@@ -1573,6 +1577,10 @@
         if (data) deps.retiredMap = loadRetiredMapFromData(data);
       })
       .catch(function () {});
+    var timeoutP = new Promise(function (resolve) {
+      setTimeout(resolve, timeoutMs);
+    });
+    return Promise.race([fetchP, timeoutP]);
   }
 
   function onUiRefresh(fn) {

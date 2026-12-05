@@ -97,7 +97,7 @@ module.exports.GAP66_BY_ID = {
   },
   'genai-gap66-13-008': {
     level: 3,
-    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/kb-ingestion.html',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/kb-data-source-sync-ingest.html',
     q: 'Compliance added a rule that every PDF ingested into a Bedrock Knowledge Base must pass virus scan and PII redaction before embedding. Ingestion currently starts within seconds of S3 upload. How should you reshape the validation pipeline while keeping latency acceptable?',
     options: [
       'Let operators manually approve each object in the S3 console before every sync job runs',
@@ -124,17 +124,19 @@ module.exports.GAP66_BY_ID = {
   'genai-gap66-14-010': {
     level: 4,
     type: 'multi',
+    obj: '3.2',
     ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/security.html',
-    q: 'Security review flagged a shared-service Bedrock Knowledge Base backed by Amazon RDS with pgvector. Auditors want defense in depth before production traffic. Which THREE controls should the team implement? (Select THREE.)',
+    q: 'Security review flagged a shared-service Bedrock Knowledge Base backed by Aurora PostgreSQL with pgvector. Auditors want defense in depth before production traffic. Which THREE controls should the team implement? (Select THREE.)',
     options: [
-      'Restrict data-source and InvokeModel access with least-privilege IAM and resource policies',
+      'Restrict knowledge-base data-source and database access with least-privilege IAM and scoped KMS keys',
       'Enable encryption at rest with AWS KMS on the database and audit changes in CloudTrail',
       'Publish the database connection string in an internal wiki to speed developer onboarding',
       'Disable TLS on the VPC peering link between the application tier and the database',
       'Validate network paths with private subnets and security groups limiting database ingress'
     ],
     correct: [0, 1, 4],
-    explain: 'Vector stores holding embeddings need IAM least privilege, KMS encryption with audit trails, and private network segmentation.'
+    explain:
+      'Vector stores holding embeddings need IAM on KB and RDS data paths, KMS encryption with audit trails, and private network segmentation—not InvokeModel resource policies, which Bedrock does not offer.'
   },
   'genai-gap66-14-011': {
     level: 3,
@@ -164,7 +166,7 @@ module.exports.GAP66_BY_ID = {
   },
   'genai-gap66-14-013': {
     level: 3,
-    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/kb-data-source-sync.html',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/kb-data-source-sync-ingest.html',
     q: 'At peak scale, a product catalog Knowledge Base on Aurora PostgreSQL with pgvector must serve Black Friday traffic ten times normal query volume. DBAs worry about connection exhaustion during embedding refresh jobs. What should you plan BEFORE the event?',
     options: [
       'Schedule staggered sync jobs, right-size Aurora capacity, and load-test retrieve paths at peak',
@@ -177,44 +179,47 @@ module.exports.GAP66_BY_ID = {
   },
   'genai-gap66-14-014': {
     level: 3,
-    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/quotas.html',
-    q: 'Operators see IndexingFailed during nightly sync to Pinecone-backed vectors because Bedrock ingestion TPS hits account quota limits when millions of new SKU records arrive. What is the MOST appropriate mitigation?',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/kb-data-source-sync-ingest.html',
+    q: 'At peak catalog scale, operators see IndexingFailed during nightly sync to Pinecone-backed vectors because Bedrock ingestion TPS hits service limits when millions of new SKU records arrive. What is the MOST appropriate mitigation?',
     options: [
       'Delete half the catalog from S3 so ingestion finishes within the default quota',
-      'Request higher Bedrock ingestion quotas and batch sync jobs with backoff on throttling',
+      'Stagger sync jobs, batch documents with backoff on throttling, and reduce per-run ingest volume',
       'Turn off vector metadata fields entirely so Pinecone accepts records faster',
       'Switch the knowledge base to public HTTP endpoints without authentication'
     ],
     correct: 1,
-    explain: 'Large ingest bursts need quota increases and throttled batching rather than dropping data or weakening security.'
+    explain:
+      'Knowledge base ingestion limits are not adjustable through Service Quotas; operators should stagger jobs, backoff on throttling, and split large catalogs into smaller sync waves.'
   },
   'genai-gap66-16-015': {
     level: 4,
     type: 'multi',
-    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html',
-    q: 'A multinational team shares Bedrock prompt templates for regulated summaries. Legal requires prompts in the EU Region only, with version history and IAM approval before production alias updates. Which THREE capabilities should the design use? (Select THREE.)',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management-deploy.html',
+    q: 'A multinational team shares Bedrock prompt templates for regulated summaries. Legal requires prompts in the EU Region only, with version history and IAM approval before production prompt version deployment. Which THREE capabilities should the design use? (Select THREE.)',
     options: [
-      'Amazon Bedrock Prompt Management versions stored in the approved Region with aliases',
-      'IAM policies limiting who can create, test, and promote prompt versions across accounts',
+      'Amazon Bedrock Prompt Management versions stored in the approved Region with controlled deployment to production',
+      'IAM policies limiting who can create, test, and publish prompt versions across accounts',
       'A shared Google Doc where authors paste system prompts without access control reviews',
       'Hard-coded prompts in mobile app binaries so updates skip change management',
-      'Change records linking each promoted alias to evaluation results and approver identity'
+      'Change records linking each deployed prompt version to evaluation results and approver identity'
     ],
     correct: [0, 1, 4],
-    explain: 'Governed prompt engineering uses Prompt Management in the residency Region, IAM guardrails, and traceable promotion records.'
+    explain:
+      'Prompt Management provides versions and deployment to production; it does not use aliases (unlike Agents). Governed rollout pairs Regional versions, IAM, and auditable deployment records.'
   },
   'genai-gap66-16-016': {
     level: 3,
-    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management-deploy.html',
     q: 'Compliance auditors found developers editing production system prompts directly in Lambda environment variables without review. Leadership wants centralized governance while keeping CI/CD for application code. What should you implement?',
     options: [
       'Grant every developer admin on Bedrock in all Regions to avoid deployment bottlenecks',
-      'Store prompts in Prompt Management, reference versions by ID from Lambda, and gate alias updates',
+      'Store prompts in Prompt Management, reference version IDs from Lambda, and gate production version deployment',
       'Email prompt text changes to a mailing list and deploy manually from engineer laptops',
       'Disable versioning so only the latest prompt string is ever stored anywhere'
     ],
     correct: 1,
-    explain: 'Prompt Management separates prompt lifecycle from application deploys and supports controlled version promotion.'
+    explain:
+      'Prompt Management centralizes versions and deployment; applications reference prompt version IDs while IAM gates publishing the production version.'
   },
   'genai-gap66-23-017': {
     level: 3,
@@ -231,16 +236,17 @@ module.exports.GAP66_BY_ID = {
   },
   'genai-gap66-23-018': {
     level: 3,
-    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/cross-account-access.html',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-resource-based-policies.html',
     q: 'The central AI platform account hosts Bedrock Guardrails and foundation models. Three business-unit accounts must invoke them without duplicating guardrail definitions. Cost allocation must stay per unit. What should architects deploy?',
     options: [
       'One shared root access key stored in Parameter Store readable by all accounts',
       'Duplicate identical guardrails in every account and disable consolidated billing tags',
       'Disable cross-account access and require each unit to rebuild the same policies locally',
-      'Resource shares or centralized guardrail ARNs with IAM roles trusting each caller account'
+      'Central guardrails with resource-based policies and cross-account IAM roles for ApplyGuardrail and InvokeModel'
     ],
     correct: 3,
-    explain: 'Cross-account invocation with shared guardrail resources reduces duplication while IAM and tags preserve chargeback.'
+    explain:
+      'Guardrails are shared with resource-based policies plus consumer IAM permissions; RAM is for custom models and inference profiles, not guardrail definitions.'
   },
   'genai-gap66-23-019': {
     level: 2,
@@ -272,7 +278,7 @@ module.exports.GAP66_BY_ID = {
   },
   'genai-gap66-23-021': {
     level: 3,
-    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/cross-account-access.html',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/share-model.html',
     q: 'A data-science account fine-tuned a custom model in Bedrock. Application teams in other accounts need invoke-only access without seeing training data buckets. Security requires least-privilege cross-account invoke. What is the recommended sharing pattern?',
     options: [
       'Copy training artifacts to a public S3 bucket with a one-day lifecycle rule',
@@ -298,16 +304,17 @@ module.exports.GAP66_BY_ID = {
   },
   'genai-gap66-23-023': {
     level: 3,
-    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/security.html',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html',
     q: 'An acquisition added a subsidiary AWS account that must call the parent Bedrock Knowledge Base APIs without exposing the KB to the public internet. Security requires private connectivity only. What should you configure?',
     options: [
       'Open the knowledge base to anonymous InvokeModel calls behind a public API Gateway stage',
-      'Share KB resources through RAM, use PrivateLink or VPC peering, and restrict IAM by principal',
+      'Cross-account IAM roles, PrivateLink or VPC paths, and Retrieve or Agent APIs invoked in the owning account',
       'Copy all embeddings to the subsidiary account S3 bucket with public-read ACL for speed',
       'Require engineers to VPN from home laptops directly into the parent production VPC'
     ],
     correct: 1,
-    explain: 'Cross-account KB access combines resource sharing, private networking, and least-privilege IAM—not public or duplicated open data.'
+    explain:
+      'Knowledge bases are not RAM-shareable; subsidiary access uses cross-account IAM and private networking to APIs in the parent account.'
   },
   'genai-gap66-23-024': {
     level: 3,
@@ -339,7 +346,7 @@ module.exports.GAP66_BY_ID = {
   },
   'genai-gap66-23-026': {
     level: 3,
-    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/cross-account-access.html',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html',
     q: 'A manufacturing tenant wants Bedrock Agents in its account to call a ticket API that lives in the corporate shared-services VPC. Agents already use IAM roles; the API is reachable only through PrivateLink for security compliance. How should integration be wired?',
     options: [
       'Lambda in the shared VPC linked to the agent action group, invoked over PrivateLink paths',
@@ -352,16 +359,17 @@ module.exports.GAP66_BY_ID = {
   },
   'genai-gap66-23-027': {
     level: 3,
-    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/quotas.html',
-    q: 'After enabling AWS Resource Access Manager shares for a centralized Bedrock guardrail, application teams report AccessDenied when invoking models through the shared endpoint. Service quota is sufficient. What is the MOST likely missing piece?',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-resource-based-policies.html',
+    q: 'After publishing a centralized Bedrock guardrail through a resource-based policy to partner accounts, application teams report AccessDenied when invoking models with that guardrail. Service quota is sufficient. What is the MOST likely missing piece?',
     options: [
       'Guardrails do not need IAM permissions when shared; only S3 bucket policies matter',
-      'Teams must delete local guardrails and disable CloudTrail to refresh RAM associations',
-      'Consumer-account IAM roles lack permission to use the shared guardrail ID on InvokeModel calls',
-      'Service Quotas automatically reset to zero when RAM shares cross organizational units'
+      'Teams must delete local guardrails and disable CloudTrail to refresh policy attachments',
+      'Consumer-account IAM roles lack bedrock:ApplyGuardrail and invoke permissions on the shared guardrail ARN',
+      'Service Quotas automatically reset to zero when resource policies cross organizational units'
     ],
     correct: 2,
-    explain: 'RAM grants resource visibility; each caller role still needs bedrock:ApplyGuardrail and invoke permissions on the shared ARN.'
+    explain:
+      'Resource-based policies grant cross-account access to the guardrail ARN; each caller role still needs ApplyGuardrail and invoke IAM actions—RAM is not used for guardrails.'
   },
   'genai-gap66-24-028': {
     level: 2,
@@ -369,12 +377,13 @@ module.exports.GAP66_BY_ID = {
     q: 'A mobile app must stream assistant tokens to users while minimizing billed input cost on repeated tool instructions. Product asked engineers to standardize on one Bedrock API for multi-turn chat and tool calls. Which API choice fits?',
     options: [
       'Raw InvokeModel with a new base64 payload handcrafted per message type',
-      'Converse API with structured messages, tool definitions, and response streaming enabled',
+      'ConverseStream API with structured messages, tool definitions, and token streaming to clients',
       'S3 Select queries against prior transcripts instead of calling a foundation model',
       'AWS Batch jobs that email completed answers hours after the user closes the app'
     ],
     correct: 1,
-    explain: 'Converse supports multi-turn dialogs, tool use, and streaming while reusing conversation state efficiently.'
+    explain:
+      'ConverseStream delivers incremental tokens with tools in a multi-turn payload; Converse alone is stateless request/response and does not stream to the app.'
   },
   'genai-gap66-24-029': {
     level: 3,
@@ -395,14 +404,15 @@ module.exports.GAP66_BY_ID = {
     ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/logging-using-cloudtrail.html',
     q: 'Internal audit requires provable governance before a Bedrock HR assistant enters production: every model invocation logged, guardrail denials traceable, and sudden traffic spikes visible to on-call. Which THREE controls satisfy the audit workbook? (Select THREE.)',
     options: [
-      'Enable AWS CloudTrail data events for Bedrock model invocation in the workload account',
+      'Enable AWS CloudTrail management events and Bedrock model invocation logging in the workload account',
       'Publish Guardrail intervention counts and invocation errors to CloudWatch alarms',
       'Turn off logging in production to meet a strict monthly log storage cap',
       'Allow anonymous InvokeModel from the corporate intranet to simplify tester access',
       'Document an approval workflow linking model/version changes to signed risk assessments'
     ],
     correct: [0, 1, 4],
-    explain: 'Governance evidence combines CloudTrail invocation history, operational alarms on guardrails, and formal change approval records.'
+    explain:
+      'Governance evidence combines CloudTrail API history, Bedrock invocation logging, operational alarms on guardrails, and formal change approval records—not ad hoc disabling of logs or anonymous invoke.'
   },
   'genai-gap66-33-031': {
     level: 3,
@@ -419,21 +429,22 @@ module.exports.GAP66_BY_ID = {
   },
   'genai-gap66-34-032': {
     level: 4,
-    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html',
     q: 'Before launching a Bedrock resume-screening assistant, HR wants evidence that recommendations do not disadvantage qualified candidates from underrepresented backgrounds. Legal will not accept engineer-only spot checks. What should the team run?',
     options: [
       'Ship to production and monitor social media for complaints about biased outcomes',
       'Prompt the model once with leading questions and declare fairness proven if answers sound polite',
       'Disable guardrails temporarily so evaluators can observe raw model behavior without filters',
-      'Bedrock model evaluation jobs on diverse labeled datasets with fairness metrics and human review'
+      'Bedrock model evaluation jobs on diverse labeled datasets with human review and documented accuracy metrics'
     ],
     correct: 3,
-    explain: 'Responsible release uses structured automated and human evaluation on representative datasets with bias metrics.'
+    explain:
+      'Responsible release uses Bedrock model evaluation on representative datasets with human review; the service reports accuracy, toxicity, and custom metrics—not a built-in fairness metrics bundle.'
   },
   'genai-gap66-34-033': {
     level: 4,
-    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html',
-    q: 'Throughput targets require promoting a new Bedrock summarization prompt this week, but the prior version showed toxicity spikes on informal employee feedback text. Leadership still demands quantitative proof before alias swap. What process is appropriate?',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html',
+    q: 'Throughput targets require promoting a new Bedrock summarization prompt this week, but the prior version showed toxicity spikes on informal employee feedback text. Leadership still demands quantitative proof before deploying the new prompt version to production. What process is appropriate?',
     options: [
       'Run parallel human and automated evaluations comparing toxicity scores on stratified samples',
       'Increase temperature on the new prompt so wording varies and reviewers perceive less repetition',
@@ -445,7 +456,8 @@ module.exports.GAP66_BY_ID = {
   },
   'genai-gap66-34-034': {
     level: 4,
-    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html',
+    obj: '5.1',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html',
     q: 'A public-sector chatbot must stay in ca-central-1, yet policymakers want transparency reports showing how often answers hallucinate on citizen FAQ data. Which evaluation approach respects residency while producing publishable metrics?',
     options: [
       'Copy citizen transcripts to us-east-1 nightly and run evaluations only in that Region',
@@ -459,7 +471,7 @@ module.exports.GAP66_BY_ID = {
   'genai-gap66-34-035': {
     level: 4,
     type: 'multi',
-    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html',
     q: 'HIPAA compliance requires ethics board approval for a Bedrock clinical triage assistant with documented bias testing, traceable dataset lineage, and sign-off before production aliases update. Which THREE activities should the program plan include? (Select THREE.)',
     options: [
       'Automated plus human evaluation on demographically stratified labeled scenarios',
@@ -473,7 +485,7 @@ module.exports.GAP66_BY_ID = {
   },
   'genai-gap66-34-036': {
     level: 4,
-    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html',
     q: 'Product marketing wants faster Bedrock copy generation, but the compliance team flagged latency-sensitive A/B tests that skipped safety evaluation on non-English prompts. What should release management require before enabling the new template globally?',
     options: [
       'Localized evaluation suites measuring safety and quality on each target language corpus',
@@ -486,20 +498,20 @@ module.exports.GAP66_BY_ID = {
   },
   'genai-gap66-34-037': {
     level: 4,
-    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html',
-    q: 'Finance capped spend on Bedrock evaluation jobs but executives still want bias metrics before renewing a vendor model contract. The team must prioritize highest-risk use cases. What evaluation strategy fits?',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html',
+    q: 'Finance capped spend on Bedrock evaluation jobs but executives still want responsible-AI evidence before renewing a vendor model contract. The team must prioritize highest-risk use cases. What evaluation strategy fits?',
     options: [
       'Targeted automated jobs on critical decision workflows plus sampled human review of edge cases',
       'Evaluate only the cheapest tiny model in dev while production keeps an unaudited large model',
       'Assume vendor marketing PDFs satisfy responsible AI obligations without internal testing',
-      'Run a single prompt ten times and average the outputs as the fairness score'
+      'Run a single prompt ten times and average the outputs as the quality score'
     ],
     correct: 0,
     explain: 'Cost-conscious responsible AI focuses evaluation depth on high-impact workflows with human review where automation is insufficient.'
   },
   'genai-gap66-34-038': {
     level: 4,
-    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html',
     q: 'At production scale, a retailer expands a Bedrock sizing assistant to ten million monthly users. Early pilots showed body-type descriptors sometimes skewed recommendations. Leadership wants continuous fairness monitoring after launch. What should the operations playbook add?',
     options: [
       'Ignore user feedback because Guardrails block all denied topics configured at launch',
@@ -512,8 +524,8 @@ module.exports.GAP66_BY_ID = {
   },
   'genai-gap66-34-039': {
     level: 4,
-    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html',
-    q: 'Quota limits allow only a handful of full Bedrock model evaluation jobs per week. The team must still certify a major prompt change affecting credit-eligibility explanations. How should they prioritize evaluation scope?',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html',
+    q: 'Compliance requires certification, but tight evaluation capacity limits mean only a few concurrent Bedrock model evaluation jobs can run. The team must still certify a major prompt change affecting credit-eligibility explanations. How should they prioritize evaluation scope?',
     options: [
       'Skip documentation and rely on the model brand name for regulator trust',
       'Run evaluation only on prompts engineers like personally in the playground session',
@@ -526,10 +538,10 @@ module.exports.GAP66_BY_ID = {
   'genai-gap66-34-040': {
     level: 4,
     type: 'multi',
-    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html',
     q: 'Responsible-AI policy mandates measurable checks before any Bedrock agent affecting employee performance reviews ships to all regions. Time is short but audit will sample evidence next month. Which THREE deliverables should the program produce? (Select THREE.)',
     options: [
-      'Evaluation reports with toxicity and fairness metrics on representative HR transcripts',
+      'Evaluation reports with toxicity and accuracy metrics on representative HR transcripts',
       'Human reviewer sign-offs on disagreements flagged by automated evaluation jobs',
       'A verbal assurance from the vendor that the foundation model is unbiased globally',
       'Deletion of all evaluation inputs so no personal data remains anywhere in AWS',
@@ -540,7 +552,7 @@ module.exports.GAP66_BY_ID = {
   },
   'genai-gap66-34-041': {
     level: 4,
-    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html',
     q: 'Data residency rules keep employee Bedrock transcripts in the EU, yet works councils request transparency about automated scoring bias. Which evaluation workflow respects both constraints?',
     options: [
       'Ship transcripts to a US third party because their dashboard has prettier charts',
@@ -553,7 +565,8 @@ module.exports.GAP66_BY_ID = {
   },
   'genai-gap66-34-042': {
     level: 4,
-    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html',
+    obj: '5.1',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html',
     q: 'Compliance challenged a Bedrock contract analyzer because prior testing used only sanitized lawyer-written examples. Real customer PDFs vary widely in formatting. What adjustment makes the next evaluation audit-defensible?',
     options: [
       'Continue using only handcrafted prompts since they are easier for engineers to maintain',
@@ -566,7 +579,8 @@ module.exports.GAP66_BY_ID = {
   },
   'genai-gap66-34-043': {
     level: 4,
-    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html',
+    obj: '5.1',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html',
     q: 'Latency SLOs cap Bedrock evaluation runtime during business hours. Safety leadership still wants hallucination metrics on a new RAG prompt before tonight\'s deploy window. What is the BEST constrained approach?',
     options: [
       'Cancel deployment indefinitely because evaluations cannot run during the day',
@@ -621,7 +635,7 @@ module.exports.GAP66_BY_ID = {
   'genai-gap66-42-900': {
     level: 4,
     type: 'multi',
-    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/provisioned-throughput.html',
+    ref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles.html',
     q: 'Black Friday load tests show Bedrock throttling when marketing pushes flash-sale chat simultaneously with batch catalog tagging. Operations wants a performance plan before enabling both jobs in production. Which THREE steps belong in that plan? (Select THREE.)',
     options: [
       'Separate interactive and batch traffic with distinct inference profiles or queues',

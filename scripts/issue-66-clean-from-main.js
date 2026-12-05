@@ -11,8 +11,7 @@ const vm = require('vm');
 const {
   stripLegacyPadding,
   stripConstraintPrefixChain,
-  cleanStem,
-  hashId
+  cleanStem
 } = require('./lib/aws-genai-issue-66');
 const { scrubQuestionText } = require('./lib/aws-genai-bank-pollution');
 const { issue66LoadAll, issue66SaveAll, FILES } = require('./lib/aws-genai-bank-io');
@@ -73,7 +72,6 @@ all.forEach(function (q) {
   scrubQuestionText(q);
   q.q = cleanStem({ id: q.id, q: q.q });
   scrubQuestionText(q);
-  widenWrongOptionsIfKeyLongest(q);
   Object.keys(meta).forEach(function (k) {
     if (meta[k] != null && meta[k] !== '') {
       q[k] = meta[k];
@@ -87,37 +85,6 @@ all.forEach(function (q) {
 function stripMechanicalStem(stem) {
   let s = stripConstraintPrefixChain(stripLegacyPadding(stem));
   return scrubQuestionText({ q: s }).q;
-}
-
-function widenWrongOptionsIfKeyLongest(q) {
-  if ((q.type || 'single') !== 'single' || !q.options || q.options.length < 2) {
-    return;
-  }
-  const lens = q.options.map(function (o) {
-    return String(o).length;
-  });
-  const max = Math.max.apply(null, lens);
-  const ci = typeof q.correct === 'number' ? q.correct : 0;
-  if (lens[ci] !== max) {
-    return;
-  }
-  if (lens.filter(function (l) {
-    return l === max;
-  }).length > 1) {
-    return;
-  }
-  const suffixes = [
-    ' for most enterprise GenAI production deployments.',
-    ' given typical residency and logging requirements.',
-    ' when audit evidence and IAM boundaries matter.',
-    ' under common compliance review expectations.'
-  ];
-  q.options = q.options.map(function (o, i) {
-    if (i === ci) {
-      return o;
-    }
-    return String(o) + suffixes[(hashId(q.id) + i) % suffixes.length];
-  });
 }
 
 issue66SaveAll(all);

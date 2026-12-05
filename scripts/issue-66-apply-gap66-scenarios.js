@@ -3,6 +3,7 @@
 
 const { TASK_TOPICS, hashId } = require('./lib/aws-genai-issue-66');
 const { GAP66_BY_ID } = require('./lib/aws-genai-gap66-scenarios');
+const { finalizeGap66Explain } = require('./lib/aws-genai-gap66-explain');
 const { issue66LoadAll, issue66SaveAll } = require('./lib/aws-genai-bank-io');
 
 let all = issue66LoadAll();
@@ -15,11 +16,12 @@ all.forEach(function (q) {
   if (!patch) {
     throw new Error('Missing GAP66 scenario for ' + q.id);
   }
+  const obj = patch.obj != null && patch.obj !== '' ? patch.obj : q.obj;
   Object.assign(q, patch, {
     id: q.id,
     mode: q.mode || 'exam',
-    obj: q.obj,
-    topic: TASK_TOPICS[q.obj]
+    obj: obj,
+    topic: TASK_TOPICS[obj]
   });
   if ((q.type || 'single') === 'multi' && Array.isArray(q.correct) && q.options && q.options.length > 1) {
     const opts = q.options.slice();
@@ -40,6 +42,7 @@ all.forEach(function (q) {
         return a - b;
       });
   }
+  finalizeGap66Explain(q);
   applied++;
 });
 if (applied !== 48) {

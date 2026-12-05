@@ -4,7 +4,7 @@
  * https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html
  */
 window.OBJECTIVES_SOURCE = 'https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html';
-window.OBJECTIVES_VERIFIED = '2026-11-02';
+window.OBJECTIVES_VERIFIED = '2026-12-05';
 
 /** Official domain titles (lint fixture #66) — weights null; task rows carry exam weights. */
 window.OBJECTIVES_AWS_GENAI_DOMAINS = [

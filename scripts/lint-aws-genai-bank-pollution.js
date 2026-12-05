@@ -9,6 +9,8 @@ const vm = require('vm');
 const { issue66LoadAll, FILES } = require('./lib/aws-genai-bank-io');
 const {
   questionHasPollution,
+  questionHasAsymmetricOptionTails,
+  questionHasTrailingPeriodAnswerCue,
   normalizeText,
   correctOptionTexts,
   stripMechanicalPollution,
@@ -76,6 +78,15 @@ all.forEach(function (q) {
         fail('genai pollution "' + phrase + '" in ' + q.id);
       }
     });
+  }
+  if (questionHasAsymmetricOptionTails(q)) {
+    fail(
+      q.id +
+        ': wrong options carry compliance/residency/logging tail suffixes the correct option lacks'
+    );
+  }
+  if (questionHasTrailingPeriodAnswerCue(q)) {
+    fail(q.id + ': correct option trailing-period punctuation differs systematically from distractors');
   }
   const leg = legacy[q.id];
   if (!leg) {

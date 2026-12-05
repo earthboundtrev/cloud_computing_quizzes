@@ -76,6 +76,8 @@ jobs:
         node scripts/test-repeated-sentence-lint.js
         node scripts/test-aws-genai-retired-srs.js
         node scripts/lint-aws-genai-bank-pollution.js --ci
+        node scripts/lint-aws-genai-refs.js --ci
+        node scripts/test-quiz-engine-retired-boot.js
 
     - name: Check service worker precache
       run: node scripts/check-sw-precache.js

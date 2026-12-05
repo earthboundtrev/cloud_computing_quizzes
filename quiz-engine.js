@@ -1354,7 +1354,12 @@
       questionBank.forEach(function (q) {
         if (q && q.id) validIds[q.id] = true;
       });
+      var engineBootstrapped = false;
       var startEngine = function () {
+      if (engineBootstrapped) {
+        return;
+      }
+      engineBootstrapped = true;
       QUESTIONS_PER_QUIZ = config.questionsPerQuiz || 40;
       EXAM_MODE_QUESTIONS = config.examModeQuestions;
       PASSING_PERCENT = config.passingPercent != null ? config.passingPercent : 70;
@@ -1483,10 +1488,30 @@
         }
         startEngine();
       };
-      if (window.CloudCramSrs && window.CloudCramSrs.applyRetiredBeforePrune) {
-        window.CloudCramSrs.applyRetiredBeforePrune().then(doPrune).catch(doPrune);
-      } else {
+      var retiredBootSettled = false;
+      var RETIRED_BOOT_TIMEOUT_MS = 8000;
+      function finishRetiredBoot() {
+        if (retiredBootSettled) {
+          return;
+        }
+        retiredBootSettled = true;
         doPrune();
+      }
+      var retiredBootTimer = setTimeout(finishRetiredBoot, RETIRED_BOOT_TIMEOUT_MS);
+      if (window.CloudCramSrs && window.CloudCramSrs.applyRetiredBeforePrune) {
+        window.CloudCramSrs
+          .applyRetiredBeforePrune()
+          .then(function () {
+            clearTimeout(retiredBootTimer);
+            finishRetiredBoot();
+          })
+          .catch(function () {
+            clearTimeout(retiredBootTimer);
+            finishRetiredBoot();
+          });
+      } else {
+        clearTimeout(retiredBootTimer);
+        finishRetiredBoot();
       }
     }
   };
