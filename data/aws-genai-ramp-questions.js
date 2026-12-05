@@ -3623,7 +3623,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       1,
       4
     ],
-    "explain": "Audit-ready responsible AI keeps quantitative reports, human adjudication records, and links between evaluations and released versions. Strongest distractor: \"Attach the vendor model card PDF to the change ticket instead of Bedrock evaluation reports on HR transcripts\" — model cards are not substitute evidence for toxicity and accuracy metrics on representative HR performance-review transcripts auditors will sample.",
+    "explain": "Audit-ready responsible AI keeps quantitative reports, human adjudication records, and links between evaluations and released versions. Strongest distractor: \"Apply Bedrock Guardrails content-filter metrics alone on sample prompts without human reviewer sign-offs on HR disagreement cases\" — Guardrails filter metrics alone do not replace human adjudication on disagreements flagged during HR performance-review evaluation jobs.",
     "type": "multi"
   },
   {
