@@ -115,7 +115,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Hybrid = keyword + vector; improves retrieval when exact terms or semantics matter.",
     "obj": "1.5",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
     "id": "genai-main-0029"
   },
   {
@@ -166,7 +166,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Metadata filters = narrow retrieval to chunks that match key-value filters; improves relevance.",
     "obj": "1.5",
     "level": 2,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
     "id": "genai-main-0036"
   },
   {
@@ -217,7 +217,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Bedrock = multi-provider; Amazon Titan, Anthropic Claude, Cohere, Meta Llama, etc.; enable per model.",
     "obj": "1.2",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
     "id": "genai-main-0040"
   },
   {
@@ -234,7 +234,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Ingestion = read from data source, chunk, embed, store in vector store; run on schedule or on-demand.",
     "obj": "1.5",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
     "id": "genai-main-0041"
   },
   {
@@ -285,7 +285,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Converse API = multi-turn chat; send message history, optional tool config; simpler than raw InvokeModel for chat.",
     "obj": "1.2",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
     "id": "genai-main-0046"
   },
   {
@@ -353,7 +353,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Batch = process many inputs asynchronously; lower priority, cost-effective for bulk workloads.",
     "obj": "1.2",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/provisioned-throughput.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
     "id": "genai-main-0051"
   },
   {
@@ -370,7 +370,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Source attribution = cite retrieved chunks; improves trust and allows users to verify.",
     "obj": "1.5",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
     "id": "genai-main-0052"
   },
   {
@@ -404,7 +404,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Embedding models are invoked via InvokeModel; they take text input and return a vector array.",
     "obj": "1.2",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
     "id": "genai-main-0056"
   },
   {
@@ -421,7 +421,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Model availability varies by region; enable and invoke in the region where the model is available.",
     "obj": "1.2",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
     "id": "genai-main-0057"
   },
   {
@@ -438,7 +438,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Converse API uses a unified message format and handles history, tools, and streaming more easily.",
     "obj": "1.2",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
     "id": "genai-main-0058"
   },
   {
@@ -455,7 +455,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "On-Demand = pay per use, no commitment; Provisioned = reserve capacity for predictable throughput.",
     "obj": "1.2",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/provisioned-throughput.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
     "id": "genai-main-0059"
   },
   {
@@ -506,7 +506,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Temperature (and top_p/top_k) control sampling; higher = more random, lower = more deterministic.",
     "obj": "1.2",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
     "id": "genai-main-0062"
   },
   {
@@ -523,7 +523,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Asynchronous inference suits supported long-running embedding and video workloads; standard text summarization typically uses synchronous InvokeModel or Converse.",
     "obj": "1.2",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
     "id": "genai-main-0063"
   },
   {
@@ -540,7 +540,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Titan Multimodal Embeddings = embed both text and images for multimodal RAG or search.",
     "obj": "1.2",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
     "id": "genai-main-0064"
   },
   {
@@ -574,7 +574,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Knowledge Bases support S3 and other data sources; sync and chunk during ingestion.",
     "obj": "1.5",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
     "id": "genai-main-0066"
   },
   {
@@ -591,7 +591,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Top-k = how many chunks to pass to the model; tune for relevance vs. context window and noise.",
     "obj": "1.5",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
     "id": "genai-main-0067"
   },
   {
@@ -608,7 +608,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Semantic = split by meaning/paragraphs; fixed-size = by character/token count; both have tradeoffs.",
     "obj": "1.5",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/provisioned-throughput.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
     "id": "genai-main-0068"
   },
   {
@@ -625,7 +625,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Better chunking, better embeddings, re-ranking, and metadata filters improve retrieval quality.",
     "obj": "1.5",
     "level": 2,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
     "id": "genai-main-0069"
   },
   {
@@ -642,7 +642,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Ingestion can run on schedule or on-demand; some connectors support event-driven sync.",
     "obj": "1.5",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
     "id": "genai-main-0070"
   },
   {
@@ -659,7 +659,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Similarity search = compare query embedding to stored vectors; return nearest neighbors.",
     "obj": "1.5",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
     "id": "genai-main-0071"
   },
   {
@@ -676,7 +676,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Query and document embeddings must come from the same (or compatible) model for correct similarity.",
     "obj": "1.5",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
     "id": "genai-main-0072"
   },
   {
@@ -710,7 +710,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "OpenSearch Serverless supports vector and hybrid search for RAG.",
     "obj": "1.4",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
     "id": "genai-main-0074"
   },
   {
@@ -1322,7 +1322,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "POC = low volume; on-demand/serverless avoids upfront commitment.",
     "obj": "1.2",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/provisioned-throughput.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
     "id": "genai-main-0120"
   },
   {

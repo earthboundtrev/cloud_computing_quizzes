@@ -10,15 +10,38 @@ const ALLOWED_HOSTS = Object.create(null);
 ALLOWED_HOSTS['docs.aws.amazon.com'] = true;
 ALLOWED_HOSTS['aws.amazon.com'] = true;
 
+const denyExact = Object.create(null);
+REF_REDIRECT_DENYLIST.forEach(function (slug) {
+  denyExact[slug] = true;
+});
+
 const errors = [];
 const seen = Object.create(null);
 
+function pathKeyFromUrl(url) {
+  const parsed = new URL(String(url));
+  return parsed.hostname + parsed.pathname;
+}
+
+function checkRedirectDenylist(url, qid) {
+  let key;
+  try {
+    key = pathKeyFromUrl(url);
+  } catch (err) {
+    return;
+  }
+  if (denyExact[key]) {
+    errors.push(qid + ': ref uses known-redirect URL (exact match): ' + url);
+  }
+}
+
 function validateRef(url, qid) {
+  qid = qid || '';
+  checkRedirectDenylist(url, qid);
   if (!url || seen[url]) {
     return;
   }
   seen[url] = true;
-  qid = qid || '';
   let parsed;
   try {
     parsed = new URL(String(url));
@@ -32,14 +55,6 @@ function validateRef(url, qid) {
   }
   if (!ALLOWED_HOSTS[parsed.hostname]) {
     errors.push(url + ' -> hostname not allow-listed: ' + parsed.hostname);
-  }
-  if (qid && String(qid).indexOf('genai-gap66') === 0) {
-    const pathKey = parsed.hostname + parsed.pathname;
-    REF_REDIRECT_DENYLIST.forEach(function (slug) {
-      if (pathKey.indexOf(slug) >= 0 || url.indexOf(slug) >= 0) {
-        errors.push(qid + ': ref uses known-redirect slug, use canonical 200 URL: ' + url);
-      }
-    });
   }
 }
 

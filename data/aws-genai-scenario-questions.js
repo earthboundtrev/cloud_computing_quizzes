@@ -14,7 +14,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "explain": "Per-tenant KB/index boundaries + IAM/KMS enforce isolation at scale.",
     "obj": "1.1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
     "id": "genai-scenario-0001"
   },
   {
@@ -32,7 +32,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "explain": "Incremental ingestion keeps embeddings current without full rebuilds.",
     "obj": "1.3",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
     "id": "genai-scenario-0002"
   },
   {
@@ -104,7 +104,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "explain": "Route requests to appropriate FMs/inference profiles per tier.",
     "obj": "1.1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
+    "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
     "id": "genai-scenario-0006"
   },
   {

@@ -2,8 +2,9 @@
 'use strict';
 
 /**
- * mergeItems must not restore mastered bits for retired/replaced keys with no live item
- * (e.g. genai-ramp-022 beside genai-main-0036 after v75->v77).
+ * Real sync path: mergeItems then applyRetiredMap.
+ * Retired genai-ramp-022 mastered must not survive beside genai-main-0036.
+ * Check-pass tombstones are separate (see test-gamification.js).
  */
 const path = require('path');
 const srsPath = path.join(__dirname, '..', 'srs.js');
@@ -19,6 +20,12 @@ function loadSrs() {
 const srs = loadSrs();
 const map = srs.loadRetiredMapFromData({ 'genai-ramp-022': 'genai-main-0036' });
 srs.setDeps({ retiredMap: map, fetchRetired: false });
+
+function mergeThenRetired(local, incoming) {
+  let merged = srs.mergeItems(local, incoming);
+  srs.applyRetiredMap(merged);
+  return merged;
+}
 
 const local = {
   items: Object.create(null),
@@ -50,8 +57,7 @@ incoming.items['aws_genai:genai-ramp-022'] = {
 incoming.mastered['aws_genai:genai-ramp-022'] = true;
 incoming.mastered['aws_genai:genai-main-0036'] = true;
 
-let merged = srs.mergeItems(local, incoming);
-srs.applyRetiredMap(merged);
+const merged = mergeThenRetired(local, incoming);
 
 if (merged.mastered['aws_genai:genai-ramp-022']) {
   console.error('Retired genai-ramp-022 must not remain in mastered after merge+retired map');
@@ -66,11 +72,15 @@ if (merged.items['aws_genai:genai-ramp-022']) {
   process.exit(1);
 }
 
-incoming.mastered = { 'aws_genai:genai-ramp-022': true };
-incoming.items = Object.create(null);
-merged = srs.mergeItems(local, incoming);
-if (merged.mastered['aws_genai:genai-ramp-022']) {
-  console.error('Incoming orphaned mastered for retired id must be rejected when no live item');
+const incomingOrphan = {
+  items: Object.create(null),
+  mastered: { 'aws_genai:genai-ramp-022': true },
+  tombstones: Object.create(null),
+  writeSeq: 1
+};
+const merged2 = mergeThenRetired(local, incomingOrphan);
+if (merged2.mastered['aws_genai:genai-ramp-022']) {
+  console.error('Incoming orphaned mastered for retired id must not survive merge+retired cleanup');
   process.exit(1);
 }
 

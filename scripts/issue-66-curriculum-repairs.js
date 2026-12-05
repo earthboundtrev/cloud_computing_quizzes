@@ -85,6 +85,10 @@ const HAND_OPTIONS = {
   }
 };
 
+const REF_BY_ID = {
+  'genai-ramp-062': 'https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html'
+};
+
 const OBJ_PATCH = {
   'genai-main-0074': { obj: '1.4' },
   'genai-ramp-025': { obj: '3.4' },
@@ -114,6 +118,10 @@ all.forEach(function (q) {
   if (OBJ_PATCH[q.id]) {
     q.obj = OBJ_PATCH[q.id].obj;
     q.topic = TASK_TOPICS[q.obj];
+  }
+  if (REF_BY_ID[q.id]) {
+    q.ref = REF_BY_ID[q.id];
+    patched++;
   }
 });
 

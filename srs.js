@@ -76,6 +76,19 @@
     return String(quizId) + ':' + String(questionId);
   }
 
+  function questionIdFromStorageKey(k) {
+    var colon = String(k).indexOf(':');
+    return colon >= 0 ? k.slice(colon + 1) : String(k);
+  }
+
+  function isRetiredOrReplaceQid(qid) {
+    var map = getRetiredMap();
+    if (!map) return false;
+    if (map.retired && map.retired[qid]) return true;
+    if (map.replace && map.replace[qid]) return true;
+    return false;
+  }
+
   function rootGlobal() {
     if (typeof globalThis !== 'undefined') return globalThis;
     if (typeof window !== 'undefined') return window;
@@ -836,16 +849,19 @@
     applyTombstonesToItems(out);
     Object.keys(other.mastered).forEach(function (k) {
       if (other.mastered[k] !== true) return;
-      var tomb = out.tombstones[k] || 0;
+      if (isRetiredOrReplaceQid(questionIdFromStorageKey(k))) return;
       var it = out.items[k];
-      if (tomb > 0) return;
+      var tomb = out.tombstones[k] || 0;
       if (it && (it.rev || 0) <= tomb) return;
-      if (!it) return;
-      if (it.phase === 'ladder') return;
+      if (it && it.phase === 'ladder') return;
       out.mastered[k] = true;
     });
     Object.keys(out.mastered).forEach(function (k) {
       if (out.mastered[k] !== true) {
+        delete out.mastered[k];
+        return;
+      }
+      if (isRetiredOrReplaceQid(questionIdFromStorageKey(k))) {
         delete out.mastered[k];
         return;
       }

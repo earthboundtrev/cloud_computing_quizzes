@@ -205,7 +205,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "topic": "Foundation model selection",
     "obj": "1.2",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/provisioned-throughput.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
     "q": "Traffic is steady 24/7 at high TPS and throttling occurs on on-demand inference. BEST cost/latency tradeoff?",
     "options": [
       "Randomly retry without backoff while leaving retrieval and chunking unchanged",
@@ -1018,7 +1018,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "type": "multi",
     "obj": "5.1",
     "level": 5,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "q": "Which TWO automated checks should a holistic release checklist include before promoting a Bedrock RAG app? (Pick 2)",
     "options": [
       "Retrieval quality evaluation on labeled sets",
@@ -1319,7 +1319,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "topic": "Retrieval mechanisms",
     "obj": "1.5",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/provisioned-throughput.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
     "q": "Traffic is flat at 25 RPS for one Claude model 24×7. On-demand bills are spiking. Finance wants predictable cost without sacrificing latency. FIRST lever?",
     "options": [
       "Purchase Provisioned Throughput sized to the steady baseline for that model in the Region",
@@ -1682,7 +1682,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "topic": "Application performance",
     "obj": "4.2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/provisioned-throughput.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
     "q": "Burst traffic hits 3× baseline for two hours daily; otherwise load is flat. On-demand costs are acceptable off-peak but throttling occurs at peak. BEST blend?",
     "options": [
       "Provisioned Throughput for baseline plus on-demand for burst with backoff and quotas",
@@ -3273,11 +3273,11 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Use CreateModelImportJob to copy the custom model artifact into each consumer Region, then invoke from local Bedrock accounts in the same organization",
       "Grant consumer accounts Provisioned Throughput on the owner custom model ARN while training data buckets stay in the data-science account",
-      "Share the custom model through RAM and grant invoke permissions via IAM in consumer accounts",
+      "Share the custom model through RAM and grant bedrock:InvokeModel in consumer accounts while training data stays private in the owner account",
       "Publish the custom model ARN in a cross-account SSM Parameter with a resource policy allowing bedrock:InvokeModel from any principal"
     ],
     "correct": 2,
-    "explain": "Custom models can be shared across accounts with RAM while IAM limits consumers to inference actions only. Strongest distractor: \"Use CreateModelImportJob to copy the custom model artifact into each consumer Region, then invoke from local Bedrock accounts in the same organization\" — redundant per-account imports duplicate artifacts and bypass the RAM plus IAM pattern Bedrock documents for cross-account custom-model invoke."
+    "explain": "In the same organization, Bedrock custom models are shared with RAM and consumer IAM invoke permissions; copy-to-Region imports and Provisioned Throughput purchases are separate concerns from that sharing pattern. Strongest distractor: \"Use CreateModelImportJob to copy the custom model artifact into each consumer Region, then invoke from local Bedrock accounts in the same organization\" — redundant per-Region imports duplicate artifacts and bypass RAM plus IAM invoke-only sharing within the org."
   },
   {
     "id": "genai-gap66-23-022",
@@ -3341,8 +3341,8 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Per-account CloudWatch billing and usage alarms on Bedrock inference metrics",
       "Service control policies capping allowed Regions and models for linked accounts",
-      "Route cross-account Bedrock calls through the largest on-demand foundation model to amortize per-request token minimums",
-      "Use one organization-wide IAM user in the payer account whose access key each PrivateLink consumer embeds in apps",
+      "Rely on payer-account Cost Explorer monthly totals for Bedrock without per-linked-account SCPs or inference alarms",
+      "Centralize PrivateLink consumers on one shared IAM role but skip documented spend forecasts before Service Quotas increases",
       "Document quota and spend forecasts with finance before raising Service Quotas limits"
     ],
     "correct": [
@@ -3350,7 +3350,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       1,
       4
     ],
-    "explain": "Financial governance pairs observability, organization SCPs, and forecasted quota changes—not cheaper models or shared long-lived keys. Strongest distractor: \"Route cross-account Bedrock calls through the largest on-demand foundation model to amortize per-request token minimums\" — model size does not replace per-account spend alarms, SCP Region or model caps, and quota forecasts finance requested.",
+    "explain": "Financial governance pairs observability, organization SCPs, and forecasted quota changes—not payer-only Cost Explorer views without caps or alarms. Strongest distractor: \"Rely on payer-account Cost Explorer monthly totals for Bedrock without per-linked-account SCPs or inference alarms\" — centralized PrivateLink does not remove the need for SCP model or Region caps and per-account throttle or spend alarms before new links go live.",
     "type": "multi"
   },
   {
@@ -3523,8 +3523,8 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Automated plus human evaluation on demographically stratified labeled scenarios",
       "Version-controlled datasets with provenance stored in encrypted S3 and referenced in reports",
-      "Delete evaluation datasets immediately after one run so auditors cannot recompute results",
-      "Single engineer sign-off via chat message with no retained evaluation artifacts",
+      "Run one automatic built-in accuracy evaluation on a generic public dataset with no stratified clinical triage labels",
+      "Use human-in-the-loop evaluation only on English chart summaries while skipping automated bias metrics on triage scenarios",
       "Change-control tickets linking evaluation IDs to the promoted prompt or model version"
     ],
     "correct": [
@@ -3532,7 +3532,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       1,
       4
     ],
-    "explain": "Responsible AI governance needs reproducible evaluations, retained encrypted datasets, and traceable change records. Strongest distractor: \"Delete evaluation datasets immediately after one run so auditors cannot recompute results\" — auditors need retained encrypted datasets and provenance to reproduce bias testing ethics boards approved.",
+    "explain": "Responsible AI governance needs reproducible evaluations, retained encrypted datasets, and traceable change records. Strongest distractor: \"Run one automatic built-in accuracy evaluation on a generic public dataset with no stratified clinical triage labels\" — HIPAA ethics boards expect stratified labeled clinical scenarios and combined automated plus human bias testing, not a generic built-in metric job.",
     "type": "multi"
   },
   {
@@ -3544,13 +3544,13 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "q": "Product marketing wants faster Bedrock copy generation, but the compliance team flagged latency-sensitive A/B tests that skipped safety evaluation on non-English prompts. What should release management require before enabling the new template globally?",
     "options": [
-      "Localized evaluation suites measuring safety and quality on each target language corpus",
-      "A blanket statement that Guardrails identical to English are sufficient for each target locale",
-      "Disabling non-English traffic so English users receive unaudited responses",
-      "Waiting six months with no testing so competitors establish the risk benchmark first"
+      "Localized Bedrock evaluation suites measuring safety and quality on each target language marketing corpus before global release",
+      "Re-use English Bedrock automatic toxicity evaluation job results as evidence for Spanish and Japanese marketing prompts",
+      "Rely on Guardrail content filters configured for English only and skip model evaluation jobs on non-English corpora",
+      "Run a one-off synchronous InvokeModel playground session per locale instead of localized evaluation suites"
     ],
     "correct": 0,
-    "explain": "Responsible rollout evaluates safety and quality per locale; identical English guardrails do not substitute for measured results. Strongest distractor: \"A blanket statement that Guardrails identical to English are sufficient for each target locale\" — non-English prompts need locale-specific evaluation; Guardrails parity alone is not measured safety evidence."
+    "explain": "Responsible rollout evaluates safety and quality per locale; identical English guardrails do not substitute for measured results. Strongest distractor: \"Re-use English Bedrock automatic toxicity evaluation job results as evidence for Spanish and Japanese marketing prompts\" — English evaluation metrics do not measure safety or quality on non-English copy the compliance team flagged."
   },
   {
     "id": "genai-gap66-34-037",
@@ -3563,11 +3563,11 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Targeted automated jobs on critical decision workflows plus sampled human review of edge cases",
       "Evaluate the cheapest tiny model in dev while production keeps an unaudited large model",
-      "Assume vendor marketing PDFs satisfy responsible AI obligations with no internal testing",
-      "Run a single prompt ten times and average the outputs as the quality score"
+      "Run automatic evaluation using the built-in toxicity metric only on a public dataset unrelated to contract decision workflows",
+      "Reuse last quarter human evaluation sign-offs on the old prompt version without new jobs on the production model under renewal"
     ],
     "correct": 0,
-    "explain": "Cost-conscious responsible AI focuses evaluation depth on high-impact workflows with human review where automation is insufficient. Strongest distractor: \"Evaluate the cheapest tiny model in dev while production keeps an unaudited large model\" — contract renewal evidence must cover the production model serving high-risk decision workflows."
+    "explain": "Cost-conscious responsible AI focuses evaluation depth on high-impact workflows with human review where automation is insufficient. Strongest distractor: \"Run automatic evaluation using the built-in toxicity metric only on a public dataset unrelated to contract decision workflows\" — executives need workflow-specific evidence on the vendor model handling high-risk decisions, not unrelated public-dataset toxicity scores."
   },
   {
     "id": "genai-gap66-34-038",
@@ -3595,13 +3595,13 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "q": "Compliance requires certification, but tight evaluation capacity limits mean only a few concurrent Bedrock model evaluation jobs can run. The team must still certify a major prompt change affecting credit-eligibility explanations. How should they prioritize evaluation scope?",
     "options": [
-      "Skip documentation and rely on the foundation model brand name plus public marketing materials for regulator trust during certification",
+      "Run one automatic built-in helpfulness evaluation on a general knowledge dataset instead of stratified credit-eligibility samples",
       "Spot-check evaluation in the Bedrock playground console using prompts engineers prefer personally",
       "Schedule credit-eligibility evaluation jobs that omit ApplyGuardrail so toxicity metrics omit policy-filtered responses",
       "Focus Bedrock evaluation jobs on regulated explanation scenarios with stratified samples and stored metrics before certification"
     ],
     "correct": 3,
-    "explain": "Limited quota calls for risk-based evaluation design centered on regulated outcomes with archived metrics. Strongest distractor: \"Skip documentation and rely on the foundation model brand name plus public marketing materials for regulator trust during certification\" — brand reputation is not stratified evaluation evidence for credit-eligibility explanations under tight evaluation capacity."
+    "explain": "Limited quota calls for risk-based evaluation design centered on regulated outcomes with archived metrics. Strongest distractor: \"Run one automatic built-in helpfulness evaluation on a general knowledge dataset instead of stratified credit-eligibility samples\" — certification needs stratified credit-eligibility scenarios, not generic helpfulness metrics on unrelated datasets when evaluation slots are scarce."
   },
   {
     "id": "genai-gap66-34-040",
@@ -3614,8 +3614,8 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Evaluation reports with toxicity and accuracy metrics on representative HR transcripts",
       "Human reviewer sign-offs on disagreements flagged by automated evaluation jobs",
-      "A verbal assurance from the vendor that the foundation model is unbiased globally",
-      "Deletion of evaluation inputs immediately after sign-off so personal data does not remain in AWS",
+      "Apply Bedrock Guardrails content-filter metrics alone on sample prompts without human reviewer sign-offs on HR disagreement cases",
+      "Run a one-time automatic evaluation using default public dataset metrics without human review on performance-review transcripts",
       "Traceability from evaluation job IDs to the agent alias version approved for rollout"
     ],
     "correct": [
@@ -3623,7 +3623,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       1,
       4
     ],
-    "explain": "Audit-ready responsible AI keeps quantitative reports, human adjudication records, and links between evaluations and released versions. Strongest distractor: \"A verbal assurance from the vendor that the foundation model is unbiased globally\" — vendor statements are not measurable evaluation reports with toxicity and accuracy metrics on HR transcripts.",
+    "explain": "Audit-ready responsible AI keeps quantitative reports, human adjudication records, and links between evaluations and released versions. Strongest distractor: \"Attach the vendor model card PDF to the change ticket instead of Bedrock evaluation reports on HR transcripts\" — model cards are not substitute evidence for toxicity and accuracy metrics on representative HR performance-review transcripts auditors will sample.",
     "type": "multi"
   },
   {
@@ -3636,12 +3636,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Data residency rules keep employee Bedrock transcripts in the EU, yet works councils request transparency about automated scoring bias. Which evaluation workflow respects both constraints?",
     "options": [
       "Copy pseudonymized EU transcripts into a US analytics workspace to run Bedrock evaluation jobs outside the residency boundary while keeping production inference in the EU",
-      "Run EU-region evaluations on pseudonymized samples with metrics shared in executive summaries",
-      "Stop logging inference entirely so works councils cannot request transparency reports",
+      "Run in-Region Bedrock evaluation jobs on pseudonymized EU samples with bias metrics shared in executive summaries",
+      "Publish default Amazon CloudWatch InvokeModel metrics only without Bedrock model invocation logging or in-Region evaluation on scoring outputs",
       "Export scoring tables to a US analytics workspace because it ships prebuilt bias charts for executives"
     ],
     "correct": 1,
-    "explain": "In-Region evaluation on pseudonymized data yields bias transparency without exporting personal data outside residency boundaries. Strongest distractor: \"Copy pseudonymized EU transcripts into a US analytics workspace to run Bedrock evaluation jobs outside the residency boundary while keeping production inference in the EU\" — even pseudonymized employee transcripts leave the EU residency boundary works councils and GDPR rules constrain."
+    "explain": "In-Region evaluation on pseudonymized data yields bias transparency without exporting personal data outside residency boundaries. Strongest distractor: \"Publish default Amazon CloudWatch InvokeModel metrics only without Bedrock model invocation logging or in-Region evaluation on scoring outputs\" — generic CloudWatch counters do not produce bias transparency on automated scoring that works councils request alongside EU residency rules."
   },
   {
     "id": "genai-gap66-34-042",
