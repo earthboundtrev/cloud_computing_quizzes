@@ -193,7 +193,7 @@ function shortestLeak(questions, typeFilter) {
 const FILLER_RE =
   /\(alternative method\)|\(not applicable\)|\(none of the above\)|\(see AWS docs for scope\)|\(not best\)|, as described|, in this case|in typical AWS deployments|when considered for enterprise AI workloads|always the best|never the right/i;
 const CANNED_EXPLAIN_RE =
-  /weaker fit for this scenario than the keyed answer|does not fit the scenario as well|answers a different objective than the stem targets|it does not address the scenario|that option does not address the scenario the stem describes|does not match the concept named in the question stem|that option does not match the concept named in the question stem|different layer of the stack than the stem asks about|\(needs specific reason\)/i;
+  /weaker fit for this scenario than the keyed answer|does not fit the scenario as well|answers a different objective than the stem targets|it does not address the scenario|that option does not address the scenario the stem describes|that path is training or MLOps setup, not the inference or product capability named in the stem|that choice describes infrastructure or security operations, not the ML or GenAI capability in the stem|does not match the concept named in the question stem|that option does not match the concept named in the question stem|different layer of the stack than the stem asks about|\(needs specific reason\)/i;
 const STRONGEST_DISTRACTOR = /Strongest distractor:/;
 
 function validateQ(q, idx, validObj, validSub, allowedTasks) {
