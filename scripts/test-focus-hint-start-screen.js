@@ -35,7 +35,8 @@ assert(/selectedMode === 'exam'[\s\S]*hintEl\.classList\.add\('hidden'\)/.test(e
 assert(/exitQuiz[\s\S]*updateFocusHint\(\)/.test(engineSrc), 'exitQuiz refreshes hint');
 assert(/importResults[\s\S]*updateFocusHint\(\)/.test(engineSrc), 'import refreshes hint');
 assert(/formatFocusHintLine/.test(engineSrc) && /\+' \+ extra \+ ' more/.test(engineSrc), '+N more formatting');
-assert(/getWeakTopics\(profile, 99\)/.test(engineSrc), 'hint uses full weak-topic list for display');
+assert(/getWeakTopicsForHint\(profile, 99\)/.test(engineSrc), 'hint uses profile weakness only (no bootstrap)');
+assert(/isExamOnlyStartScreen/.test(engineSrc), 'exam-only quizzes still show hint');
 assert(/aria-label/.test(engineSrc) && /setAttribute\('title'/.test(engineSrc), 'full topic list in title/aria');
 assert(!/role\s*=\s*[\"']alert[\"']/.test(engineSrc), 'hint is not a live region');
 

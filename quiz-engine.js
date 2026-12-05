@@ -284,6 +284,33 @@
     return [];
   }
 
+  function getWeakTopicsForHint(profile, topN) {
+    var scores = [];
+    var topics = new Set(
+      Object.keys(profile.topicStats || {}).concat(Object.keys(profile.topicMissesFromImports || {}))
+    );
+    topics.forEach(function (t) {
+      var weakness = 0;
+      if (profile.topicStats[t] && profile.topicStats[t].total > 0) {
+        weakness = 1 - (profile.topicStats[t].correct / profile.topicStats[t].total);
+      }
+      weakness += (profile.topicMissesFromImports[t] || 0) * 0.15;
+      scores.push({ topic: t, weakness: weakness });
+    });
+    scores.sort(function (a, b) { return b.weakness - a.weakness; });
+    return scores.slice(0, topN).filter(function (x) { return x.weakness > 0.1; }).map(function (x) { return x.topic; });
+  }
+
+  function isExamOnlyStartScreen() {
+    if (typeof document === 'undefined') return false;
+    var modes = [];
+    document.querySelectorAll('.mode-selector .mode-btn').forEach(function (btn) {
+      var m = btn.getAttribute('data-mode');
+      if (m) modes.push(m);
+    });
+    return modes.length === 1 && modes[0] === 'exam';
+  }
+
   var FOCUS_HINT_TOPIC_MAX_LEN = 36;
 
   function truncateFocusTopicLabel(name) {
@@ -308,7 +335,7 @@
   function updateFocusHint() {
     var hintEl = document.getElementById('focus-hint');
     if (!hintEl) return;
-    if (selectedMode === 'exam') {
+    if (selectedMode === 'exam' && !isExamOnlyStartScreen()) {
       hintEl.textContent = '';
       hintEl.removeAttribute('title');
       hintEl.removeAttribute('aria-label');
@@ -316,7 +343,7 @@
       return;
     }
     var profile = getProfile();
-    var weak = getWeakTopics(profile, 99);
+    var weak = getWeakTopicsForHint(profile, 99);
     if (weak.length === 0) {
       hintEl.textContent = '';
       hintEl.removeAttribute('title');
@@ -1704,6 +1731,11 @@
       /* Wire mode buttons and Start Quiz after DOM is ready (scripts run from head before body exists) */
       function wireStartScreenButtons() {
         try {
+        var selectedBtn = document.querySelector('.mode-selector .mode-btn.selected');
+        if (selectedBtn) {
+          var domMode = selectedBtn.getAttribute('data-mode');
+          if (domMode) selectedMode = domMode;
+        }
         updateFocusHint();
         document.querySelectorAll('.mode-selector .mode-btn').forEach(function (btn) {
           var mode = btn.getAttribute('data-mode');

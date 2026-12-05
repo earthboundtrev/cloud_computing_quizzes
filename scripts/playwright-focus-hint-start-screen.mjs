@@ -131,18 +131,46 @@ const weakTopic = 'Cloud Concepts';
   await context.close();
 }
 
-// Empty profile — hint hidden
+// Empty profile — hint hidden (AZ-900 and Terraform bootstrap weights)
 {
-  const context = await browser.newContext({ viewport: { width: 375, height: 640 } });
+  for (const path of ['/az900_azure_fundamentals_quiz.html', '/terraform_associate_quiz.html']) {
+    const context = await browser.newContext({ viewport: { width: 360, height: 640 } });
+    await stubSw(context);
+    await context.addInitScript((seed) => {
+      Object.keys(seed).forEach((k) => localStorage.setItem(k, seed[k]));
+    }, gamificationSeed());
+    const page = await context.newPage();
+    await page.goto(base + path, { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(500);
+    const hidden = await page.locator('#focus-hint').evaluate((el) => el.classList.contains('hidden'));
+    assert(hidden, 'hint hidden with no profile on ' + path);
+    await context.close();
+  }
+}
+
+// Exam mode hides hint on multi-mode quizzes, not on RHCSA exam-only
+{
+  const context = await browser.newContext({ viewport: { width: 360, height: 640 } });
   await stubSw(context);
+  const weakTopic = 'Network security';
   await context.addInitScript((seed) => {
     Object.keys(seed).forEach((k) => localStorage.setItem(k, seed[k]));
-  }, gamificationSeed());
+  }, {
+    ...gamificationSeed(),
+    study_sessions_profile_az900: JSON.stringify({
+      quizId: 'az900',
+      topicStats: { [weakTopic]: { correct: 1, total: 8 } },
+      topicMissesFromImports: {}
+    })
+  });
   const page = await context.newPage();
   await page.goto(base + '/az900_azure_fundamentals_quiz.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(500);
-  const hidden = await page.locator('#focus-hint').evaluate((el) => el.classList.contains('hidden'));
-  assert(hidden, 'hint hidden with no profile');
+  await page.locator('#focus-hint').waitFor({ state: 'visible' });
+  await page.locator('[data-mode="exam"]').click();
+  const hiddenExam = await page.locator('#focus-hint').evaluate((el) => el.classList.contains('hidden'));
+  assert(hiddenExam, 'hint hidden when exam mode selected');
+  await page.locator('[data-mode="mixed"]').click();
+  await page.locator('#focus-hint').waitFor({ state: 'visible' });
   await context.close();
 }
 
@@ -166,6 +194,8 @@ const weakTopic = 'Cloud Concepts';
   const hint = page.locator('#focus-hint');
   await hint.waitFor({ state: 'visible', timeout: 15000 });
   assert((await hint.textContent()).includes(migratedTopic), 'RHCSA start screen shows migrated weak topic');
+  await page.locator('[data-mode="exam"]').click();
+  assert(!(await hint.evaluate((el) => el.classList.contains('hidden'))), 'RHCSA exam-only keeps hint after Exam click');
   await context.close();
 }
 
