@@ -11,11 +11,11 @@
 
 | Stage | Status | Notes |
 |-------|--------|-------|
-| IMPLEMENT | Done | `quiz-engine.js`, `srs.js`, `quiz-init-aws-genai.js`, CSS, SW v78, tests |
-| BUGBOT | Pending | Separate Task on final diff |
-| TESTS | Pending | Full `lint.yml` locally + CI green |
-| ARCHITECT | Pending | Separate Task after TESTS |
-| DEPLOY | Pending | PR open; human merge |
+| IMPLEMENT | Done | Boot/review UX + bugfix (retry catch, panel exclusivity) |
+| BUGBOT | Clean | `cursor-grok-4.6-high-fast` on `472c6d4` |
+| TESTS | Pass (local) | Full lint.yml equivalent on `21f8980`; targeted tests green on `472c6d4` |
+| ARCHITECT | Merge-ready | `cursor-grok-4.6-high-fast` (initial + re-check after fix) |
+| DEPLOY | PR open | https://github.com/earthboundtrev/cloud_computing_quizzes/pull/196 |
 
 ## Bugbot runs
 
