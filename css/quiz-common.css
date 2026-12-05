@@ -603,6 +603,69 @@ body.app-update-banner-visible {
   margin: 0 0 0.75rem;
   font-size: 1rem;
 }
+#start-btn {
+  min-height: 44px;
+  min-width: 44px;
+  box-sizing: border-box;
+}
+.quiz-start-loading {
+  position: relative;
+}
+.quiz-start-loading::after {
+  content: '';
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  width: 1rem;
+  height: 1rem;
+  margin-top: -0.5rem;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: quiz-start-spin 0.8s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .quiz-start-loading::after {
+    display: none;
+  }
+}
+@keyframes quiz-start-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.quiz-boot-fail-panel,
+.srs-review-load-error-panel {
+  margin: 1rem 0;
+  padding: 1rem;
+  border-radius: 10px;
+  background: var(--surface, #151d2b);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+.quiz-boot-fail-text,
+.srs-review-load-error-text {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
+.srs-review-load-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+}
+.quiz-boot-retry-btn,
+.srs-review-retry-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  border: none;
+  background: var(--accent, #38bdf8);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
 .srs-practice-anyway-btn {
   min-height: 44px;
   min-width: 44px;
@@ -614,6 +677,11 @@ body.app-update-banner-visible {
   font-family: inherit;
   font-size: 0.95rem;
   cursor: pointer;
+}
+.srs-review-practice-secondary.srs-practice-anyway-btn {
+  background: transparent;
+  border-color: rgba(148, 163, 184, 0.45);
+  color: var(--text, #f1f5f9);
 }
 .srs-review-card {
   display: flex;

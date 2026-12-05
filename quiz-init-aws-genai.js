@@ -15,6 +15,7 @@
     .concat(window.QUESTION_BANK_AWS_GENAI_RAMP || []);
   QuizEngine.run({
     quizId: 'aws_genai',
+    bootStartLoadingUi: true,
     questionBank: bank,
     caseStudies: window.CASE_STUDIES_AWS_GENAI || {},
     caseStudyExamQuestions: 6,
