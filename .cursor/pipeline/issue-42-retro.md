@@ -10,7 +10,7 @@
 |-------|--------|
 | IMPLEMENT | Done — layout slot reserved; DCL paint before SRS boot |
 | BUGBOT | **Clean** on code HEAD `396d726` |
-| TESTS | Local full `lint.yml` green on `396d726`; GitHub CI on PR branch (see below) |
+| TESTS | Local `lint.yml` green on `396d726`; GitHub **7/7 success** on final head `7bc6fb5` (2026-12-05) |
 | ARCHITECT | **Merge-ready** on code HEAD `396d726` |
 | DEPLOY | PR open; **not merged** |
 
