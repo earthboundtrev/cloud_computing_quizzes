@@ -18,7 +18,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "AI cannot automate document classification or customer-support workflows"
     ],
     "correct": 1,
-    "explain": "Machine learning generalizes from data; pure rule lists do not adapt to novel inputs. Strongest distractor: \"AI cannot automate document classification or customer-support workflows\" — ML systems already automate classification and support workflows using learned patterns."
+    "explain": "Machine learning generalizes from data; pure rule lists do not adapt to novel inputs. Strongest distractor: \"AI cannot automate document classification or customer-support workflows\" — the stem contrasts learning from data with fixed rules, not whether automation is possible."
   },
   {
     "id": "aws_aif-0002",
@@ -36,7 +36,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Train/validation split ratios that partition rows before fitting weights"
     ],
     "correct": 2,
-    "explain": "Supervised learning pairs each input with a known target output. Strongest distractor: \"Train/validation split ratios that partition rows before fitting weights\" — split ratios carve evaluation folds; they are not the labeled targets paired with each training example."
+    "explain": "Supervised learning pairs each input with a known target output. Strongest distractor: \"Hyperparameters such as learning rate set before the training job starts\" — that path is training or MLOps setup, not the inference or product capability named in the stem."
   },
   {
     "id": "aws_aif-0003",
@@ -54,7 +54,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Neural networks with multiple stacked hidden layers"
     ],
     "correct": 3,
-    "explain": "Deep learning uses deep neural networks to learn hierarchical representations. Strongest distractor: \"Shallow decision trees trained without bagging or boosting ensembles\" — shallow trees lack the deep stacked layers that define deep learning."
+    "explain": "Deep learning uses deep neural networks to learn hierarchical representations. Strongest distractor: \"k-means clustering that groups unlabeled records without neural layers\" — centroid clustering is classical ML grouping, not multi-layer neural representation learning."
   },
   {
     "id": "aws_aif-0004",
@@ -72,7 +72,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Data labeling workflows assigning ground-truth tags to raw examples"
     ],
     "correct": 0,
-    "explain": "Scoring live customer traffic with a deployed model is inference, not training. Strongest distractor: \"Feature engineering pipelines building columns before model training\" — that describes training-time work rather than what the stem asks about."
+    "explain": "Scoring live customer traffic with a deployed model is inference, not training. Strongest distractor: \"Hyperparameter tuning jobs searching learning rates on training data\" — that path is training or MLOps setup, not the inference or product capability named in the stem."
   },
   {
     "id": "aws_aif-0005",
@@ -90,7 +90,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Translating French news articles to English with parallel sentence pairs"
     ],
     "correct": 1,
-    "explain": "Clustering discovers structure without labeled outcomes. Strongest distractor: \"Translating French news articles to English with parallel sentence pairs\" — Parallel translated sentences are labeled pairs, so translation is supervised learning."
+    "explain": "Clustering discovers structure without labeled outcomes. Strongest distractor: \"Translating French news articles to English with parallel sentence pairs\" — translation with parallel pairs is supervised sequence learning, not unsupervised structure discovery."
   },
   {
     "id": "aws_aif-0006",
@@ -108,7 +108,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Underfitting due to too few features"
     ],
     "correct": 2,
-    "explain": "Large train vs validation gap indicates overfitting. Strongest distractor: \"Underfitting due to too few features\" — Underfitting typically underperforms on both train and validation, unlike memorized train scores."
+    "explain": "Large train vs validation gap indicates overfitting. Strongest distractor: \"Underfitting due to too few features\" — high training accuracy with poor holdout fits overfitting, not underfitting from too few features."
   },
   {
     "id": "aws_aif-0007",
@@ -126,7 +126,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Multi-class classification among discrete sentiment categories"
     ],
     "correct": 3,
-    "explain": "Discrete category assignment is classification. Strongest distractor: \"Dimensionality reduction that compresses feature vectors for visualization\" — PCA reduces dimensions for visualization; sentiment labels need classification."
+    "explain": "Discrete category assignment is classification. Strongest distractor: \"Dimensionality reduction that compresses feature vectors for visualization\" — visualization compression does not assign sentiment classes to each text."
   },
   {
     "id": "aws_aif-0008",
@@ -144,7 +144,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Object detection"
     ],
     "correct": 0,
-    "explain": "Continuous numeric targets use regression. Strongest distractor: \"Object detection\" — Object detection finds regions in images; energy use is a continuous numeric target."
+    "explain": "Continuous numeric targets use regression. Strongest distractor: \"Object detection\" — bounding-box vision tasks do not forecast continuous energy usage series."
   },
   {
     "id": "aws_aif-0009",
@@ -162,7 +162,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "SageMaker notebook instance storage compared with Amazon S3 object storage tiers"
     ],
     "correct": 1,
-    "explain": "Labeled data includes explicit targets; unlabeled data does not. Strongest distractor: \"Batch inference jobs compared with real-time endpoint invocations for the same model\" — inference modes are not the same as labeled versus unlabeled training data."
+    "explain": "Labeled data includes explicit targets; unlabeled data does not. Strongest distractor: \"Batch inference jobs compared with real-time endpoint invocations for the same model\" — deployment modes are unrelated to whether training rows include target labels."
   },
   {
     "id": "aws_aif-0010",
@@ -179,13 +179,13 @@ window.QUESTION_BANK_AWS_AIF = [
       "Normalizing letter case and punctuation when tasks require consistency",
       "Stemming or lemmatizing tokens to reduce inflectional variants",
       "Stop-word removal when rare terms are not needed for the task",
-      "Assigning a unique public IPv4 address to every token ID in the vocabulary map"
+      "Training a convolutional image classifier on token ID integers alone"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Tokenization and normalization prepare text for modeling. Strongest distractor: \"Stop-word removal when rare terms are not needed for the task\" — stop-word lists help some classical models but are not one of the two core preprocessing steps named with tokenization."
+    "explain": "Tokenization and normalization prepare text for modeling. Strongest distractor: \"Training a convolutional image classifier on token ID integers alone\" — image CNN training is computer vision, not text token preprocessing."
   },
   {
     "id": "aws_aif-0011",
@@ -203,7 +203,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Graph embeddings learned from supply-chain relationship edges"
     ],
     "correct": 2,
-    "explain": "Image understanding is computer vision. Strongest distractor: \"Graph embeddings learned from supply-chain relationship edges\" — Graph embeddings model edges; detecting faces requires vision on image pixels."
+    "explain": "Image understanding is computer vision. Strongest distractor: \"Graph embeddings learned from supply-chain relationship edges\" — supply-chain graph vectors do not localize faces in camera frames."
   },
   {
     "id": "aws_aif-0012",
@@ -221,7 +221,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Reinforcement learning"
     ],
     "correct": 3,
-    "explain": "RL optimizes actions from reward signals. Strongest distractor: \"Supervised batch classification\" — Supervised classification needs labeled examples, not reward-based exploration."
+    "explain": "RL optimizes actions from reward signals. Strongest distractor: \"Supervised batch classification\" — labeled batch classification needs reward-labeled pairs, unlike exploration from environmental feedback."
   },
   {
     "id": "aws_aif-0013",
@@ -239,7 +239,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Amazon Lex"
     ],
     "correct": 0,
-    "explain": "Comprehend provides managed NLP including entity recognition. Strongest distractor: \"Amazon Textract\" — Textract extracts document text and layout; Comprehend performs managed ticket NLP entities."
+    "explain": "Comprehend provides managed NLP including entity recognition. Strongest distractor: \"Amazon Textract\" — OCR layout extraction differs from Comprehend entity detection on plain conversation text."
   },
   {
     "id": "aws_aif-0014",
@@ -257,7 +257,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Transcribing call-center audio to text using Amazon Transcribe"
     ],
     "correct": 1,
-    "explain": "Rekognition analyzes images and video for labels and moderation. Strongest distractor: \"Transcribing call-center audio to text using Amazon Transcribe\" — Transcribe handles audio; unsafe image review needs Rekognition vision APIs."
+    "explain": "Rekognition analyzes images and video for labels and moderation. Strongest distractor: \"Transcribing call-center audio to text using Amazon Transcribe\" — speech-to-text does not analyze image content for Rekognition use cases."
   },
   {
     "id": "aws_aif-0015",
@@ -275,7 +275,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Fitting a binary classifier that labels each store open or closed by calendar"
     ],
     "correct": 2,
-    "explain": "Demand planning uses historical patterns; ML forecasting models handle seasonality. Strongest distractor: \"Running k-means clustering on SKU categories without temporal demand features\" — k-means is unsupervised clustering, not deep neural networks."
+    "explain": "Probabilistic forecasting suits demand with uncertainty bands. Strongest distractor: \"Running k-means clustering on SKU categories without temporal demand features\" — static clustering ignores time-ordered demand signals forecasting needs."
   },
   {
     "id": "aws_aif-0016",
@@ -293,7 +293,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Real-time endpoints scoring transactions with rich features"
     ],
     "correct": 3,
-    "explain": "Fraud scoring needs online inference with rich features. Strongest distractor: \"Relying on static IP allow lists without behavioral transaction features\" — static IP lists ignore transaction behavior and cannot score every authorization at millisecond latency."
+    "explain": "Fraud scoring needs online inference with rich features. Strongest distractor: \"Exporting weekly CSV extracts from the data lake into desktop spreadsheets\" — weekly spreadsheet exports are not millisecond real-time scoring paths."
   },
   {
     "id": "aws_aif-0017",
@@ -311,7 +311,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Serving identical static HTML catalog pages without collaborative filtering"
     ],
     "correct": 0,
-    "explain": "Recommendations learn preferences from interactions. Strongest distractor: \"Serving identical static HTML catalog pages without collaborative filtering\" — static pages ignore viewing history; recommendation ranking learns from interactions and metadata."
+    "explain": "Recommendations learn preferences from interactions. Strongest distractor: \"Object-detection bounding boxes around actors in each video frame thumbnail\" — per-frame boxes are computer vision, not collaborative ranking from viewing history."
   },
   {
     "id": "aws_aif-0018",
@@ -329,7 +329,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Storing scanned invoices in Amazon S3 Glacier for archival without Textract"
     ],
     "correct": 1,
-    "explain": "Invoices need text extraction and field parsing. Strongest distractor: \"Storing scanned invoices in Amazon S3 Glacier for archival without Textract\" — Entity detection without layout OCR misses structured invoice fields on scans."
+    "explain": "Invoices need layout-aware text and field extraction. Strongest distractor: \"Running Amazon Comprehend entity detection on invoices without layout-aware OCR\" — entity tagging on text without OCR misses structured fields locked in scanned PDF layouts."
   },
   {
     "id": "aws_aif-0019",
@@ -347,7 +347,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Amazon Kendra"
     ],
     "correct": 2,
-    "explain": "Lex provides conversational AI building blocks. Strongest distractor: \"Amazon Connect\" — Connect routes contact-center calls; Lex defines intents, slots, and fulfillment."
+    "explain": "Lex provides conversational AI building blocks. Strongest distractor: \"Amazon Connect\" — contact-center telephony routing is not the Lex/Bot service for building conversational bots."
   },
   {
     "id": "aws_aif-0020",
@@ -365,7 +365,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Amazon Transcribe automatic speech recognition for call-center recordings"
     ],
     "correct": 3,
-    "explain": "Transcribe performs automatic speech recognition. Strongest distractor: \"Amazon Comprehend topic modeling on existing chat transcript text\" — Translate rewrites text across languages; recordings need Transcribe speech-to-text."
+    "explain": "Transcribe converts audio to text for search. Strongest distractor: \"Amazon Translate batch localization of support article knowledge bases\" — written translation batches do not transcribe spoken call audio to text."
   },
   {
     "id": "aws_aif-0021",
@@ -383,7 +383,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Amazon Transcribe"
     ],
     "correct": 0,
-    "explain": "Translate provides neural machine translation at scale. Strongest distractor: \"Amazon Comprehend\" — Comprehend analyzes text; bulk localization needs Amazon Translate."
+    "explain": "Translate provides neural machine translation at scale. Strongest distractor: \"Amazon Comprehend\" — Comprehend analyzes text; it does not perform multi-language document translation at scale."
   },
   {
     "id": "aws_aif-0022",
@@ -401,7 +401,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Amazon Kendra indexing articles for FAQ search without spoken output"
     ],
     "correct": 1,
-    "explain": "Polly synthesizes speech from text. Strongest distractor: \"Amazon Kendra indexing articles for FAQ search without spoken output\" — translation outputs written text, not audio narration."
+    "explain": "Polly synthesizes speech from text. Strongest distractor: \"Amazon Translate localizing article text into other written languages\" — written translation does not synthesize spoken audio narration."
   },
   {
     "id": "aws_aif-0023",
@@ -413,13 +413,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
     "q": "When off-the-shelf APIs lack domain-specific defect patterns on factory images, what is the usual next step?",
     "options": [
-      "Calling Amazon Rekognition DetectLabels once without custom training on factory images",
-      "Running Amazon Comprehend custom classification on OCR text scraped from labels only",
-      "Custom SageMaker vision training on labeled images of line-defect patterns",
-      "Fine-tuning a large language model on defect write-ups without any labeled"
+      "Fine-tuning a large language model on defect write-ups without any labeled images or acceptance criteria",
+      "Calling Amazon Rekognition DetectLabels on product photos without custom training classes",
+      "Custom SageMaker vision training on labeled images of proprietary defect patterns",
+      "Running Amazon Comprehend custom classification on OCR text scraped from images"
     ],
     "correct": 2,
-    "explain": "Novel domains need custom training on proprietary labels. Strongest distractor: \"Calling Amazon Rekognition DetectLabels once without custom training on factory images\" — Vision defects need pixel labels; text-only tuning lacks labeled defect images."
+    "explain": "Novel domains need custom training on proprietary labels. Strongest distractor: \"Fine-tuning a large language model on defect write-ups without any labeled images or acceptance criteria\" — text-only fine-tuning without labeled images cannot learn visual defect patterns from photos."
   },
   {
     "id": "aws_aif-0024",
@@ -442,7 +442,7 @@ window.QUESTION_BANK_AWS_AIF = [
       0,
       1
     ],
-    "explain": "Contact centers transcribe calls and analyze language for routing and coaching. Strongest distractor: \"SageMaker Autopilot tabular classification on unrelated product catalog SKUs\" — Autopilot on SKU tables does not transcribe or analyze live call language."
+    "explain": "Contact centers transcribe calls and analyze language for routing and coaching. Strongest distractor: \"Amazon Connect contact-flow IVR routing without any language analytics layer\" — IVR call routing alone omits transcription and language understanding for assistant features."
   },
   {
     "id": "aws_aif-0025",
@@ -460,7 +460,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Defining measurable business outcomes and model success metrics upfront"
     ],
     "correct": 3,
-    "explain": "Problem formulation clarifies goals and metrics before building. Strongest distractor: \"Deploying the trained model endpoint directly to full production traffic\" — Deploying endpoints belongs after measurable goals and metrics are defined."
+    "explain": "Problem formulation clarifies goals and metrics before building. Strongest distractor: \"Deploying the trained model endpoint directly to full production traffic\" — production endpoint deployment happens after goals and success metrics are defined."
   },
   {
     "id": "aws_aif-0026",
@@ -478,7 +478,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Archiving inference logs to Glacier without a serving layer or API"
     ],
     "correct": 0,
-    "explain": "Managed FM APIs like Bedrock serve predictions without you operating GPU fleets. Strongest distractor: \"Archiving inference logs to Glacier without a serving layer or API\" — self-hosted scripts are not the managed API production pattern."
+    "explain": "Managed FM APIs like Bedrock serve predictions without you operating GPU fleets. Strongest distractor: \"SSH-ing into an EC2 host to run ad hoc Python scoring scripts only\" — that choice describes infrastructure or security operations, not the ML or GenAI capability in the stem."
   },
   {
     "id": "aws_aif-0027",
@@ -496,7 +496,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Rotating TLS certificates on unrelated web load balancers"
     ],
     "correct": 0,
-    "explain": "Data preparation and feature work belong in the pipeline before model training. Strongest distractor: \"Hyperparameter search after the model is already in production\" — that describes training-time work rather than what the stem asks about."
+    "explain": "Data preparation and feature work belong in the pipeline before model training. Strongest distractor: \"Hyperparameter search after the model is already in production\" — that path is training or MLOps setup, not the inference or product capability named in the stem."
   },
   {
     "id": "aws_aif-0028",
@@ -514,7 +514,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Amazon SageMaker training jobs on managed compute clusters",
       "Amazon Route 53 health checks for endpoint availability probes"
     ],
-    "explain": "SageMaker training jobs execute the model fitting stage. Strongest distractor: \"Amazon Route 53 health checks for endpoint availability probes\" — DNS health checks do not execute training jobs.",
+    "explain": "SageMaker training jobs execute the model fitting stage. Strongest distractor: \"Amazon Route 53 health checks for endpoint availability probes\" — that choice describes infrastructure or security operations, not the ML or GenAI capability in the stem.",
     "correct": 2
   },
   {
@@ -581,7 +581,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Estimating generalization on holdout data after hyperparameter selection"
     ],
     "correct": 3,
-    "explain": "Test sets provide unbiased final evaluation. Strongest distractor: \"Archiving Terraform module hyperparameters alongside infrastructure state\" — that describes training-time work rather than what the stem asks about."
+    "explain": "Test sets provide unbiased final evaluation. Strongest distractor: \"Archiving Terraform module hyperparameters alongside infrastructure state\" — that path is training or MLOps setup, not the inference or product capability named in the stem."
   },
   {
     "id": "aws_aif-0032",
@@ -599,7 +599,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Deleting minority classes to artificially balance category counts"
     ],
     "correct": 0,
-    "explain": "Consistent labeling rubrics reduce noise. Strongest distractor: \"Shuffling labeled train and test rows into one pool before splitting\" — Removing minority classes distorts prevalence and removes rare-but-important signal."
+    "explain": "Consistent labeling rubrics reduce noise. Strongest distractor: \"Shuffling labeled train and test rows into one pool before splitting\" — pooling train and test before splitting leaks labels and distorts quality measurement."
   },
   {
     "id": "aws_aif-0033",
@@ -611,13 +611,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
     "q": "When comparing algorithms on the same dataset, what must stay constant for a fair comparison?",
     "options": [
-      "Varying train and validation splits independently for each algorithm trial",
-      "Fixed train/validation splits and consistent evaluation metric definitions",
-      "Changing the evaluation metric definition between algorithm leaderboard",
-      "Tuning different random seeds without documenting hyperparameter search"
+      "Fixed train and validation splits and consistent evaluation metric definitions across trials",
+      "Varying train and validation splits independently for each algorithm trial run",
+      "Changing the evaluation metric definition between algorithm leaderboard comparisons",
+      "Tuning different random seeds without documenting hyperparameter search budgets"
     ],
-    "correct": 1,
-    "explain": "Fixed splits and metrics isolate algorithm differences. Strongest distractor: \"Varying train and validation splits independently for each algorithm trial\" — Different splits per trial confound whether gains came from data or the algorithm."
+    "correct": 0,
+    "explain": "Fair algorithm bake-offs require identical splits and metrics so scores are comparable. Strongest distractor: \"Varying train and validation splits independently for each algorithm trial run\" — changing splits per trial confounds data luck with true algorithm quality."
   },
   {
     "id": "aws_aif-0034",
@@ -635,7 +635,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Holdout test accuracy improving while production precision on live traffic falls"
     ],
     "correct": 2,
-    "explain": "Drift shows up as changing input statistics. Strongest distractor: \"Holdout test accuracy improving while production precision on live traffic falls\" — Rising offline accuracy alone does not show production inputs still match training."
+    "explain": "Drift shows up as changing input statistics. Strongest distractor: \"Holdout test accuracy improving while production precision on live traffic falls\" — rising offline test accuracy while live precision falls is contradictory drift evidence, not the clearest production shift signal."
   },
   {
     "id": "aws_aif-0035",
@@ -647,13 +647,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
     "q": "When production accuracy drops after a market shift, what is a sound ML ops response?",
     "options": [
-      "Deleting production endpoints immediately without any rollback contingency",
+      "Retraining on recent labeled examples with validation before staged rollout",
       "Disabling SageMaker and CloudWatch alarms to silence perceived noise alerts",
-      "Freezing model weights indefinitely to avoid any perceived production",
-      "Retraining on recent labeled examples with validation before staged rollout"
+      "Freezing model weights indefinitely to avoid any perceived production change risk",
+      "Deleting production endpoints immediately without any rollback contingency plan"
     ],
     "correct": 3,
-    "explain": "Concept drift often needs refreshed training and governed rollout. Strongest distractor: \"Disabling SageMaker and CloudWatch alarms to silence perceived noise alerts\" — Muting alarms does not retrain models on recent labeled data after market shifts."
+    "explain": "Concept drift often needs refreshed training and governed rollout. Strongest distractor: \"Freezing model weights indefinitely to avoid any perceived production change risk\" — never updating weights prevents retraining or refresh when the market distribution shifts."
   },
   {
     "id": "aws_aif-0036",
@@ -676,7 +676,7 @@ window.QUESTION_BANK_AWS_AIF = [
       0,
       2
     ],
-    "explain": "Versioned datasets and registered packages tie runs to measurable builds. Strongest distractor: \"Amazon SageMaker Feature Store tables used as the only reproducibility record\" — Feature Store serves features online/offline, not full training lineage without datasets and packages."
+    "explain": "Versioned datasets and registered packages tie runs to measurable builds. Strongest distractor: \"Amazon SageMaker Feature Store tables used as the only reproducibility record\" — Feature Store serves online features; alone it cannot replace versioned training datasets and registered model packages."
   },
   {
     "id": "aws_aif-0037",
@@ -694,7 +694,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Eliminating every human reviewer from high-risk medical triage decisions"
     ],
     "correct": 0,
-    "explain": "GenAI creates novel outputs conditioned on prompts or context. Strongest distractor: \"Classifying each inbound record into one of several predefined static labels\" — Classifiers assign fixed labels; generative models synthesize novel text or images."
+    "explain": "GenAI creates novel outputs conditioned on prompts or context. Strongest distractor: \"Classifying each inbound record into one of several predefined static labels\" — fixed-label classification generates no novel text or media samples."
   },
   {
     "id": "aws_aif-0038",
@@ -706,13 +706,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/jumpstart-models.html",
     "q": "What distinguishes a foundation model from a small task-specific model?",
     "options": [
-      "It cannot be hosted in any public or private cloud environment",
+      "It cannot be hosted on cloud GPUs or fine-tuned for downstream tasks",
       "Broad pretraining on large corpora, adapted by prompting or fine-tuning",
       "It always fits on a laptop CPU without GPUs or specialized accelerators",
       "It executes forward passes without storing any learned weight parameters"
     ],
     "correct": 1,
-    "explain": "FMs are large pretrained models adapted downstream. Strongest distractor: \"It executes forward passes without storing any learned weight parameters\" — External assistants still need guardrails even when using large foundation models."
+    "explain": "FMs are large pretrained models adapted downstream. Strongest distractor: \"It executes forward passes without storing any learned weight parameters\" — neural networks require stored weights to perform forward inference."
   },
   {
     "id": "aws_aif-0039",
@@ -724,13 +724,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/models.html",
     "q": "Large language models primarily operate on which type of input representation?",
     "options": [
-      "Fixed-length one-hot encodings of entire documents without subword",
-      "Aggregated time-series telemetry features from IoT device metric streams",
       "Sequences of subword tokens derived from natural-language text input",
-      "Hand-crafted regular-expression patterns matched against raw log lines only"
+      "Fixed-length one-hot encodings of entire documents without subword segmentation",
+      "Streaming IoT device telemetry packets with only MAC address headers",
+      "Raw waveform audio samples with no tokenizer vocabulary mapping"
     ],
     "correct": 2,
-    "explain": "LLMs model token sequences. Strongest distractor: \"Aggregated time-series telemetry features from IoT device metric streams\" — LLMs consume subword token sequences, not whole-document one-hot encodings."
+    "explain": "LLMs model token sequences. Strongest distractor: \"Fixed-length one-hot encodings of entire documents without subword segmentation\" — LLMs use subword token sequences, not whole-document one-hot vectors."
   },
   {
     "id": "aws_aif-0040",
@@ -748,7 +748,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Diffusion models"
     ],
     "correct": 3,
-    "explain": "Diffusion models denoise latent representations to synthesize images. Strongest distractor: \"Variational autoencoders\" — VAEs learn latent compressions; denoising image synthesis is linked to diffusion models."
+    "explain": "Diffusion models denoise latent representations to synthesize images. Strongest distractor: \"Variational autoencoders\" — classic VAEs are not the diffusion denoising architecture described for modern image generators."
   },
   {
     "id": "aws_aif-0041",
@@ -771,7 +771,7 @@ window.QUESTION_BANK_AWS_AIF = [
       0,
       1
     ],
-    "explain": "Attention links distant tokens and trains efficiently on accelerators. Strongest distractor: \"Eliminating the need for curated training corpora when fine-tuning transformers\" — Fine-tuning still requires curated corpora; attention does not remove that need."
+    "explain": "Attention links distant tokens and trains efficiently on accelerators. Strongest distractor: \"Eliminating the need for curated training corpora when fine-tuning transformers\" — transformers still need training or fine-tuning data; attention changes sequence modeling, not data requirements."
   },
   {
     "id": "aws_aif-0042",
@@ -789,7 +789,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "An S3 lifecycle rule transitioning objects to Glacier without model reasoning"
     ],
     "correct": 0,
-    "explain": "Agentic systems iterate toward goals with tools and memory. Strongest distractor: \"An S3 lifecycle rule transitioning objects to Glacier without model reasoning\" — S3 lifecycle rules tier storage; they do not orchestrate multi-step Bedrock agent plans with tools."
+    "explain": "Agentic systems iterate toward goals with tools and memory. Strongest distractor: \"An S3 lifecycle rule transitioning objects to Glacier without model reasoning\" — that choice describes infrastructure or security operations, not the ML or GenAI capability in the stem."
   },
   {
     "id": "aws_aif-0043",
@@ -807,7 +807,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "SHA-256 checksum hashes of raw document bytes stored for integrity"
     ],
     "correct": 1,
-    "explain": "Embeddings encode meaning for similarity and retrieval. Strongest distractor: \"SHA-256 checksum hashes of raw document bytes stored for integrity\" — checksum hashes verify byte integrity; they are not dense vectors encoding semantic similarity."
+    "explain": "Embeddings encode semantic similarity. Strongest distractor: \"Sparse bag-of-words frequency histograms without learned dense vectors\" — count histograms lack the dense semantic vectors embeddings provide."
   },
   {
     "id": "aws_aif-0044",
@@ -825,7 +825,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Regression"
     ],
     "correct": 2,
-    "explain": "Multimodal models fuse multiple input modalities. Strongest distractor: \"Unimodal batch-only\" — Multimodal models fuse image and text; unimodal batch-only misses that fusion."
+    "explain": "Multimodal models fuse multiple input modalities. Strongest distractor: \"Unimodal batch-only\" — image-plus-text questioning requires multimodal input fusion, not batch-only unimodal scoring."
   },
   {
     "id": "aws_aif-0045",
@@ -843,7 +843,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Learned numerical weights tuned during training that shape model behavior"
     ],
     "correct": 3,
-    "explain": "Parameters are numerical weights tuned during training. Strongest distractor: \"SageMaker training job Amazon Resource Names logged for billing attribution\" — that describes training-time work rather than what the stem asks about."
+    "explain": "Parameters are numerical weights tuned during training. Strongest distractor: \"Hyperparameter values such as learning rate and batch size chosen before training\" — that path is training or MLOps setup, not the inference or product capability named in the stem."
   },
   {
     "id": "aws_aif-0046",
@@ -855,13 +855,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
     "q": "When an LLM fabricates a plausible but false citation, this is commonly called what?",
     "options": [
-      "Hallucination",
-      "Prompt injection attacks",
-      "Temperature drift",
-      "Knowledge cutoff"
+      "Hallucination: confident but false or ungrounded model output",
+      "Prompt injection attacks altering model instructions maliciously",
+      "Temperature drift from hardware thermal throttling on GPU hosts",
+      "Knowledge cutoff dates limiting training data recency only"
     ],
     "correct": 0,
-    "explain": "Hallucinations are confident but incorrect generations. Strongest distractor: \"Prompt injection attacks\" — Prompt injection manipulates inputs; fabricated citations are hallucinations."
+    "explain": "Hallucinations are confident but incorrect generations. Strongest distractor: \"Prompt injection attacks altering model instructions maliciously\" — injection hijacks prompts; it is not the term for fabricating false citations."
   },
   {
     "id": "aws_aif-0047",
@@ -879,7 +879,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Running hyperparameter search on a tiny curated dataset without pretraining"
     ],
     "correct": 1,
-    "explain": "Pretraining learns broad representations before specialization. Strongest distractor: \"Running hyperparameter search on a tiny curated dataset without pretraining\" — hyperparameter search on a small set is not large-scale pretraining on broad unlabeled corpora."
+    "explain": "Pretraining learns broad representations before specialization. Strongest distractor: \"Running hyperparameter search on a tiny curated dataset without pretraining\" — that path is training or MLOps setup, not the inference or product capability named in the stem."
   },
   {
     "id": "aws_aif-0048",
@@ -902,7 +902,7 @@ window.QUESTION_BANK_AWS_AIF = [
       0,
       1
     ],
-    "explain": "FMs commonly generate text and images among other modalities. Strongest distractor: \"Immutable Git commit hashes used only for infrastructure change auditing\" — Git commit hashes audit source control; they are not generative text or image outputs from foundation models."
+    "explain": "FMs commonly generate text and images among other modalities. Strongest distractor: \"Immutable Git commit hashes used only for infrastructure change auditing\" — Git commit IDs version code, not generative text or image outputs."
   },
   {
     "id": "aws_aif-0049",
@@ -920,7 +920,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Translating relational schema DDL scripts between database engines verbatim"
     ],
     "correct": 2,
-    "explain": "Language variation from guidance suits GenAI; statutory math needs deterministic logic. Strongest distractor: \"Translating relational schema DDL scripts between database engines verbatim\" — DDL translation is structural; varied customer emails need fluent language generation."
+    "explain": "Language variation from guidance suits GenAI; statutory math needs deterministic logic. Strongest distractor: \"Translating relational schema DDL scripts between database engines verbatim\" — verbatim schema translation is deterministic tooling, not open-ended generative drafting."
   },
   {
     "id": "aws_aif-0050",
@@ -938,7 +938,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Recall on the fraudulent class, even if precision on flagged cases drops"
     ],
     "correct": 3,
-    "explain": "High recall catches more fraud even when precision falls and reviews rise. Strongest distractor: \"Precision on the fraudulent class to minimize analyst review queue size\" — precision optimizes flagged precision, but the stem prioritizes catching fraud over review volume."
+    "explain": "High recall catches more fraud even when precision falls and reviews rise. Strongest distractor: \"Mean squared error treating fraud labels as continuous regression targets\" — MSE treats classes as continuous values and hides recall tradeoffs for rare fraud labels."
   },
   {
     "id": "aws_aif-0051",
@@ -956,7 +956,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Disabling CloudTrail logging for Bedrock InvokeModel management events"
     ],
     "correct": 0,
-    "explain": "Lower temperature narrows sampling so repeated prompts produce more similar wording. Strongest distractor: \"Embedding long-lived IAM access keys directly inside application source\" — IAM key placement is a security anti-pattern, not an inference randomness control."
+    "explain": "Lower temperature narrows sampling so repeated prompts produce more similar wording. Strongest distractor: \"Embedding long-lived IAM access keys directly inside application source\" — that choice describes infrastructure or security operations, not the ML or GenAI capability in the stem."
   },
   {
     "id": "aws_aif-0052",
@@ -974,7 +974,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Persisting policy paragraphs exclusively inside visitor browser cookies"
     ],
     "correct": 1,
-    "explain": "RAG retrieves current passages at query time. Strongest distractor: \"Hard-coding the entire policy corpus inside a static, rarely edited system prompt\" — static prompt text goes stale when monthly policy PDFs change."
+    "explain": "RAG retrieves current passages at query time. Strongest distractor: \"Hard-coding the entire policy corpus inside a static, rarely edited system prompt\" — static prompts stale when PDF policies update unless retrieval refreshes context."
   },
   {
     "id": "aws_aif-0053",
@@ -992,7 +992,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Total size of CloudTrail log files stored unrelated to model invocations"
     ],
     "correct": 2,
-    "explain": "Inference billing is primarily token-based. Strongest distractor: \"Count of Guardrails policies defined even when never attached to models\" — idle Guardrail definitions do not bill per token like InvokeModel usage does."
+    "explain": "Inference billing is primarily token-based. Strongest distractor: \"Number of IAM roles in the account that could theoretically call Bedrock\" — that choice describes infrastructure or security operations, not the ML or GenAI capability in the stem."
   },
   {
     "id": "aws_aif-0054",
@@ -1004,13 +1004,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
     "q": "For interactive chat, which model choice tradeoff is most important?",
     "options": [
-      "Disabling response streaming to increase time-to-first-token for chat UX",
-      "Ignoring documented model prompt-length and context-window limits",
-      "Selecting the largest available foundation model regardless of response",
-      "Balancing interactive latency against answer quality for expected prompts"
+      "Balancing interactive latency against answer quality for expected prompt patterns",
+      "Selecting the largest available foundation model regardless of response latency needs",
+      "Disabling streaming responses entirely to minimize engineering effort on the UI",
+      "Hard-coding every possible user question without retrieval or guardrails"
     ],
     "correct": 3,
-    "explain": "UX requires acceptable latency with sufficient quality. Strongest distractor: \"Selecting the largest available foundation model regardless of response\" — Disabling streaming increases time-to-first-token and hurts chat responsiveness."
+    "explain": "UX requires acceptable latency with sufficient quality. Strongest distractor: \"Selecting the largest available foundation model regardless of response latency needs\" — ignoring latency sacrifices responsive chat UX for marginal capability gains."
   },
   {
     "id": "aws_aif-0055",
@@ -1033,7 +1033,7 @@ window.QUESTION_BANK_AWS_AIF = [
       0,
       3
     ],
-    "explain": "Filters and human review reduce harmful or non-compliant claims. Strongest distractor: \"Publishing raw model output without editorial or compliance checks\" — Publishing unchecked output skips the compliance review the stem requires."
+    "explain": "Filters and human review reduce harmful or non-compliant claims. Strongest distractor: \"Publishing raw model output without editorial or compliance checks\" — unchecked generations can publish non-compliant claims without human review."
   },
   {
     "id": "aws_aif-0056",
@@ -1056,7 +1056,7 @@ window.QUESTION_BANK_AWS_AIF = [
       0,
       1
     ],
-    "explain": "Legal attestations and ledger posting need authoritative systems, not probabilistic drafts alone. Strongest distractor: \"Proposing marketing headline ideas for human editors to refine before publish\" — Headline drafts with editor review are a controlled marketing use, not ledger posting."
+    "explain": "Legal attestations and ledger posting need authoritative systems, not probabilistic drafts alone. Strongest distractor: \"Proposing marketing headline ideas for human editors to refine before publish\" — human-refined headline ideation is a common managed-GenAI assist, not a poor primary fit."
   },
   {
     "id": "aws_aif-0057",
@@ -1074,7 +1074,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Routing prompts over the public internet without TLS or IAM authentication"
     ],
     "correct": 0,
-    "explain": "Provisioned throughput commits capacity for steady production load. Strongest distractor: \"Routing prompts over the public internet without TLS or IAM authentication\" — unauthenticated public routing is a security anti-pattern, not reserved Bedrock throughput capacity."
+    "explain": "Provisioned throughput commits capacity for steady production load. Strongest distractor: \"Disabling all model logging to avoid storing any inference request metadata\" — turning off logs blocks capacity planning and cannot add inference throughput."
   },
   {
     "id": "aws_aif-0058",
@@ -1086,13 +1086,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
     "q": "A user pastes a 400-page manual into one prompt and key facts are missing from the answer. What limitation is most likely?",
     "options": [
-      "Bedrock runtime APIs rejecting structured JSON bodies in InvokeModel",
-      "Finite context-window limits relative to the pasted manual’s token length",
-      "Mandatory full foundation-model pretraining from scratch before each user",
-      "Amazon Bedrock lacking TLS encryption on model invocation HTTPS endpoints"
+      "Finite context windows and what evidence fits inside one prompt at inference time",
+      "Mandatory full foundation-model pretraining from scratch before each user query",
+      "Replacing TLS encryption on Bedrock HTTPS endpoints with plain HTTP traffic",
+      "Eliminating IAM permissions because models run inside a private VPC only"
     ],
     "correct": 1,
-    "explain": "Models attend within a finite context window. Strongest distractor: \"Mandatory full foundation-model pretraining from scratch before each user\" — Inference reuses pretrained weights; it does not pretrain a new foundation model per user."
+    "explain": "Models attend within a finite context window. Strongest distractor: \"Finite context windows and what evidence fits inside one prompt at inference time\" — the keyed answer names the limit; this distractor repeats the concept rather than misidentifying the service."
   },
   {
     "id": "aws_aif-0059",
@@ -1110,7 +1110,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Number of unique IAM principals granted Bedrock InvokeModel permissions"
     ],
     "correct": 2,
-    "explain": "Business risk hinges on quality and safety on real prompts. Strongest distractor: \"Number of unique IAM principals granted Bedrock InvokeModel permissions\" — Raw request counts lack labeled harmful-output and task accuracy evaluations."
+    "explain": "Business risk hinges on quality and safety on real prompts. Strongest distractor: \"Total Bedrock API request count without labeled safety or quality annotations\" — raw API counts do not measure harmful outputs or task accuracy on prompt sets."
   },
   {
     "id": "aws_aif-0060",
@@ -1128,7 +1128,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Managed access to multiple foundation models via Bedrock APIs"
     ],
     "correct": 3,
-    "explain": "Bedrock is a managed FM service with APIs and tooling. Strongest distractor: \"On-premises installation of open-weight models without AWS managed hosting\" — Bedrock is AWS-managed cloud FM access, not self-hosted on-premises deployment."
+    "explain": "Bedrock is a managed FM service with APIs and tooling. Strongest distractor: \"On-premises installation of open-weight models without AWS managed hosting\" — Bedrock is a managed AWS API service, not customer-hosted open-weight installs."
   },
   {
     "id": "aws_aif-0061",
@@ -1146,7 +1146,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Using AWS Budgets cost alerts to implement stochastic gradient-descent updates"
     ],
     "correct": 0,
-    "explain": "SageMaker supports custom training pipelines; Bedrock focuses on managed FMs. Strongest distractor: \"Using AWS Budgets cost alerts to implement stochastic gradient-descent updates\" — Budgets sends billing alerts; it does not run custom GPU training or gradient updates."
+    "explain": "SageMaker supports custom training pipelines; Bedrock focuses on managed FMs. Strongest distractor: \"Hosting live inference endpoints on Amazon S3 Glacier archival storage classes\" — that choice describes infrastructure or security operations, not the ML or GenAI capability in the stem."
   },
   {
     "id": "aws_aif-0062",
@@ -1164,7 +1164,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Rotating organization-wide IAM access keys from the JumpStart model catalog UI"
     ],
     "correct": 1,
-    "explain": "JumpStart offers pretrained models and solution templates. Strongest distractor: \"Rotating organization-wide IAM access keys from the JumpStart model catalog UI\" — JumpStart ships pretrained templates; writing CUDA kernels is custom engineering."
+    "explain": "JumpStart offers pretrained models and solution templates. Strongest distractor: \"Authoring custom CUDA kernels inside JumpStart without using pretrained artifacts\" — JumpStart delivers pretrained artifacts and notebooks, not hand-written CUDA kernel authoring."
   },
   {
     "id": "aws_aif-0063",
@@ -1182,7 +1182,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Invoking foundation models directly without retrieving grounded document chunks"
     ],
     "correct": 2,
-    "explain": "Knowledge Bases handle ingestion, embedding, and retrieval orchestration. Strongest distractor: \"Manually writing cosine-similarity loops in application code without a vector store\" — PDFs without chunking and embeddings cannot back semantic retrieval for RAG."
+    "explain": "Knowledge Bases handle ingestion, embedding, and retrieval orchestration. Strongest distractor: \"Manually writing cosine-similarity loops in application code without a vector store\" — Knowledge Bases automate ingestion and retrieval; manual similarity code is what the service replaces."
   },
   {
     "id": "aws_aif-0064",
@@ -1200,7 +1200,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Applying configurable safety and policy filters on model prompts and outputs"
     ],
     "correct": 3,
-    "explain": "Guardrails filter harmful or off-policy content. Strongest distractor: \"Replacing AWS CloudTrail management and data-event logging for every AWS API\" — CloudTrail audits API calls; it does not apply Bedrock safety filters on prompts and outputs."
+    "explain": "Guardrails filter harmful or off-policy content. Strongest distractor: \"Launching additional EC2 instances in a secondary Region for horizontal scaling\" — that choice describes infrastructure or security operations, not the ML or GenAI capability in the stem."
   },
   {
     "id": "aws_aif-0065",
@@ -1218,7 +1218,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "AWS Cloud9"
     ],
     "correct": 0,
-    "explain": "Canvas provides visual ML for analysts. Strongest distractor: \"SageMaker Model Monitor only\" — Model Monitor tracks drift; Canvas is the no-code builder for business analysts."
+    "explain": "Canvas provides visual ML for analysts. Strongest distractor: \"SageMaker Model Monitor only\" — Model Monitor tracks drift; Canvas targets analyst-led AutoML without notebook coding."
   },
   {
     "id": "aws_aif-0066",
@@ -1241,7 +1241,7 @@ window.QUESTION_BANK_AWS_AIF = [
       0,
       1
     ],
-    "explain": "RAG chains retrieval from a vector store into FM calls. Strongest distractor: \"Amazon OpenSearch Serverless collections storing only unstructured log lines\" — Raw log storage alone is not the Bedrock Knowledge Base vector retrieval index."
+    "explain": "RAG chains retrieval from a vector store into FM calls. Strongest distractor: \"Amazon OpenSearch Serverless collections storing only unstructured log lines\" — log-only indexes lack embedded document chunks used for semantic retrieval in RAG."
   },
   {
     "id": "aws_aif-0067",
@@ -1259,7 +1259,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Invoking Bedrock using the AWS account root user for everyday application traffic"
     ],
     "correct": 1,
-    "explain": "Scoped IAM limits blast radius for model APIs. Strongest distractor: \"Invoking Bedrock using the AWS account root user for everyday application traffic\" — everyday workloads should use least-privilege IAM roles, not the shared root user."
+    "explain": "Scoped IAM limits blast radius for model APIs. Strongest distractor: \"Invoking Bedrock using the AWS account root user for everyday application traffic\" — that choice describes infrastructure or security operations, not the ML or GenAI capability in the stem."
   },
   {
     "id": "aws_aif-0068",
@@ -1277,7 +1277,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Invoking Bedrock over the public internet without TLS or IAM credentials"
     ],
     "correct": 2,
-    "explain": "Interface endpoints provide private Bedrock access. Strongest distractor: \"Publishing Bedrock model artifact files to a public Amazon S3 website bucket\" — NAT still routes via public internet egress rather than a private Bedrock endpoint."
+    "explain": "PrivateLink keeps Bedrock traffic off the public internet. Strongest distractor: \"Publishing Bedrock model artifact files to a public Amazon S3 website bucket\" — that choice describes infrastructure or security operations, not the ML or GenAI capability in the stem."
   },
   {
     "id": "aws_aif-0069",
@@ -1295,7 +1295,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Most models are available on first successful use once IAM allows Bedrock; Anthropic models may need a one-time use case form"
     ],
     "correct": 3,
-    "explain": "Commercial Regions enable most FMs when IAM permits; GovCloud uses a separate access workflow. Strongest distractor: \"Every commercial account must open the Bedrock Model access page before any InvokeModel call in that Region\" — that console step targets GovCloud (US), not every commercial Region."
+    "explain": "Commercial Regions enable most FMs when IAM permits; GovCloud uses a separate access workflow. Strongest distractor: \"Every commercial account must open the Bedrock Model access page before any InvokeModel call in that Region\" — many commercial models need only IAM; blanket console approval misstates default access."
   },
   {
     "id": "aws_aif-0070",
@@ -1313,7 +1313,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Exposing anonymous public HTTPS endpoints without authentication controls"
     ],
     "correct": 0,
-    "explain": "Defense in depth combines network privacy, authZ, safety filters, and audit logs. Strongest distractor: \"Disabling AWS CloudTrail logging to reduce perceived operational alert noise\" — turning off audit logs weakens PII governance; the stem needs logging with Guardrails and private access."
+    "explain": "Defense in depth combines network privacy, authZ, safety filters, and audit logs. Strongest distractor: \"Disabling AWS CloudTrail logging to reduce perceived operational alert noise\" — that choice describes infrastructure or security operations, not the ML or GenAI capability in the stem."
   },
   {
     "id": "aws_aif-0071",
@@ -1330,7 +1330,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Training wall-clock duration logged in CloudWatch for the fit job only"
     ],
     "correct": 1,
-    "explain": "Model Monitor quality metrics on fraud should track recall on the rare positive class. Strongest distractor: \"Mean absolute error treating class ID numbers as continuous targets\" — MAE is for regression, not classification recall on fraud.",
+    "explain": "Model Monitor quality metrics on fraud should track recall on the rare positive class. Strongest distractor: \"Training wall-clock duration logged in CloudWatch for the fit job only\" — training job duration metrics do not track live precision and recall on scored events.",
     "topic": "ML development lifecycle"
   },
   {
@@ -1342,13 +1342,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/how-it-works-mlconcepts.html",
     "q": "Which SageMaker pattern answers individual HTTPS requests with low latency at scale?",
     "options": [
-      "Batch transform jobs that score large S3 input files",
+      "Batch transform jobs that score large S3 input files without a persistent HTTPS endpoint",
       "Offline hyperparameter tuning experiments across many training jobs",
       "Real-time inference on a persistent SageMaker HTTPS endpoint",
-      "Monthly manual exports of predictions emailed as spreadsheet attachments"
+      "Manual prediction spreadsheets emailed monthly without an API endpoint"
     ],
     "correct": 2,
-    "explain": "Real-time endpoints serve one request at a time with low latency. Strongest distractor: \"Batch transform jobs that score large S3 input files\" — batch transform processes bulk files asynchronously rather than answering each HTTPS request with low latency.",
+    "explain": "Real-time endpoints serve one request at a time with low latency. Strongest distractor: \"Batch transform jobs that score large S3 input files without a persistent HTTPS endpoint\" — batch jobs score bulk S3 inputs asynchronously instead of serving low-latency HTTPS requests.",
     "topic": "AI and ML concepts"
   },
   {
@@ -1366,7 +1366,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Validating payment card numbers with published checksum algorithms"
     ],
     "correct": 3,
-    "explain": "Checksum rules are exact and auditable; ML adds little value. Strongest distractor: \"Forecasting hourly energy demand from weather and calendar features\" — Recommendation ranking needs learned models; Luhn checksum rules are exact algorithms.",
+    "explain": "Checksum rules are exact and auditable; ML adds little value. Strongest distractor: \"Ranking millions of product recommendations from sparse click histories\" — recommendation ranking is a learned ML problem, not deterministic checksum validation.",
     "topic": "Practical AI use cases"
   },
   {
@@ -1384,7 +1384,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "CloudTrail event rate unrelated to labeled evaluation outcomes"
     ],
     "correct": 0,
-    "explain": "Precision/recall trade off false positives vs false negatives; F1 balances them. Strongest distractor: \"CloudTrail event rate unrelated to labeled evaluation outcomes\" — API audit volume does not measure precision or recall on labeled spam evaluation sets.",
+    "explain": "Precision/recall trade off false positives vs false negatives; F1 balances them. Strongest distractor: \"CloudTrail event rate unrelated to labeled evaluation outcomes\" — that choice describes infrastructure or security operations, not the ML or GenAI capability in the stem.",
     "topic": "ML development lifecycle"
   },
   {
@@ -1402,7 +1402,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Physical rack units occupied by on-premises backup tape"
     ],
     "correct": 1,
-    "explain": "Spend forecasts multiply per-call token usage by expected request volume. Strongest distractor: \"Count of IAM users with console access unrelated to model APIs\" — console user counts do not map to Bedrock token billing.",
+    "explain": "Spend forecasts multiply per-call token usage by expected request volume. Strongest distractor: \"Number of Route 53 hosted zones registered in the same AWS account\" — that choice describes infrastructure or security operations, not the ML or GenAI capability in the stem.",
     "topic": "GenAI capabilities and limits"
   },
   {
@@ -1420,7 +1420,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Eliminating IAM permissions because models run inside the VPC"
     ],
     "correct": 2,
-    "explain": "Teams curate snippets that fit token limits while preserving task signal. Strongest distractor: \"Eliminating IAM permissions because models run inside the VPC\" — VPC placement does not remove IAM authorization required for Bedrock API calls.",
+    "explain": "Teams curate snippets that fit token limits while preserving task signal. Strongest distractor: \"Mandatory quarterly foundation-model pretraining from public web scrapes\" — periodic full pretraining is unrelated to fitting prompts, tools, and retrieval into context windows.",
     "topic": "GenAI concepts"
   },
   {
@@ -1438,7 +1438,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Assuming pretrained models never need labeled data for fine-tuning or evaluation"
     ],
     "correct": 0,
-    "explain": "JumpStart and Bedrock expose pretrained FMs without training weights from scratch. Strongest distractor: \"Assuming pretrained models never need labeled data for fine-tuning or evaluation\" — specialization and benchmarking still require curated labeled examples.",
+    "explain": "JumpStart and Bedrock expose pretrained FMs without training weights from scratch. Strongest distractor: \"Assuming pretrained models never need labeled data for fine-tuning or evaluation\" — fine-tuning and evaluation still require labeled or curated task data.",
     "topic": "ML development lifecycle"
   },
   {
@@ -1456,7 +1456,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Store prompts only inside visitor browser cookies without server-side retrieval"
     ],
     "correct": 0,
-    "explain": "MCP defines how agents reach tools and context providers consistently. Strongest distractor: \"Store prompts only inside visitor browser cookies without server-side retrieval\" — cookies are client storage, not a tool/context wire protocol for agents.",
+    "explain": "MCP defines how agents reach tools and context providers consistently. Strongest distractor: \"Store prompts only inside visitor browser cookies without server-side retrieval\" — client cookies do not standardize tool and data access across agents the way MCP does.",
     "topic": "GenAI concepts"
   },
   {
@@ -1474,7 +1474,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "A batch-only analytics database replacing every operational OLTP store"
     ],
     "correct": 1,
-    "explain": "Managed services reduce undifferentiated FM operations for builders. Strongest distractor: \"A physical tape library appliance shipped to your data center loading dock\" — Tape libraries are storage hardware, not a managed generative AI API service.",
+    "explain": "Managed services reduce undifferentiated FM operations for builders. Strongest distractor: \"A physical tape library appliance shipped to your data center loading dock\" — physical tape appliances are storage hardware, not a managed generative AI API service.",
     "topic": "AWS GenAI infrastructure"
   },
   {
@@ -1492,7 +1492,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "ICMP health checks between subnets that never invoke generative APIs"
     ],
     "correct": 2,
-    "explain": "Provisioned throughput commits capacity for predictable high volume. Strongest distractor: \"One-off exploratory prompts from a single developer laptop per month\" — sparse laptop experiments fit on-demand usage, not committed provisioned throughput.",
+    "explain": "Provisioned throughput commits capacity for predictable high volume. Strongest distractor: \"One-off exploratory prompts from a single developer laptop per month\" — sporadic laptop trials do not reserve provisioned throughput for steady production traffic.",
     "topic": "AWS GenAI infrastructure"
   }
 ];
