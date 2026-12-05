@@ -29,7 +29,7 @@
 |------|--------|-----------|
 | `082c044` | REJECTED (user: debug em-dash distractor padding) | — |
 | `695f1c3` | Not clean (phrase lint on full bank) | Not merge-ready (lint scope) |
-| `8c57e1e` | **CLEAN** (cursor-grok-4.6-high-fast) | *(see below)* |
+| `8c57e1e` | **CLEAN** (cursor-grok-4.6-high-fast) | **merge-ready** (cursor-grok-4.6-high-fast) |
 
 ## Tests (final head)
 

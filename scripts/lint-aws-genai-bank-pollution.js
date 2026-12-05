@@ -24,6 +24,7 @@ const {
 } = require('./lib/aws-genai-answer-cue-lint');
 const { preExistingNoWorseErrors, measureBaseline } = require('./lib/aws-genai-main-baseline');
 const { GAP66_BY_ID } = require('./lib/aws-genai-gap66-scenarios');
+const { gap66StrongestDistractorErrors } = require('./lib/aws-genai-gap66-explain-lint');
 
 const isCi = process.argv.indexOf('--ci') >= 0;
 const FACTUAL_CORRECT_OK = new Set([
@@ -171,6 +172,7 @@ EXPLICIT_WRONG_ONLY_PHRASES.forEach(function (ph) {
 const baselineResult = preExistingNoWorseErrors(all);
 baselineResult.errors.forEach(fail);
 
+gap66StrongestDistractorErrors(gap66).forEach(fail);
 wrongOnlyPatternErrors(gap66, 'genai-gap66').forEach(fail);
 bankWideWrongOnlyPhraseErrors(gap66).forEach(fail);
 longestCorrectByTaskErrors(gap66, 40).forEach(fail);

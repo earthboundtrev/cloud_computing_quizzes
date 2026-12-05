@@ -1,10 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
-/**
- * Static AWS GenAI ref URLs for PR CI — no network calls.
- * Live 404 checks: run without --ci when needed (manual).
- */
+/** Static AWS GenAI ref URLs for PR CI — HTTPS allow-list only; no network. */
 const { issue66LoadAll } = require('./lib/aws-genai-bank-io');
 
 const isCi = process.argv.indexOf('--ci') >= 0;
@@ -37,9 +34,14 @@ function validateRef(url) {
 }
 
 issue66LoadAll().forEach(function (q) {
-  if (q.ref) {
-    validateRef(q.ref);
+  if (!q.id) {
+    return;
   }
+  if (!q.ref || !String(q.ref).trim()) {
+    errors.push(q.id + ': missing or empty ref');
+    return;
+  }
+  validateRef(q.ref);
 });
 
 if (errors.length) {

@@ -106,4 +106,30 @@ if (attemptsOut2.importBatches.batch_1['Foundation model selection'] !== 2) {
   process.exit(1);
 }
 
+const migMod = require(path.join(__dirname, '..', 'aws-genai-topic-migration.js'));
+const protoPoison = migMod.remapTopicMap({
+  Bedrock: { correct: 1, total: 2 },
+  __proto__: { correct: 99, total: 99 },
+  toString: 5
+});
+if (protoPoison.__proto__ || Object.prototype.hasOwnProperty.call(protoPoison, 'toString')) {
+  console.error('Reserved topic keys must be ignored', protoPoison);
+  process.exit(1);
+}
+if (!protoPoison.Bedrock || protoPoison.Bedrock.total !== 2) {
+  console.error('Valid key remap failed after reserved filter', protoPoison);
+  process.exit(1);
+}
+const merged = { correct: 1, total: 2 };
+migMod.mergeStat(merged, { correct: '3', total: '4' });
+if (merged.correct !== 4 || merged.total !== 6) {
+  console.error('mergeStat must coerce finite numbers', merged);
+  process.exit(1);
+}
+migMod.mergeStat(merged, { correct: Infinity, total: 'not-a-number' });
+if (merged.correct !== 4 || merged.total !== 6) {
+  console.error('mergeStat must ignore non-finite increments', merged);
+  process.exit(1);
+}
+
 console.log('✓ AWS GenAI topic migration test passed');

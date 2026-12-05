@@ -50,7 +50,9 @@ const STEM_BY_ID = {
   'genai-ramp-158':
     'Polyglot microservices need one chat API shape that carries tools, guardrails, and prior user/assistant turns. Which APIs should you standardize on?',
   'genai-ramp-159':
-    'GDPR compliance erasure tickets require customer-tagged manuals removed from the vector index within twenty-four hours. What process should you use?'
+    'GDPR compliance erasure tickets require customer-tagged manuals removed from the vector index within twenty-four hours. What process should you use?',
+  'genai-ramp-143':
+    'Bedrock Agents loop on tool calls against a private CRM API and operators see repeated action failures. What should engineers inspect FIRST?'
 };
 
 const HAND_OPTIONS = {
@@ -70,6 +72,15 @@ const HAND_OPTIONS = {
       'Remove all retries so failures surface immediately to users without recovery',
       'Switch to a different AWS Region mid-request without client changes or endpoint configuration',
       'Hard-code sleep(0) in a tight loop to maximize throughput during quota enforcement windows'
+    ]
+  },
+  'genai-ramp-062': {
+    options: [
+      'Retrieval quality evaluation on labeled sets',
+      'Generation quality and safety metrics on golden prompts',
+      'Rely on production traffic alone without labeled retrieval or generation benchmarks',
+      'Skip load testing and depend on default Bedrock quotas at launch',
+      'Compare only playground latency without RAG integration tests'
     ]
   }
 };

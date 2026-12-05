@@ -78,6 +78,10 @@ jobs:
         node scripts/lint-aws-genai-bank-pollution.js --ci
         node scripts/lint-aws-genai-refs.js --ci
         node scripts/test-quiz-engine-retired-boot.js
+        node scripts/test-aws-genai-hub-import-topic.js
+        node scripts/test-srs-retired-late-fetch.js
+        node scripts/test-srs-retired-mastered-orphan.js
+        node scripts/test-srs-retired-replace-mastered.js
 
     - name: Check service worker precache
       run: node scripts/check-sw-precache.js

@@ -7,16 +7,57 @@
   var FLAG = 'aws_genai_topic_stats_mapped_v1';
   var PROFILE_KEY = 'study_sessions_profile_aws_genai';
 
+  var RESERVED_TOPIC_KEYS = {
+    __proto__: true,
+    constructor: true,
+    prototype: true,
+    toString: true,
+    valueOf: true,
+    hasOwnProperty: true
+  };
+
+  function isReservedTopicKey(key) {
+    if (!key || typeof key !== 'string') {
+      return true;
+    }
+    if (RESERVED_TOPIC_KEYS[key]) {
+      return true;
+    }
+    return key.indexOf('__') === 0;
+  }
+
   function mapTable() {
     return global.AWS_GENAI_LEGACY_TOPIC_MAP || {};
+  }
+
+  function clampCount(n) {
+    var x = typeof n === 'number' ? n : Number(n);
+    if (!Number.isFinite(x)) {
+      return 0;
+    }
+    x = Math.floor(x);
+    if (x < 0) {
+      return 0;
+    }
+    if (x > 1e9) {
+      return 1e9;
+    }
+    return x;
   }
 
   function mergeStat(target, source) {
     if (!source || typeof source !== 'object') {
       return;
     }
-    target.correct = (target.correct || 0) + (source.correct || 0);
-    target.total = (target.total || 0) + (source.total || 0);
+    target.correct = clampCount(target.correct) + clampCount(source.correct);
+    target.total = clampCount(target.total) + clampCount(source.total);
+  }
+
+  function resolveMappedTopic(topic, map) {
+    if (Object.prototype.hasOwnProperty.call(map, topic)) {
+      return map[topic];
+    }
+    return topic;
   }
 
   /** Remap topic-keyed stats: { correct, total } objects or numeric miss counts. */
@@ -27,10 +68,17 @@
     var map = mapTable();
     var out = Object.create(null);
     Object.keys(stats).forEach(function (topic) {
+      if (isReservedTopicKey(topic)) {
+        return;
+      }
       var stat = stats[topic];
-      var dest = map[topic] || topic;
+      var dest = resolveMappedTopic(topic, map);
+      if (isReservedTopicKey(dest)) {
+        return;
+      }
       if (typeof stat === 'number' && !isNaN(stat)) {
-        out[dest] = (out[dest] || 0) + stat;
+        var miss = clampCount(stat);
+        out[dest] = clampCount(out[dest]) + miss;
         return;
       }
       if (stat && typeof stat === 'object') {
@@ -62,6 +110,9 @@
         });
       } else if (typeof profile.sessionAttempts === 'object') {
         Object.keys(profile.sessionAttempts).forEach(function (id) {
+          if (isReservedTopicKey(id)) {
+            return;
+          }
           profile.sessionAttempts[id] = remapTopicMap(profile.sessionAttempts[id]);
         });
       }
@@ -75,6 +126,9 @@
         });
       } else if (typeof profile.importBatches === 'object') {
         Object.keys(profile.importBatches).forEach(function (id) {
+          if (isReservedTopicKey(id)) {
+            return;
+          }
           profile.importBatches[id] = remapTopicMap(profile.importBatches[id]);
         });
       }
@@ -89,7 +143,10 @@
       FLAG: FLAG,
       PROFILE_KEY: PROFILE_KEY,
       remapTopicMap: remapTopicMap,
-      normalizeProfile: normalizeProfile
+      normalizeProfile: normalizeProfile,
+      mergeStat: mergeStat,
+      isReservedTopicKey: isReservedTopicKey,
+      clampCount: clampCount
     };
   }
 
