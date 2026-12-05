@@ -174,10 +174,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "With Guardrails mandated for all traffic, record 4965: Prepared prompts (prompt templates) in Bedrock Agents help with:",
     "options": [
-      "Only logging for accounts that already enabled model access in the console",
-      "Consistent, reusable prompt structure and variables",
-      "Only streaming if the knowledge base completed an incremental sync recently",
-      "Only action groups for batch jobs that do not require streaming responses"
+      "CloudWatch logging only without reusable prompt templates or variables",
+      "Consistent, reusable prompt structure and variables for agents",
+      "Response streaming configuration only without shared prompt patterns",
+      "Action group wiring only without standardized system instructions"
     ],
     "correct": 1,
     "explain": "Prepared prompts = templates with placeholders; standardize and reuse prompt structure.",
@@ -1313,10 +1313,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Foundation model selection",
     "q": "For a proof-of-concept with low traffic, the most cost-effective option is usually:",
     "options": [
-      "Provisioned Throughput for accounts that already enabled model access in the console",
+      "Provisioned Throughput reserved for steady production traffic peaks",
       "On-Demand or Serverless (pay per use, no commitment)",
-      "Only batch if the knowledge base completed an incremental sync recently",
-      "Only custom model for batch jobs that do not require streaming responses"
+      "Batch inference exclusively for every interactive chat request",
+      "Custom SageMaker hosting without using Bedrock on-demand pricing"
     ],
     "correct": 1,
     "explain": "POC = low volume; on-demand/serverless avoids upfront commitment.",
