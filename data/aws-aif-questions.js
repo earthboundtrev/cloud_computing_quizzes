@@ -49,7 +49,7 @@ window.QUESTION_BANK_AWS_AIF = [
     "q": "Deep learning is most closely associated with which model structure?",
     "options": [
       "k-means clustering that groups unlabeled records without neural layers, as described",
-      "Neural networks with multiple stacked hidden layers, as described, as described",
+      "Neural networks with multiple stacked hidden layers, as described",
       "Ordinary linear regression trained on a single numeric feature column",
       "Shallow decision trees trained without bagging or boosting ensembles"
     ],
@@ -1278,7 +1278,7 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html",
     "q": "Private connectivity from a VPC to Bedrock without traversing the internet commonly uses what?",
     "options": [
-      "AWS PrivateLink interface VPC endpoint for Amazon Bedrock, as described, as described",
+      "AWS PrivateLink interface VPC endpoint for Amazon Bedrock, as described",
       "Routing all Bedrock traffic through a public NAT gateway internet egress path",
       "Publishing Bedrock model artifacts to a public Amazon S3 bucket without auth",
       "Invoking Bedrock over the public internet without TLS or SigV4 request signing, as described"

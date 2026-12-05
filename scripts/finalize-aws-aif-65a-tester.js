@@ -22,7 +22,8 @@ function visibleOptionLength(o) {
 function cleanOptionText(s) {
   return String(s || '')
     .replace(/\s*\(best fit\)\s*/gi, '')
-    .replace(/, as described$/i, '')
+    .replace(/(, as described)+$/i, ', as described')
+    .replace(/, as described, as described/gi, ', as described')
     .replace(/, in this case$/i, '')
     .replace(/ for the team$/i, '')
     .replace(/ on AWS$/i, '')
