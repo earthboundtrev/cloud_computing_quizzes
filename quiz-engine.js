@@ -1483,7 +1483,11 @@
       }, 500);
       };
       var doPrune = function () {
-        if (window.CloudCramSrs && window.CloudCramSrs.pruneBankIds) {
+        if (
+          window.CloudCramSrs &&
+          window.CloudCramSrs.pruneBankIds &&
+          (!window.CloudCramSrs.isRetiredMapReady || window.CloudCramSrs.isRetiredMapReady())
+        ) {
           window.CloudCramSrs.pruneBankIds(QUIZ_ID, validIds);
         }
         startEngine();

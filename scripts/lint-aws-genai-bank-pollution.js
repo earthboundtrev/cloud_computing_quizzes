@@ -63,9 +63,6 @@ all.forEach(function (q) {
   if (!q.id) {
     return;
   }
-  if (GAP66_BY_ID[q.id]) {
-    return;
-  }
   if (questionHasPollution(q)) {
     POLLUTION_SUBSTRINGS.forEach(function (phrase) {
       const blob = [q.q, q.explain]
@@ -78,6 +75,12 @@ all.forEach(function (q) {
         fail('genai pollution "' + phrase + '" in ' + q.id);
       }
     });
+  }
+  if (GAP66_BY_ID[q.id]) {
+    if (questionHasTrailingPeriodAnswerCue(q)) {
+      fail(q.id + ': correct option trailing-period punctuation differs systematically from distractors');
+    }
+    return;
   }
   if (questionHasAsymmetricOptionTails(q)) {
     fail(

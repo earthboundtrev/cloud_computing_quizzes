@@ -1553,8 +1553,15 @@
     });
   }
 
+  function isRetiredMapReady() {
+    return !!deps.retiredMap;
+  }
+
   function applyRetiredBeforePrune() {
-    return fetchRetiredIdsIfNeeded().then(function () {
+    return fetchRetiredIdsIfNeeded().then(function (ready) {
+      if (!ready) {
+        return null;
+      }
       return withLockedWrite(function (state) {
         applyRetiredMap(state);
         return state;
@@ -1563,24 +1570,41 @@
   }
 
   function fetchRetiredIdsIfNeeded() {
-    if (!deps.fetchRetired || deps.retiredMap || typeof fetch !== 'function') return Promise.resolve();
+    if (!deps.fetchRetired || deps.retiredMap) {
+      return Promise.resolve(true);
+    }
+    if (typeof fetch !== 'function') {
+      return Promise.resolve(false);
+    }
     var timeoutMs =
       typeof deps.retiredFetchTimeoutMs === 'number' && deps.retiredFetchTimeoutMs > 0
         ? deps.retiredFetchTimeoutMs
         : 5000;
-    var fetchP = fetch('/data/retired-ids.json')
-      .then(function (r) {
-        if (!r.ok) return null;
-        return r.json();
-      })
-      .then(function (data) {
-        if (data) deps.retiredMap = loadRetiredMapFromData(data);
-      })
-      .catch(function () {});
-    var timeoutP = new Promise(function (resolve) {
-      setTimeout(resolve, timeoutMs);
+    return new Promise(function (resolve) {
+      var done = false;
+      function finish(ok) {
+        if (done) {
+          return;
+        }
+        done = true;
+        resolve(!!ok && !!deps.retiredMap);
+      }
+      setTimeout(function () {
+        finish(false);
+      }, timeoutMs);
+      fetch('/data/retired-ids.json')
+        .then(function (r) {
+          if (!r.ok) return null;
+          return r.json();
+        })
+        .then(function (data) {
+          if (data) deps.retiredMap = loadRetiredMapFromData(data);
+        })
+        .catch(function () {})
+        .then(function () {
+          finish(!!deps.retiredMap);
+        });
     });
-    return Promise.race([fetchP, timeoutP]);
   }
 
   function onUiRefresh(fn) {
@@ -1847,6 +1871,7 @@
     loadRetiredMapFromData: loadRetiredMapFromData,
     applyRetiredMap: applyRetiredMap,
     applyRetiredBeforePrune: applyRetiredBeforePrune,
+    isRetiredMapReady: isRetiredMapReady,
     resetSessionClearedCounter: function () {
       sessionClearedCounter = 0;
     },

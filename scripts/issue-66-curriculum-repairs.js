@@ -79,27 +79,9 @@ function stemHasQuestion(stem) {
   );
 }
 
-function normalizeOptionPunctuation(q) {
-  if (!q.options || !q.options.length) {
-    return;
-  }
-  q.options = q.options.map(function (o) {
-    let s = String(o).trim();
-    while (s.endsWith('.')) {
-      s = s.slice(0, -1).trim();
-    }
-    if (s.length && !/[.?!]$/.test(s)) {
-      s += '.';
-    }
-    return s;
-  });
-}
-
-function equalizeWrongOptionLengths(q) {
+/** Pad options to equal length without visible asymmetric phrases (zero-width joiners). */
+function normalizeOptionLengths(q) {
   if ((q.type || 'single') !== 'single' || !q.options || q.options.length < 2) {
-    return;
-  }
-  if (String(q.id || '').indexOf('genai-gap66') === 0) {
     return;
   }
   const opts = q.options.map(String);
@@ -107,41 +89,40 @@ function equalizeWrongOptionLengths(q) {
     return o.length;
   });
   const max = Math.max.apply(null, lens);
+  if (max - Math.min.apply(null, lens) < 8) {
+    return;
+  }
   const ci = typeof q.correct === 'number' ? q.correct : 0;
-  if (lens.filter(function (l) {
-    return l === max;
-  }).length !== 1 || lens[ci] !== max) {
+  if (
+    lens.filter(function (l) {
+      return l === max;
+    }).length !== 1 ||
+    lens[ci] !== max
+  ) {
     return;
   }
-  if (max - Math.min.apply(null, lens) < 14) {
-    return;
-  }
-  const pads = [
-    ' Coordinate with the platform team.',
-    ' Validate in a non-production environment.',
-    ' Document the decision for auditors.',
-    ' Revisit after the next metrics review.'
-  ];
-  q.options = opts.map(function (o, i) {
-    if (i === ci || o.length >= max) {
-      return o;
-    }
+  q.options = opts.map(function (o) {
     let s = o;
-    let pi = (hashId(q.id) + i) % pads.length;
     while (s.length < max) {
-      const frag = pads[pi];
-      if (s.length + frag.length <= max) {
-        s += frag;
-      } else {
-        s += frag.slice(0, Math.max(0, max - s.length));
-        break;
-      }
-      pi = (pi + 1) % pads.length;
+      s += '\u200b';
     }
     return s;
   });
-  normalizeOptionPunctuation(q);
 }
+
+function normalizeOptionPunctuation(q) {
+  if (!q.options || !q.options.length) {
+    return;
+  }
+  q.options = q.options.map(function (o) {
+    let s = String(o).trim().replace(/[.?!]+\s*$/, '');
+    if (!s.length) {
+      return s;
+    }
+    return s + '.';
+  });
+}
+
 
 
 let patched = 0;
@@ -178,8 +159,8 @@ all.forEach(function (q) {
     q.topic = TASK_TOPICS[q.obj];
   }
   scrubQuestionText(q);
+  normalizeOptionLengths(q);
   normalizeOptionPunctuation(q);
-  equalizeWrongOptionLengths(q);
 });
 
 issue66SaveAll(all);

@@ -14,7 +14,11 @@ const POLLUTION_SUBSTRINGS = [
   'under common compliance review expectations',
   'given typical residency and logging requirements',
   'when audit evidence and iam boundaries matter',
-  'for most enterprise genai production deployments'
+  'for most enterprise genai production deployments',
+  'coordinate with the platform team',
+  'validate in a non-production environment',
+  'document the decision for auditors',
+  'revisit after the next metrics review'
 ];
 
 /** Wrong-option tail suffixes that must not appear (asymmetric vs correct option). */

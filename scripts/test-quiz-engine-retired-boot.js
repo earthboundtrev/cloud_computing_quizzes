@@ -17,6 +17,7 @@ function assert(cond, msg) {
 
 assert(/engineBootstrapped/.test(engine), 'quiz-engine must guard against double bootstrap');
 assert(/RETIRED_BOOT_TIMEOUT_MS/.test(engine), 'quiz-engine must time out retired-id boot');
-assert(/Promise\.race\(\[fetchP, timeoutP\]/.test(srs), 'srs fetchRetiredIdsIfNeeded must race fetch with timeout');
+assert(/isRetiredMapReady/.test(srs), 'srs must expose isRetiredMapReady');
+assert(/skip prune|isRetiredMapReady/.test(engine), 'quiz-engine must skip prune when retired map not ready');
 
 console.log('✓ quiz-engine retired boot guards');
