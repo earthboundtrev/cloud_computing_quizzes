@@ -185,7 +185,7 @@ window.QUESTION_BANK_AWS_AIF = [
       0,
       1
     ],
-    "explain": "Tokenization and normalization prepare text for modeling. Strongest distractor: \"Mounting dedicated EBS volumes per comma character in CSV training exports\" — key rotation is unrelated to NLP preprocessing."
+    "explain": "Tokenization and normalization prepare text for modeling. Strongest distractor: \"Mounting dedicated EBS volumes per comma character in CSV training exports\" — it is a weaker fit for this scenario than the keyed answer."
   },
   {
     "id": "aws_aif-0011",
@@ -710,7 +710,7 @@ window.QUESTION_BANK_AWS_AIF = [
     "obj": "2.1",
     "sub": "2.1.b",
     "level": 2,
-    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/jumpstart-foundation-models.html",
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/jumpstart-models.html",
     "q": "What distinguishes a foundation model from a small task-specific model?",
     "options": [
       "It cannot be hosted in any public or private cloud environment",
@@ -796,7 +796,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "An S3 lifecycle rule transitioning objects to Glacier without model reasoning, as described"
     ],
     "correct": 0,
-    "explain": "Agentic systems iterate toward goals with tools and memory. Strongest distractor: \"An S3 lifecycle rule transitioning objects to Glacier without model reasoning, as described\" — completions alone lack goal-directed tool use."
+    "explain": "Agentic systems iterate toward goals with tools and memory. Strongest distractor: \"An S3 lifecycle rule transitioning objects to Glacier without model reasoning, as described\" — it is a weaker fit for this scenario than the keyed answer."
   },
   {
     "id": "aws_aif-0043",
@@ -877,7 +877,7 @@ window.QUESTION_BANK_AWS_AIF = [
     "obj": "2.1",
     "sub": "2.1.c",
     "level": 2,
-    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/jumpstart-foundation-models.html",
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/jumpstart-models.html",
     "q": "Pretraining a foundation model typically involves which activity?",
     "options": [
       "Fine-tuning a small classifier head on a few dozen labeled enterprise examples",
@@ -945,7 +945,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Number of S3 object tags applied to exported prediction CSV files"
     ],
     "correct": 0,
-    "explain": "High recall limits missed fraud when false negatives are costly. Strongest distractor: \"Average EC2 instance memory utilization during batch scoring jobs\" — loss alone ignores class-specific error costs."
+    "explain": "High recall limits missed fraud when false negatives are costly. Strongest distractor: \"Average EC2 instance memory utilization during batch scoring jobs\" — it is a weaker fit for this scenario than the keyed answer."
   },
   {
     "id": "aws_aif-0051",
@@ -963,7 +963,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Disabling CloudTrail logging for Bedrock InvokeModel management events"
     ],
     "correct": 0,
-    "explain": "Lower temperature reduces randomness in generated wording. Strongest distractor: \"Embedding long-lived IAM access keys directly inside application source code\" — caps length but does not control randomness."
+    "explain": "Lower temperature reduces randomness in generated wording. Strongest distractor: \"Embedding long-lived IAM access keys directly inside application source code\" — it is a weaker fit for this scenario than the keyed answer."
   },
   {
     "id": "aws_aif-0052",
@@ -999,7 +999,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Total size of CloudTrail log files stored unrelated to model traffic"
     ],
     "correct": 0,
-    "explain": "Inference billing is primarily token-based. Strongest distractor: \"Number of IAM roles in the account that could theoretically call Bedrock, as described\" — policy count is not a usage meter."
+    "explain": "Inference billing is primarily token-based. Strongest distractor: \"Number of IAM roles in the account that could theoretically call Bedrock, as described\" — it is a weaker fit for this scenario than the keyed answer."
   },
   {
     "id": "aws_aif-0054",
@@ -1040,7 +1040,7 @@ window.QUESTION_BANK_AWS_AIF = [
       0,
       3
     ],
-    "explain": "Filters and human review reduce harmful or non-compliant claims. Strongest distractor: \"Publishing raw model output without editorial or compliance checks\" — risks false or off-brand content."
+    "explain": "Filters and human review reduce harmful or non-compliant claims. Strongest distractor: \"Publishing raw model output without editorial or compliance checks\" — it is a weaker fit for this scenario than the keyed answer."
   },
   {
     "id": "aws_aif-0056",
@@ -1063,7 +1063,7 @@ window.QUESTION_BANK_AWS_AIF = [
       0,
       1
     ],
-    "explain": "Legal attestations and ledger posting need authoritative systems, not probabilistic drafts alone. Strongest distractor: \"Proposing marketing headline ideas for human editors to refine before publish\" — acceptable with human review."
+    "explain": "Legal attestations and ledger posting need authoritative systems, not probabilistic drafts alone. Strongest distractor: \"Proposing marketing headline ideas for human editors to refine before publish\" — it is a weaker fit for this scenario than the keyed answer."
   },
   {
     "id": "aws_aif-0057",
@@ -1081,7 +1081,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Routing prompts over the public internet without TLS or IAM authentication, as described"
     ],
     "correct": 0,
-    "explain": "Provisioned throughput commits capacity for steady production load. Strongest distractor: \"Routing prompts over the public internet without TLS or IAM authentication, as described\" — risks throttling under sustained demand."
+    "explain": "Provisioned throughput commits capacity for steady production load. Strongest distractor: \"Routing prompts over the public internet without TLS or IAM authentication, as described\" — it is a weaker fit for this scenario than the keyed answer."
   },
   {
     "id": "aws_aif-0058",
@@ -1162,7 +1162,7 @@ window.QUESTION_BANK_AWS_AIF = [
     "obj": "2.3",
     "sub": "2.3.c",
     "level": 1,
-    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/jumpstart-foundation-models.html",
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/jumpstart-models.html",
     "q": "SageMaker JumpStart helps teams do what faster?",
     "options": [
       "Deploying pretrained models and solution notebooks from curated JumpStart templates",
@@ -1302,7 +1302,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Commercial Regions require the same GovCloud Model access console workflow for all providers"
     ],
     "correct": 0,
-    "explain": "Commercial Regions enable most models on first use; the separate Model access console page is for AWS GovCloud (US). Anthropic models may require a one-time use case submission. Strongest distractor: \"Every commercial account must open the Bedrock Model access page before any InvokeModel call in that Region, as described, in this case for the team on AWS, as described\" — that workflow targets GovCloud, not standard commercial Regions."
+    "explain": "Commercial Regions enable most models on first use; the separate Model access console page is for AWS GovCloud (US). Anthropic models may require a one-time use case submission. Strongest distractor: \"Every commercial account must open the Bedrock Model access page before any InvokeModel call in that Region, as described, in this case for the team on AWS, as described\" — it is a weaker fit for this scenario than the keyed answer."
   },
   {
     "id": "aws_aif-0070",

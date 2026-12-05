@@ -131,7 +131,7 @@ const REF_FIX = {
   'aws_aif-0025': 'https://docs.aws.amazon.com/sagemaker/latest/dg/how-it-works-mlconcepts.html',
   'aws_aif-0026': 'https://docs.aws.amazon.com/sagemaker/latest/dg/how-it-works-mlconcepts.html',
   'aws_aif-0028': 'https://docs.aws.amazon.com/sagemaker/latest/dg/how-it-works-mlconcepts.html',
-  'aws_aif-0038': 'https://docs.aws.amazon.com/sagemaker/latest/dg/jumpstart-foundation-models.html'
+  'aws_aif-0038': 'https://docs.aws.amazon.com/sagemaker/latest/dg/jumpstart-models.html'
 };
 
 const SUB_FIX = {
