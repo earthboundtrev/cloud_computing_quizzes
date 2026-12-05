@@ -254,7 +254,7 @@
           ? window.CloudCramSrs.renderTrackChip(q.id)
           : '') +
         '</span>' +
-        '<span class="desc">' + escapeHtml(hubCardDesc(q)) + '</span>' +
+        '<span class="desc">' + (q.hubBankVar ? escapeHtml(hubCardDesc(q)) : q.desc) + '</span>' +
         (isCompleted ? '<span class="completed-badge">Completed</span>' : '') +
         '</a>' +
         (function () {

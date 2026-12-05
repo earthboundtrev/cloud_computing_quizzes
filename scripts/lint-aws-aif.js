@@ -151,7 +151,7 @@ function longestLeak(questions, typeFilter) {
 }
 
 const FILLER_RE =
-  /\(alternative method\)|\(not applicable\)|\(none of the above\)|always the best|never the right/i;
+  /\(alternative method\)|\(not applicable\)|\(none of the above\)|\(see AWS docs for scope\)|always the best|never the right/i;
 const STRONGEST_DISTRACTOR = /Strongest distractor:/;
 
 function validateQ(q, idx, validObj, validSub, allowedTasks) {
@@ -174,6 +174,9 @@ function validateQ(q, idx, validObj, validSub, allowedTasks) {
     fail(label + ': missing https ref');
   } else if (q.ref.indexOf(EXAM_GUIDE_HOST) >= 0) {
     fail(label + ': ref must not point at the exam guide');
+  }
+  if (!q.mode || (q.mode !== 'comparison' && q.mode !== 'exam')) {
+    fail(label + ': mode must be comparison or exam (engine filters exclude other values)');
   }
   if (!q.explain) {
     fail(label + ': missing explain');
