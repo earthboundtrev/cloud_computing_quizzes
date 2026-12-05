@@ -20,7 +20,8 @@
 | Head | Bugbot | Architect |
 |------|--------|-----------|
 | `2f808d5` | Not clean (`__` prefix reserved broke legacy snapshot keys) | merge-ready |
-| `55185e8` | **CLEAN** (cursor-grok-4.6-high-fast) | **merge-ready** (cursor-grok-4.6-high-fast, prior pass) |
+| `55185e8` | **CLEAN** (cursor-grok-4.6-high-fast) | **merge-ready** (cursor-grok-4.6-high-fast) |
+| `26bbc89` | explain-only nit (11-005); lints pass | same gate |
 
 ## Curriculum pass 3
 

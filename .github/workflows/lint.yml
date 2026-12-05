@@ -82,6 +82,7 @@ jobs:
         node scripts/test-srs-retired-late-fetch.js
         node scripts/test-srs-retired-mastered-orphan.js
         node scripts/test-srs-retired-replace-mastered.js
+        node scripts/test-srs-merge-retired-mastered.js
 
     - name: Check service worker precache
       run: node scripts/check-sw-precache.js

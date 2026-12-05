@@ -20,7 +20,9 @@ const {
 const {
   wrongOnlyPatternErrors,
   longestCorrectByTaskErrors,
-  gap66LongestGuidanceErrors
+  gap66LongestGuidanceErrors,
+  gap66ShortestBandErrors,
+  gap66AbsolutistBalanceErrors
 } = require('./lib/aws-genai-answer-cue-lint');
 const { preExistingNoWorseErrors, measureBaseline } = require('./lib/aws-genai-main-baseline');
 const { GAP66_BY_ID } = require('./lib/aws-genai-gap66-scenarios');
@@ -177,6 +179,8 @@ wrongOnlyPatternErrors(gap66, 'genai-gap66').forEach(fail);
 bankWideWrongOnlyPhraseErrors(gap66).forEach(fail);
 longestCorrectByTaskErrors(gap66, 40).forEach(fail);
 gap66LongestGuidanceErrors(all).forEach(fail);
+gap66ShortestBandErrors(all).forEach(fail);
+gap66AbsolutistBalanceErrors(all).forEach(fail);
 
 if (errors.length) {
   console.error('AWS GenAI bank pollution lint: ' + errors.length + ' error(s)');

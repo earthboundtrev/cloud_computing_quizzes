@@ -7,20 +7,19 @@
   var FLAG = 'aws_genai_topic_stats_mapped_v1';
   var PROFILE_KEY = 'study_sessions_profile_aws_genai';
 
-  var RESERVED_TOPIC_KEYS = {
-    __proto__: true,
-    constructor: true,
-    prototype: true,
-    toString: true,
-    valueOf: true,
-    hasOwnProperty: true
-  };
+  var RESERVED_TOPIC_KEYS = Object.create(null);
+  RESERVED_TOPIC_KEYS.__proto__ = true;
+  RESERVED_TOPIC_KEYS.constructor = true;
+  RESERVED_TOPIC_KEYS.prototype = true;
+  RESERVED_TOPIC_KEYS.toString = true;
+  RESERVED_TOPIC_KEYS.valueOf = true;
+  RESERVED_TOPIC_KEYS.hasOwnProperty = true;
 
   function isReservedTopicKey(key) {
     if (!key || typeof key !== 'string') {
       return true;
     }
-    return !!RESERVED_TOPIC_KEYS[key];
+    return Object.prototype.hasOwnProperty.call(RESERVED_TOPIC_KEYS, key);
   }
 
   function mapTable() {

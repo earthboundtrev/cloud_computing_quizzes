@@ -836,10 +836,12 @@
     applyTombstonesToItems(out);
     Object.keys(other.mastered).forEach(function (k) {
       if (other.mastered[k] !== true) return;
-      var it = out.items[k];
       var tomb = out.tombstones[k] || 0;
+      var it = out.items[k];
+      if (tomb > 0) return;
       if (it && (it.rev || 0) <= tomb) return;
-      if (it && it.phase === 'ladder') return;
+      if (!it) return;
+      if (it.phase === 'ladder') return;
       out.mastered[k] = true;
     });
     Object.keys(out.mastered).forEach(function (k) {

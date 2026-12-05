@@ -10,7 +10,7 @@ const { issue66LoadAll, issue66SaveAll } = require('./lib/aws-genai-bank-io');
 
 const STEM_BY_ID = {
   'genai-ramp-062':
-    'When throttles spiked last release, holistic release checklist for a RAG app includes which TWO automated tests? (Pick 2)',
+    'Which TWO automated checks should a holistic release checklist include before promoting a Bedrock RAG app? (Pick 2)',
   'genai-ramp-090':
     'Finance asks which TWO levers reduce on-demand spend without removing Guardrails from production chat? (Pick 2)',
   'genai-ramp-140':

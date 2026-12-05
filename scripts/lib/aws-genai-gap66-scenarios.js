@@ -259,7 +259,7 @@ module.exports.GAP66_BY_ID = {
     ],
     correct: 3,
     explain:
-      'Guardrails are shared with resource-based policies plus consumer IAM permissions; RAM shares custom models only and does not replace guardrail or inference-profile sharing patterns. Strongest distractor: "Copy guardrail policy JSON into each business-unit account and skip bedrock:ApplyGuardrail on shared guardrails for speed" — that duplicates definitions, breaks centralized policy updates, and skips ApplyGuardrail on shared guardrails.'
+      'Guardrails are shared with resource-based policies plus consumer IAM permissions; AWS RAM shares custom Bedrock models across accounts, not guardrail definitions. Strongest distractor: "Copy guardrail policy JSON into each business-unit account and skip bedrock:ApplyGuardrail on shared guardrails for speed" — that duplicates definitions, breaks centralized policy updates, and skips ApplyGuardrail on shared guardrails.'
   },
   'genai-gap66-23-019': {
     level: 2,

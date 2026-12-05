@@ -5,6 +5,9 @@ const { wrongOptionIndices, correctOptionTexts, normalizeText } = require('./aws
 const LONGEST_CORRECT_MAX_PCT = 40;
 const GAP66_LONGEST_TARGET_PCT = 25;
 const GAP66_LONGEST_MAX_PCT = 40;
+const GAP66_SHORTEST_MIN_PCT = 25;
+const GAP66_SHORTEST_MAX_PCT = 35;
+const ABSOLUTIST_RE = /\b(without|only|every|always|never|all)\b/i;
 
 function visibleOptionLength(o) {
   return String(o || '')
@@ -42,6 +45,85 @@ function longestCorrectPercent(questions, filter) {
     }
   });
   return total ? (leak / total) * 100 : 0;
+}
+
+/** % of singles where the correct option is the sole shortest (by visible length). */
+function shortestCorrectPercent(questions, filter) {
+  const list = filter ? questions.filter(filter) : questions;
+  let total = 0;
+  let leak = 0;
+  list.forEach(function (q) {
+    if (!isSingleAnswer(q)) {
+      return;
+    }
+    total++;
+    const lens = q.options.map(visibleOptionLength);
+    const min = Math.min.apply(null, lens);
+    const shortestIdx = lens
+      .map(function (l, i) {
+        return l === min ? i : -1;
+      })
+      .filter(function (i) {
+        return i >= 0;
+      });
+    const ci = typeof q.correct === 'number' ? q.correct : 0;
+    if (shortestIdx.length === 1 && shortestIdx[0] === ci) {
+      leak++;
+    }
+  });
+  return total ? (leak / total) * 100 : 0;
+}
+
+function countAbsolutistHits(questions, filter) {
+  const list = filter ? questions.filter(filter) : questions;
+  let wrong = 0;
+  let correct = 0;
+  list.forEach(function (q) {
+    if (!q.options || !q.options.length) {
+      return;
+    }
+    wrongOptionIndices(q).forEach(function (wi) {
+      if (ABSOLUTIST_RE.test(String(q.options[wi] || ''))) {
+        wrong++;
+      }
+    });
+    correctOptionTexts(q).forEach(function (t) {
+      if (ABSOLUTIST_RE.test(String(t || ''))) {
+        correct++;
+      }
+    });
+  });
+  return { wrong: wrong, correct: correct };
+}
+
+function gap66AbsolutistBalanceErrors(questions) {
+  const filter = function (q) {
+    return q.id && String(q.id).indexOf('genai-gap66') === 0;
+  };
+  const hits = countAbsolutistHits(questions, filter);
+  const errors = [];
+  if (hits.wrong > 28) {
+    errors.push(
+      'genai-gap66: absolutist words on ' +
+        hits.wrong +
+        ' distractor options (max 28); balance by removing or adding to keys'
+    );
+  }
+  if (hits.correct < 5) {
+    errors.push(
+      'genai-gap66: absolutist words on ' +
+        hits.correct +
+        ' correct options (need at least 5 where accurate)'
+    );
+  }
+  if (hits.correct > 0 && hits.wrong / hits.correct > 12) {
+    errors.push(
+      'genai-gap66: absolutist ratio distractors/keys ' +
+        (hits.wrong / hits.correct).toFixed(1) +
+        ' exceeds 12:1'
+    );
+  }
+  return errors;
 }
 
 function leadingWord(text) {
@@ -189,6 +271,26 @@ function longestCorrectByTaskErrors(questions, maxPct) {
   return errors;
 }
 
+function gap66ShortestBandErrors(questions) {
+  const filter = function (q) {
+    return q.id && String(q.id).indexOf('genai-gap66') === 0;
+  };
+  const pct = shortestCorrectPercent(questions, filter);
+  const errors = [];
+  if (pct < GAP66_SHORTEST_MIN_PCT || pct > GAP66_SHORTEST_MAX_PCT) {
+    errors.push(
+      'genai-gap66: correct option is sole shortest on ' +
+        pct.toFixed(1) +
+        '% of singles (target ' +
+        GAP66_SHORTEST_MIN_PCT +
+        '–' +
+        GAP66_SHORTEST_MAX_PCT +
+        '%)'
+    );
+  }
+  return errors;
+}
+
 function gap66LongestGuidanceErrors(questions) {
   const filter = function (q) {
     return q.id && String(q.id).indexOf('genai-gap66') === 0;
@@ -219,5 +321,11 @@ module.exports = {
   wrongOnlyPatternErrors,
   longestCorrectThresholdErrors,
   longestCorrectByTaskErrors,
-  gap66LongestGuidanceErrors
+  gap66LongestGuidanceErrors,
+  shortestCorrectPercent,
+  gap66ShortestBandErrors,
+  countAbsolutistHits,
+  gap66AbsolutistBalanceErrors,
+  GAP66_SHORTEST_MIN_PCT,
+  GAP66_SHORTEST_MAX_PCT
 };
