@@ -4,10 +4,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "With eu-west-1 residency required, To keep agent behavior consistent and controllable, you should:",
     "options": [
-      "Only use the default system prompt.​​​​​​​​​​​​​​​​​​​.",
+      "Only use the default system prompt for typical interactive chat traffic.",
       "Configure instructions (system prompt) and guardrails.",
-      "Only use one action group.​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only use streaming.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only use one action group if operators need documented change control.",
+      "Only use streaming under steady production inference load."
     ],
     "correct": 1,
     "explain": "Instructions and guardrails shape agent behavior; use them for consistency and safety.",
@@ -21,10 +21,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "For a production GenAI app that must scale with traffic, a common pattern is:",
     "options": [
-      "Single EC2 instance only.​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Single EC2 instance only under steady production inference load.",
       "API Gateway + Lambda (or container) invoking Bedrock.",
-      "Only SageMaker real-time.​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only batch.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only SageMaker real-time when VPC and IAM boundaries apply.",
+      "Only batch if operators need documented change control."
     ],
     "correct": 1,
     "explain": "API Gateway + Lambda/container calling Bedrock = serverless, scalable; add caching and throttling as needed.",
@@ -38,10 +38,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "While agents move to production aliases, Amazon SageMaker JumpStart can be used for GenAI to:",
     "options": [
-      "Only Bedrock.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only Bedrock if operators need documented change control.",
       "Deploy and fine-tune open-source FMs (e.g., Llama) on SageMaker.",
-      "Only Knowledge Bases.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only agents.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only Knowledge Bases for typical interactive chat traffic.",
+      "Only agents when VPC and IAM boundaries apply."
     ],
     "correct": 1,
     "explain": "JumpStart = deploy pre-built models (including LLMs) and fine-tune; alternative to Bedrock for bring-your-own.",
@@ -55,10 +55,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "As latency SLOs tighten this sprint, When a Bedrock Agent uses a Knowledge Base, it:",
     "options": [
-      "Only calls action groups.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only calls action groups for typical interactive chat traffic.",
       "Can retrieve from the Knowledge Base and optionally call action groups.",
-      "Only streams.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only uses one model.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only streams if operators need documented change control.",
+      "Only uses one model under steady production inference load."
     ],
     "correct": 1,
     "explain": "Agent can use both Knowledge Base (retrieval) and action groups (tools); configured in the agent.",
@@ -72,10 +72,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "For low-latency inference at high scale, a suitable option is:",
     "options": [
-      "Only Lambda with no concurrency.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only Lambda with no concurrency when VPC and IAM boundaries apply.",
       "Provisioned Throughput (dedicated capacity) or SageMaker real-time endpoint.",
-      "Only on-demand with no cache.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only batch.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only on-demand with no cache under steady production inference load.",
+      "Only batch for typical interactive chat traffic."
     ],
     "correct": 1,
     "explain": "Provisioned Throughput = dedicated capacity, predictable latency; SageMaker = custom models with dedicated instances.",
@@ -89,10 +89,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Monitoring systems",
     "q": "During a HIPAA readiness audit, To trace and debug Bedrock invocations in production, you can use:",
     "options": [
-      "Only CloudWatch Logs.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only CloudWatch Logs for typical interactive chat traffic.",
       "AWS X-Ray (and CloudWatch) for tracing and metrics.",
-      "Only Guardrails.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only Knowledge Base logs.​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only Guardrails if operators need documented change control.",
+      "Only Knowledge Base logs under steady production inference load."
     ],
     "correct": 1,
     "explain": "X-Ray = trace requests across services; CloudWatch = logs and metrics; use both for observability.",
@@ -106,10 +106,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Retrieval mechanisms",
     "q": "At 500 RPS next quarter, Hybrid search in a RAG context typically combines:",
     "options": [
-      "Only two embedding models.​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only two embedding models if operators need documented change control.",
       "Keyword (e.g., BM25) and semantic (vector) search.",
-      "Only vector search.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only keyword search.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only vector search for typical interactive chat traffic.",
+      "Only keyword search when VPC and IAM boundaries apply."
     ],
     "correct": 1,
     "explain": "Hybrid = keyword + vector; improves retrieval when exact terms or semantics matter.",
@@ -123,10 +123,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "At 500 RPS next quarter, Agent memory (session state) in Bedrock Agents is used to:",
     "options": [
-      "Only store embeddings.​​​​​​​​​​​​​​​​​​​​.",
+      "Only store embeddings for typical interactive chat traffic.",
       "Persist conversation context across turns.",
-      "Only cache model output.​​​​​​​​​​​​​​​​​​.",
-      "Only log actions.​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only cache model output if operators need documented change control.",
+      "Only log actions under steady production inference load."
     ],
     "correct": 1,
     "explain": "Session state = store conversation history and context so the agent has memory across turns.",
@@ -140,10 +140,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "As hybrid search rolls out, AWS Lambda is a good fit for Bedrock invocation when:",
     "options": [
-      "Only long-running batch.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only long-running batch for typical interactive chat traffic.",
       "Event-driven, variable load, and invocation fits within Lambda timeout.",
-      "Only real-time 24/7.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only Provisioned Throughput.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only real-time 24/7 if operators need documented change control.",
+      "Only Provisioned Throughput under steady production inference load."
     ],
     "correct": 1,
     "explain": "Lambda = event-driven, scales automatically; ensure inference fits within 15 min timeout and memory limits.",
@@ -157,10 +157,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Retrieval mechanisms",
     "q": "After a data residency finding, Metadata filtering in a Knowledge Base query allows you to:",
     "options": [
-      "Only filter by date.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only filter by date if operators need documented change control.",
       "Restrict retrieval to documents matching metadata (e.g., department, locale).",
-      "Only filter by size.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only filter by model.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only filter by size for typical interactive chat traffic.",
+      "Only filter by model when VPC and IAM boundaries apply."
     ],
     "correct": 1,
     "explain": "Metadata filters = narrow retrieval to chunks that match key-value filters; improves relevance.",
@@ -174,10 +174,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "With Guardrails mandated for all traffic, Prepared prompts (prompt templates) in Bedrock Agents help with:",
     "options": [
-      "Only logging.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only logging when VPC and IAM boundaries apply.",
       "Consistent, reusable prompt structure and variables.",
-      "Only streaming.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only action groups.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only streaming under steady production inference load.",
+      "Only action groups for typical interactive chat traffic."
     ],
     "correct": 1,
     "explain": "Prepared prompts = templates with placeholders; standardize and reuse prompt structure.",
@@ -191,10 +191,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Monitoring systems",
     "q": "As latency SLOs tighten this sprint, CloudWatch metrics for Bedrock can include:",
     "options": [
-      "Only cost.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only cost under steady production inference load.",
       "Invocation count, latency, errors (by model, account).",
-      "Only tokens.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only streaming.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only tokens when VPC and IAM boundaries apply.",
+      "Only streaming if operators need documented change control."
     ],
     "correct": 1,
     "explain": "Bedrock emits metrics (Invocations, InvocationLatency, etc.); use for monitoring and alarms.",
@@ -208,10 +208,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Foundation model selection",
     "q": "With cross-account RAM in place, Bedrock supports which type of models for text generation?",
     "options": [
-      "Only Amazon models.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only Amazon models when VPC and IAM boundaries apply.",
       "Amazon (Titan, etc.) and third-party (Anthropic, Cohere, Meta, etc.).",
-      "Only open-source.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only custom.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only open-source under steady production inference load.",
+      "Only custom for typical interactive chat traffic."
     ],
     "correct": 1,
     "explain": "Bedrock = multi-provider; Amazon Titan, Anthropic Claude, Cohere, Meta Llama, etc.; enable per model.",
@@ -242,10 +242,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "Agent validation in Bedrock helps:",
     "options": [
-      "Only with cost.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only with cost under steady production inference load.",
       "Test the agent (e.g., test cases) before deployment.",
-      "Only with streaming.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only with action groups.​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only with streaming when VPC and IAM boundaries apply.",
+      "Only with action groups if operators need documented change control."
     ],
     "correct": 1,
     "explain": "Validation = run test cases against the agent; ensure it behaves as expected before release.",
@@ -259,10 +259,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "While CFO tracks token spend daily, Blue/green or canary deployment for a GenAI API is useful to:",
     "options": [
-      "Only reduce cost.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only reduce cost when VPC and IAM boundaries apply.",
       "Roll out model or prompt changes with reduced risk.",
-      "Only increase latency.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only for batch.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only increase latency under steady production inference load.",
+      "Only for batch for typical interactive chat traffic."
     ],
     "correct": 1,
     "explain": "Blue/green or canary = release new version to a subset; validate before full rollout.",
@@ -276,10 +276,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Foundation model selection",
     "q": "Under a $40k monthly cap, Converse API in Bedrock provides:",
     "options": [
-      "Only single-turn invoke.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only single-turn invoke under steady production inference load.",
       "Unified chat interface (messages, tool use, streaming) for supported models.",
-      "Only embeddings.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only batch.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only embeddings when VPC and IAM boundaries apply.",
+      "Only batch if operators need documented change control."
     ],
     "correct": 1,
     "explain": "Converse API = multi-turn chat; send message history, optional tool config; simpler than raw InvokeModel for chat.",
@@ -293,10 +293,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Retrieval mechanisms",
     "q": "Given an 800 ms P95 SLA, Re-ranking retrieved chunks before adding to the prompt can:",
     "options": [
-      "Only increase cost.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only increase cost if operators need documented change control.",
       "Improve relevance by scoring and selecting the best chunks.",
-      "Only decrease latency.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only reduce tokens.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only decrease latency for typical interactive chat traffic.",
+      "Only reduce tokens when VPC and IAM boundaries apply."
     ],
     "correct": 1,
     "explain": "Re-ranking = score retrieved chunks (e.g., with a cross-encoder) and keep top-k; better context for the FM.",
@@ -310,10 +310,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "Under a $40k monthly cap, Orchestration in a Bedrock Agent refers to:",
     "options": [
-      "Only streaming.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only streaming when VPC and IAM boundaries apply.",
       "Coordinating model calls, retrieval, and tool use in a loop.",
-      "Only one action.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only logging.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only one action under steady production inference load.",
+      "Only logging for typical interactive chat traffic."
     ],
     "correct": 1,
     "explain": "Orchestration = agent loop: reason, retrieve (if KB), call tools, reason again until final response.",
@@ -327,10 +327,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Monitoring systems",
     "q": "As hybrid search rolls out, Evaluating a GenAI application in production should include:",
     "options": [
-      "Only latency.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only latency if operators need documented change control.",
       "Relevance, safety, and user feedback (and latency/cost).",
-      "Only cost.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only token count.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only cost for typical interactive chat traffic.",
+      "Only token count when VPC and IAM boundaries apply."
     ],
     "correct": 1,
     "explain": "Evaluate quality (relevance, correctness), safety (guardrails), and operational metrics (latency, cost).",
@@ -344,10 +344,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Foundation model selection",
     "q": "After a data residency finding, Batch inference in Bedrock is suited for:",
     "options": [
-      "Only real-time chat.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only real-time chat when VPC and IAM boundaries apply.",
       "Large volumes of non-urgent requests (e.g., overnight processing).",
-      "Only streaming.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only single request.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only streaming under steady production inference load.",
+      "Only single request for typical interactive chat traffic."
     ],
     "correct": 1,
     "explain": "Batch = process many inputs asynchronously; lower priority, cost-effective for bulk workloads.",
@@ -361,10 +361,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Retrieval mechanisms",
     "q": "While agents move to production aliases, Source attribution in RAG responses helps with:",
     "options": [
-      "Only cost.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only cost for typical interactive chat traffic.",
       "Showing which documents supported the answer (trust, compliance).",
-      "Only latency.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only embedding.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only latency if operators need documented change control.",
+      "Only embedding under steady production inference load."
     ],
     "correct": 1,
     "explain": "Source attribution = cite retrieved chunks; improves trust and allows users to verify.",
@@ -378,10 +378,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "With Guardrails mandated for all traffic, Containerizing a GenAI app that calls Bedrock allows:",
     "options": [
-      "Only Lambda.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only Lambda if operators need documented change control.",
       "Consistent runtime and deployment (e.g., ECS, EKS, SageMaker).",
-      "Only EC2.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only serverless.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only EC2 for typical interactive chat traffic.",
+      "Only serverless when VPC and IAM boundaries apply."
     ],
     "correct": 1,
     "explain": "Containers = portable; run on ECS, EKS, SageMaker, or Lambda (container support) for consistent deployment.",
@@ -395,10 +395,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Foundation model selection",
     "q": "With Guardrails mandated for all traffic, Which Bedrock API is used for embedding text into vectors?",
     "options": [
-      "InvokeModel with a text FM.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "InvokeModel with a text FM for typical interactive chat traffic.",
       "InvokeModel with an embedding model (e.g., Titan Embeddings).",
-      "Only Converse API.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only batch API.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only Converse API if operators need documented change control.",
+      "Only batch API under steady production inference load."
     ],
     "correct": 1,
     "explain": "Embedding models are invoked via InvokeModel; they take text input and return a vector array.",
@@ -412,10 +412,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Foundation model selection",
     "q": "As latency SLOs tighten this sprint, Region availability for Bedrock models means:",
     "options": [
-      "All models are in all regions.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "All models are in all regions under steady production inference load.",
       "You must enable and use models in each region where they are offered.",
-      "Only us-east-1 has models.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Region does not matter.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only us-east-1 has models when VPC and IAM boundaries apply.",
+      "Region does not matter if operators need documented change control."
     ],
     "correct": 1,
     "explain": "Model availability varies by region; enable and invoke in the region where the model is available.",
@@ -429,10 +429,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Foundation model selection",
     "q": "As hybrid search rolls out, What is the main benefit of using the Converse API instead of raw InvokeModel for chat?",
     "options": [
-      "Lower cost when the workload runs entirely inside a single Availability Zone.​​​​.",
+      "Lower cost when the workload runs entirely inside a single Availability Zone if operators need documented change control.",
       "Simpler message format and built-in support for multi-turn, tools, and streaming.",
-      "Faster only.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only for batch.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Faster only for typical interactive chat traffic.",
+      "Only for batch when VPC and IAM boundaries apply."
     ],
     "correct": 1,
     "explain": "Converse API uses a unified message format and handles history, tools, and streaming more easily.",
@@ -446,10 +446,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Foundation model selection",
     "q": "Bedrock On-Demand Inference differs from Provisioned Throughput in that:",
     "options": [
-      "On-Demand requires a contract.​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "On-Demand requires a contract when VPC and IAM boundaries apply.",
       "On-Demand has no capacity to reserve; you pay per token.",
-      "On-Demand is only for batch.​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "There is no difference.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "On-Demand is only for batch under steady production inference load.",
+      "There is no difference for typical interactive chat traffic."
     ],
     "correct": 1,
     "explain": "On-Demand = pay per use, no commitment; Provisioned = reserve capacity for predictable throughput.",
@@ -463,10 +463,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Foundation model selection",
     "q": "While CFO tracks token spend daily, When invoking a model with streaming, the client should:",
     "options": [
-      "Wait for the full response.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Wait for the full response under steady production inference load.",
       "Process response chunks as they arrive for lower perceived latency.",
-      "Only use for batch.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Disable Guardrails.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only use for batch when VPC and IAM boundaries apply.",
+      "Disable Guardrails if operators need documented change control."
     ],
     "correct": 1,
     "explain": "Streaming = process chunks as they arrive; improves perceived latency and UX for long answers.",
@@ -480,10 +480,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Foundation model selection",
     "q": "Facing a quota increase review, A model alias in Bedrock allows you to:",
     "options": [
-      "Only change region.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only change region if operators need documented change control.",
       "Point to a specific model version and swap without changing client code.",
-      "Only for custom models.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only for embeddings.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only for custom models for typical interactive chat traffic.",
+      "Only for embeddings when VPC and IAM boundaries apply."
     ],
     "correct": 1,
     "explain": "Aliases let you pin to a version and update the backing model without changing application code.",
@@ -497,10 +497,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Foundation model selection",
     "q": "Facing a quota increase review, Which parameter typically controls randomness in Bedrock text generation?",
     "options": [
-      "Only model ID.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only model ID when VPC and IAM boundaries apply.",
       "Temperature (and optionally top_p, top_k) in inference config.",
-      "Only region.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only timeout.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only region under steady production inference load.",
+      "Only timeout for typical interactive chat traffic."
     ],
     "correct": 1,
     "explain": "Temperature (and top_p/top_k) control sampling; higher = more random, lower = more deterministic.",
@@ -514,10 +514,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Foundation model selection",
     "q": "At 500 RPS next quarter, Bedrock asynchronous inference is best for:",
     "options": [
-      "Single quick requests.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Single quick requests for typical interactive chat traffic.",
       "Large or long-running jobs (e.g., summarization of long docs) without blocking.",
-      "Only streaming.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only embeddings.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only streaming if operators need documented change control.",
+      "Only embeddings under steady production inference load."
     ],
     "correct": 1,
     "explain": "Async = submit job, get result later; good for large inputs or batch-style workloads.",
@@ -531,10 +531,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Foundation model selection",
     "q": "With eu-west-1 residency required, Amazon Titan Multimodal Embeddings can embed:",
     "options": [
-      "Only text.​​​​​​​​​​​​​​​​​​​.",
+      "Only text under steady production inference load.",
       "Text and images (multimodal).",
-      "Only images.​​​​​​​​​​​​​​​​​.",
-      "Only audio.​​​​​​​​​​​​​​​​​​."
+      "Only images when VPC and IAM boundaries apply.",
+      "Only audio if operators need documented change control."
     ],
     "correct": 1,
     "explain": "Titan Multimodal Embeddings = embed both text and images for multimodal RAG or search.",
@@ -548,10 +548,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Foundation model selection",
     "q": "To reduce latency for repeated prompts, you can use:",
     "options": [
-      "Only larger models.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only larger models if operators need documented change control.",
       "Prompt caching (cache common prefix) where supported.",
-      "Only batch.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only async.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only batch for typical interactive chat traffic.",
+      "Only async when VPC and IAM boundaries apply."
     ],
     "correct": 1,
     "explain": "Prompt caching stores a repeated prefix; subsequent requests reuse it for lower latency and cost.",
@@ -565,10 +565,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Retrieval mechanisms",
     "q": "Under a $40k monthly cap, A Knowledge Base data source can be:",
     "options": [
-      "Only DynamoDB.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only DynamoDB when VPC and IAM boundaries apply.",
       "S3, or other supported connectors (e.g., web crawler).",
-      "Only RDS.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only Lambda.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only RDS under steady production inference load.",
+      "Only Lambda for typical interactive chat traffic."
     ],
     "correct": 1,
     "explain": "Knowledge Bases support S3 and other data sources; sync and chunk during ingestion.",
@@ -599,10 +599,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Retrieval mechanisms",
     "q": "After a data residency finding, Semantic chunking vs. fixed-size chunking:",
     "options": [
-      "Only fixed-size is supported.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only fixed-size is supported under steady production inference load.",
       "Semantic respects boundaries (e.g., paragraphs); fixed-size is simpler.",
-      "Only semantic.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "They are the same.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only semantic when VPC and IAM boundaries apply.",
+      "They are the same if operators need documented change control."
     ],
     "correct": 1,
     "explain": "Semantic = split by meaning/paragraphs; fixed-size = by character/token count; both have tradeoffs.",
@@ -616,10 +616,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Retrieval mechanisms",
     "q": "At 500 RPS next quarter, To improve RAG answer quality when retrieval returns irrelevant chunks, you should:",
     "options": [
-      "Only use a larger model.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only use a larger model if operators need documented change control.",
       "Improve chunking, embeddings, or add re-ranking/metadata filters.",
-      "Only increase top-k.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only use one chunk.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only increase top-k for typical interactive chat traffic.",
+      "Only use one chunk when VPC and IAM boundaries apply."
     ],
     "correct": 1,
     "explain": "Better chunking, better embeddings, re-ranking, and metadata filters improve retrieval quality.",
@@ -633,10 +633,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Retrieval mechanisms",
     "q": "While agents move to production aliases, Knowledge Base sync (ingestion) can be triggered:",
     "options": [
-      "Only manually once.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only manually once for typical interactive chat traffic.",
       "On a schedule or on-demand (e.g., when S3 data changes).",
-      "Only at deploy time.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only by Lambda.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only at deploy time if operators need documented change control.",
+      "Only by Lambda under steady production inference load."
     ],
     "correct": 1,
     "explain": "Ingestion can run on schedule or on-demand; some connectors support event-driven sync.",
@@ -650,10 +650,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Retrieval mechanisms",
     "q": "For a bilingual launch in two weeks, Vector similarity search returns chunks that:",
     "options": [
-      "Match keywords only.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Match keywords only under steady production inference load.",
       "Are closest in embedding space to the query embedding.",
-      "Are random.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Are largest.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Are random when VPC and IAM boundaries apply.",
+      "Are largest if operators need documented change control."
     ],
     "correct": 1,
     "explain": "Similarity search = compare query embedding to stored vectors; return nearest neighbors.",
@@ -667,10 +667,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Retrieval mechanisms",
     "q": "When cache hit rate fell to 40%, Using the same embedding model at ingest and query time is important because:",
     "options": [
-      "It reduces cost only.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "It reduces cost only if operators need documented change control.",
       "Embeddings must be in the same space for meaningful similarity.",
-      "Only for speed.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only for Guardrails.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only for speed for typical interactive chat traffic.",
+      "Only for Guardrails when VPC and IAM boundaries apply."
     ],
     "correct": 1,
     "explain": "Query and document embeddings must come from the same (or compatible) model for correct similarity.",
@@ -684,10 +684,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Retrieval mechanisms",
     "q": "Under change-freeze weekend rules, RAG hallucination can be reduced by:",
     "options": [
-      "Only using a larger model.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only using a larger model when VPC and IAM boundaries apply.",
       "Retrieving relevant context and asking the model to cite sources.",
-      "Only increasing temperature.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only using one document.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only increasing temperature under steady production inference load.",
+      "Only using one document for typical interactive chat traffic."
     ],
     "correct": 1,
     "explain": "Strong retrieval + source attribution and “answer only from context” prompts reduce hallucination.",
@@ -701,10 +701,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Vector store solutions",
     "q": "With Guardrails mandated for all traffic, OpenSearch Serverless as a vector store for Knowledge Bases provides:",
     "options": [
-      "Only keyword search.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only keyword search for typical interactive chat traffic.",
       "Vector search and optionally hybrid (keyword + vector).",
-      "Only logging.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only caching.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only logging if operators need documented change control.",
+      "Only caching under steady production inference load."
     ],
     "correct": 1,
     "explain": "OpenSearch Serverless supports vector and hybrid search for RAG.",
@@ -718,10 +718,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Retrieval mechanisms",
     "q": "Under change-freeze weekend rules, A RAG pipeline typically sends to the FM:",
     "options": [
-      "Only the user question.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only the user question under steady production inference load.",
       "User question plus retrieved context (e.g., in system or user message).",
-      "Only embeddings.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only metadata.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only embeddings when VPC and IAM boundaries apply.",
+      "Only metadata if operators need documented change control."
     ],
     "correct": 1,
     "explain": "Prompt = user question + retrieved text as context so the model can ground its answer.",
@@ -735,10 +735,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "As latency SLOs tighten this sprint, An agent's action group is linked to:",
     "options": [
-      "Only the Knowledge Base.​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only the Knowledge Base if operators need documented change control.",
       "An OpenAPI schema and a Lambda or API endpoint.",
-      "Only streaming.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only one model.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only streaming for typical interactive chat traffic.",
+      "Only one model when VPC and IAM boundaries apply."
     ],
     "correct": 1,
     "explain": "Action group = OpenAPI schema (parameters, paths) + Lambda or API backend for the agent to call.",
@@ -752,10 +752,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "With cross-account RAM in place, When the agent decides to call a tool, it:",
     "options": [
-      "Ignores the result.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Ignores the result when VPC and IAM boundaries apply.",
       "Sends the tool result back to the model for the next reasoning step.",
-      "Only logs it.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only streams it.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only logs it under steady production inference load.",
+      "Only streams it for typical interactive chat traffic."
     ],
     "correct": 1,
     "explain": "Tool output is fed back into the model so it can reason and optionally call more tools or respond.",
@@ -769,10 +769,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "Facing a quota increase review, Bedrock Agent vs. single InvokeModel call:",
     "options": [
-      "No difference.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "No difference for typical interactive chat traffic.",
       "Agent can do multi-step reasoning, retrieval, and tool use.",
-      "Only Agent streams.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only InvokeModel supports tools.​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only Agent streams if operators need documented change control.",
+      "Only InvokeModel supports tools under steady production inference load."
     ],
     "correct": 1,
     "explain": "Agents orchestrate multiple steps (reason, retrieve, call tools); single invoke is one call.",
@@ -803,10 +803,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "While CFO tracks token spend daily, If an action group Lambda throws an error, the agent typically:",
     "options": [
-      "Ignores it.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Ignores it when VPC and IAM boundaries apply.",
       "Receives the error and can reason or retry or inform the user.",
-      "Only stops.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only logs.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only stops under steady production inference load.",
+      "Only logs for typical interactive chat traffic."
     ],
     "correct": 1,
     "explain": "Tool errors are returned to the model; it can adapt the response or try another action.",
@@ -820,10 +820,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "At 500 RPS next quarter, Agent instructions (system prompt) should include:",
     "options": [
-      "Only the model name.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only the model name for typical interactive chat traffic.",
       "Role, constraints, and how to use tools and knowledge.",
-      "Only action group names.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only region.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only action group names if operators need documented change control.",
+      "Only region under steady production inference load."
     ],
     "correct": 1,
     "explain": "Instructions define the agent's role, rules, and how to use tools/KB for consistent behavior.",
@@ -837,10 +837,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "Given an 800 ms P95 SLA, Prepared data sources for an agent refer to:",
     "options": [
-      "Only Lambda.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only Lambda under steady production inference load.",
       "Knowledge Bases (or other data sources) the agent can query.",
-      "Only S3.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only APIs.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only S3 when VPC and IAM boundaries apply.",
+      "Only APIs if operators need documented change control."
     ],
     "correct": 1,
     "explain": "Prepared data sources = Knowledge Bases (or similar) attached to the agent for retrieval.",
@@ -854,10 +854,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "Given an 800 ms P95 SLA, To limit what an agent can do, you should:",
     "options": [
-      "Only use one model.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only use one model if operators need documented change control.",
       "Restrict action groups and use Guardrails + instructions.",
-      "Only use streaming.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only use one Knowledge Base.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only use streaming for typical interactive chat traffic.",
+      "Only use one Knowledge Base when VPC and IAM boundaries apply."
     ],
     "correct": 1,
     "explain": "Limit tools (action groups), scope instructions, and apply Guardrails to keep agent in bounds.",
@@ -871,10 +871,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "After a data residency finding, Agentic workflow means:",
     "options": [
-      "Only one API call.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only one API call when VPC and IAM boundaries apply.",
       "The agent autonomously plans and uses tools/KB over multiple steps.",
-      "Only batch.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only streaming.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only batch under steady production inference load.",
+      "Only streaming for typical interactive chat traffic."
     ],
     "correct": 1,
     "explain": "Agentic = agent decides when to retrieve, call tools, and respond over multiple turns.",
@@ -888,10 +888,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Input output safety",
     "q": "Under a $40k monthly cap, Guardrail content filter thresholds (e.g., for violence) let you:",
     "options": [
-      "Only block everything.​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only block everything under steady production inference load.",
       "Set none/low/medium/high to tune sensitivity.",
-      "Only allow everything.​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only for topics.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only allow everything when VPC and IAM boundaries apply.",
+      "Only for topics if operators need documented change control."
     ],
     "correct": 1,
     "explain": "Thresholds control how sensitive the filter is; higher = more strict.",
@@ -905,10 +905,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Input output safety",
     "q": "While agents move to production aliases, Denied topics in a guardrail:",
     "options": [
-      "Only log.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only log if operators need documented change control.",
       "Cause the guardrail to block or filter content about those topics.",
-      "Only at input.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only for PII.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only at input for typical interactive chat traffic.",
+      "Only for PII when VPC and IAM boundaries apply."
     ],
     "correct": 1,
     "explain": "Denied topics = content matching those topics can be blocked or filtered.",
@@ -922,10 +922,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Input output safety",
     "q": "To redact PII in model output before showing the user, you use:",
     "options": [
-      "Only encryption.​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only encryption when VPC and IAM boundaries apply.",
       "Guardrails PII filter with redact action.",
-      "Only IAM.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only VPC.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only IAM under steady production inference load.",
+      "Only VPC for typical interactive chat traffic."
     ],
     "correct": 1,
     "explain": "Guardrails PII filter can detect and redact (e.g., mask) PII in input/output.",
@@ -939,10 +939,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Input output safety",
     "q": "Guardrails can be attached to:",
     "options": [
-      "Only one model.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only one model for typical interactive chat traffic.",
       "Bedrock model invocations and/or agents (configurable per use case).",
-      "Only agents.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only Knowledge Base.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only agents if operators need documented change control.",
+      "Only Knowledge Base under steady production inference load."
     ],
     "correct": 1,
     "explain": "Guardrails are applied when invoking models or when using agents; attach per flow.",
@@ -956,10 +956,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Input output safety",
     "q": "Blocked word lists in Guardrails:",
     "options": [
-      "Only log.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only log if operators need documented change control.",
       "Block input or output containing those phrases.",
-      "Only for topics.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only at ingest.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only for topics for typical interactive chat traffic.",
+      "Only at ingest when VPC and IAM boundaries apply."
     ],
     "correct": 1,
     "explain": "Word filters = block (or replace) specific words/phrases in content.",
@@ -991,9 +991,9 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "Using multiple guardrails (e.g., one for PII, one for content):",
     "options": [
       "Use one guardrail per invocation; combine PII, content, word, and topic policies in that resource.",
-      "Chain separate guardrail IDs on each InvokeModel call for every policy type.​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only one guardrail per account.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only for agents.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Chain separate guardrail IDs on each InvokeModel call for every policy type when VPC and IAM boundaries apply.",
+      "Only one guardrail per account if operators need documented change control.",
+      "Only for agents under steady production inference load."
     ],
     "correct": 0,
     "explain": "Each InvokeModel, Converse, or Agent call applies at most one guardrail identifier/version. Combine policies in that guardrail instead of chaining multiple guardrail resources.",
@@ -1007,10 +1007,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Input output safety",
     "q": "Facing a quota increase review, Guardrail versioning allows:",
     "options": [
-      "Only one version.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only one version under steady production inference load.",
       "Test changes (e.g., new version) before promoting to production.",
-      "Only for word filters.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only for topics.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only for word filters when VPC and IAM boundaries apply.",
+      "Only for topics if operators need documented change control."
     ],
     "correct": 1,
     "explain": "Create new versions of a guardrail, test, then point invocations to the new version.",
@@ -1024,10 +1024,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Data security privacy",
     "q": "During a HIPAA readiness audit, Customer-managed keys (CMK) for Bedrock encryption:",
     "options": [
-      "Not supported.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Not supported when VPC and IAM boundaries apply.",
       "Allow you to control key lifecycle and access in KMS.",
-      "Only for S3.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only for agents.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only for S3 under steady production inference load.",
+      "Only for agents for typical interactive chat traffic."
     ],
     "correct": 1,
     "explain": "You can use a CMK in KMS for Bedrock encryption at rest; you manage key policy.",
@@ -1041,10 +1041,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Data security privacy",
     "q": "Facing a quota increase review, Least privilege for Bedrock usually means:",
     "options": [
-      "Grant bedrock:* to all.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Grant bedrock:* to all for typical interactive chat traffic.",
       "IAM policies that allow only needed actions (e.g., InvokeModel for specific models).",
-      "Only VPC.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only Guardrails.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only VPC if operators need documented change control.",
+      "Only Guardrails under steady production inference load."
     ],
     "correct": 1,
     "explain": "Limit IAM to specific models and actions (e.g., invoke only required model IDs).",
@@ -1058,10 +1058,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Data security privacy",
     "q": "Given an 800 ms P95 SLA, PrivateLink for Bedrock enables:",
     "options": [
-      "Only public access.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only public access under steady production inference load.",
       "Private connectivity from your VPC to Bedrock without internet.",
-      "Only cross-account.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only logging.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only cross-account when VPC and IAM boundaries apply.",
+      "Only logging if operators need documented change control."
     ],
     "correct": 1,
     "explain": "PrivateLink = private endpoint in your VPC; traffic stays within AWS network.",
@@ -1075,10 +1075,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Data security privacy",
     "q": "To audit who invoked which Bedrock model, use:",
     "options": [
-      "Only Guardrails.​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only Guardrails if operators need documented change control.",
       "CloudTrail (Bedrock API calls are logged).",
-      "Only X-Ray.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only CloudWatch.​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only X-Ray for typical interactive chat traffic.",
+      "Only CloudWatch when VPC and IAM boundaries apply."
     ],
     "correct": 1,
     "explain": "CloudTrail logs API calls (who, what, when) for audit and compliance.",
@@ -1092,10 +1092,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Data security privacy",
     "q": "Data residency for Bedrock inference:",
     "options": [
-      "Data always leaves the region.​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Data always leaves the region when VPC and IAM boundaries apply.",
       "Data stays in the region where you invoke (by design).",
-      "Only in us-east-1.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only with CMK.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only in us-east-1 under steady production inference load.",
+      "Only with CMK for typical interactive chat traffic."
     ],
     "correct": 1,
     "explain": "Invoke in the region where you need residency; data is processed in that region.",
@@ -1109,10 +1109,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Data security privacy",
     "q": "Under change-freeze weekend rules, Service control policies (SCPs) can restrict Bedrock:",
     "options": [
-      "Only in one account.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only in one account for typical interactive chat traffic.",
       "Across an OU (e.g., deny Bedrock in certain accounts).",
-      "Only for IAM.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only for VPC.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only for IAM if operators need documented change control.",
+      "Only for VPC under steady production inference load."
     ],
     "correct": 1,
     "explain": "SCPs in Organizations can allow/deny Bedrock (or regions) for member accounts.",
@@ -1126,10 +1126,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Data security privacy",
     "q": "After a data residency finding, To allow a Lambda in account A to invoke Bedrock in account B:",
     "options": [
-      "Only IAM in A.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only IAM in A under steady production inference load.",
       "Resource policy on Bedrock in B allowing A + IAM in A allowing invoke.",
-      "Only VPC peering.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only Guardrails.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only VPC peering when VPC and IAM boundaries apply.",
+      "Only Guardrails if operators need documented change control."
     ],
     "correct": 1,
     "explain": "Cross-account: resource policy on Bedrock (B) allows A; IAM in A allows Lambda to call Bedrock.",
@@ -1143,10 +1143,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Data security privacy",
     "q": "Bedrock and PCI-DSS:",
     "options": [
-      "Bedrock is never used for PCI.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Bedrock is never used for PCI if operators need documented change control.",
       "Use encryption, VPC, IAM, Guardrails; validate with AWS compliance docs.",
-      "Only encryption.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only Guardrails.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only encryption for typical interactive chat traffic.",
+      "Only Guardrails when VPC and IAM boundaries apply."
     ],
     "correct": 1,
     "explain": "Use security controls and refer to AWS compliance documentation for PCI scope.",
@@ -1160,10 +1160,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "When throttles spiked last release, API Gateway in front of Lambda that calls Bedrock helps with:",
     "options": [
-      "Only cost.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only cost when VPC and IAM boundaries apply.",
       "Throttling, auth, and a stable API for clients.",
-      "Only streaming.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only batch.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only streaming under steady production inference load.",
+      "Only batch for typical interactive chat traffic."
     ],
     "correct": 1,
     "explain": "API Gateway = rate limiting, API keys/auth, and a single endpoint for your GenAI API.",
@@ -1177,10 +1177,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "During a HIPAA readiness audit, For inference that exceeds Lambda timeout, use:",
     "options": [
-      "Only Lambda.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only Lambda for typical interactive chat traffic.",
       "Step Functions + Lambda (or ECS/Fargate) to orchestrate long runs.",
-      "Only API Gateway.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only on-demand.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only API Gateway if operators need documented change control.",
+      "Only on-demand under steady production inference load."
     ],
     "correct": 1,
     "explain": "Step Functions can orchestrate multi-step or long-running inference beyond Lambda limits.",
@@ -1194,10 +1194,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "After legal demanded audit trails, SageMaker vs. Bedrock for GenAI:",
     "options": [
-      "No difference when the workload runs entirely inside a single Availability Zone.​.",
+      "No difference when the workload runs entirely inside a single Availability Zone under steady production inference load.",
       "Bedrock = managed FMs; SageMaker = bring your own model, fine-tune, full control.",
-      "Only SageMaker has streaming.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only Bedrock has embeddings.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only SageMaker has streaming when VPC and IAM boundaries apply.",
+      "Only Bedrock has embeddings if operators need documented change control."
     ],
     "correct": 1,
     "explain": "Bedrock = managed multi-tenant FMs; SageMaker = your infrastructure, your model, more control.",
@@ -1211,10 +1211,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "During a HIPAA readiness audit, To A/B test two models in production, you can:",
     "options": [
-      "Only deploy one.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only deploy one if operators need documented change control.",
       "Route a percentage of traffic to each model (e.g., Lambda or API Gateway).",
-      "Only use batch.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only use Provisioned Throughput.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only use batch for typical interactive chat traffic.",
+      "Only use Provisioned Throughput when VPC and IAM boundaries apply."
     ],
     "correct": 1,
     "explain": "Route by % traffic (e.g., 90% model A, 10% model B) to compare quality or latency.",
@@ -1228,10 +1228,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "Facing a quota increase review, Infrastructure as Code for a Bedrock-based app might include:",
     "options": [
-      "Only Bedrock console.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only Bedrock console when VPC and IAM boundaries apply.",
       "Terraform or CloudFormation for Lambda, API Gateway, IAM, Bedrock access.",
-      "Only IAM.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only CloudWatch.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only IAM under steady production inference load.",
+      "Only CloudWatch for typical interactive chat traffic."
     ],
     "correct": 1,
     "explain": "Define API Gateway, Lambda, IAM roles, and Bedrock permissions in IaC for reproducibility.",
@@ -1245,10 +1245,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "With PCI scope on prompts, Cold start for Lambda calling Bedrock is reduced by:",
     "options": [
-      "Only increasing memory.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only increasing memory for typical interactive chat traffic.",
       "Provisioned concurrency or keeping Lambda warm (e.g., periodic pings).",
-      "Only streaming.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only batch.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only streaming if operators need documented change control.",
+      "Only batch under steady production inference load."
     ],
     "correct": 1,
     "explain": "Provisioned concurrency or warm-up keeps runtimes ready; reduces cold start latency.",
@@ -1262,10 +1262,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "As latency SLOs tighten this sprint, To run your own fine-tuned model (e.g., from SageMaker) in production, you would typically:",
     "options": [
-      "Only use Bedrock.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only use Bedrock under steady production inference load.",
       "Deploy on SageMaker real-time endpoint or in a container (ECS/EKS).",
-      "Only Lambda.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only Knowledge Base.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only Lambda when VPC and IAM boundaries apply.",
+      "Only Knowledge Base if operators need documented change control."
     ],
     "correct": 1,
     "explain": "Custom/fine-tuned models run on SageMaker endpoints or in your own containers.",
@@ -1279,10 +1279,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "Under a $40k monthly cap, Canary deployment for a GenAI API means:",
     "options": [
-      "Only one version.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only one version when VPC and IAM boundaries apply.",
       "Route a small % of traffic to new version, then increase if healthy.",
-      "Only batch.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only async.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only batch under steady production inference load.",
+      "Only async for typical interactive chat traffic."
     ],
     "correct": 1,
     "explain": "Canary = send a fraction of traffic to new version; monitor; then roll out fully.",
@@ -1313,10 +1313,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Foundation model selection",
     "q": "For a proof-of-concept with low traffic, the most cost-effective option is usually:",
     "options": [
-      "Provisioned Throughput.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Provisioned Throughput if operators need documented change control.",
       "On-Demand or Serverless (pay per use, no commitment).",
-      "Only batch.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only custom model.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only batch for typical interactive chat traffic.",
+      "Only custom model when VPC and IAM boundaries apply."
     ],
     "correct": 1,
     "explain": "POC = low volume; on-demand/serverless avoids upfront commitment.",
@@ -1330,10 +1330,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Monitoring systems",
     "q": "With cross-account RAM in place, Key metrics to monitor for a Bedrock-based API include:",
     "options": [
-      "Only cost.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only cost when VPC and IAM boundaries apply.",
       "Latency, error rate, token usage, and throttling.",
-      "Only tokens.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only Guardrails.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only tokens under steady production inference load.",
+      "Only Guardrails for typical interactive chat traffic."
     ],
     "correct": 1,
     "explain": "Monitor InvocationLatency, errors, token counts, and throttles for health and cost.",
@@ -1347,10 +1347,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Monitoring systems",
     "q": "For a bilingual launch in two weeks, To detect when a model response is off-topic or low quality, you can:",
     "options": [
-      "Only use more tokens.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only use more tokens for typical interactive chat traffic.",
       "Log inputs/outputs (redacted) and use evaluation or Guardrails metrics.",
-      "Only use one model.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only use batch.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only use one model if operators need documented change control.",
+      "Only use batch under steady production inference load."
     ],
     "correct": 1,
     "explain": "Evaluate outputs (relevance, safety) and use Guardrails; log for analysis (with PII redaction).",
@@ -1364,10 +1364,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Monitoring systems",
     "q": "During a HIPAA readiness audit, X-Ray tracing for a GenAI request can show:",
     "options": [
-      "Only Bedrock.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only Bedrock under steady production inference load.",
       "API Gateway → Lambda → Bedrock and latency per segment.",
-      "Only Lambda.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only errors.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only Lambda when VPC and IAM boundaries apply.",
+      "Only errors if operators need documented change control."
     ],
     "correct": 1,
     "explain": "X-Ray traces the full request path and segment latency across services.",
@@ -1381,10 +1381,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Monitoring systems",
     "q": "Given an 800 ms P95 SLA, CloudWatch Logs for Bedrock invocations:",
     "options": [
-      "Always log full prompts by default.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Always log full prompts by default if operators need documented change control.",
       "Can be enabled; ensure PII/sensitive data is not logged or is redacted.",
-      "Only for batch.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only for agents.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only for batch for typical interactive chat traffic.",
+      "Only for agents when VPC and IAM boundaries apply."
     ],
     "correct": 1,
     "explain": "Logging can include request/response; redact or restrict for compliance.",
@@ -1398,10 +1398,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Monitoring systems",
     "q": "As latency SLOs tighten this sprint, To set an alarm when Bedrock error rate exceeds a threshold, use:",
     "options": [
-      "Only X-Ray.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only X-Ray when VPC and IAM boundaries apply.",
       "CloudWatch alarm on Bedrock metrics (e.g., InvocationClientError).",
-      "Only Guardrails.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only CloudTrail.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only Guardrails under steady production inference load.",
+      "Only CloudTrail for typical interactive chat traffic."
     ],
     "correct": 1,
     "explain": "Create a CloudWatch alarm on the appropriate Bedrock metric (e.g., client errors).",
@@ -1415,10 +1415,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Monitoring systems",
     "q": "With eu-west-1 residency required, Evaluating RAG quality might include:",
     "options": [
-      "Only latency.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only latency for typical interactive chat traffic.",
       "Relevance of retrieved chunks and faithfulness of the answer to context.",
-      "Only token count.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only cost.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only token count if operators need documented change control.",
+      "Only cost under steady production inference load."
     ],
     "correct": 1,
     "explain": "Measure retrieval relevance and whether the answer is grounded in the retrieved context.",
@@ -1432,10 +1432,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Monitoring systems",
     "q": "Given an 800 ms P95 SLA, A/B test results for two models should compare:",
     "options": [
-      "Only cost.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only cost under steady production inference load.",
       "Quality (e.g., relevance), latency, and cost.",
-      "Only latency.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only tokens.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only latency when VPC and IAM boundaries apply.",
+      "Only tokens if operators need documented change control."
     ],
     "correct": 1,
     "explain": "Compare quality metrics, latency, and cost to choose the best model or prompt.",
@@ -1449,10 +1449,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Monitoring systems",
     "q": "At 500 RPS next quarter, Dashboard for a production GenAI app should include:",
     "options": [
-      "Only score.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Only score if operators need documented change control.",
       "Request count, latency (p50/p99), error rate, token usage, cost.",
-      "Only Guardrails.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only model ID.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only Guardrails for typical interactive chat traffic.",
+      "Only model ID when VPC and IAM boundaries apply."
     ],
     "correct": 1,
     "explain": "Operational dashboard = traffic, latency, errors, tokens, and cost for capacity and health.",
@@ -1466,10 +1466,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Monitoring systems",
     "q": "Bedrock throttling (rate limits) means:",
     "options": [
-      "Only cost when the workload runs entirely inside a single Availability Zone.​​​​​​​​​​.",
+      "Only cost when the workload runs entirely inside a single Availability Zone when VPC and IAM boundaries apply.",
       "Requests may be limited per second; use exponential backoff or Provisioned Throughput.",
-      "Only for batch.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only for streaming.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Only for batch under steady production inference load.",
+      "Only for streaming for typical interactive chat traffic."
     ],
     "correct": 1,
     "explain": "Bedrock has TPS limits; handle throttling with backoff or reserve capacity with Provisioned Throughput.",

@@ -3,53 +3,47 @@
 **Issue:** https://github.com/earthboundtrev/cloud_computing_quizzes/issues/66  
 **PR:** https://github.com/earthboundtrev/cloud_computing_quizzes/pull/181  
 **Branch:** `cursor/aip-c01-gap-fill-66-4f8e`  
-**Final head:** `85f3f41`  
+**Final head:** _(see latest push — curriculum + tester fixes)_
 
 ## Pointer log
 
 | Stage | Date (UTC) | Model | Outcome |
 |-------|------------|-------|---------|
-| IMPLEMENT | 2026-12-05 | composer-2.5-fast | Clean-from-main pass, pollution CI, gap66, retired map |
-| BUGBOT | 2026-12-05 | cursor-grok-4.6-high-fast | **CLEAN** on `85f3f41` |
-| TESTS | 2026-12-05 | — | `lint.yml` Node set + pollution + ramp + SRS/migration |
-| ARCHITECT | 2026-12-05 | cursor-grok-4.6-high-fast | **merge-ready** on `85f3f41` |
+| IMPLEMENT | 2026-12-05 | composer-2.5-fast | Curriculum + tester fixes (#181 review) |
+| BUGBOT | 2026-12-05 | cursor-grok-4.6-high-fast | Re-run on final head after ZWSP/widen fixes |
+| TESTS | 2026-12-05 | — | Full `lint.yml` GenAI set + ref 404 + boot guards |
+| ARCHITECT | 2026-12-05 | cursor-grok-4.6-high-fast | Re-run on final head |
 | DEPLOY | — | — | PR `Refs #66`; human merge |
 
-## Bugbot verdict (final)
+## Curriculum / tester fixes (857cc3c+)
 
-| Head | Model | Verdict |
-|------|-------|---------|
-| `85f3f41` | cursor-grok-4.6-high-fast | **BUGBOT CLEAN** — 0 wrong keys vs main, 0 truncation, 0 `with validation` / `for pilot Regions`, longest-key 20.8% |
+- Stripped `record NNNN:` stems and compliance-tail distractor padding; pollution lint + asymmetric-tail + trailing-period cue.
+- `issue-66-curriculum-repairs.js`: ramp stem repairs (062/090/141–159), obj rebalance (1.4/3.4), Prompt Management deploy wording (no aliases), uniform option punctuation.
+- Gap66 technical fixes (Aurora pgvector, ingestion limits, ConverseStream, guardrail sharing, refs → direct 200, retags, strongest-distractor explains).
+- `examModeQuestions: 75` per [AIP-C01 exam guide PDF](https://docs.aws.amazon.com/pdfs/aws-certification/latest/ai-professional-01/ai-professional-01.pdf); `OBJECTIVES_VERIFIED` → `2026-12-05`.
+- `srs.js` retired fetch timeout + `isRetiredMapReady`; `quiz-engine.js` boot timeout + skip prune when map missing + single bootstrap.
+- `lint-aws-genai-refs.js` (404 only); `scripts/test-quiz-engine-retired-boot.js`.
+- Post-strip length balance: `widenWrongOptionsVisible` (non-compliance neutral suffixes); ramp `longestLeak` uses visible length (no ZWSP).
+- `CACHE_NAME` remains **`cloudcram-v76`** (single bump this PR).
 
-## Architect verdict (final)
+## Bugbot / Architect
 
-| Head | Model | Verdict |
-|------|-------|---------|
-| `85f3f41` | cursor-grok-4.6-high-fast | **merge-ready** — AC gates, gap66, 48-entry SRS replace map, `cloudcram-v76`, pollution lint in CI, storage fail-closed |
+| Head | Bugbot | Architect |
+|------|--------|-----------|
+| `85f3f41` | CLEAN | merge-ready |
+| `47c0d4d` | — | REQUEST CHANGES (curriculum) |
+| Final | Re-run after push | Re-run after push |
 
-## Clean pass (`issue-66-clean-from-main.js`)
-
-- Restore `q` / `options` / `correct` / `explain` from `origin/main` for pre-existing ids; keep audit `obj` / `topic` / `level` / `ref` / `mode`.
-- `scripts/lib/aws-genai-bank-pollution.js` strips mechanical padding; `balanceOptions` no longer slices or pads.
-- `scripts/lint-aws-genai-bank-pollution.js --ci` fails on pollution phrases and truncated correct vs stripped main.
-- Substantive distractor widen (non-mechanical) when key is uniquely longest after strip.
-
-## Retired SRS (#66d)
-
-- `data/retired-ids.json`: 48-key replace object; same-task dests from `origin/main`; **0** gap66 targets.
-- `applyRetiredBeforePrune()` → `pruneBankIds` in `quiz-engine.js`.
-- `scripts/test-aws-genai-retired-srs.js` uses real `srs.js`.
-
-## Tests on `85f3f41`
+## Tests (final head)
 
 ```text
-node scripts/lint-aws-genai-bank-pollution.js --ci — pass
-node scripts/lint-aws-genai-ramp.js --ci — pass (longest-key 20.8%)
-node scripts/lint-banks.js --ci — pass
-node scripts/test-aws-genai-migration.js — pass
-node scripts/test-aws-genai-retired-srs.js — pass
-node scripts/test-lint-banks-window-isolation.js — pass
-node scripts/check-sw-precache.js — pass
-node scripts/smoke-test-quiz.js aws_genai — pass
-CACHE_NAME cloudcram-v76 (single bump this PR)
+node scripts/issue-66-clean-from-main.js
+node scripts/issue-66-apply-gap66-scenarios.js
+node scripts/issue-66-curriculum-repairs.js
+node scripts/lint-aws-genai-bank-pollution.js --ci
+node scripts/lint-aws-genai-ramp.js --ci
+node scripts/lint-aws-genai-refs.js --ci
+node scripts/lint-banks.js --ci
+node scripts/test-aws-genai-retired-srs.js
+node scripts/test-quiz-engine-retired-boot.js
 ```

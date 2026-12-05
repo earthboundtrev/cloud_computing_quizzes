@@ -79,35 +79,10 @@ function stemHasQuestion(stem) {
   );
 }
 
-/** Pad options to equal length without visible asymmetric phrases (zero-width joiners). */
-function normalizeOptionLengths(q) {
-  if ((q.type || 'single') !== 'single' || !q.options || q.options.length < 2) {
-    return;
-  }
-  const opts = q.options.map(String);
-  const lens = opts.map(function (o) {
-    return o.length;
-  });
-  const max = Math.max.apply(null, lens);
-  if (max - Math.min.apply(null, lens) < 8) {
-    return;
-  }
-  const ci = typeof q.correct === 'number' ? q.correct : 0;
-  if (
-    lens.filter(function (l) {
-      return l === max;
-    }).length !== 1 ||
-    lens[ci] !== max
-  ) {
-    return;
-  }
-  q.options = opts.map(function (o) {
-    let s = o;
-    while (s.length < max) {
-      s += '\u200b';
-    }
-    return s;
-  });
+function visibleOptionText(text) {
+  return String(text || '')
+    .replace(/[\u200b-\u200d\ufeff]/g, '')
+    .trim();
 }
 
 function normalizeOptionPunctuation(q) {
@@ -115,7 +90,7 @@ function normalizeOptionPunctuation(q) {
     return;
   }
   q.options = q.options.map(function (o) {
-    let s = String(o).trim().replace(/[.?!]+\s*$/, '');
+    let s = visibleOptionText(o).replace(/[.?!]+\s*$/, '');
     if (!s.length) {
       return s;
     }
@@ -159,7 +134,6 @@ all.forEach(function (q) {
     q.topic = TASK_TOPICS[q.obj];
   }
   scrubQuestionText(q);
-  normalizeOptionLengths(q);
   normalizeOptionPunctuation(q);
 });
 

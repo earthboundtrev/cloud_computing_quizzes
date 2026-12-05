@@ -5,10 +5,10 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "Requirements and solution design",
     "q": "As hybrid search rolls out, Which architecture BEST meets strict tenant isolation for thousands of customers?",
     "options": [
-      "One shared OpenSearch index with no ACLs without updating IAM roles or model access.​​​​​​​​​​​​​​​​​​​.",
+      "One shared OpenSearch index with no ACLs without updating IAM roles or model access under steady production inference load.",
       "Separate Bedrock Knowledge Bases (or collections) per tenant with IAM-scoped access and KMS encryption.",
-      "Public S3 bucket for all manuals.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Run models only on laptops and relying on a single synchronous InvokeModel call for all traffic.​​​​​​​."
+      "Public S3 bucket for all manuals when VPC and IAM boundaries apply.",
+      "Run models only on laptops and relying on a single synchronous InvokeModel call for all traffic if operators need documented change control."
     ],
     "correct": 1,
     "explain": "Per-tenant KB/index boundaries + IAM/KMS enforce isolation at scale.",
@@ -23,10 +23,10 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "Data validation pipelines",
     "q": "With Guardrails mandated for all traffic, When customers upload revised PDFs, embeddings should update:",
     "options": [
-      "Rebuild entire platform nightly only.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Rebuild entire platform nightly only if operators need documented change control.",
       "Incremental sync jobs into the Knowledge Base / vector store for changed objects.",
-      "Delete all tenants.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Disable versioning.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Delete all tenants for typical interactive chat traffic.",
+      "Disable versioning when VPC and IAM boundaries apply."
     ],
     "correct": 1,
     "explain": "Incremental ingestion keeps embeddings current without full rebuilds.",
@@ -41,10 +41,10 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "Input output safety",
     "q": "With Guardrails mandated for all traffic, Unsafe or off-topic model outputs should be reduced with:",
     "options": [
-      "No controls without updating IAM roles or model access.​​​​​​​​​​​​​​​​​.",
+      "No controls without updating IAM roles or model access when VPC and IAM boundaries apply.",
       "Amazon Bedrock Guardrails (content filters, denied topics, PII filters).",
-      "Hard-coded API keys in JS.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Public endpoints without auth.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Hard-coded API keys in JS under steady production inference load.",
+      "Public endpoints without auth for typical interactive chat traffic."
     ],
     "correct": 1,
     "explain": "Guardrails filter harmful or non-compliant generations at inference.",
@@ -78,9 +78,9 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "q": "Latency and token cost spikes should be tracked via:",
     "options": [
       "CloudWatch metrics on Bedrock invocations + application tracing.",
-      "Paper logs only without updating IAM roles or model access.​​​​​.",
-      "S3 Glacier.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "WAF only.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Paper logs only without updating IAM roles or model access for typical interactive chat traffic.",
+      "S3 Glacier when VPC and IAM boundaries apply.",
+      "WAF only if operators need documented change control."
     ],
     "correct": 0,
     "explain": "Observability on model calls supports SLOs and cost control.",
@@ -95,10 +95,10 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "Requirements and solution design",
     "q": "For a bilingual launch in two weeks, Choosing models per tenant tier (fast vs capable) is done with:",
     "options": [
-      "Single largest model for everyone always.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Single largest model for everyone always if operators need documented change control.",
       "Bedrock model IDs / inference profiles selected by tenant SLA and routing logic.",
-      "Host weights on EC2 manually.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Email PDFs to users.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Host weights on EC2 manually for typical interactive chat traffic.",
+      "Email PDFs to users when VPC and IAM boundaries apply."
     ],
     "correct": 1,
     "explain": "Route requests to appropriate FMs/inference profiles per tier.",
@@ -113,10 +113,10 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "FM API integrations",
     "q": "Under change-freeze weekend rules, Summaries miss nuance despite relevant chunks. What improves quality FIRST?",
     "options": [
-      "Lower temperature only without updating IAM roles or model access.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Lower temperature only without updating IAM roles or model access when VPC and IAM boundaries apply.",
       "Tune chunking, metadata filters, and hybrid retrieval; refine system prompts with domain instructions.",
-      "Remove guardrails.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Use smaller context window and relying on a single synchronous InvokeModel call for all traffic.​​​​​​."
+      "Remove guardrails under steady production inference load.",
+      "Use smaller context window and relying on a single synchronous InvokeModel call for all traffic for typical interactive chat traffic."
     ],
     "correct": 1,
     "explain": "Retrieval quality and prompt design drive financial nuance more than temperature alone.",
@@ -132,9 +132,9 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "q": "PII must be blocked in prompts and responses. Which combination applies?",
     "options": [
       "Macie/Comprehend PII detection on ingest + Bedrock Guardrails at inference.",
-      "Store all filings public without updating IAM roles or model access.​​​​​​​.",
-      "Disable logging for privacy.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Share root credentials.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Store all filings public without updating IAM roles or model access when VPC and IAM boundaries apply.",
+      "Disable logging for privacy if operators need documented change control.",
+      "Share root credentials under steady production inference load."
     ],
     "correct": 0,
     "explain": "Detect PII in data pipeline; guardrails block sensitive content at generation.",
@@ -149,10 +149,10 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "Data validation pipelines",
     "q": "During a HIPAA readiness audit, Complex PDF diagrams fail ingestion. Resilient processing uses:",
     "options": [
-      "Ignore failures without updating IAM roles or model access.​​​​​​​​​​​​​​​​​​​​.",
+      "Ignore failures without updating IAM roles or model access under steady production inference load.",
       "Bedrock Knowledge Bases with OCR/layout parsing, DLQ/retry on failed documents.",
-      "Delete S3 bucket.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Only plain text uploads.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Delete S3 bucket when VPC and IAM boundaries apply.",
+      "Only plain text uploads if operators need documented change control."
     ],
     "correct": 1,
     "explain": "Managed KB ingestion with retries handles difficult PDFs; monitor failures.",
@@ -167,10 +167,10 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "AI governance compliance",
     "q": "Facing a quota increase review, All queries must be auditable. What should you enable?",
     "options": [
-      "No logs without updating IAM roles or model access.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
+      "No logs without updating IAM roles or model access when VPC and IAM boundaries apply.",
       "CloudTrail for API calls + application logs of prompts/responses stored securely with retention policy.",
-      "Public CloudWatch dashboard.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Disable KMS and relying on a single synchronous InvokeModel call for all traffic.​​​​​​​​​​​​​​​​​​​​​​."
+      "Public CloudWatch dashboard under steady production inference load.",
+      "Disable KMS and relying on a single synchronous InvokeModel call for all traffic for typical interactive chat traffic."
     ],
     "correct": 1,
     "explain": "API audit trails plus app-level query logs satisfy financial audit needs.",
@@ -185,10 +185,10 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "Data security privacy",
     "q": "With PCI scope on prompts, Bedrock and S3 access from the app should use:",
     "options": [
-      "Long-lived IAM user keys in code.​​​​​​​​​​​​​​​​​​​​​​​.",
+      "Long-lived IAM user keys in code for typical interactive chat traffic.",
       "IAM roles with least privilege; no keys in repositories.",
-      "Bucket public read.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​.",
-      "Root account for Lambda.​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​​."
+      "Bucket public read if operators need documented change control.",
+      "Root account for Lambda under steady production inference load."
     ],
     "correct": 1,
     "explain": "Roles and short-lived credentials reduce secret sprawl.",

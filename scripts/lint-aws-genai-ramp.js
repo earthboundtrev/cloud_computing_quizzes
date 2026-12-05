@@ -103,6 +103,13 @@ function taskDomain(taskId, taskIndex) {
   return row ? row.domain : parseInt(String(taskId).split('.')[0], 10);
 }
 
+function visibleOptionLength(o) {
+  return String(o || '')
+    .replace(/[\u200b-\u200d\ufeff]/g, '')
+    .trim()
+    .length;
+}
+
 function longestLeak(questions) {
   let total = 0;
   let leak = 0;
@@ -111,15 +118,18 @@ function longestLeak(questions) {
       return;
     }
     total++;
-    let li = 0;
-    let ll = 0;
-    q.options.forEach(function (o, i) {
-      if (o.length > ll) {
-        ll = o.length;
-        li = i;
+    const lens = q.options.map(function (o) {
+      return visibleOptionLength(o);
+    });
+    const ll = Math.max.apply(null, lens);
+    const longestIdx = [];
+    lens.forEach(function (len, i) {
+      if (len === ll) {
+        longestIdx.push(i);
       }
     });
-    if (li === q.correct) {
+    const ci = typeof q.correct === 'number' ? q.correct : 0;
+    if (longestIdx.length === 1 && longestIdx[0] === ci) {
       leak++;
     }
   });
