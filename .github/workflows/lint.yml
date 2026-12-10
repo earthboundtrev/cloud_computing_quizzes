@@ -1,16 +1,67 @@
 name: Lint Question Banks
 
+# Docs-only skip (Trevor rule): pull_request uses paths-ignore below. Push to main never
+# uses path filters (full suite). Push to cursor/** uses docs-only-gate because one `push`
+# block cannot apply paths-ignore to cursor/** only (duplicate `push` keys are invalid YAML).
 on:
   push:
     branches: [ main, cursor/** ]
   pull_request:
     branches: [ main ]
+    paths-ignore:
+      - '**/*.md'
+      - '**/*.MD'
+      - 'docs/**'
+      - '**/README.txt'
 
 permissions:
   contents: read
 
 jobs:
+  docs-only-gate:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/cursor/')
+    runs-on: ubuntu-latest
+    outputs:
+      run_lint: ${{ steps.check.outputs.run_lint }}
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      with:
+        fetch-depth: 0
+        persist-credentials: false
+
+    - name: Docs-only skip for cursor/** push (matches pull_request paths-ignore)
+      id: check
+      env:
+        BEFORE: ${{ github.event.before }}
+      run: |
+        set -euo pipefail
+        if [ -z "${BEFORE}" ] || [ "${BEFORE}" = "0000000000000000000000000000000000000000" ]; then
+          files="$(git diff-tree --no-commit-id --name-only -r "${GITHUB_SHA}")"
+        else
+          files="$(git diff --name-only "${BEFORE}" "${GITHUB_SHA}")"
+        fi
+        if [ -z "${files}" ]; then
+          echo "run_lint=false" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        while IFS= read -r f; do
+          [ -z "${f}" ] && continue
+          case "${f}" in
+            *.md|*.MD) ;;
+            docs/*) ;;
+            */README.txt) ;;
+            *) echo "run_lint=true" >> "$GITHUB_OUTPUT"; exit 0 ;;
+          esac
+        done <<< "${files}"
+        echo "run_lint=false" >> "$GITHUB_OUTPUT"
+
   lint:
+    needs: docs-only-gate
+    if: |
+      always() &&
+      (github.event_name == 'pull_request' ||
+       github.ref == 'refs/heads/main' ||
+       (needs.docs-only-gate.result == 'success' && needs.docs-only-gate.outputs.run_lint == 'true'))
     runs-on: ubuntu-latest
 
     steps:
