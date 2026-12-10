@@ -4,7 +4,16 @@ Practice quizzes for cloud, security, and Linux certifications. Choose a quiz an
 
 ## Getting Started
 
-Open `index.html` in a browser to access all quizzes. No build step or server required.
+Open `index.html` in a browser to access all quizzes. No build step or server required. The browser/PWA version on Netlify or from this repo works the same as before.
+
+### Android app
+
+The same quizzes are also available as **Cloud Cram**, an Android app built with Capacitor (`applicationId` **`com.earthboundtrev.cloudcram`**). Quiz assets are bundled in the APK for offline use; there is no store listing—you **build and sign the release APK yourself** (see [docs/android.md](docs/android.md) and [native/README.md](native/README.md)).
+
+- **Get the APK:** Follow the build steps in [docs/android.md](docs/android.md) (sync `www/`, `cap sync android`, then **Generate Signed App Bundle / APK** in Android Studio with your release keystore).
+- **Install:** Copy `app-release.apk` to the phone, open it (Files or Chrome), allow **Install unknown apps** for that app if prompted, then tap **Install**.
+- **Progress vs browser:** App storage is separate from the Chrome PWA on the same phone. Use **Settings → Your data → Export / Import** to move progress between them.
+- **Updates:** Each release needs the **same keystore**, a higher `versionCode` in `native/android/app/build.gradle`, and a new signed APK sideloaded over the existing app.
 
 ## Quizzes
 
@@ -94,6 +103,8 @@ The CISSP quiz is based on the 8 official CISSP domains. To add questions from y
 
 ## Related Files
 
+- `docs/android.md` — Android sideload build, signing, updates, and Export/Import
+- `native/` — Capacitor project (`native/README.md` for quick sync/open commands)
 - `oci_foundations_pattern_guide.md` — OCI study guide
 - `gcp_cloud_digital_leader_guide.md` — GCP study guide  
 - `az900_azure_fundamentals_pattern_guide.md` — Azure Fundamentals  
