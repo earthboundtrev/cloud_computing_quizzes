@@ -11,7 +11,8 @@ on:
     paths-ignore:
       - '**/*.md'
       - '**/*.MD'
-      - 'docs/**'
+      - 'docs/**/*.md'
+      - 'docs/**/*.MD'
       - '**/README.txt'
 
 permissions:
@@ -34,12 +35,21 @@ jobs:
       env:
         BEFORE: ${{ github.event.before }}
       run: |
-        set -euo pipefail
+        set -uo pipefail
+        diff_ok=0
         if [ -z "${BEFORE}" ] || [ "${BEFORE}" = "0000000000000000000000000000000000000000" ]; then
-          git fetch origin main --no-tags --depth=1
-          files="$(git diff --name-only origin/main...HEAD)"
+          git fetch origin main --no-tags
+          if files="$(git diff --name-only --no-renames origin/main...HEAD)"; then
+            diff_ok=1
+          fi
         else
-          files="$(git diff --name-only "${BEFORE}" "${GITHUB_SHA}")"
+          if files="$(git diff --name-only --no-renames "${BEFORE}" "${GITHUB_SHA}")"; then
+            diff_ok=1
+          fi
+        fi
+        if [ "${diff_ok}" -eq 0 ]; then
+          echo "run_lint=true" >> "$GITHUB_OUTPUT"
+          exit 0
         fi
         if [ -z "${files}" ]; then
           echo "run_lint=false" >> "$GITHUB_OUTPUT"
@@ -48,10 +58,12 @@ jobs:
         while IFS= read -r f; do
           [ -z "${f}" ] && continue
           case "${f}" in
-            *.md|*.MD) ;;
-            docs/*) ;;
             README.txt|*/README.txt) ;;
-            *) echo "run_lint=true" >> "$GITHUB_OUTPUT"; exit 0 ;;
+            *.md|*.MD) ;;
+            *)
+              echo "run_lint=true" >> "$GITHUB_OUTPUT"
+              exit 0
+              ;;
           esac
         done <<< "${files}"
         echo "run_lint=false" >> "$GITHUB_OUTPUT"

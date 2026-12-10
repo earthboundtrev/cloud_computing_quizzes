@@ -35,7 +35,7 @@ IMPLEMENT → BUGBOT → TESTS → ARCHITECT → DEPLOY
 
 ### Docs-only CI skip (Trevor rule)
 
-Pull requests and `cursor/**` pushes that change **only** plain text (`**/*.md`, `**/*.MD`, `docs/**`, `**/README.txt`) skip the `Lint Question Banks` workflow via `paths-ignore` (PR) or the `docs-only-gate` job (`cursor/**` push). **Push to `main` always runs the full lint job.** Gitleaks still runs on every PR. If you are unsure whether a change is text-only, run the TESTS commands locally before opening or updating a PR.
+Pull requests and `cursor/**` pushes that change **only** plain text (`**/*.md`, `**/*.MD`, `docs/**/*.md`, `docs/**/*.MD`, `**/README.txt`) skip the `Lint Question Banks` workflow via `paths-ignore` (PR) or the `docs-only-gate` job (`cursor/**` push). Non-markdown under `docs/` still runs lint (Netlify serves that tree). **Push to `main` always runs the full lint job.** Gitleaks still runs on every PR. If you are unsure whether a change is text-only, run the TESTS commands locally before opening or updating a PR.
 
 ### TESTS commands (mirror `.github/workflows/lint.yml`)
 
