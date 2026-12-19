@@ -242,5 +242,35 @@ test('pattern interrupt copy length', function () {
   assert.ok(copy.PATTERN_INTERRUPT.length <= 60);
 });
 
+test('intensity ignores prototype pollution keys', function () {
+  var n = pushLocal.normalizeSettings({ intensity: '__proto__' });
+  assert.strictEqual(n.intensity, 'persistent');
+  n = pushLocal.normalizeSettings({ intensity: 'constructor' });
+  assert.strictEqual(n.intensity, 'persistent');
+  assert.strictEqual(pushLocal.normalizeIntensity('__proto__'), 'persistent');
+});
+
+test('explicitTime accepts only valid HH:MM', function () {
+  var n = pushLocal.normalizeSettings({ explicitTime: '19:00', enabled: false, time: '19:00' });
+  assert.strictEqual(n.explicitTime, '19:00');
+  assert.strictEqual(n.intensity, 'off');
+  n = pushLocal.normalizeSettings({ explicitTime: 'not-a-time', enabled: false, time: '19:00' });
+  assert.strictEqual(n.explicitTime, null);
+  n = pushLocal.normalizeSettings({ explicitTime: '9:30', enabled: false, time: '19:00' });
+  assert.strictEqual(n.explicitTime, '09:30');
+});
+
+test('prompt timestamps clamp to MAX_TIMESTAMP_MS', function () {
+  var huge = pushLocal.MAX_TIMESTAMP_MS + 999999;
+  var n = pushLocal.normalizeSettings({
+    lastOptInAskAt: huge,
+    lastHubPrePromptAt: huge,
+    permissionBannerAt: huge
+  });
+  assert.strictEqual(n.lastOptInAskAt, pushLocal.MAX_TIMESTAMP_MS);
+  assert.strictEqual(n.lastHubPrePromptAt, pushLocal.MAX_TIMESTAMP_MS);
+  assert.strictEqual(n.permissionBannerAt, pushLocal.MAX_TIMESTAMP_MS);
+});
+
 console.log('\n' + passed + '/' + tests + ' reminder schedule tests passed');
 if (passed !== tests) process.exit(1);

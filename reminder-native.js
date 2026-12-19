@@ -828,7 +828,11 @@
     var href = window.location.pathname || '';
     var search = window.location.search || '';
     if (href.indexOf('index.html') < 0 && !/\/$/.test(href)) return;
-    if (search.indexOf('quick=1') < 0) return;
+    var quickParam = null;
+    try {
+      quickParam = new URLSearchParams(search).get('quick');
+    } catch (eQuick) {}
+    if (quickParam !== '1') return;
     window.history.replaceState({}, '', '/index.html');
     var focus = document.getElementById('game-launcher');
     if (focus) focus.scrollIntoView({ block: 'start' });

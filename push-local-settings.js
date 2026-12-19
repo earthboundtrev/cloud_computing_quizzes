@@ -26,6 +26,26 @@
     gentle: true,
     off: true
   };
+  var MAX_TIMESTAMP_MS = 4102444800000;
+
+  function intensityKeyAllowed(key) {
+    return typeof key === 'string' && Object.prototype.hasOwnProperty.call(VALID_INTENSITY, key);
+  }
+
+  function clampTimestampMs(v) {
+    var n = parseInt(v, 10);
+    if (!isFinite(n) || isNaN(n)) return 0;
+    if (n < 0) return 0;
+    if (n > MAX_TIMESTAMP_MS) return MAX_TIMESTAMP_MS;
+    return n;
+  }
+
+  function normalizeExplicitTime(raw) {
+    if (raw == null || raw === '') return null;
+    var parsed = parseHourMinute(String(raw));
+    if (parsed == null) return null;
+    return minutesToTime(parsed);
+  }
   var FORBIDDEN_KEYS = {
     endpoint: true,
     subscription: true,
@@ -77,7 +97,7 @@
 
   function normalizeIntensity(raw) {
     var s = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
-    return VALID_INTENSITY[s] ? s : INTENSITY_PERSISTENT;
+    return intensityKeyAllowed(s) ? s : INTENSITY_PERSISTENT;
   }
 
   function intensityToEnabled(intensity) {
@@ -92,8 +112,10 @@
   }
 
   function migrateIntensityFromRaw(raw) {
-    if (raw && typeof raw.intensity === 'string' && VALID_INTENSITY[raw.intensity.trim().toLowerCase()]) {
-      return raw.intensity.trim().toLowerCase();
+    var migratedKey =
+      raw && typeof raw.intensity === 'string' ? raw.intensity.trim().toLowerCase() : '';
+    if (intensityKeyAllowed(migratedKey)) {
+      return migratedKey;
     }
     if (!raw || typeof raw !== 'object') {
       return INTENSITY_PERSISTENT;
@@ -141,8 +163,9 @@
     if (!isPlainObject(raw) || hasForbiddenKey(raw)) return d;
 
     var intensity = migrateIntensityFromRaw(raw);
-    if (raw.intensity && VALID_INTENSITY[String(raw.intensity).trim().toLowerCase()]) {
-      intensity = String(raw.intensity).trim().toLowerCase();
+    var rawIntensity = raw.intensity != null ? String(raw.intensity).trim().toLowerCase() : '';
+    if (intensityKeyAllowed(rawIntensity)) {
+      intensity = rawIntensity;
     }
     d.intensity = intensity;
     d.enabled = intensityToEnabled(intensity);
@@ -185,18 +208,14 @@
 
     d.showLockScreenDetails = raw.showLockScreenDetails === true;
 
-    if (raw.explicitTime != null && raw.explicitTime !== '') {
-      d.explicitTime = String(raw.explicitTime);
-    } else if (intensity === INTENSITY_OFF && raw.explicitTime === '') {
-      d.explicitTime = null;
-    }
+    d.explicitTime = normalizeExplicitTime(raw.explicitTime);
 
     d.optInDismissCount = Math.max(0, Math.min(2, parseInt(raw.optInDismissCount, 10) || 0));
-    d.lastOptInAskAt = Math.max(0, parseInt(raw.lastOptInAskAt, 10) || 0);
-    d.firstGoalMetAt = Math.max(0, parseInt(raw.firstGoalMetAt, 10) || 0);
-    d.permissionBannerAt = Math.max(0, parseInt(raw.permissionBannerAt, 10) || 0);
+    d.lastOptInAskAt = clampTimestampMs(raw.lastOptInAskAt);
+    d.firstGoalMetAt = clampTimestampMs(raw.firstGoalMetAt);
+    d.permissionBannerAt = clampTimestampMs(raw.permissionBannerAt);
     d.hubPrePromptDismissCount = Math.max(0, Math.min(2, parseInt(raw.hubPrePromptDismissCount, 10) || 0));
-    d.lastHubPrePromptAt = Math.max(0, parseInt(raw.lastHubPrePromptAt, 10) || 0);
+    d.lastHubPrePromptAt = clampTimestampMs(raw.lastHubPrePromptAt);
 
     if (raw.examDate && /^\d{4}-\d{2}-\d{2}$/.test(String(raw.examDate))) {
       d.examDate = String(raw.examDate);
@@ -268,6 +287,10 @@
     clampReminderMinutes: clampReminderMinutes,
     hasForbiddenKey: hasForbiddenKey,
     intensityToEnabled: intensityToEnabled,
-    normalizeIntensity: normalizeIntensity
+    normalizeIntensity: normalizeIntensity,
+    intensityKeyAllowed: intensityKeyAllowed,
+    clampTimestampMs: clampTimestampMs,
+    normalizeExplicitTime: normalizeExplicitTime,
+    MAX_TIMESTAMP_MS: MAX_TIMESTAMP_MS
   };
 });
