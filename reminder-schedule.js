@@ -72,9 +72,10 @@
     var v = validateQuietHours(quietStartMin, quietEndMin);
     if (!v.ok) return false;
     if (quietStartMin < quietEndMin) {
-      return minutes >= quietStartMin && minutes < quietEndMin;
+      return minutes > quietStartMin && minutes < quietEndMin;
     }
-    return minutes >= quietStartMin || minutes < quietEndMin;
+    if (minutes === quietStartMin) return false;
+    return minutes > quietStartMin || minutes < quietEndMin;
   }
 
   function minutesUntilAwake(minutes, quietStartMin, quietEndMin) {
@@ -282,8 +283,10 @@
     }
     if (slotBudget >= 3) {
       var s2 = computeSlot2Minutes(anchorAwake, qs, qe);
-      if (s2 != null && !isInQuietHours(s2, qs, qe)) {
-        bodies.push({ slot: 2, min: s2 });
+      if (s2 != null) {
+        var slot2Date = dateStr;
+        if (s2 < anchorAwake) slot2Date = addDays(dateStr, 1);
+        bodies.push({ slot: 2, min: s2, date: slot2Date });
       }
       var lastMin = bodies.length ? bodies[bodies.length - 1].min : anchorAwake;
       var s3 = computeSlot3Minutes(lastMin === anchorAwake ? computeSlot2Minutes(anchorAwake, qs, qe) : lastMin, qs, qe);
@@ -297,12 +300,13 @@
 
     bodies.forEach(function (b) {
       var body = pickCopyForSlot(copyCtx, b.slot, 'daily');
+      var fireDate = b.date || dateStr;
       plan.push(
         makePlanItem({
           id: planIdForDaySlot(dayOffset, b.slot),
           kind: b.slot === 3 ? 'evening' : 'daily',
-          date: dateStr,
-          at: atLocalTime(dateStr, b.min),
+          date: fireDate,
+          at: atLocalTime(fireDate, b.min),
           channelId: b.slot === 3 ? CHANNEL_EVENING : CHANNEL_DAILY,
           body: body,
           showLockScreenDetails: ctx.showLockScreenDetails,
@@ -382,22 +386,16 @@
   }
 
   function buildPersistentPlan(ctx, plan) {
-    var needWeekly = false;
+    var sawInterrupt = false;
     for (var offset = 0; offset < SCHEDULE_DAYS; offset++) {
       var dateStr = addDays(ctx.today, offset);
       if (shouldSkipDailyForDate(ctx, dateStr)) continue;
       var missNum = missDayNumberForOffset(offset, ctx);
-      if (missNum > 7) {
-        needWeekly = true;
-        continue;
-      }
+      if (missNum > 7) continue;
+      if (missNum === 7) sawInterrupt = true;
       addPersistentDaySlots(ctx, dateStr, offset, missNum, plan);
     }
-    if (needWeekly || plan.some(function (p) { return p.kind === 'pattern_interrupt'; })) {
-      addWeeklyOneShots(ctx, plan);
-    }
-    var interruptOnly = plan.filter(function (p) { return p.kind === 'pattern_interrupt'; }).length > 0;
-    if (interruptOnly && !needWeekly) {
+    if (sawInterrupt) {
       addWeeklyOneShots(ctx, plan);
     }
   }
@@ -434,6 +432,7 @@
   function allScheduledIds() {
     var ids = [];
     for (var day = 0; day < SCHEDULE_DAYS; day++) {
+      ids.push(ID_DAILY_BASE + day);
       for (var slot = 1; slot <= 3; slot++) {
         ids.push(planIdForDaySlot(day, slot));
       }
@@ -486,6 +485,12 @@
         key: 'denied',
         text: 'Notifications are blocked in Android settings.',
         showOpenSettings: true
+      };
+    }
+    if (permission !== 'granted') {
+      return {
+        key: 'prompt',
+        text: 'Allow notifications to schedule study reminders.'
       };
     }
     if (mode === 'off' || !ctx.dailyEnabled && mode === 'off') {

@@ -6,6 +6,7 @@
 
   var QUICK_URL = '/index.html?quick=1';
   var rescheduleInFlight = null;
+  var reschedulePending = false;
   var HUB_PROMPT_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
   var PERMISSION_BANNER_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
   var FIRST_RUN_CLOSED_EVENT = 'cloudcram:first-run-closed';
@@ -177,7 +178,7 @@
   function exactAlarmGranted() {
     var LN = getPlugin();
     if (!LN || typeof LN.checkExactNotificationSetting !== 'function') {
-      return Promise.resolve(true);
+      return Promise.resolve(false);
     }
     return LN.checkExactNotificationSetting()
       .then(function (res) {
@@ -260,7 +261,10 @@
 
   function rescheduleAll(reason) {
     if (!native()) return Promise.resolve();
-    if (rescheduleInFlight) return rescheduleInFlight;
+    if (rescheduleInFlight) {
+      reschedulePending = true;
+      return rescheduleInFlight;
+    }
     var LN = getPlugin();
     var sch = scheduleApi();
     if (!LN || !sch) return Promise.resolve();
@@ -303,6 +307,10 @@
       .catch(function () {})
       .finally(function () {
         rescheduleInFlight = null;
+        if (reschedulePending) {
+          reschedulePending = false;
+          rescheduleAll('coalesced');
+        }
       });
     return rescheduleInFlight;
   }
@@ -523,12 +531,14 @@
     openSettingsBtn.className = 'settings-data-btn settings-data-btn-secondary reminder-action-btn';
     openSettingsBtn.id = 'reminder-open-settings-btn';
     openSettingsBtn.textContent = 'Open settings';
+    openSettingsBtn.style.display = 'none';
 
     var exactLink = document.createElement('button');
     exactLink.type = 'button';
     exactLink.className = 'settings-data-btn settings-data-btn-secondary reminder-action-btn';
     exactLink.id = 'reminder-exact-time-btn';
     exactLink.textContent = 'Allow exact time';
+    exactLink.style.display = 'none';
 
     block.appendChild(openSettingsBtn);
     block.appendChild(exactLink);
@@ -587,7 +597,7 @@
       } else if (!next.explicitTime) {
         next.explicitTime = null;
       }
-      if (val === 'gentle' && next.time === '12:00' && !settings.explicitTime) {
+      if (val === 'gentle' && next.time === '12:00' && !next.explicitTime) {
         next.time = push.DEFAULT_TIME_GENTLE || '19:00';
         timeInput.value = next.time;
       }
@@ -733,6 +743,7 @@
 
   function shouldShowHubPrePrompt() {
     var settings = readSettings();
+    if (intensityFromSettings(settings) === 'off') return false;
     if (settings.hubPrePromptDismissCount >= 2) return false;
     var now = Date.now();
     if (settings.lastHubPrePromptAt && now - settings.lastHubPrePromptAt < HUB_PROMPT_COOLDOWN_MS) {
@@ -898,7 +909,7 @@
       onDomReady();
     }
     if (typeof window.addEventListener === 'function') {
-      window.addEventListener(FIRST_RUN_CLOSED_EVENT, function () {
+      document.addEventListener(FIRST_RUN_CLOSED_EVENT, function () {
         showHubPrePromptCard();
       });
       window.addEventListener('storage', function (ev) {

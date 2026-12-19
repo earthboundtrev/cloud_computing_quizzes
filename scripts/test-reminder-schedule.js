@@ -117,6 +117,21 @@ test('gentle evening requires streak 7+ and 90m gap', function () {
   assert.strictEqual(schedule.shouldScheduleEveningTonight(ctx), false);
 });
 
+test('slot2 at quietStart appears in persistent plan for 17:00 anchor', function () {
+  var ctx = baseCtx({ intensity: 'persistent', dailyTimeMinutes: 17 * 60, streak: 0 });
+  var plan = schedule.buildNotificationPlan(ctx);
+  var slot2 = plan.filter(function (p) {
+    return p.slot === 2 && p.date === ctx.today;
+  });
+  assert.strictEqual(slot2.length, 1);
+  assert.strictEqual(slot2[0].at.getHours(), 22);
+});
+
+test('vacation mode schedules nothing', function () {
+  var ctx = baseCtx({ intensity: 'persistent', inVacation: true });
+  assert.strictEqual(schedule.buildNotificationPlan(ctx).length, 0);
+});
+
 test('persistent schedules three slots on day 1', function () {
   var ctx = baseCtx({ intensity: 'persistent', dailyTimeMinutes: 12 * 60, streak: 0 });
   var plan = schedule.buildNotificationPlan(ctx);

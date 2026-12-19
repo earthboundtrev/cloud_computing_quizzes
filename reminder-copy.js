@@ -80,9 +80,11 @@
   ];
 
   function fill(template, ctx) {
+    var streakVal =
+      ctx.streakDay != null ? ctx.streakDay : ctx.n != null ? ctx.n : 0;
     return template
       .replace(/\{goal\}/g, String(ctx.goal != null ? ctx.goal : 3))
-      .replace(/\{n\}/g, String(ctx.streakDay != null ? ctx.streakDay : 0))
+      .replace(/\{n\}/g, String(streakVal))
       .replace(/\{due\}/g, String(ctx.due != null ? ctx.due : 0));
   }
 
