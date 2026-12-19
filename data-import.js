@@ -514,6 +514,7 @@
   }
 
   function mergePushLocal(localRaw, importRaw) {
+    var api = getPushLocalApi();
     if (!importRaw) return localRaw;
     if (!localRaw) return importRaw;
     try {
@@ -523,6 +524,13 @@
       if (!isPlainObject(other)) return localRaw;
       if (local.explicitTime != null && local.explicitTime !== '') return localRaw;
       if (other.explicitTime != null && other.explicitTime !== '') return importRaw;
+      if (api && typeof api.normalizeSettings === 'function') {
+        var normLocal = api.normalizeSettings(local);
+        var normOther = api.normalizeSettings(other);
+        var merged = Object.assign({}, normOther, normLocal);
+        merged.enabled = api.intensityToEnabled(merged.intensity);
+        return JSON.stringify(merged);
+      }
       return localRaw;
     } catch (e) {
       return localRaw || importRaw;

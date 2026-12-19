@@ -1,5 +1,6 @@
 /**
  * Schema for cloudcram_push_local_v1 — shared with #72, validated on read/import (#90).
+ * schemaVersion 2 adds intensity, quiet hours, and lock-screen detail toggle (#203).
  * Never stores push endpoints, auth tokens, or subscription identifiers.
  */
 (function (root, factory) {
@@ -12,7 +13,19 @@
   'use strict';
 
   var STORAGE_KEY = 'cloudcram_push_local_v1';
-  var DEFAULT_TIME = '19:00';
+  var SCHEMA_VERSION = 2;
+  var DEFAULT_TIME = '12:00';
+  var DEFAULT_TIME_GENTLE = '19:00';
+  var DEFAULT_QUIET_START = '22:00';
+  var DEFAULT_QUIET_END = '08:00';
+  var INTENSITY_PERSISTENT = 'persistent';
+  var INTENSITY_GENTLE = 'gentle';
+  var INTENSITY_OFF = 'off';
+  var VALID_INTENSITY = {
+    persistent: true,
+    gentle: true,
+    off: true
+  };
   var FORBIDDEN_KEYS = {
     endpoint: true,
     subscription: true,
@@ -55,45 +68,142 @@
     return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
   }
 
+  /** @deprecated Use quiet-hours helpers in reminder-schedule.js for scheduling (#203). */
   function clampReminderMinutes(mins) {
     var lo = 8 * 60;
     var hi = 21 * 60 + 30;
     return Math.min(hi, Math.max(lo, mins));
   }
 
-  function defaultSettings() {
+  function normalizeIntensity(raw) {
+    var s = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+    return VALID_INTENSITY[s] ? s : INTENSITY_PERSISTENT;
+  }
+
+  function intensityToEnabled(intensity) {
+    return intensity !== INTENSITY_OFF;
+  }
+
+  function normalizeQuietTime(raw, fallback) {
+    var parsed = parseHourMinute(raw);
+    if (parsed == null) parsed = parseHourMinute(fallback);
+    if (parsed == null) parsed = 0;
+    return minutesToTime(parsed);
+  }
+
+  function migrateIntensityFromRaw(raw) {
+    if (raw && typeof raw.intensity === 'string' && VALID_INTENSITY[raw.intensity.trim().toLowerCase()]) {
+      return raw.intensity.trim().toLowerCase();
+    }
+    if (!raw || typeof raw !== 'object') {
+      return INTENSITY_PERSISTENT;
+    }
+    if (raw.enabled === true) {
+      return INTENSITY_GENTLE;
+    }
+    if (raw.explicitTime != null && raw.explicitTime !== '') {
+      return INTENSITY_OFF;
+    }
+    return INTENSITY_PERSISTENT;
+  }
+
+  function defaultTimeForIntensity(intensity) {
+    return intensity === INTENSITY_GENTLE ? DEFAULT_TIME_GENTLE : DEFAULT_TIME;
+  }
+
+  function bareDefaults() {
     return {
-      enabled: false,
+      intensity: INTENSITY_PERSISTENT,
+      schemaVersion: SCHEMA_VERSION,
+      enabled: true,
       time: DEFAULT_TIME,
+      quietStart: DEFAULT_QUIET_START,
+      quietEnd: DEFAULT_QUIET_END,
+      showLockScreenDetails: false,
       streakNudgeEnabled: false,
       explicitTime: null,
       optInDismissCount: 0,
       lastOptInAskAt: 0,
       examDate: null,
       firstGoalMetAt: 0,
-      permissionBannerAt: 0
+      permissionBannerAt: 0,
+      hubPrePromptDismissCount: 0,
+      lastHubPrePromptAt: 0
     };
   }
 
+  function defaultSettings() {
+    return normalizeSettings(bareDefaults());
+  }
+
   function normalizeSettings(raw) {
-    var d = defaultSettings();
+    var d = bareDefaults();
     if (!isPlainObject(raw) || hasForbiddenKey(raw)) return d;
-    d.enabled = raw.enabled === true;
+
+    var intensity = migrateIntensityFromRaw(raw);
+    if (raw.intensity && VALID_INTENSITY[String(raw.intensity).trim().toLowerCase()]) {
+      intensity = String(raw.intensity).trim().toLowerCase();
+    }
+    d.intensity = intensity;
+    d.enabled = intensityToEnabled(intensity);
+    if (raw.enabled === true && !raw.intensity) {
+      d.enabled = true;
+    }
+    if (raw.enabled === false && raw.intensity) {
+      d.enabled = intensityToEnabled(intensity);
+    }
+
+    d.schemaVersion = SCHEMA_VERSION;
+    var parsedSchema = parseInt(raw.schemaVersion, 10);
+    if (parsedSchema === 1 || parsedSchema === 2) {
+      d.schemaVersion = parsedSchema;
+    }
+
     d.streakNudgeEnabled = raw.streakNudgeEnabled === true;
-    var parsed = parseHourMinute(raw.time);
-    if (parsed == null) parsed = parseHourMinute(DEFAULT_TIME);
-    parsed = clampReminderMinutes(parsed);
+    var timeRaw = raw.time;
+    var parsed = parseHourMinute(timeRaw);
+    if (parsed == null) parsed = parseHourMinute(defaultTimeForIntensity(intensity));
     d.time = minutesToTime(parsed);
+
+    if (
+      intensity === INTENSITY_PERSISTENT &&
+      !raw.intensity &&
+      raw.enabled === false &&
+      (raw.explicitTime == null || raw.explicitTime === '')
+    ) {
+      d.time = DEFAULT_TIME;
+    }
+
+    d.quietStart = normalizeQuietTime(raw.quietStart, DEFAULT_QUIET_START);
+    d.quietEnd = normalizeQuietTime(raw.quietEnd, DEFAULT_QUIET_END);
+    var qs = parseHourMinute(d.quietStart);
+    var qe = parseHourMinute(d.quietEnd);
+    if (qs != null && qe != null && qs === qe) {
+      d.quietStart = DEFAULT_QUIET_START;
+      d.quietEnd = DEFAULT_QUIET_END;
+    }
+
+    d.showLockScreenDetails = raw.showLockScreenDetails === true;
+
     if (raw.explicitTime != null && raw.explicitTime !== '') {
       d.explicitTime = String(raw.explicitTime);
+    } else if (intensity === INTENSITY_OFF && raw.explicitTime === '') {
+      d.explicitTime = null;
     }
+
     d.optInDismissCount = Math.max(0, Math.min(2, parseInt(raw.optInDismissCount, 10) || 0));
     d.lastOptInAskAt = Math.max(0, parseInt(raw.lastOptInAskAt, 10) || 0);
     d.firstGoalMetAt = Math.max(0, parseInt(raw.firstGoalMetAt, 10) || 0);
     d.permissionBannerAt = Math.max(0, parseInt(raw.permissionBannerAt, 10) || 0);
+    d.hubPrePromptDismissCount = Math.max(0, Math.min(2, parseInt(raw.hubPrePromptDismissCount, 10) || 0));
+    d.lastHubPrePromptAt = Math.max(0, parseInt(raw.lastHubPrePromptAt, 10) || 0);
+
     if (raw.examDate && /^\d{4}-\d{2}-\d{2}$/.test(String(raw.examDate))) {
       d.examDate = String(raw.examDate);
     }
+
+    d.enabled = intensityToEnabled(d.intensity);
+    d.schemaVersion = SCHEMA_VERSION;
     return d;
   }
 
@@ -132,17 +242,32 @@
     return normalizeSettings(obj);
   }
 
+  function migrateV1ToV2Snapshot(raw) {
+    if (!isPlainObject(raw)) return defaultSettings();
+    return normalizeSettings(raw);
+  }
+
   return {
     STORAGE_KEY: STORAGE_KEY,
+    SCHEMA_VERSION: SCHEMA_VERSION,
     DEFAULT_TIME: DEFAULT_TIME,
+    DEFAULT_TIME_GENTLE: DEFAULT_TIME_GENTLE,
+    DEFAULT_QUIET_START: DEFAULT_QUIET_START,
+    DEFAULT_QUIET_END: DEFAULT_QUIET_END,
+    INTENSITY_PERSISTENT: INTENSITY_PERSISTENT,
+    INTENSITY_GENTLE: INTENSITY_GENTLE,
+    INTENSITY_OFF: INTENSITY_OFF,
     defaultSettings: defaultSettings,
     normalizeSettings: normalizeSettings,
+    migrateV1ToV2Snapshot: migrateV1ToV2Snapshot,
     readSettings: readSettings,
     writeSettings: writeSettings,
     validateBroadcastPayload: validateBroadcastPayload,
     parseHourMinute: parseHourMinute,
     minutesToTime: minutesToTime,
     clampReminderMinutes: clampReminderMinutes,
-    hasForbiddenKey: hasForbiddenKey
+    hasForbiddenKey: hasForbiddenKey,
+    intensityToEnabled: intensityToEnabled,
+    normalizeIntensity: normalizeIntensity
   };
 });

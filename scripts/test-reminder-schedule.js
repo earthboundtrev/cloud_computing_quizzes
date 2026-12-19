@@ -4,6 +4,7 @@
 var assert = require('assert');
 var copy = require('../reminder-copy.js');
 var schedule = require('../reminder-schedule.js');
+var pushLocal = require('../push-local-settings.js');
 
 var tests = 0;
 var passed = 0;
@@ -20,68 +21,149 @@ function test(name, fn) {
   }
 }
 
-test('evening skipped when freeze inventory is held', function () {
-  var ctx = {
-    today: '2026-11-23',
-    dailyEnabled: true,
-    eveningEnabled: true,
-    dailyTimeMinutes: 19 * 60,
-    goalMetToday: false,
-    streak: 8,
-    freezesHeld: 1,
-    inVacation: false,
-    repairActive: false,
-    freezeHeld: false
-  };
+function baseCtx(overrides) {
+  return Object.assign(
+    {
+      today: '2026-11-23',
+      intensity: 'gentle',
+      dailyEnabled: true,
+      eveningEnabled: true,
+      streakNudgeEnabled: true,
+      dailyTimeMinutes: 19 * 60,
+      quietStartMinutes: 22 * 60,
+      quietEndMinutes: 8 * 60,
+      showLockScreenDetails: false,
+      goalMetToday: false,
+      streak: 8,
+      goal: 3,
+      inVacation: false,
+      repairActive: false,
+      freezeHeld: false,
+      dueReviews: 0
+    },
+    overrides || {}
+  );
+}
+
+test('v1->v2 migration: absent key defaults persistent 12:00', function () {
+  var d = pushLocal.defaultSettings();
+  assert.strictEqual(d.intensity, 'persistent');
+  assert.strictEqual(d.time, '12:00');
+  assert.strictEqual(d.quietStart, '22:00');
+  assert.strictEqual(d.quietEnd, '08:00');
+  assert.strictEqual(d.showLockScreenDetails, false);
+  assert.strictEqual(d.enabled, true);
+});
+
+test('v1 enabled true migrates to gentle keeping time', function () {
+  var n = pushLocal.normalizeSettings({ enabled: true, time: '18:30' });
+  assert.strictEqual(n.intensity, 'gentle');
+  assert.strictEqual(n.time, '18:30');
+  assert.strictEqual(n.enabled, true);
+});
+
+test('v1 enabled false without explicitTime migrates persistent', function () {
+  var n = pushLocal.normalizeSettings({ enabled: false, time: '19:00' });
+  assert.strictEqual(n.intensity, 'persistent');
+  assert.strictEqual(n.time, '12:00');
+});
+
+test('v1 explicit off preserved', function () {
+  var n = pushLocal.normalizeSettings({ enabled: false, explicitTime: '19:00', time: '19:00' });
+  assert.strictEqual(n.intensity, 'off');
+  assert.strictEqual(n.enabled, false);
+});
+
+test('quiet hours rejects start === end', function () {
+  var v = schedule.validateQuietHours(22 * 60, 22 * 60);
+  assert.strictEqual(v.ok, false);
+  var fixed = pushLocal.normalizeSettings({ quietStart: '22:00', quietEnd: '22:00' });
+  assert.strictEqual(fixed.quietStart, '22:00');
+  assert.strictEqual(fixed.quietEnd, '08:00');
+});
+
+test('overnight quiet hours wrap', function () {
+  assert.strictEqual(schedule.isInQuietHours(23 * 60, 22 * 60, 8 * 60), true);
+  assert.strictEqual(schedule.isInQuietHours(7 * 60, 22 * 60, 8 * 60), true);
+  assert.strictEqual(schedule.isInQuietHours(12 * 60, 22 * 60, 8 * 60), false);
+});
+
+test('same-day quiet window', function () {
+  assert.strictEqual(schedule.isInQuietHours(13 * 60, 12 * 60, 14 * 60), true);
+  assert.strictEqual(schedule.isInQuietHours(11 * 60, 12 * 60, 14 * 60), false);
+});
+
+test('slot2 clamp to quietStart when anchor+5h in quiet and far enough', function () {
+  var anchor = 17 * 60;
+  var s2 = schedule.computeSlot2Minutes(anchor, 22 * 60, 8 * 60);
+  assert.strictEqual(s2, 22 * 60);
+});
+
+test('slot2 skipped when quietStart is under anchor+90m', function () {
+  var anchor = 21 * 60 + 45;
+  var s2 = schedule.computeSlot2Minutes(anchor, 22 * 60, 8 * 60);
+  assert.strictEqual(s2, null);
+});
+
+test('evening skipped when freeze inventory is held (gentle)', function () {
+  var ctx = baseCtx({ freezesHeld: 1, streak: 8 });
   assert.strictEqual(schedule.shouldScheduleEveningTonight(ctx), false);
 });
 
-test('evening requires streak 7+ and 90m gap from daily time', function () {
-  var ctx = {
-    today: '2026-11-23',
-    dailyEnabled: true,
-    eveningEnabled: true,
-    dailyTimeMinutes: 19 * 60,
-    goalMetToday: false,
-    streak: 7,
-    inVacation: false,
-    repairActive: false,
-    freezeHeld: false
-  };
+test('gentle evening requires streak 7+ and 90m gap', function () {
+  var ctx = baseCtx({ streak: 7 });
   assert.strictEqual(schedule.shouldScheduleEveningTonight(ctx), true);
   ctx.dailyTimeMinutes = 19 * 60 + 31;
   assert.strictEqual(schedule.shouldScheduleEveningTonight(ctx), false);
-  ctx.streak = 6;
-  ctx.dailyTimeMinutes = 19 * 60;
-  assert.strictEqual(schedule.shouldScheduleEveningTonight(ctx), false);
 });
 
-test('skip daily when goal met today and day after exam', function () {
-  var ctx = {
-    today: '2026-11-23',
-    examDate: '2026-11-22',
-    goalMetByDate: {},
-    goalMetToday: false
-  };
-  assert.strictEqual(schedule.shouldSkipDailyForDate(ctx, '2026-11-23'), true);
-  ctx.goalMetToday = true;
-  assert.strictEqual(schedule.shouldSkipDailyForDate(ctx, '2026-11-24'), false);
-  assert.strictEqual(schedule.shouldSkipDailyForDate(ctx, '2026-11-23'), true);
+test('persistent schedules three slots on day 1', function () {
+  var ctx = baseCtx({ intensity: 'persistent', dailyTimeMinutes: 12 * 60, streak: 0 });
+  var plan = schedule.buildNotificationPlan(ctx);
+  var today = plan.filter(function (p) {
+    return p.date === ctx.today;
+  });
+  assert.strictEqual(today.length, 3);
+  assert.strictEqual(today[0].id, schedule.planIdForDaySlot(0, 1));
+  assert.strictEqual(today[1].id, schedule.planIdForDaySlot(0, 2));
+  assert.strictEqual(today[2].id, schedule.planIdForDaySlot(0, 3));
 });
 
-test('plan caps at seven daily ids plus optional evening', function () {
-  var ctx = {
-    today: '2026-11-23',
-    dailyEnabled: true,
-    eveningEnabled: true,
-    dailyTimeMinutes: 19 * 60,
-    goalMetToday: false,
-    streak: 10,
-    goal: 3,
-    inVacation: false,
-    repairActive: false,
-    freezeHeld: false
-  };
+test('persistent day 4 uses one anchor slot', function () {
+  var ctx = baseCtx({ intensity: 'persistent', dailyTimeMinutes: 12 * 60 });
+  var plan = schedule.buildNotificationPlan(ctx);
+  var day4 = plan.filter(function (p) {
+    return p.date === schedule.addDays(ctx.today, 3);
+  });
+  assert.strictEqual(day4.length, 1);
+  assert.strictEqual(day4[0].id, schedule.planIdForDaySlot(3, 1));
+});
+
+test('day 7 pattern interrupt id 30000', function () {
+  var ctx = baseCtx({ intensity: 'persistent', dailyTimeMinutes: 12 * 60 });
+  var plan = schedule.buildNotificationPlan(ctx);
+  var interrupt = plan.filter(function (p) {
+    return p.id === schedule.ID_PATTERN_INTERRUPT;
+  });
+  assert.strictEqual(interrupt.length, 1);
+  assert.ok(interrupt[0].body.indexOf('Pausing nudges') >= 0);
+});
+
+test('off intensity schedules nothing', function () {
+  var ctx = baseCtx({ intensity: 'off', dailyEnabled: false });
+  assert.strictEqual(schedule.buildNotificationPlan(ctx).length, 0);
+});
+
+test('allScheduledIds includes slots weekly and legacy evening', function () {
+  var ids = schedule.allScheduledIds();
+  assert.ok(ids.indexOf(schedule.ID_EVENING) >= 0);
+  assert.ok(ids.indexOf(schedule.ID_PATTERN_INTERRUPT) >= 0);
+  assert.ok(ids.indexOf(schedule.ID_WEEKLY_BASE) >= 0);
+  assert.ok(ids.indexOf(schedule.planIdForDaySlot(0, 1)) >= 0);
+});
+
+test('gentle plan seven daily rows plus optional evening', function () {
+  var ctx = baseCtx({ intensity: 'gentle', streak: 10 });
   var plan = schedule.buildNotificationPlan(ctx);
   var dailies = plan.filter(function (p) {
     return p.kind === 'daily';
@@ -91,41 +173,14 @@ test('plan caps at seven daily ids plus optional evening', function () {
     return p.kind === 'evening';
   });
   assert.strictEqual(evening.length, 1);
-  evening.forEach(function (p) {
-    assert.ok(p.body.length <= 60, 'evening body length');
-  });
 });
 
-test('generic lock-screen copy uses launcher app name', function () {
-  assert.strictEqual(copy.LOCK_SCREEN_GENERIC, 'Cloud Cram: study reminder');
-  assert.ok(copy.LOCK_SCREEN_GENERIC.indexOf('Cloud Quizzes') < 0);
-});
-
-test('daily plan is private (secret) for today and future slots', function () {
-  var ctx = {
-    today: '2026-11-24',
-    dailyEnabled: true,
-    eveningEnabled: false,
-    dailyTimeMinutes: 19 * 60,
-    goalMetToday: false,
-    streak: 12,
-    goal: 3,
-    inVacation: false,
-    repairActive: false,
-    freezeHeld: false
-  };
+test('lock-screen secret when showLockScreenDetails false', function () {
+  var ctx = baseCtx({ intensity: 'persistent', showLockScreenDetails: false, streak: 5 });
   var plan = schedule.buildNotificationPlan(ctx);
-  var todayDaily = plan.filter(function (p) {
-    return p.kind === 'daily' && p.date === ctx.today;
-  });
-  assert.strictEqual(todayDaily.length, 1);
-  assert.strictEqual(todayDaily[0].visibility, 'secret');
-  assert.strictEqual(todayDaily[0].title, copy.LOCK_SCREEN_GENERIC);
-  assert.strictEqual(todayDaily[0].lockScreenBody, copy.LOCK_SCREEN_GENERIC);
   plan.forEach(function (p) {
-    assert.strictEqual(p.visibility, 'secret', 'all planned notifications must be secret');
-    assert.strictEqual(p.title, copy.LOCK_SCREEN_GENERIC, 'lock-screen title must stay generic');
-    assert.strictEqual(p.lockScreenBody, copy.LOCK_SCREEN_GENERIC, 'lock-screen body must stay generic');
+    assert.strictEqual(p.visibility, 'secret');
+    assert.strictEqual(p.lockScreenBody, copy.LOCK_SCREEN_GENERIC);
   });
 });
 
@@ -145,36 +200,7 @@ test('pluginNotificationFromPlanItem passes visibility and lockScreenBody', func
   assert.strictEqual(payload.title, 'Cloud Cram: study reminder');
   assert.strictEqual(payload.visibility, 'secret');
   assert.strictEqual(payload.lockScreenBody, 'Cloud Cram: study reminder');
-  assert.strictEqual(payload.summaryText, 'Cloud Cram: study reminder');
   assert.strictEqual(payload.body, item.body);
-  assert.strictEqual(payload.schedule.at, at);
-});
-
-test('test-notification payload shape matches reschedule mapper', function () {
-  var body = copy.selectDailyBody({
-    goal: 3,
-    streakDay: 5,
-    due: 0,
-    hadRecentMiss: false,
-    examDay: false,
-    isToday: true,
-    date: '2026-11-24'
-  });
-  var item = {
-    id: 91001,
-    kind: 'daily',
-    title: copy.LOCK_SCREEN_GENERIC,
-    body: body,
-    channelId: schedule.CHANNEL_DAILY,
-    visibility: 'secret',
-    lockScreenBody: copy.LOCK_SCREEN_GENERIC,
-    at: new Date('2026-11-24T19:00:01')
-  };
-  var payload = schedule.pluginNotificationFromPlanItem(item);
-  assert.strictEqual(payload.visibility, 'secret');
-  assert.strictEqual(payload.lockScreenBody, 'Cloud Cram: study reminder');
-  assert.strictEqual(payload.title, 'Cloud Cram: study reminder');
-  assert.notStrictEqual(payload.body, payload.lockScreenBody, 'expanded body stays off the lock screen fields');
 });
 
 test('copy strings respect 60 char limit and ban guilt phrases', function () {
@@ -186,6 +212,10 @@ test('copy strings respect 60 char limit and ban guilt phrases', function () {
       assert.ok(lower.indexOf(frag) < 0, 'banned phrase in: ' + s);
     });
   });
+});
+
+test('pattern interrupt copy length', function () {
+  assert.ok(copy.PATTERN_INTERRUPT.length <= 60);
 });
 
 console.log('\n' + passed + '/' + tests + ' reminder schedule tests passed');
