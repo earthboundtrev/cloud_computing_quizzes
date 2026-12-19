@@ -127,6 +127,15 @@ test('slot2 at quietStart appears in persistent plan for 17:00 anchor', function
   assert.strictEqual(slot2[0].at.getHours(), 22);
 });
 
+test('goal met today skips persistent slots for today', function () {
+  var ctx = baseCtx({ intensity: 'persistent', dailyTimeMinutes: 12 * 60, goalMetToday: true });
+  var plan = schedule.buildNotificationPlan(ctx);
+  var today = plan.filter(function (p) {
+    return p.date === ctx.today;
+  });
+  assert.strictEqual(today.length, 0);
+});
+
 test('vacation mode schedules nothing', function () {
   var ctx = baseCtx({ intensity: 'persistent', inVacation: true });
   assert.strictEqual(schedule.buildNotificationPlan(ctx).length, 0);

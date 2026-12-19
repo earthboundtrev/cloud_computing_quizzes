@@ -125,7 +125,8 @@
     if (ctx.isToday && ctx.due > 0) {
       return selectFromPool((ctx.date || '') + '-s2', [SLOT2_HOOK[0]], ctx);
     }
-    return selectFromPool((ctx.date || '') + '-s2', SLOT2_HOOK, ctx);
+    var pool = ctx.isToday ? SLOT2_HOOK : SLOT2_HOOK.slice(1);
+    return selectFromPool((ctx.date || '') + '-s2', pool, ctx);
   }
 
   function selectSlot3Body(ctx) {

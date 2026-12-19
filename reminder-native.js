@@ -194,7 +194,6 @@
     try {
       window.location.href =
         'intent:#Intent;action=android.settings.APP_NOTIFICATION_SETTINGS;' +
-        'package=com.earthboundtrev.cloudcram;' +
         'S.android.provider.extra.APP_PACKAGE=com.earthboundtrev.cloudcram;end';
     } catch (e) {}
   }
@@ -760,6 +759,7 @@
     refreshPermission().then(function (perm) {
       if (perm === 'granted' || perm === 'denied') return;
       if (!shouldShowHubPrePrompt()) return;
+      if (document.getElementById('reminder-hub-preprompt')) return;
 
       var card = document.createElement('div');
       card.id = 'reminder-hub-preprompt';

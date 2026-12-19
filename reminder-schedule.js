@@ -487,14 +487,14 @@
         showOpenSettings: true
       };
     }
+    if (mode === 'off' || (!ctx.dailyEnabled && mode === 'off')) {
+      return { key: 'off', text: 'Reminders are off.' };
+    }
     if (permission !== 'granted') {
       return {
         key: 'prompt',
         text: 'Allow notifications to schedule study reminders.'
       };
-    }
-    if (mode === 'off' || !ctx.dailyEnabled && mode === 'off') {
-      return { key: 'off', text: 'Reminders are off.' };
     }
     if (ctx.inVacation) {
       return { key: 'vacation', text: 'Paused for vacation mode.' };
