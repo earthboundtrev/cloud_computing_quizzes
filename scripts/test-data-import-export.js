@@ -225,7 +225,7 @@ function createBrainDumpIdbHarness(seedRecords) {
     const sanitized = JSON.parse(payload.cloudcram_push_local_v1);
     assert(!Object.prototype.hasOwnProperty.call(sanitized, 'endpoint'), 'export strips endpoint');
     assert(!Object.prototype.hasOwnProperty.call(sanitized, 'keys'), 'export strips keys');
-    assert(sanitized.enabled === false, 'forbidden top-level resets to defaults');
+    assert(sanitized.enabled === true && sanitized.intensity === 'persistent', 'forbidden top-level resets to defaults');
 
     const lsGarbage = new LocalStorageMock({
       quizCompleted: '[]',
@@ -274,8 +274,13 @@ function createBrainDumpIdbHarness(seedRecords) {
 
   await test('push_local settings round-trip through export collection', function () {
     const settings = {
+      intensity: 'persistent',
+      schemaVersion: 2,
       enabled: true,
       time: '12:15',
+      quietStart: '22:00',
+      quietEnd: '08:00',
+      showLockScreenDetails: false,
       streakNudgeEnabled: true,
       optInDismissCount: 1,
       lastOptInAskAt: 100,
@@ -299,6 +304,30 @@ function createBrainDumpIdbHarness(seedRecords) {
     assert(validated.ok, 'exported push_local passes import validation');
     const norm = JSON.parse(exported.cloudcram_push_local_v1);
     assert(norm.enabled === true && norm.time === '12:15' && norm.examDate === '2026-12-01', 'fields preserved');
+    assert(norm.intensity === 'persistent' && norm.quietStart === '22:00', 'v2 fields preserved');
+  });
+
+  await test('mergePushLocal preserves v2 intensity and quiet hours', function () {
+    const local = JSON.stringify(
+      pushLocal.normalizeSettings({
+        intensity: 'gentle',
+        time: '18:00',
+        quietStart: '21:00',
+        quietEnd: '07:00'
+      })
+    );
+    const other = JSON.stringify(
+      pushLocal.normalizeSettings({
+        intensity: 'persistent',
+        time: '12:00',
+        quietStart: '22:00',
+        quietEnd: '08:00'
+      })
+    );
+    const merged = dataImport.mergePushLocal(local, other);
+    const norm = JSON.parse(merged);
+    assert(norm.intensity === 'gentle', 'local intensity wins when no explicit off');
+    assert(norm.quietStart === '21:00', 'quiet hours merged from local');
   });
 
   await test('export includes in-memory SRS after QuotaExceededError', async function () {
