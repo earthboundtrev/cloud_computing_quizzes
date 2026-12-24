@@ -126,6 +126,7 @@ const PRECACHE_PATHS = [
   '/session-streak.js',
   '/gamification.js',
   '/srs.js',
+  '/readiness-engine.js',
   '/push-local-settings.js',
   '/reminder-copy.js',
   '/reminder-schedule.js',
