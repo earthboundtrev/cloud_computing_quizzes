@@ -202,6 +202,18 @@ button {
   transition: background 0.15s;
 }
 button:hover { background: var(--accent-dim); }
+#start-btn {
+  background: var(--start-btn-bg, var(--accent));
+  color: var(--start-btn-fg, var(--bg));
+}
+#start-btn:hover {
+  background: var(--start-btn-bg-hover, var(--accent-dim));
+}
+#start-btn:focus-visible {
+  background: var(--start-btn-bg-hover, var(--accent-dim));
+  outline: 2px solid var(--start-btn-fg, var(--bg));
+  outline-offset: 2px;
+}
 button.secondary {
   background: transparent;
   color: var(--accent);
@@ -324,8 +336,35 @@ button.secondary:hover { background: rgba(100,116,139,0.1); }
 .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.9rem; }
 .nav-links a:hover { color: var(--accent); }
 .nav-links a.current { color: var(--accent); font-weight: 600; }
-.back-home { display: inline-block; margin-bottom: 1rem; color: var(--text-muted); text-decoration: none; font-size: 0.9rem; }
+.back-home {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.35rem 0.65rem;
+  margin-bottom: 1rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  align-self: flex-start;
+}
 .back-home:hover { color: var(--accent); }
+.back-home:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  color: var(--text);
+}
+.import-area #import-submit-btn,
+.import-area #import-choose-file-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  min-width: 44px;
+}
 .brain-dump-wrap { margin: 1rem 0; padding: 0.75rem 0; border-top: 1px solid rgba(148,163,184,0.2); }
 .brain-dump-wrap .brain-dump-label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem; }
 #brain-dump-textarea { width: 100%; min-height: 72px; padding: 0.6rem; background: var(--bg); border: 1px solid var(--accent-dim); border-radius: 6px; color: var(--text); font-family: inherit; font-size: 0.9rem; resize: vertical; box-sizing: border-box; }
@@ -646,6 +685,9 @@ body.app-update-banner-visible {
   min-height: 44px;
   min-width: 44px;
   box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .quiz-start-loading {
   position: relative;
@@ -806,8 +848,21 @@ body.app-update-banner-visible {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    padding: 1rem 0;
+    padding: 0.75rem 0;
     text-align: center;
+  }
+  .back-home {
+    margin-bottom: 0.5rem;
+    align-self: center;
+  }
+  .import-area #import-submit-btn,
+  .import-area #import-choose-file-btn {
+    margin-top: 0.5rem !important;
+    margin-left: 0 !important;
+    margin-right: 0;
+  }
+  .import-area #import-choose-file-btn {
+    margin-top: 8px !important;
   }
   #start-btn {
     min-height: 44px;

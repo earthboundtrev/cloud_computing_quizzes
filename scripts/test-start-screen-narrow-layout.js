@@ -20,6 +20,9 @@ assert(/@media \(max-width: 639px\)/.test(css), 'phone-only breakpoint for start
 assert(/\.container:has\(#start-screen\)/.test(css), 'quiz-only container flex (not index hub)');
 assert(/overflow-wrap:\s*anywhere/.test(css), 'subtitle long tokens wrap on phone');
 assert(/start-screen-more/.test(css), 'start-screen-more styles');
+assert(/--start-btn-fg/.test(css), '#215 start-btn token styles');
+assert(/\.back-home[\s\S]*min-height:\s*44px/.test(css), '#215 back-home 44px target');
+assert(/#import-submit-btn[\s\S]*min-height:\s*44px/.test(css), '#215 import buttons min-height');
 assert(/installNarrowStartScreenLayout/.test(engine), 'quiz-engine installs narrow layout');
 assert(/start-screen-more/.test(engine), 'details.start-screen-more marker in engine');
 

@@ -257,9 +257,10 @@ jobs:
         node scripts/test-focus-hint-start-screen.js
         node scripts/playwright-focus-hint-start-screen.mjs
 
-    - name: Start screen narrow layout (#198)
+    - name: Start screen narrow layout (#198 / #215)
       run: |
         node scripts/test-start-screen-narrow-layout.js
+        node scripts/test-start-btn-contrast.js
         node scripts/playwright-start-screen-viewport.mjs
 
     - name: SRS cross-tab Playwright stress (#75)
