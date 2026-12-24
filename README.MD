@@ -33,8 +33,8 @@ The same quizzes are also available as **Cloud Cram**, an Android app built with
 | **Terraform Associate** | [terraform_associate_quiz.html](terraform_associate_quiz.html) | 004 | 40/session (65 exam) | 420+ | `terraform_associate_pattern_guide.md` + `terraform-labs/` |
 | **CISSP** | [cissp_quiz.html](cissp_quiz.html) | 8 domains | 40/session (100 exam) | 235+ | Scenario blocks |
 | **CompTIA SecAI+** | [secai_quiz.html](secai_quiz.html) | CY0-001 | 40/session (60 exam) | 238+ | Scenario blocks |
-| **RHCSA (RHEL 10)** | [rhcsa10_quiz.html](rhcsa10_quiz.html) | EX200 | 40/session | 290+ | 62 objectives |
-| **RHCE** | [rhce_quiz.html](rhce_quiz.html) | EX294 | 40/session | 165+ | — |
+| **RHCSA (EX200) – RHEL 10** | [rhcsa10_quiz.html](rhcsa10_quiz.html) | EX200 | 40/session | 295+ | 62 objectives (`data/rhcsa10-objectives.js`) |
+| **RHCE (RHEL 10)** | [rhce_quiz.html](rhce_quiz.html) | EX294 | 40/session | 165+ | Ansible (EX294 on RHEL 10) |
 
 ## Case study / scenario blocks
 
@@ -51,7 +51,7 @@ These quizzes support **split-view case studies** (context panel + linked questi
 | **AZ-104 Azure Administrator** | Case study sections (split-screen on exam) | Northwind Operations, Fabrikam Research (8 Q each) |
 | **AZ-305 Azure Solutions Architect** | Case study sections (multi-tab scenarios) | Litware Digital, Adventure Works Global (8 Q each) |
 
-**No shared case-study blocks** (standalone scenario MCQs only): OCI Foundations, GCP Digital Leader, GCP ACE, AZ-900, AI-901, Terraform Associate, RHCSA 9, RHCE.
+**No shared case-study blocks** (standalone scenario MCQs only): OCI Foundations, GCP Digital Leader, GCP ACE, AZ-900, AI-901, Terraform Associate, RHCSA (EX200) – RHEL 10, RHCE (RHEL 10).
 
 Use **Case studies (mixed)** or the **mini-exam** buttons on each quiz start screen.
 
@@ -67,10 +67,10 @@ Use **Case studies (mixed)** or the **mini-exam** buttons on each quiz start scr
 - **Exam (Scenario-based)** — Exam-style questions.
 - **Mixed** — Both modes.
 
-**RHCSA 9 (if you passed RHCSA 7):**
-- **RHEL 9 vs RHEL 7** — What changed? Map RHEL 7 concepts to RHEL 9.
-- **Exam (RHEL 9–specific)** — Storage, systemd, firewalld, SELinux, etc.
-- **Mixed** — Both modes.
+**RHCSA (EX200) – RHEL 10** ([rhcsa10_quiz.html](rhcsa10_quiz.html)):
+- **Exam (RHEL 10 objectives)** — Storage (GPT, LVM), systemd, firewalld, SELinux, Flatpak, tuned, networking, users, scheduling.
+
+Old `rhcsa9` bookmarks redirect permanently to the RHCSA 10 quiz (`_redirects` on Netlify).
 
 ## Features
 
@@ -95,7 +95,7 @@ Use **Case studies (mixed)** or the **mini-exam** buttons on each quiz start scr
 - **OCI Foundations:** ~65%
 - **AWS MLEA & Data Engineer:** ~72% (720/1000)
 - **CISSP:** ~70% (700/1000)
-- **RHCSA & RHCE:** ~70%
+- **RHCSA (EX200, RHEL 10) & RHCE (EX294, RHEL 10):** ~70%
 
 ## CISSP Notes
 
