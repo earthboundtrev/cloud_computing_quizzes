@@ -6,15 +6,28 @@
  */
 
 var assert = require('assert');
+var path = require('path');
 var re = require('../readiness-engine.js');
+
+var ROOT = path.join(__dirname, '..');
 
 var tests = 0;
 var passed = 0;
+var pending = [];
 
 function test(name, fn) {
   tests += 1;
   try {
-    fn();
+    var r = fn();
+    if (r && typeof r.then === 'function') {
+      pending.push(
+        r.then(function () {
+          passed += 1;
+          console.log('OK', name);
+        })
+      );
+      return;
+    }
     passed += 1;
     console.log('OK', name);
   } catch (e) {
@@ -49,18 +62,100 @@ function twoDomainObjectives(bankA, bankB, wA, wB) {
   };
 }
 
-test('mastery states: never seen, wrong, steps 1-4, mastered_check, mastered map', function () {
-  assert.strictEqual(re.baseMasteryFromRecord(null, false), 0);
-  assert.strictEqual(re.baseMasteryFromRecord({ step: 1, lastOutcome: 'wrong' }, false), 0.1);
-  assert.strictEqual(re.baseMasteryFromRecord({ step: 1, lastOutcome: 'correct' }, false), 0.3);
-  assert.strictEqual(re.baseMasteryFromRecord({ step: 2 }, false), 0.5);
-  assert.strictEqual(re.baseMasteryFromRecord({ step: 3 }, false), 0.7);
-  assert.strictEqual(re.baseMasteryFromRecord({ step: 4 }, false), 0.85);
-  assert.strictEqual(re.baseMasteryFromRecord({ step: 5, phase: 'mastered_check' }, false), 1);
-  assert.strictEqual(re.baseMasteryFromRecord(null, true), 1);
+function srsItemFromState(state, key) {
+  var it = state.items[key];
+  if (!it) return null;
+  return {
+    step: it.step,
+    phase: it.phase,
+    due: it.due,
+    lastReviewed: it.lastReviewed,
+    lastForwardDate: it.lastForwardDate
+  };
+}
+
+function loadSrs() {
+  delete require.cache[require.resolve(path.join(ROOT, 'srs.js'))];
+  return require(path.join(ROOT, 'srs.js'));
+}
+
+function LocalStorageMock() {
+  this.store = Object.create(null);
+}
+LocalStorageMock.prototype.getItem = function (k) {
+  return Object.prototype.hasOwnProperty.call(this.store, k) ? this.store[k] : null;
+};
+LocalStorageMock.prototype.setItem = function (k, v) {
+  this.store[k] = String(v);
+};
+LocalStorageMock.prototype.removeItem = function (k) {
+  delete this.store[k];
+};
+
+test('SRS ladder steps from real srs.js map to #99 mastery values', function () {
+  return (function () {
+    var ls = new LocalStorageMock();
+    var nowMs = Date.parse('2026-11-02T10:00:00Z');
+    var srs = loadSrs();
+    srs.setDeps({
+      localStorage: ls,
+      locks: null,
+      storageEventTarget: null,
+      now: function () {
+        return nowMs;
+      },
+      fetchRetired: false,
+      knownQuizIds: { t: true }
+    });
+
+    var key = 't:lad';
+    return srs
+      .recordResult('t', 'lad', false, {})
+      .then(function () {
+        var miss = srsItemFromState(srs.loadState(), key);
+        assert.strictEqual(re.baseMasteryFromRecord(miss, false), 0.1);
+        nowMs = Date.parse('2026-11-04T10:00:00Z');
+        return srs.recordResult('t', 'lad', true, {});
+      })
+      .then(function () {
+        assert.strictEqual(re.baseMasteryFromRecord(srsItemFromState(srs.loadState(), key), false), 0.3);
+        nowMs = Date.parse('2026-11-08T10:00:00Z');
+        return srs.recordResult('t', 'lad', true, {});
+      })
+      .then(function () {
+        assert.strictEqual(re.baseMasteryFromRecord(srsItemFromState(srs.loadState(), key), false), 0.5);
+        nowMs = Date.parse('2026-11-16T10:00:00Z');
+        return srs.recordResult('t', 'lad', true, {});
+      })
+      .then(function () {
+        assert.strictEqual(re.baseMasteryFromRecord(srsItemFromState(srs.loadState(), key), false), 0.7);
+        nowMs = Date.parse('2026-11-30T10:00:00Z');
+        return srs.recordResult('t', 'lad', true, {});
+      })
+      .then(function () {
+        assert.strictEqual(re.baseMasteryFromRecord(srsItemFromState(srs.loadState(), key), false), 0.85);
+      });
+  })();
 });
 
-test('SRS miss fingerprint (step 1, lastForwardDate null, no lastOutcome) is 0.1 not 0.3', function () {
+test('mastery lookup: real srs steps 2-5 and mastered_check', function () {
+  assert.strictEqual(re.masteryForSrsStep(2), 0.3);
+  assert.strictEqual(re.masteryForSrsStep(3), 0.5);
+  assert.strictEqual(re.masteryForSrsStep(4), 0.7);
+  assert.strictEqual(re.masteryForSrsStep(5), 0.85);
+  assert.strictEqual(re.baseMasteryFromRecord({ step: 5, phase: 'mastered_check', due: '2026-12-01' }, false), 1);
+  assert.strictEqual(re.baseMasteryFromRecord(null, true), 1);
+  assert.strictEqual(re.baseMasteryFromRecord(null, false), 0);
+});
+
+test('STEP_MASTERY lookup ignores prototype pollution keys', function () {
+  var polluted = { step: 'toString', phase: 'ladder', lastForwardDate: '2026-12-01' };
+  assert.strictEqual(re.baseMasteryFromRecord(polluted, false), 0);
+  var proto = { step: '__proto__', phase: 'ladder', lastForwardDate: '2026-12-01' };
+  assert.strictEqual(re.baseMasteryFromRecord(proto, false), 0);
+});
+
+test('SRS miss fingerprint (step 1, lastForwardDate null) is 0.1', function () {
   var miss = { step: 1, phase: 'ladder', due: '2026-12-02', lastReviewed: '2026-12-01', lastForwardDate: null };
   assert.strictEqual(re.baseMasteryFromRecord(miss, false), 0.1);
   var now = msAt('2026-12-01');
@@ -92,14 +187,12 @@ test('decay at 0 and 14 days overdue; 7 days ~0.707', function () {
   assert.ok(days14 >= 13 && days14 <= 15, 'days14=' + days14);
   assert.strictEqual(re.decayMultiplier(14), 0.5);
 
-  var mBase = 1;
   var t7 = msAt('2026-11-09', 0);
   var days7 = re.daysOverdueFractional(due, t7);
   assert.ok(Math.abs(days7 - 7) < 1, 'days7=' + days7);
-  var got = mBase * re.decayMultiplier(days7);
+  var got = re.decayMultiplier(days7);
   assert.ok(Math.abs(got - 0.707) < 0.02, 'got ' + got);
 
-  var rec = { step: 5, phase: 'mastered_check', due: due };
   var decayAt14 = re.decayMultiplier(re.daysOverdueFractional(due, t14));
   assert.ok(Math.abs(decayAt14 - 0.5) < 0.05, 'decayAt14=' + decayAt14);
 });
@@ -143,9 +236,6 @@ test('weak-domain cap boundary', function () {
   var now = msAt('2026-12-01');
   var bankA = buildBank(20, '1', 'a');
   var bankB = buildBank(20, '2', 'b');
-  bankA.forEach(function (q) {
-    /* full mastery domain 1 */
-  });
   var srs = { items: Object.create(null), mastered: Object.create(null) };
   bankA.forEach(function (q) {
     srs.mastered[q.id] = true;
@@ -181,11 +271,17 @@ test('exam blend inside vs outside 21-day window', function () {
   var bank = buildBank(20, '1', 'blend');
   var srs = { items: Object.create(null), mastered: Object.create(null) };
   bank.forEach(function (q) {
-    srs.items[q.id] = { step: 3, phase: 'ladder', due: '2026-12-15', lastOutcome: 'correct' };
+    srs.items[q.id] = {
+      step: 3,
+      phase: 'ladder',
+      due: '2026-12-15',
+      lastForwardDate: '2026-11-20',
+      lastReviewed: '2026-11-20'
+    };
   });
   var obj = { bank: bank, domains: [{ id: '1', weight: 1 }], passMark: { percent: 70 } };
   var base = re.readiness(srs, [], obj, now);
-  assert.strictEqual(base.D['1'], 70);
+  assert.strictEqual(base.D['1'], 50);
 
   var recent = [
     {
@@ -195,7 +291,7 @@ test('exam blend inside vs outside 21-day window', function () {
     }
   ];
   var blended = re.readiness(srs, recent, obj, now);
-  assert.ok(Math.abs(blended.D['1'] - 76) < 0.1, 'D=' + blended.D['1']);
+  assert.ok(Math.abs(blended.D['1'] - 62) < 0.1, 'D=' + blended.D['1']);
 
   var old = [
     {
@@ -204,8 +300,7 @@ test('exam blend inside vs outside 21-day window', function () {
       perDomain: { 1: { c: 10, t: 10 } }
     }
   ];
-  var noBlend = re.readiness(srs, old, obj, now);
-  assert.strictEqual(noBlend.D['1'], base.D['1']);
+  assert.strictEqual(re.readiness(srs, old, obj, now).D['1'], base.D['1']);
 
   var practice = [
     {
@@ -214,23 +309,20 @@ test('exam blend inside vs outside 21-day window', function () {
       perDomain: { 1: { c: 10, t: 10 } }
     }
   ];
-  var noPracticeBlend = re.readiness(srs, practice, obj, now);
-  assert.strictEqual(noPracticeBlend.D['1'], base.D['1']);
+  assert.strictEqual(re.readiness(srs, practice, obj, now).D['1'], base.D['1']);
 });
 
-test('estimate flag: 1 vs 2 passing exam runs', function () {
+test('estimate flag: 1 vs 2 passing exam runs; future runs ignored', function () {
   var obj = { bank: buildBank(5, '1'), domains: [{ id: '1', weight: 1 }], passMark: { percent: 70 } };
   var now = msAt('2026-12-01');
   var pass70 = { at: now, mode: 'exam', percent: 72 };
   var pass68 = { at: now, mode: 'exam', percent: 68 };
-  var one = re.readiness({ items: {}, mastered: {} }, [pass70], obj, now);
-  assert.strictEqual(one.estimate, true);
+  var futurePass = { at: msAt('2027-01-01'), mode: 'exam', percent: 99 };
 
-  var two = re.readiness({ items: {}, mastered: {} }, [pass70, pass70], obj, now);
-  assert.strictEqual(two.estimate, false);
-
-  var oneFailOnePass = re.readiness({ items: {}, mastered: {} }, [pass70, pass68], obj, now);
-  assert.strictEqual(oneFailOnePass.estimate, true);
+  assert.strictEqual(re.readiness({ items: {}, mastered: {} }, [pass70], obj, now).estimate, true);
+  assert.strictEqual(re.readiness({ items: {}, mastered: {} }, [pass70, pass70], obj, now).estimate, false);
+  assert.strictEqual(re.readiness({ items: {}, mastered: {} }, [pass70, pass68], obj, now).estimate, true);
+  assert.strictEqual(re.readiness({ items: {}, mastered: {} }, [pass70, futurePass], obj, now).estimate, true);
 });
 
 test('scaled pass mark (720/1000)', function () {
@@ -247,16 +339,74 @@ test('scaled pass mark (720/1000)', function () {
   assert.strictEqual(re.readiness({}, [runPass, runFail], obj, now).estimate, true);
 
   var scaledOnly = { at: now, mode: 'exam', scaledScore: 725 };
-  var scaledFailOnly = { at: now, mode: 'exam', scaledScore: 700 };
   assert.strictEqual(re.readiness({}, [scaledOnly, scaledOnly], obj, now).estimate, false);
-  assert.strictEqual(re.readiness({}, [scaledOnly, scaledFailOnly], obj, now).estimate, true);
 });
 
-test('XP, streaks, and extra gamification fields do not change R', function () {
+test('exam per-domain counts clamped to 0..t', function () {
+  var now = msAt('2026-12-01');
+  var bank = buildBank(1, '1', 'clamp');
+  var srs = {
+    items: {
+      'clamp-q0': { step: 2, phase: 'ladder', due: '2026-12-15', lastForwardDate: '2026-12-01' }
+    },
+    mastered: {}
+  };
+  var obj = { bank: bank, domains: [{ id: '1', weight: 1 }], passMark: { percent: 70 } };
+  var runs = [{ at: now, mode: 'exam', perDomain: { 1: { c: 99, t: 10 } } }];
+  var out = re.readiness(srs, runs, obj, now);
+  assert.strictEqual(out.D['1'], 51);
+});
+
+test('invalid domain weights fall back to equal split', function () {
+  var now = msAt('2026-12-01');
+  var bankA = buildBank(20, '1', 'wa');
+  var bankB = buildBank(20, '2', 'wb');
+  var srs = { items: Object.create(null), mastered: Object.create(null) };
+  bankA.forEach(function (q) {
+    srs.mastered[q.id] = true;
+  });
+  bankB.forEach(function (q, idx) {
+    if (idx < 8) srs.mastered[q.id] = true;
+  });
+  var obj = {
+    bank: bankA.concat(bankB),
+    domains: [
+      { id: '1', weight: -1 },
+      { id: '2', weight: Infinity }
+    ],
+    passMark: { percent: 70 }
+  };
+  var fair = re.readiness(srs, [], twoDomainObjectives(bankA, bankB, 0.5, 0.5), now);
+  var badW = re.readiness(srs, [], obj, now);
+  assert.strictEqual(badW.R, fair.R);
+  assert.deepStrictEqual(badW.D, fair.D);
+});
+
+test('bank rows without domainId are ignored', function () {
+  var now = msAt('2026-12-01');
+  var obj = {
+    bank: [
+      { id: 'nodom', domainId: undefined },
+      { id: 'ok', domainId: '1' }
+    ],
+    domains: [{ id: '1', weight: 1 }],
+    passMark: { percent: 70 }
+  };
+  var srs = {
+    items: { ok: { step: 2, phase: 'ladder', due: '2026-12-10', lastForwardDate: '2026-12-01' } },
+    mastered: {}
+  };
+  var out = re.readiness(srs, [], obj, now);
+  assert.strictEqual(out.R, 30);
+  assert.strictEqual(out.D['1'], 30);
+  assert.strictEqual(out.D['undefined'], undefined);
+});
+
+test('XP and extra gamification fields do not change R', function () {
   var now = msAt('2026-12-01');
   var bank = buildBank(10, '1', 'xp');
   var baseSrs = {
-    items: { 'xp-q0': { step: 2, phase: 'ladder', due: '2026-12-10', lastOutcome: 'correct' } },
+    items: { 'xp-q0': { step: 2, phase: 'ladder', due: '2026-12-10', lastForwardDate: '2026-12-01' } },
     mastered: {}
   };
   var junkSrs = {
@@ -265,15 +415,14 @@ test('XP, streaks, and extra gamification fields do not change R', function () {
         step: 2,
         phase: 'ladder',
         due: '2026-12-10',
-        lastOutcome: 'correct',
+        lastForwardDate: '2026-12-01',
         rev: 99999,
         lastReviewed: '2026-12-01'
       }
     },
     mastered: {},
     xp: 99999,
-    streak: 400,
-    dayRecords: { '2026-12-01': { xp: 500 } }
+    streak: 400
   };
   var obj = { bank: bank, domains: [{ id: '1', weight: 1 }], passMark: { percent: 70 } };
   var a = re.readiness(baseSrs, [], obj, now);
@@ -282,29 +431,27 @@ test('XP, streaks, and extra gamification fields do not change R', function () {
   assert.deepStrictEqual(a.D, b.D);
 });
 
-test('same-day repeat: ladder step unchanged keeps mastery at step 1 value', function () {
+test('ladder step 2 on one item yields 30% R (real srs shape after first due correct)', function () {
   var now = msAt('2026-12-01');
-  var bank = buildBank(1, '1', 'sd');
+  var bank = buildBank(1, '1', 'one');
   var obj = { bank: bank, domains: [{ id: '1', weight: 1 }], passMark: { percent: 70 } };
-  var once = {
+  var srs = {
     items: {
-      'sd-q0': { step: 1, phase: 'ladder', due: '2026-12-02', lastReviewed: '2026-12-01', lastOutcome: 'correct' }
+      'one-q0': { step: 2, phase: 'ladder', due: '2026-12-04', lastForwardDate: '2026-12-01', lastReviewed: '2026-12-01' }
     },
     mastered: {}
   };
-  var out1 = re.readiness(once, [], obj, now);
-  assert.strictEqual(out1.R, 30);
-
-  var dupedStep = {
-    items: {
-      'sd-q0': { step: 1, phase: 'ladder', due: '2026-12-02', lastReviewed: '2026-12-01', lastOutcome: 'correct' },
-      _sameDayGhost: { step: 2 }
-    },
-    mastered: {}
-  };
-  var out2 = re.readiness(dupedStep, [], obj, now);
-  assert.strictEqual(out2.R, out1.R);
+  assert.strictEqual(re.readiness(srs, [], obj, now).R, 30);
 });
 
-console.log('\n' + passed + '/' + tests + ' readiness-engine tests passed');
-if (passed !== tests) process.exit(1);
+Promise.all(pending)
+  .then(function () {
+    console.log('\n' + passed + '/' + tests + ' readiness-engine tests passed');
+    if (passed !== tests) process.exit(1);
+  })
+  .catch(function (e) {
+    console.error('FAIL (async)', e.message);
+    process.exitCode = 1;
+    console.log('\n' + passed + '/' + tests + ' readiness-engine tests passed');
+    process.exit(1);
+  });

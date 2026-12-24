@@ -21,13 +21,13 @@
   var DECAY_HALF_LIFE_DAYS = 14;
   var PASSING_RUNS_REQUIRED = 2;
 
-  var STEP_MASTERY = Object.freeze({
-    1: 0.3,
-    2: 0.5,
-    3: 0.7,
-    4: 0.85,
-    5: 1.0
-  });
+  /** Maps real #75 `srs.js` ladder `step` after due-correct reviews (step 1 = miss only). */
+  var STEP_MASTERY = Object.create(null);
+  STEP_MASTERY[2] = 0.3;
+  STEP_MASTERY[3] = 0.5;
+  STEP_MASTERY[4] = 0.7;
+  STEP_MASTERY[5] = 0.85;
+  Object.freeze(STEP_MASTERY);
 
   function parseYmdLocal(s) {
     var p = String(s || '').split('-');
@@ -85,17 +85,22 @@
     return Number(rec.step) === 1 && !rec.lastForwardDate;
   }
 
+  function masteryForSrsStep(step) {
+    if (typeof step !== 'number' || !Number.isFinite(step)) return 0;
+    if (Object.prototype.hasOwnProperty.call(STEP_MASTERY, step)) {
+      return STEP_MASTERY[step];
+    }
+    if (step > 5) return 1;
+    return 0;
+  }
+
   function baseMasteryFromRecord(rec, isMasteredOnly) {
     if (isMasteredOnly) return 1;
     if (!rec) return 0;
     if (isLastWrong(rec)) return 0.1;
     var phase = rec.phase;
     if (phase === 'mastered_check') return 1;
-    var step = rec.step;
-    if (step == null || step < 1) return 0;
-    if (STEP_MASTERY[step] != null) return STEP_MASTERY[step];
-    if (step >= 5) return 1;
-    return 0;
+    return masteryForSrsStep(rec.step);
   }
 
   function itemMastery(rec, nowMs, masteredOnly) {
@@ -146,6 +151,7 @@
     if (Array.isArray(objectives.bank)) {
       objectives.bank.forEach(function (row) {
         if (!row || row.id == null) return;
+        if (row.domainId == null || row.domainId === '') return;
         out.bank.push({ id: String(row.id), domainId: row.domainId });
       });
     }
@@ -202,8 +208,12 @@
     var cell = run.perDomain[domainKey(domainId)] || run.perDomain[domainId];
     if (!cell) return null;
     var t = Number(cell.t);
-    if (!t) return null;
-    return ((Number(cell.c) || 0) / t) * 100;
+    if (!Number.isFinite(t) || t <= 0) return null;
+    var c = Number(cell.c);
+    if (!Number.isFinite(c)) c = 0;
+    if (c < 0) c = 0;
+    if (c > t) c = t;
+    return clampPercent((c / t) * 100);
   }
 
   function isExamRun(run) {
@@ -245,11 +255,25 @@
     return pct >= need;
   }
 
-  function countPassingRuns(examRuns, passMark) {
+  function examRunAtMs(run) {
+    if (!run || run.at == null) return null;
+    var atMs = typeof run.at === 'number' ? run.at : Date.parse(String(run.at));
+    if (!atMs || isNaN(atMs)) return null;
+    return atMs;
+  }
+
+  function isRunEligibleForEstimate(run, nowMs) {
+    if (!isExamRun(run)) return false;
+    var atMs = examRunAtMs(run);
+    if (atMs == null) return true;
+    return atMs <= nowMs;
+  }
+
+  function countPassingRuns(examRuns, passMark, nowMs) {
     if (!Array.isArray(examRuns)) return 0;
     var n = 0;
     examRuns.forEach(function (run) {
-      if (!isExamRun(run)) return;
+      if (!isRunEligibleForEstimate(run, nowMs)) return;
       if (isPassingRun(run, passMark)) n += 1;
     });
     return n;
@@ -265,6 +289,7 @@
     var counts = Object.create(null);
 
     obj.bank.forEach(function (row) {
+      if (row.domainId == null || row.domainId === '') return;
       var d = domainKey(row.domainId);
       counts[d] = (counts[d] || 0) + 1;
       if (!byDomain[d]) byDomain[d] = 0;
@@ -290,6 +315,7 @@
       hasDomain = true;
       var nd = counts[d] || 0;
       var raw = nd > 0 ? (byDomain[d] / nd) * 100 : 0;
+      raw = clampPercent(raw);
       if (nd < THIN_BANK_MIN) {
         thin[d] = true;
         if (raw > THIN_BANK_CAP) raw = THIN_BANK_CAP;
@@ -297,7 +323,7 @@
       D[d] = round2(raw);
       var examAcc = blendedDomainExamAccuracy(examRuns, d, nowMs);
       var blended = examAcc != null ? EXAM_BLEND_SRS * D[d] + EXAM_BLEND_EXAM * examAcc : D[d];
-      Dprime[d] = round2(blended);
+      Dprime[d] = round2(clampPercent(blended));
       if (Dprime[d] < minD) minD = Dprime[d];
     });
 
@@ -306,12 +332,14 @@
     }
 
     var weights = obj.domainWeights;
+    var domainCount = Object.keys(Dprime).length;
+    var defaultW = domainCount > 0 ? 1 / domainCount : 0;
     var wSum = 0;
     var weighted = 0;
     Object.keys(Dprime).forEach(function (d) {
       var w = weights[d];
-      if (w == null || isNaN(w)) {
-        w = 1 / Object.keys(Dprime).length;
+      if (typeof w !== 'number' || !Number.isFinite(w) || w < 0) {
+        w = defaultW;
       }
       wSum += w;
       weighted += w * Dprime[d];
@@ -320,13 +348,13 @@
     var capCeiling = round2(minD + WEAK_DOMAIN_PADDING);
     var Rrounded = round2(Rraw);
     var capped = Rrounded > capCeiling;
-    var R = capped ? capCeiling : Rrounded;
+    var R = clampPercent(capped ? capCeiling : Rrounded);
 
-    var passing = countPassingRuns(examRuns, obj.passMark);
+    var passing = countPassingRuns(examRuns, obj.passMark, nowMs);
     var estimate = passing < PASSING_RUNS_REQUIRED;
 
     return {
-      R: R,
+      R: round2(R),
       D: Dprime,
       capped: capped,
       thin: thin,
@@ -338,10 +366,18 @@
     return Math.round(n * 100) / 100;
   }
 
+  function clampPercent(n) {
+    if (!Number.isFinite(n)) return 0;
+    if (n < 0) return 0;
+    if (n > 100) return 100;
+    return n;
+  }
+
   return {
     readiness: readiness,
     itemMastery: itemMastery,
     baseMasteryFromRecord: baseMasteryFromRecord,
+    masteryForSrsStep: masteryForSrsStep,
     daysOverdueFractional: daysOverdueFractional,
     decayMultiplier: decayMultiplier,
     examRunPercent: examRunPercent,
