@@ -5,8 +5,8 @@
 | Issue | [#94](https://github.com/earthboundtrev/cloud_computing_quizzes/issues/94) — *README still references RHCSA 9 after the rhcsa10 rename* (**OPEN**) |
 | Base | `main` @ `0f55276` |
 | Branch | `cursor/readme-rhcsa10-issue-94-3e85` |
-| **Head (Bugbot / Architect / CI)** | `dd440093d7ae3e002fb0deb54b96f2c01f127155` |
-| Diff range | `origin/main..dd44009` |
+| **Head (Bugbot / Architect / CI)** | `e40f4b737d5149b608bd2763925e1bc453ef6bc9` |
+| Diff range | `origin/main..e8dc80f` |
 | Scope | Docs only — `README.MD` |
 
 ## Pointer log
@@ -23,13 +23,13 @@
 
 | When (UTC) | Head SHA | Model | Clean | Summary |
 |------------|----------|-------|-------|---------|
-| 2026-12-24 | `dd440093d7ae3e002fb0deb54b96f2c01f127155` | grok-4.7 (high effort) | **Yes** | README matches `rhcsa10_quiz.html` single Exam mode; links and pool 295+ factual |
+| 2026-12-24 | `e40f4b737d5149b608bd2763925e1bc453ef6bc9` | grok-4.7 (high effort) | **Yes** | README matches `rhcsa10_quiz.html` single Exam mode; links and pool 295+ factual |
 
 ## Architect
 
 | When (UTC) | Head SHA | Model | Verdict | Blockers |
 |------------|----------|-------|---------|----------|
-| 2026-12-24 | `dd440093d7ae3e002fb0deb54b96f2c01f127155` | grok-4.7 (high effort) | **Merge-ready** | none |
+| 2026-12-24 | `e40f4b737d5149b608bd2763925e1bc453ef6bc9` | grok-4.7 (high effort) | **Merge-ready** | none |
 
 ## Repo scan (issue AC)
 
