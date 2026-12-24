@@ -24,9 +24,9 @@ window.QUIZ_CONFIG = [
     navLabel: 'AWS AIF',
     name: 'AWS Certified AI Practitioner (AIF-C01)',
     href: 'aws_aif_quiz.html',
-    desc: '0 Q • AIF-C01 • fundamentals + GenAI (ramp)',
+    desc: '0 Q • AIF-C01 • fundamentals + GenAI',
     hubBankVar: 'QUESTION_BANK_AWS_AIF',
-    descTail: 'AIF-C01 • fundamentals + GenAI (ramp)',
+    descTail: 'AIF-C01 • fundamentals + GenAI',
     cardClass: 'aws',
     closed: false,
     examCode: 'AIF-C01'

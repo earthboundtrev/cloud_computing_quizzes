@@ -14,8 +14,14 @@ const { validateAwsDocRef } = require('./lib/aws-doc-ref-lint');
 const { wrongOnlyPatternErrors } = require('./lib/aws-genai-answer-cue-lint');
 
 const CI = process.argv.includes('--ci');
+const VALID_PHASES = ['65a', '65b', '65c', 'full'];
 const phaseFlag = process.argv.indexOf('--phase');
-const PHASE = phaseFlag >= 0 && process.argv[phaseFlag + 1] ? process.argv[phaseFlag + 1] : 'full';
+const phaseArg = phaseFlag >= 0 && process.argv[phaseFlag + 1] ? process.argv[phaseFlag + 1] : 'full';
+if (phaseFlag >= 0 && process.argv[phaseFlag + 1] && VALID_PHASES.indexOf(phaseArg) < 0) {
+  console.error('Unknown --phase ' + phaseArg + ' (expected 65a|65b|65c|full)');
+  process.exit(1);
+}
+const PHASE = phaseArg;
 
 const BANK_FILE = 'data/aws-aif-questions.js';
 const ID_RE = /^aws_aif-\d{4}$/;

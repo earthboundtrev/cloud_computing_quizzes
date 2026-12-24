@@ -3675,7 +3675,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Data residency drift from storing prompts in a second AWS Region",
       "Privacy exposure from Macie findings copied into an email report",
       "Fairness regression after a Guardrails content filter is attached",
-      "Intellectual property infringement risk from model-generated output that copies protected work"
+      "Copyright infringement from generated output that copies protected work"
     ],
     "correct": 3,
     "explain": "Reproducing protected creative work can create intellectual property infringement claims. Strongest distractor: \"Data residency drift from storing prompts in a second AWS Region\" — residency is a location-control issue; the stem describes copying a protected character in generated output."
@@ -4236,7 +4236,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Post-hoc explanations can add insight while keeping a stronger model",
       "Transparency requires publishing customer prompts on a public website",
       "Safety improves when IAM authentication is removed from the endpoint",
-      "Interpretability is measured by the total parameter count listed on the model card alone"
+      "Interpretability is judged only from parameter count on the model card"
     ],
     "correct": [
       0,
@@ -5403,13 +5403,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/governance.html",
     "q": "Why do governance programs require team training on AI policies?",
     "options": [
-      "Training provisions default IAM roles for every anonymous chat visitor automatically",
-      "Training satisfies encryption-at-rest requirements for prompts stored in application logs",
-      "Staff need to know the rules before they operate or change the system",
-      "Training retires SageMaker Model Cards so auditors cannot review intended use"
+      "Training provisions default IAM roles for anonymous chat visitors in the account",
+      "Training satisfies encryption-at-rest controls on prompts logged by the application tier",
+      "Operators must understand AI policies and escalation paths before changing production systems",
+      "Training retires SageMaker Model Cards so reviewers cannot see intended use documentation"
     ],
     "correct": 2,
-    "explain": "Training makes sure operators know the AI rules before they run or change the system. Strongest distractor: \"Training satisfies encryption-at-rest requirements for prompts stored in application logs\" — training is about policy literacy, not replacing encryption controls."
+    "explain": "Training makes sure operators know the AI rules and escalation paths before they run or change the system. Strongest distractor: \"Training satisfies encryption-at-rest controls on prompts logged by the application tier\" — training is about policy literacy, not replacing encryption controls."
   },
   {
     "id": "aws_aif-0276",
@@ -5421,13 +5421,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/model-cards.html",
     "q": "A transparency standard requires a public model card, but the last review is 18 months old and staff skipped refresher training. What should governance do?",
     "options": [
-      "Raise model temperature so fewer disclosure gaps appear in generated text",
+      "Publish an addendum that defers refreshed disclosures until the next scheduled annual audit",
       "Keep the outdated card live because the public URL still resolves correctly",
       "Pause CloudTrail logging so missed reviews are harder to reconstruct later",
       "Update the model card, complete the overdue review, and retrain the operating team"
     ],
     "correct": 3,
-    "explain": "The gaps are a stale disclosure, a missed review cadence, and skipped training; all three need to be closed. Strongest distractor: \"Keep the outdated card live because the public URL still resolves correctly\" — a working URL does not satisfy a standard that requires current disclosures and reviews."
+    "explain": "The gaps are a stale disclosure, a missed review cadence, and skipped training; all three need to be closed. Strongest distractor: \"Publish an addendum that defers refreshed disclosures until the next scheduled annual audit\" — deferring disclosures still leaves the public model card out of date versus the transparency standard."
   },
   {
     "id": "aws_aif-0277",
@@ -5782,13 +5782,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/how-it-works-mlconcepts.html",
     "q": "Payroll must apply a published overtime multiplier to hours already stored in the time system. What should the team use instead of a new ML model?",
     "options": [
-      "A deep neural net trained on unlabeled badge photos from the office lobby cameras",
-      "A generative model that invents a new multiplier each pay period from recent chat logs",
-      "An unsupervised clustering job that groups employees by name length before paying them",
+      "Amazon Forecast predicting overtime hours from historical attendance time-series features",
+      "A Bedrock assistant that drafts payroll FAQ text from employee chat transcripts",
+      "SageMaker Clarify reports that compare overtime payouts across demographic groups",
       "Deterministic payroll logic that applies the published multiplier to the stored hours"
     ],
     "correct": 3,
-    "explain": "A published multiplier on known hours is a deterministic calculation, not a learning problem. Strongest distractor: \"A generative model that invents a new multiplier each pay period from recent chat logs\" — inventing multipliers from chat would violate the published payroll rule."
+    "explain": "A published multiplier on known hours is a deterministic calculation, not a learning problem. Strongest distractor: \"Amazon Forecast predicting overtime hours from historical attendance time-series features\" — forecasting hours is still ML, but the stem asks for a fixed statutory multiplier on known hours."
   },
   {
     "id": "aws_aif-0295",
@@ -5837,7 +5837,7 @@ window.QUESTION_BANK_AWS_AIF = [
     "q": "A support org has few labeled intent examples but thousands of handbook pages. Which approach is more appropriate than training a small classifier from scratch?",
     "options": [
       "Train a gradient-boosted tree on the twelve labeled intents and ignore the handbook pages",
-      "Cluster handbook embeddings and skip generating an answer a specialist can review",
+      "Cluster handbook embeddings into topics while agents answer from clusters alone",
       "Use a foundation model with retrieval over the handbook so answers can cite current passages there",
       "Wait to collect a million labeled intents before any automated draft can be shown to support agents"
     ],
@@ -5877,13 +5877,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/jumpstart-models.html",
     "q": "A team wants a pretrained text model on SageMaker without running a multi-week pretraining job. Where should they look first?",
     "options": [
-      "Amazon S3 inventory reports that list bucket object counts without any model artifacts",
-      "AWS CloudTrail event history for console sign-in records unrelated to model catalogs",
-      "Amazon Macie findings that classify S3 objects as sensitive without providing model weights",
+      "SageMaker Model Registry versions that track packaged pretrained models for deployment",
+      "Bedrock foundation model IDs listed after model access is enabled in the account console",
+      "AWS Marketplace machine learning listings that sell third-party algorithms and notebooks",
       "SageMaker JumpStart model catalogs that list pretrained foundation and task-specific models"
     ],
     "correct": 3,
-    "explain": "JumpStart catalogs pretrained models so teams can skip from-scratch pretraining. Strongest distractor: \"Amazon Macie findings that classify S3 objects as sensitive without providing model weights\" — Macie discovers sensitive data; it is not a pretrained model catalog."
+    "explain": "JumpStart catalogs pretrained models so teams can skip from-scratch pretraining. Strongest distractor: \"Bedrock foundation model IDs listed after model access is enabled in the account console\" — Bedrock hosts inference APIs; JumpStart is the SageMaker catalog for pretrained packages the team can deploy or fine-tune."
   },
   {
     "id": "aws_aif-0300",
@@ -5896,12 +5896,12 @@ window.QUESTION_BANK_AWS_AIF = [
     "q": "Public pretrained vision models miss a proprietary wafer-defect pattern that exists only in internal photos. What is a sound next source of a model?",
     "options": [
       "Custom training or fine-tuning on the internal labeled wafer photos rather than stopping at the public weights",
-      "Switching the line to a text chat model because vision weights cannot be customized on SageMaker training jobs",
-      "Deleting the internal photos so the public model does not see the proprietary defect pattern at all",
-      "Replacing inspection with a random coin flip that ignores both public weights and internal labels"
+      "A JumpStart vision model deployed from public pretrained weights with no training on internal defect photos",
+      "Amazon Rekognition Custom Labels trained only on the public dataset and deployed without internal images",
+      "SageMaker Model Monitor schedules that alert when camera brightness drifts in the line feed"
     ],
     "correct": 0,
-    "explain": "A defect that exists only in internal photos calls for custom training or fine-tuning on that labeled set. Strongest distractor: \"Switching the line to a text chat model because vision weights cannot be customized on SageMaker training jobs\" — SageMaker can train and fine-tune vision models; abandoning vision is not required."
+    "explain": "A defect that exists only in internal photos calls for custom training or fine-tuning on that labeled set. Strongest distractor: \"A JumpStart vision model deployed from public pretrained weights with no training on internal defect photos\" — JumpStart can host a public vision model, but without training on internal defect photos it would still miss the proprietary pattern named in the stem."
   },
   {
     "id": "aws_aif-0301",
@@ -5951,16 +5951,16 @@ window.QUESTION_BANK_AWS_AIF = [
     "q": "Which TWO AWS capabilities map most directly to the labeling and training stages of an ML pipeline? (Select TWO)",
     "options": [
       "Amazon SageMaker Ground Truth jobs that collect human labels on training examples",
-      "Amazon CloudFront distributions that cache a marketing website’s static images",
-      "AWS Cost Explorer reports that chart last month’s EC2 savings-plan coverage",
+      "Amazon Macie discovery jobs that classify sensitive fields in raw source buckets",
+      "Amazon Kendra index builds that power enterprise search over document corpora",
       "Amazon SageMaker training jobs that fit model weights on labeled datasets in the account",
-      "Amazon Route 53 records that map a vanity hostname to a load balancer"
+      "Amazon SageMaker Model Registry entries that version trained artifacts after fitting"
     ],
     "correct": [
       0,
       3
     ],
-    "explain": "Ground Truth covers labeling; SageMaker training jobs run the fitting stage. Strongest distractor: \"Amazon CloudFront distributions that cache a marketing website’s static images\" — CDN caching is content delivery, not labeling or training."
+    "explain": "Ground Truth covers labeling; SageMaker training jobs run the fitting stage. Strongest distractor: \"Amazon Macie discovery jobs that classify sensitive fields in raw source buckets\" — Macie supports privacy discovery; it does not replace labeling or model training jobs in the pipeline."
   },
   {
     "id": "aws_aif-0304",
@@ -5972,13 +5972,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html",
     "q": "During the data-preparation stage, which AWS service is commonly used to catalog and transform source tables before training?",
     "options": [
-      "Amazon Polly speaking articles aloud without transforming source tables for training",
+      "AWS Lake Formation permissions that grant role access to already-cataloged analytics tables",
       "AWS Glue crawlers and jobs that catalog schemas and transform tabular sources for later training",
-      "Amazon Lex intent slots that collect chatbot utterances rather than ETL source tables",
-      "Amazon Rekognition face indexes that detect celebrities instead of preparing training tables for a model"
+      "Amazon Athena SQL queries that explore curated tables for ad hoc analyst reports",
+      "AWS Glue DataBrew recipes that profile columns before features feed a training pipeline"
     ],
     "correct": 1,
-    "explain": "Glue catalogs schemas and runs transforms that feed later training. Strongest distractor: \"Amazon Lex intent slots that collect chatbot utterances rather than ETL source tables\" — Lex is conversational NLU, not the tabular ETL stage in the stem."
+    "explain": "Glue catalogs schemas and runs transforms that feed later training. Strongest distractor: \"AWS Glue DataBrew recipes that profile columns before features feed a training pipeline\" — DataBrew supports visual data prep; Glue crawlers and jobs are the common catalog-and-ETL choice named for source tables in the stem."
   },
   {
     "id": "aws_aif-0305",
@@ -6075,16 +6075,16 @@ window.QUESTION_BANK_AWS_AIF = [
     "q": "Which TWO activities belong in a foundation-model lifecycle after a candidate model exists? (Select TWO)",
     "options": [
       "Evaluate the candidate against task metrics and sampled human judgments",
-      "Skip evaluation and train a second model on the production database backups",
-      "Delete CloudTrail logs so later reviewers cannot reconstruct who invoked the model",
+      "Promote the candidate to production traffic before any human review of failure modes",
+      "Publish a model card for stakeholders before automated and human evaluation gates complete",
       "Deploy an approved version and capture user feedback for the next improvement cycle",
-      "Regenerate IAM user passwords as a substitute for measuring generation quality"
+      "Enable Guardrails on the endpoint as the only quality check before broad user rollout"
     ],
     "correct": [
       0,
       3
     ],
-    "explain": "After a candidate exists, teams evaluate it and then deploy with a feedback loop. Strongest distractor: \"Skip evaluation and train a second model on the production database backups\" — skipping evaluation and training on backups is not a gated lifecycle step after a candidate exists."
+    "explain": "After a candidate exists, teams evaluate it and then deploy with a feedback loop. Strongest distractor: \"Enable Guardrails on the endpoint as the only quality check before broad user rollout\" — Guardrails are one safety layer; they do not replace task evaluation and feedback capture in the FM lifecycle."
   },
   {
     "id": "aws_aif-0310",
@@ -6096,13 +6096,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "q": "A custom FM assistant launched last quarter. Support now flags answers that cite retired SKUs, and retrieval indexes were not refreshed. Which lifecycle step was skipped or left idle?",
     "options": [
-      "Initial model-access enablement in the account before the first InvokeModel call is made",
-      "Choosing a programming language for the chatbot’s front-end user interface screens",
+      "One-time Bedrock model evaluation on a static golden set before the pilot quarter ended",
+      "Scheduling periodic knowledge-base sync jobs that never ingest retired SKU documents",
       "Post-deployment feedback and data refresh so production misses can update the system",
-      "Naming the CloudWatch dashboard that graphs HTTP 5xx counts on the load balancer"
+      "Enabling additional foundation models in the console to diversify model IDs used in chat"
     ],
     "correct": 2,
-    "explain": "Retired-SKU citations after launch point to a missing feedback and corpus-refresh loop, not to first-time model access. Strongest distractor: \"Initial model-access enablement in the account before the first InvokeModel call is made\" — the assistant already launched, so model access was already granted; the gap is post-deployment refresh."
+    "explain": "Retired-SKU citations after launch point to a missing feedback and corpus-refresh loop, not to first-time model access. Strongest distractor: \"Scheduling periodic knowledge-base sync jobs that never ingest retired SKU documents\" — sync jobs that omit catalog updates would perpetuate stale retrieval, but the lifecycle gap is the idle feedback-and-refresh loop after production misses."
   },
   {
     "id": "aws_aif-0311",
@@ -6308,13 +6308,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
     "q": "Compared with a rigid mail-merge template, what advantage does a generative model offer for customer replies?",
     "options": [
-      "It can post audited journal entries to the general ledger without a finance workflow in place",
-      "It can compute exact payroll withholdings from statute tables better than dedicated payroll calculation software",
-      "It can resolve DNS records for the corporate website without a hosted zone or registrar",
+      "It can translate each reply into twelve locales automatically from one English policy template",
+      "It can predict the next support ticket severity score from historical handle-time regression",
+      "It can index every mailbox thread into Kendra without generating customer-facing reply text",
       "It can vary wording to match the customer’s issue while still following supplied policy snippets"
     ],
     "correct": 3,
-    "explain": "GenAI adapts phrasing to the issue while remaining grounded in provided policy text. Strongest distractor: \"It can compute exact payroll withholdings from statute tables better than dedicated payroll calculation software\" — statutory payroll math is a deterministic system of record, not a GenAI advantage."
+    "explain": "GenAI adapts phrasing to the issue while remaining grounded in provided policy text. Strongest distractor: \"It can translate each reply into twelve locales automatically from one English policy template\" — translation is a related GenAI task, but the stem contrasts rigid mail-merge wording with issue-specific phrasing under policy snippets."
   },
   {
     "id": "aws_aif-0321",
@@ -6344,13 +6344,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/translate/latest/dg/what-is.html",
     "q": "A product team needs help-center drafts in twelve languages from one English source. Which GenAI advantage is most relevant?",
     "options": [
-      "Language models can replace Route 53 so each locale uses a different DNS algorithm for traffic",
+      "Amazon Translate batch jobs that convert the English brief into locale files for human editors",
       "Language models can produce multilingual drafts from one source brief faster than writing each locale by hand",
-      "Language models can encrypt S3 objects without KMS because prompts include the word confidential in the request",
-      "Language models can resize EC2 instances automatically when a translation job is submitted"
+      "Comprehend dominant-language detection on the brief without drafting localized help-center text",
+      "Bedrock batch inference exports that store JSON templates per locale without composing prose drafts"
     ],
     "correct": 1,
-    "explain": "Multilingual drafting from one source is a core GenAI productivity advantage. Strongest distractor: \"Language models can replace Route 53 so each locale uses a different DNS algorithm for traffic\" — DNS routing is not a generative-language capability."
+    "explain": "Multilingual drafting from one source is a core GenAI productivity advantage. Strongest distractor: \"Amazon Translate batch jobs that convert the English brief into locale files for human editors\" — Translate handles conversion, but the GenAI advantage here is drafting localized help-center prose faster than hand-writing each locale."
   },
   {
     "id": "aws_aif-0323",
@@ -6452,12 +6452,12 @@ window.QUESTION_BANK_AWS_AIF = [
     "q": "Legal wants nearly identical wording when the same policy prompt is rerun. Which GenAI limitation are they pushing against?",
     "options": [
       "Nondeterministic sampling, which can change wording across independent runs of one prompt",
-      "Batch transform throughput, which applies to SageMaker CSV scoring jobs rather than chat wording",
-      "Image-resolution limits on Amazon Rekognition celebrity recognition requests",
-      "S3 object-lock retention, which prevents deleting handbook PDFs after ingestion"
+      "Context-window truncation when a long policy thread exceeds the model input token limit",
+      "Temperature set to zero with a fixed seed on every InvokeModel request for identical text",
+      "Provisioned throughput reservations that stabilize service-side queue depth during peaks"
     ],
     "correct": 0,
-    "explain": "Sampling makes repeated completions diverge; that is nondeterminism. Strongest distractor: \"Batch transform throughput, which applies to SageMaker CSV scoring jobs rather than chat wording\" — batch transform is an ML inference mode, not the wording-variability limitation in the stem."
+    "explain": "Sampling makes repeated completions diverge; that is nondeterminism. Strongest distractor: \"Temperature set to zero with a fixed seed on every InvokeModel request for identical text\" — lower temperature reduces variance but does not guarantee identical legal wording across runs the way deterministic code would."
   },
   {
     "id": "aws_aif-0328",
@@ -6487,13 +6487,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
     "q": "A marketing model sometimes reproduces a distinctive slogan from a competitor’s public ads. Which limitation is this closest to?",
     "options": [
-      "Serverless inference scaling to zero between sparse InvokeModel requests from the client",
-      "SageMaker batch transform writing predictions to an output S3 prefix after the job",
+      "Hallucinated product claims invented when the brief omits supporting catalog facts",
+      "Prompt injection that overrides system instructions through hidden text in uploaded ads",
       "Intellectual-property risk from generated text that may echo training or public phrasing",
-      "CloudWatch metric math that graphs HTTP 4xx counts on an Application Load Balancer"
+      "Guardrails topic filters that block competitor brand names in every generated caption"
     ],
     "correct": 2,
-    "explain": "Echoing a distinctive third-party slogan is an IP-risk limitation of generative models. Strongest distractor: \"SageMaker batch transform writing predictions to an output S3 prefix after the job\" — batch transform is a scoring mode and does not explain reproduced slogans."
+    "explain": "Echoing a distinctive third-party slogan is an IP-risk limitation of generative models. Strongest distractor: \"Guardrails topic filters that block competitor brand names in every generated caption\" — Guardrails can filter some phrases, but they do not remove underlying memorization risk from training on public ads."
   },
   {
     "id": "aws_aif-0330",
@@ -6560,17 +6560,17 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "q": "Which TWO metrics best show whether a GenAI assistant is delivering business value? (Select TWO)",
     "options": [
-      "Count of IAM roles in the account that could theoretically call Bedrock",
+      "On-demand token spend per assisted ticket averaged over the last billing period",
       "Share of tickets resolved without escalation after the assistant draft is used",
-      "Number of unused Elastic IP addresses remaining in the VPC that hosts the UI",
+      "Bedrock Model Evaluation toxicity scores on a fixed golden prompt set each sprint",
       "Average handle time or cost per assisted interaction compared with the prior baseline",
-      "Count of CloudFormation stacks that have not been updated in the logging account"
+      "Human agreement rate between assistant drafts and the specialist’s final sent reply"
     ],
     "correct": [
       1,
       3
     ],
-    "explain": "Business value shows up in outcomes such as fewer escalations and lower handle time or cost per interaction. Strongest distractor: \"Count of IAM roles in the account that could theoretically call Bedrock\" — unused role counts are not an assistant outcome metric."
+    "explain": "Business value shows up in outcomes such as fewer escalations and lower handle time or cost per interaction. Strongest distractor: \"Human agreement rate between assistant drafts and the specialist’s final sent reply\" — agreement is a quality signal, but escalation rate and handle time or cost directly show operational value to the business."
   },
   {
     "id": "aws_aif-0334",
@@ -6582,13 +6582,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "q": "A VP asks whether a writing assistant is worth keeping. Which signal is the most direct business-value measure?",
     "options": [
-      "How many Bedrock foundation models are enabled in the account console",
-      "How many Guardrails policies exist without being attached to a production alias",
+      "Average Bedrock Model Evaluation score on a fixed golden writing prompt set weekly",
+      "Share of writer drafts accepted without substantive edits after assistant suggestions",
       "Hours saved per writer per week compared with the pre-assistant baseline",
-      "How many S3 buckets in the account have default encryption enabled"
+      "Provisioned throughput utilization percentage for the assistant’s production model alias"
     ],
     "correct": 2,
-    "explain": "Hours saved against a baseline is a direct productivity value metric. Strongest distractor: \"How many Bedrock foundation models are enabled in the account console\" — enabled-model count is setup state, not realized writing-time value."
+    "explain": "Hours saved against a baseline is a direct productivity value metric. Strongest distractor: \"Share of writer drafts accepted without substantive edits after assistant suggestions\" — acceptance rate is useful, but hours saved against a baseline is the most direct productivity value measure in the stem."
   },
   {
     "id": "aws_aif-0335",
@@ -6600,13 +6600,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "q": "An e-commerce chatbot’s token bill is rising while conversion is flat. Which value check should finance request first?",
     "options": [
-      "Whether CloudTrail is enabled in an unused Region that has no chatbot traffic",
-      "Whether the UI uses HTTP/2 rather than HTTP/1.1 on the public load balancer",
-      "Whether Amazon Polly voices are enabled even though the chatbot returns text replies",
+      "Whether retrieval chunk size changed after the last knowledge-base ingestion job",
+      "Whether Guardrails blocked replies correlate with sessions that abandoned checkout",
+      "Whether speech-to-text was enabled on voice channels that still call the text model",
       "Whether incremental conversion or deflection justifies the added token spend"
     ],
     "correct": 3,
-    "explain": "Value is whether extra tokens buy conversion or deflection, not unrelated service toggles. Strongest distractor: \"Whether Amazon Polly voices are enabled even though the chatbot returns text replies\" — a text chatbot’s Polly setting does not explain a rising token bill versus flat conversion."
+    "explain": "Value is whether extra tokens buy conversion or deflection, not unrelated pipeline toggles. Strongest distractor: \"Whether retrieval chunk size changed after the last knowledge-base ingestion job\" — chunk size affects quality and tokens, but finance still needs conversion or deflection versus spend for a value check."
   },
   {
     "id": "aws_aif-0336",
@@ -6619,12 +6619,12 @@ window.QUESTION_BANK_AWS_AIF = [
     "q": "Agents like the assistant’s tone, but quality review finds 18% of drafts need factual rewrites. Which metric pair should leadership track together?",
     "options": [
       "Employee satisfaction with the tool and the rate of factual edits required before send",
-      "Unused NAT gateways in the VPC paired with Elastic IP allocation counts",
-      "JumpStart notebooks cloned into SageMaker Studio and the attached EBS volume size",
-      "Unused security groups alongside idle RDS instances still incurring storage charges"
+      "Model-invoke latency p95 paired with average first-token time on peak traffic",
+      "Bedrock evaluation toxicity scores paired with human reviewer override counts",
+      "SageMaker endpoint CPU utilization paired with Auto Scaling group desired capacity"
     ],
     "correct": 0,
-    "explain": "Satisfaction without factual-edit rate hides quality cost; both belong on the value dashboard. Strongest distractor: \"Unused NAT gateways in the VPC paired with Elastic IP allocation counts\" — unused network resources are not assistant quality or value metrics."
+    "explain": "Satisfaction without factual-edit rate hides quality cost; both belong on the value dashboard. Strongest distractor: \"Bedrock evaluation toxicity scores paired with human reviewer override counts\" — toxicity scores are useful safety metrics, but they do not pair satisfaction with rewrite burden the way factual-edit rate does."
   },
   {
     "id": "aws_aif-0337",
@@ -6636,13 +6636,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "q": "Before expanding a GenAI claims assistant from a pilot queue to all regions, which evaluation is MOST critical for business sign-off?",
     "options": [
-      "Whether the chatbot’s CSS theme matches the marketing site’s hex colors on launch",
+      "Pilot CSAT scores on a thin sample queue without error-cost or token projections at scale",
       "Task-completion quality, residual error cost, and projected token spend at full-queue volume",
-      "Whether SageMaker Canvas is installed on analyst laptops that do not call the claims assistant at all",
-      "Whether the team renamed the CloudWatch log group that stores ALB access logs"
+      "Bedrock Guardrails policy version numbers compared across sandbox and production aliases",
+      "Average InvokeModel latency on one pilot endpoint without measuring draft accuracy"
     ],
     "correct": 1,
-    "explain": "Scale-up sign-off needs quality, residual error cost, and token spend at full volume. Strongest distractor: \"Whether SageMaker Canvas is installed on analyst laptops that do not call the claims assistant at all\" — Canvas on unused laptops is unrelated to claims-assistant scale-up risk."
+    "explain": "Scale-up sign-off needs quality, residual error cost, and token spend at full volume. Strongest distractor: \"Pilot CSAT scores on a thin sample queue without error-cost or token projections at scale\" — satisfaction on a pilot slice does not show residual error cost or spend at full-queue volume."
   },
   {
     "id": "aws_aif-0338",
@@ -6654,13 +6654,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
     "q": "A builder needs an FM that can call internal APIs to look up order status during a chat. Which AWS GenAI capability fits that requirement most directly?",
     "options": [
-      "Amazon Translate’s managed language API, which converts text between languages without tool calling",
-      "Amazon Polly’s speech synthesis API, which turns text into audio without invoking order systems",
+      "Amazon Bedrock Knowledge Bases retrieval that grounds answers in ingested order-status documents",
+      "Amazon Bedrock Guardrails policies that filter harmful or off-topic prompts during chat",
       "Amazon Bedrock Agents, which orchestrate an FM with action groups that call application APIs",
-      "Amazon Comprehend’s built-in sentiment API, which returns a label without calling order APIs"
+      "Amazon Bedrock Model Evaluation jobs that score draft replies against golden order scenarios"
     ],
     "correct": 2,
-    "explain": "Bedrock Agents attach action groups so the FM can call application APIs during a conversation. Strongest distractor: \"Amazon Comprehend’s built-in sentiment API, which returns a label without calling order APIs\" — sentiment classification does not orchestrate tool calls to an order system."
+    "explain": "Bedrock Agents attach action groups so the FM can call application APIs during a conversation. Strongest distractor: \"Amazon Bedrock Knowledge Bases retrieval that grounds answers in ingested order-status documents\" — Knowledge Bases improve grounded answers but do not orchestrate live API tool calls for order status during chat."
   },
   {
     "id": "aws_aif-0339",
@@ -6716,7 +6716,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "A single API surface can reach multiple available foundation models after model access is enabled",
       "Each provider requires a separate VPC that cannot share IAM roles with the application account",
       "Bedrock allows a single model in the account, so provider comparison needs extra AWS organizations",
-      "Model access is granted by posting weights to a public S3 bucket with a canned ACL of AllUsers"
+      "Model access requires a separate payer account for every foundation-model provider trial"
     ],
     "correct": 0,
     "explain": "Bedrock exposes multiple FMs through one API after you enable model access. Strongest distractor: \"Bedrock allows a single model in the account, so provider comparison needs extra AWS organizations\" — accounts can enable more than one model; extra organizations are not required for comparison."
@@ -6731,13 +6731,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
     "q": "Why is Amazon Bedrock Knowledge Bases an advantage when adding RAG to a chatbot?",
     "options": [
-      "It retrains foundation-model weights on every user question so retrieval is unnecessary afterward",
-      "It stores generated answers in browser cookies as the authoritative document corpus for the app",
-      "It grants anonymous public read access to every private S3 source bucket by default when the knowledge base is created",
+      "It runs nightly SageMaker training jobs that overwrite FM weights from each chat transcript batch",
+      "It indexes source documents into Kendra while the FM composes answers from retrieved passages",
+      "It stores vectors in an OpenSearch Serverless collection the team must size and secure separately",
       "It manages ingestion, embeddings, and retrieval so the team does not build that pipeline from scratch"
     ],
     "correct": 3,
-    "explain": "Knowledge Bases provide managed ingest-embed-retrieve plumbing for RAG. Strongest distractor: \"It retrains foundation-model weights on every user question so retrieval is unnecessary afterward\" — Knowledge Bases retrieve chunks; they do not retrain the generator per question."
+    "explain": "Knowledge Bases provide managed ingest-embed-retrieve plumbing for RAG. Strongest distractor: \"It indexes source documents into Kendra while the FM composes answers from retrieved passages\" — Kendra can power search-augmented answers, but Knowledge Bases are the managed Bedrock ingest-embed-retrieve path for RAG."
   },
   {
     "id": "aws_aif-0343",
@@ -6786,12 +6786,12 @@ window.QUESTION_BANK_AWS_AIF = [
     "q": "Which AWS infrastructure capability helps keep Bedrock prompts and completions protected at rest in a regulated workload?",
     "options": [
       "Encryption of stored data with AWS KMS keys under the customer’s account key controls",
-      "Posting plaintext prompts to a public gist so reviewers can search them without using IAM or encryption",
-      "Disabling bucket encryption so retrieval corpora stay faster to list in the console",
-      "Embedding long-lived access keys in a mobile app binary instead of using IAM roles"
+      "VPC interface endpoints that keep Bedrock traffic on private paths inside the account VPC",
+      "Bedrock Guardrails content filters applied to prompts and completions stored in the chat log bucket",
+      "IAM resource policies that scope InvokeModel access to specific models for application roles"
     ],
     "correct": 0,
-    "explain": "KMS-backed encryption at rest is the AWS control for stored prompts, completions, and corpora. Strongest distractor: \"Disabling bucket encryption so retrieval corpora stay faster to list in the console\" — turning encryption off works against regulated data-protection requirements."
+    "explain": "KMS-backed encryption at rest is the AWS control for stored prompts, completions, and corpora. Strongest distractor: \"VPC interface endpoints that keep Bedrock traffic on private paths inside the account VPC\" — private networking protects data in transit; the stem asks about protection at rest for stored prompts and completions."
   },
   {
     "id": "aws_aif-0346",
@@ -6881,11 +6881,11 @@ window.QUESTION_BANK_AWS_AIF = [
     "q": "Finance can forecast token volume within 10% and needs stable interactive latency during weekday peaks. Which Bedrock cost model should they compare with pure on-demand?",
     "options": [
       "Provisioned throughput that reserves capacity for the predicted peak instead of competing for on-demand quota",
-      "Spot EC2 GPU bids that interrupt in-flight chats whenever capacity is reclaimed from the fleet",
-      "S3 Intelligent-Tiering on handbook PDFs, which changes InvokeModel token meters without a Bedrock pricing change",
-      "AWS Glue job bookmarks, which replace Bedrock inference billing with ETL DPU-hours on crawlers"
+      "Reserved SageMaker real-time endpoints sized for weekday peak queries even when chat uses Bedrock",
+      "Bedrock batch inference jobs that precompute answers overnight for the highest-volume prompts",
+      "On-demand routing paired with aggressive prompt caching on the repeated system prompt prefix"
     ],
     "correct": 0,
-    "explain": "Predictable peaks with a latency SLO are the usual case for comparing provisioned throughput with on-demand. Strongest distractor: \"Spot EC2 GPU bids that interrupt in-flight chats whenever capacity is reclaimed from the fleet\" — Spot interruptions fight an interactive latency SLO and are not a Bedrock FM pricing model."
+    "explain": "Predictable peaks with a latency SLO are the usual case for comparing provisioned throughput with on-demand. Strongest distractor: \"On-demand routing paired with aggressive prompt caching on the repeated system prompt prefix\" — caching reduces repeated prefix cost but does not reserve capacity for stable peak latency the way provisioned throughput does."
   }
 ];
