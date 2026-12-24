@@ -21,6 +21,7 @@ assert(/\.container:has\(#start-screen\)/.test(css), 'quiz-only container flex (
 assert(/overflow-wrap:\s*anywhere/.test(css), 'subtitle long tokens wrap on phone');
 assert(/start-screen-more/.test(css), 'start-screen-more styles');
 assert(/--start-btn-fg/.test(css), '#215 start-btn token styles');
+assert(/start-btn-focus-ring/.test(css), '#215 focus ring uses page-contrast token');
 assert(/\.back-home[\s\S]*min-height:\s*44px/.test(css), '#215 back-home 44px target');
 assert(/#import-submit-btn[\s\S]*min-height:\s*44px/.test(css), '#215 import buttons min-height');
 assert(/installNarrowStartScreenLayout/.test(engine), 'quiz-engine installs narrow layout');

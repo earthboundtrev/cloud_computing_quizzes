@@ -215,16 +215,49 @@ async function assertStartBtnContrast(page, quizLabel) {
     contrastRatio(hFg, hBg)
   );
 
-  await page.locator('#start-btn').focus();
-  await page.waitForTimeout(50);
-  const focusColors = await readStartBtnColors(page);
-  const fFg = cssColorToHex(focusColors.color, PAGE_BG);
-  const fBg = cssColorToHex(focusColors.backgroundColor, PAGE_BG);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('DOM.enable');
+  await cdp.send('CSS.enable');
+  const { root } = await cdp.send('DOM.getDocument');
+  const { nodeId } = await cdp.send('DOM.querySelector', {
+    nodeId: root.nodeId,
+    selector: '#start-btn'
+  });
+  assert(nodeId, `${quizLabel}: CDP missing #start-btn`);
+  await cdp.send('CSS.forcePseudoState', {
+    nodeId,
+    forcedPseudoClasses: ['focus', 'focus-visible']
+  });
+  let focusState;
+  try {
+    focusState = await page.evaluate(() => {
+      const el = document.getElementById('start-btn');
+      if (!el) return null;
+      const cs = getComputedStyle(el);
+      return {
+        color: cs.color,
+        backgroundColor: cs.backgroundColor,
+        outlineColor: cs.outlineColor
+      };
+    });
+  } finally {
+    await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] });
+  }
+  const fFg = cssColorToHex(focusState.color, PAGE_BG);
+  const fBg = cssColorToHex(focusState.backgroundColor, PAGE_BG);
   assertContrastPair(
-    `${quizLabel} Start focus-visible`,
+    `${quizLabel} Start focus-visible text`,
     fFg,
     fBg,
     contrastRatio(fFg, fBg)
+  );
+  const ring = cssColorToHex(focusState.outlineColor, PAGE_BG);
+  assert(ring, `${quizLabel}: missing focus outline color`);
+  assertContrastPair(
+    `${quizLabel} Start focus ring`,
+    ring,
+    PAGE_BG,
+    contrastRatio(ring, PAGE_BG)
   );
 }
 
