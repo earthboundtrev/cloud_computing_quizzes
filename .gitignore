@@ -16,6 +16,9 @@ native/android/app/debug/
 **/*.apk
 **/*.aab
 
+# Playwright screenshots from local/CI checks (issue #198, etc.)
+.playwright-artifacts/
+
 # Root-level Android artifacts (if any)
 local.properties
 keystore.properties
