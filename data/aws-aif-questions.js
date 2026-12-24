@@ -4236,7 +4236,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Post-hoc explanations can add insight while keeping a stronger model",
       "Transparency requires publishing customer prompts on a public website",
       "Safety improves when IAM authentication is removed from the endpoint",
-      "Interpretability is judged only from parameter count on the model card"
+      "Interpretability is judged from parameter count listed on the model card"
     ],
     "correct": [
       0,
@@ -5896,12 +5896,12 @@ window.QUESTION_BANK_AWS_AIF = [
     "q": "Public pretrained vision models miss a proprietary wafer-defect pattern that exists only in internal photos. What is a sound next source of a model?",
     "options": [
       "Custom training or fine-tuning on the internal labeled wafer photos rather than stopping at the public weights",
-      "A JumpStart vision model deployed from public pretrained weights with no training on internal defect photos",
-      "Amazon Rekognition Custom Labels trained only on the public dataset and deployed without internal images",
+      "A JumpStart vision model deployed straight from its public pretrained weights",
+      "A Rekognition Custom Labels model trained on a public defect dataset",
       "SageMaker Model Monitor schedules that alert when camera brightness drifts in the line feed"
     ],
     "correct": 0,
-    "explain": "A defect that exists only in internal photos calls for custom training or fine-tuning on that labeled set. Strongest distractor: \"A JumpStart vision model deployed from public pretrained weights with no training on internal defect photos\" — JumpStart can host a public vision model, but without training on internal defect photos it would still miss the proprietary pattern named in the stem."
+    "explain": "A defect that exists only in internal photos calls for custom training or fine-tuning on that labeled set. Strongest distractor: \"A JumpStart vision model deployed straight from its public pretrained weights\" — JumpStart can host a public vision model, but public weights alone would still miss the proprietary pattern named in the stem."
   },
   {
     "id": "aws_aif-0301",
@@ -6078,13 +6078,13 @@ window.QUESTION_BANK_AWS_AIF = [
       "Promote the candidate to production traffic before any human review of failure modes",
       "Publish a model card for stakeholders before automated and human evaluation gates complete",
       "Deploy an approved version and capture user feedback for the next improvement cycle",
-      "Enable Guardrails on the endpoint as the only quality check before broad user rollout"
+      "Enable Guardrails on the endpoint as the primary quality check before broad user rollout"
     ],
     "correct": [
       0,
       3
     ],
-    "explain": "After a candidate exists, teams evaluate it and then deploy with a feedback loop. Strongest distractor: \"Enable Guardrails on the endpoint as the only quality check before broad user rollout\" — Guardrails are one safety layer; they do not replace task evaluation and feedback capture in the FM lifecycle."
+    "explain": "After a candidate exists, teams evaluate it and then deploy with a feedback loop. Strongest distractor: \"Enable Guardrails on the endpoint as the primary quality check before broad user rollout\" — Guardrails are one safety layer; they do not replace task evaluation and feedback capture in the FM lifecycle."
   },
   {
     "id": "aws_aif-0310",
@@ -6097,12 +6097,12 @@ window.QUESTION_BANK_AWS_AIF = [
     "q": "A custom FM assistant launched last quarter. Support now flags answers that cite retired SKUs, and retrieval indexes were not refreshed. Which lifecycle step was skipped or left idle?",
     "options": [
       "One-time Bedrock model evaluation on a static golden set before the pilot quarter ended",
-      "Scheduling periodic knowledge-base sync jobs that never ingest retired SKU documents",
+      "Periodic knowledge-base sync jobs that re-index the product catalog on a fixed annual schedule",
       "Post-deployment feedback and data refresh so production misses can update the system",
       "Enabling additional foundation models in the console to diversify model IDs used in chat"
     ],
     "correct": 2,
-    "explain": "Retired-SKU citations after launch point to a missing feedback and corpus-refresh loop, not to first-time model access. Strongest distractor: \"Scheduling periodic knowledge-base sync jobs that never ingest retired SKU documents\" — sync jobs that omit catalog updates would perpetuate stale retrieval, but the lifecycle gap is the idle feedback-and-refresh loop after production misses."
+    "explain": "Retired-SKU citations after launch point to a missing feedback and corpus-refresh loop, not to first-time model access. Strongest distractor: \"Periodic knowledge-base sync jobs that re-index the product catalog on a fixed annual schedule\" — a fixed annual re-index may lag catalog changes, but the lifecycle gap is the idle feedback-and-refresh loop after production misses."
   },
   {
     "id": "aws_aif-0311",
@@ -6310,7 +6310,7 @@ window.QUESTION_BANK_AWS_AIF = [
     "options": [
       "It can translate each reply into twelve locales automatically from one English policy template",
       "It can predict the next support ticket severity score from historical handle-time regression",
-      "It can index every mailbox thread into Kendra without generating customer-facing reply text",
+      "It can index every mailbox thread into Amazon Kendra for keyword search",
       "It can vary wording to match the customer’s issue while still following supplied policy snippets"
     ],
     "correct": 3,
@@ -6346,8 +6346,8 @@ window.QUESTION_BANK_AWS_AIF = [
     "options": [
       "Amazon Translate batch jobs that convert the English brief into locale files for human editors",
       "Language models can produce multilingual drafts from one source brief faster than writing each locale by hand",
-      "Comprehend dominant-language detection on the brief without drafting localized help-center text",
-      "Bedrock batch inference exports that store JSON templates per locale without composing prose drafts"
+      "Comprehend dominant-language detection that labels the source brief by locale",
+      "Bedrock batch inference that exports one JSON response file per locale"
     ],
     "correct": 1,
     "explain": "Multilingual drafting from one source is a core GenAI productivity advantage. Strongest distractor: \"Amazon Translate batch jobs that convert the English brief into locale files for human editors\" — Translate handles conversion, but the GenAI advantage here is drafting localized help-center prose faster than hand-writing each locale."
@@ -6636,13 +6636,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "q": "Before expanding a GenAI claims assistant from a pilot queue to all regions, which evaluation is MOST critical for business sign-off?",
     "options": [
-      "Pilot CSAT scores on a thin sample queue without error-cost or token projections at scale",
+      "Pilot CSAT scores collected from agents on the single pilot queue",
       "Task-completion quality, residual error cost, and projected token spend at full-queue volume",
       "Bedrock Guardrails policy version numbers compared across sandbox and production aliases",
-      "Average InvokeModel latency on one pilot endpoint without measuring draft accuracy"
+      "Average InvokeModel latency measured on the pilot endpoint during peak hours"
     ],
     "correct": 1,
-    "explain": "Scale-up sign-off needs quality, residual error cost, and token spend at full volume. Strongest distractor: \"Pilot CSAT scores on a thin sample queue without error-cost or token projections at scale\" — satisfaction on a pilot slice does not show residual error cost or spend at full-queue volume."
+    "explain": "Scale-up sign-off needs quality, residual error cost, and token spend at full volume. Strongest distractor: \"Pilot CSAT scores collected from agents on the single pilot queue\" — satisfaction on a pilot slice does not show residual error cost or spend at full-queue volume."
   },
   {
     "id": "aws_aif-0338",

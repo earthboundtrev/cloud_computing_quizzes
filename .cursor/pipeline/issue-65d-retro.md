@@ -24,6 +24,10 @@
 | Levels | L1 105 / L2 139 / L3 88 / L4 18 |
 | Cache | **cloudcram-v88**; `aws-aif-questions.js?v=5` |
 
+## Pass 3 (2026-12-24)
+
+- Neutral near-miss distractors on `0300`, `0310`, `0320`, `0322`, `0337`; wrong-only `"only"` removed on `0219`, `0309`; strongest-distractor quotes re-synced. Bank-only commit; lint green.
+
 ## Review round 1 (Curriculum / Tester / Security / Lead)
 
 - **Security:** CLEAN
