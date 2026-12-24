@@ -129,6 +129,16 @@ function startDocumentY(page) {
   });
 }
 
+/** Issue #198 — mode buttons sit inside collapsed .start-screen-more on phone widths. */
+async function ensureModeSelectorVisible(page) {
+  const details = page.locator('.start-screen-more');
+  if ((await details.count()) === 0) return;
+  const isOpen = await details.evaluate((el) => el.open);
+  if (!isOpen) {
+    await details.locator('summary').click();
+  }
+}
+
 async function assertStartUnchangedAfterHintPaint(page, label) {
   const layout = await pollEvaluate(
     page,
@@ -240,11 +250,13 @@ for (const width of [360, 375]) {
   );
 
   const yPractice = await startDocumentY(page);
+  await ensureModeSelectorVisible(page);
   await page.locator('[data-mode="exam"]').click();
   assert(await page.locator('#focus-hint').evaluate((el) => el.classList.contains('profile-hint--off')), 'exam hides hint');
   const yExam = await startDocumentY(page);
   assert(Math.abs(yPractice - yExam) < 0.5, 'Start moved when switching to exam');
 
+  await ensureModeSelectorVisible(page);
   await page.locator('[data-mode="mixed"]').click();
   await pollEvaluate(
     page,

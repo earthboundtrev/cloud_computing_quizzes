@@ -1515,6 +1515,57 @@
     updateFocusHint();
   }
 
+  /**
+   * Issue #198: on narrow viewports, keep Start near the top; tuck mode/import rows
+   * behind a collapsed <details> (desktop/tablet DOM untouched).
+   */
+  function installNarrowStartScreenLayout() {
+    if (typeof window.matchMedia !== 'function' || !window.matchMedia('(max-width: 639px)').matches) {
+      return;
+    }
+    var start = document.getElementById('start-screen');
+    if (!start || start.getAttribute('data-narrow-layout') === '1') {
+      return;
+    }
+    var startBtn = document.getElementById('start-btn');
+    if (!startBtn) {
+      return;
+    }
+    var keep = new Set();
+    var back = start.querySelector('.back-home');
+    var hint = document.getElementById('focus-hint');
+    if (back) {
+      keep.add(back);
+    }
+    if (hint) {
+      keep.add(hint);
+    }
+    keep.add(startBtn);
+    var details = document.createElement('details');
+    details.className = 'start-screen-more';
+    var summary = document.createElement('summary');
+    summary.appendChild(document.createTextNode('Mode, timing & import'));
+    details.appendChild(summary);
+    var kids = Array.prototype.slice.call(start.children);
+    kids.forEach(function (ch) {
+      if (keep.has(ch)) {
+        return;
+      }
+      details.appendChild(ch);
+    });
+    if (details.children.length <= 1) {
+      return;
+    }
+    start.appendChild(details);
+    if (back) {
+      start.insertBefore(back, start.firstChild);
+    }
+    if (hint) {
+      start.insertBefore(hint, startBtn);
+    }
+    start.setAttribute('data-narrow-layout', '1');
+  }
+
   function onImportFile(ev) {
     var f = ev.target.files && ev.target.files[0];
     if (!f) return;
@@ -1753,6 +1804,7 @@
           var domMode = selectedBtn.getAttribute('data-mode');
           if (domMode) selectedMode = domMode;
         }
+        installNarrowStartScreenLayout();
         updateFocusHint();
         document.querySelectorAll('.mode-selector .mode-btn').forEach(function (btn) {
           var mode = btn.getAttribute('data-mode');
