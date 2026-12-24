@@ -2,7 +2,7 @@
 
 - **Issue:** https://github.com/earthboundtrev/cloud_computing_quizzes/issues/214
 - **Branch:** `cursor/narrow-start-resize-214-6423`
-- **PR:** _(see DEPLOY)_
+- **PR:** https://github.com/earthboundtrev/cloud_computing_quizzes/pull/220
 
 ## Pointer log
 
