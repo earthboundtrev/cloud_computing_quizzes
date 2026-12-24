@@ -4,10 +4,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "To keep agent behavior consistent and controllable, you should:",
     "options": [
-      "Only use the default system prompt for accounts that already enabled model access in the console",
+      "Rely on the default foundation-model temperature and skip agent instructions",
       "Configure instructions (system prompt) and guardrails",
-      "Only use one action group if the knowledge base completed an incremental sync recently",
-      "Only use streaming for batch jobs that do not require streaming responses"
+      "Attach one action group and omit Guardrails on the agent alias",
+      "Enable response streaming and leave the agent system prompt empty"
     ],
     "correct": 1,
     "explain": "Instructions and guardrails shape agent behavior; use them for consistency and safety.",
@@ -21,10 +21,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "For a production GenAI app that must scale with traffic, a common pattern is:",
     "options": [
-      "Single EC2 instance only for accounts that already enabled model access in the console",
+      "A single EC2 instance with a hard-coded InvokeModel loop and no autoscaling",
       "API Gateway + Lambda (or container) invoking Bedrock",
-      "Only SageMaker real-time if the knowledge base completed an incremental sync recently",
-      "Only batch for batch jobs that do not require streaming responses"
+      "A SageMaker notebook endpoint that operators start by hand each morning",
+      "Nightly Bedrock batch jobs polled by the browser for interactive chat"
     ],
     "correct": 1,
     "explain": "API Gateway + Lambda/container calling Bedrock = serverless, scalable; add caching and throttling as needed.",
@@ -38,10 +38,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "Amazon SageMaker JumpStart can be used for GenAI to:",
     "options": [
-      "Only Bedrock for accounts that already enabled model access in the console",
+      "Host Bedrock Guardrails inside the SageMaker JumpStart model catalog",
       "Deploy and fine-tune open-source FMs (e.g., Llama) on SageMaker",
-      "Only Knowledge Bases if the knowledge base completed an incremental sync recently",
-      "Only agents for batch jobs that do not require streaming responses"
+      "Replace Knowledge Base ingestion with JumpStart canvas dashboards",
+      "Run Bedrock Agents exclusively through JumpStart solution templates"
     ],
     "correct": 1,
     "explain": "JumpStart = deploy pre-built models (including LLMs) and fine-tune; alternative to Bedrock for bring-your-own.",
@@ -55,10 +55,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "When a Bedrock Agent uses a Knowledge Base, it:",
     "options": [
-      "Only calls action groups for accounts that already enabled model access in the console",
+      "Call action groups and ignore Knowledge Base retrieve results on each turn",
       "Can retrieve from the Knowledge Base and optionally call action groups",
-      "Only streams if the knowledge base completed an incremental sync recently",
-      "Only uses one model for batch jobs that do not require streaming responses"
+      "Stream tokens and skip both retrieval and tool invocation for the session",
+      "Bind the agent to a single embedding model with no tool schema attached"
     ],
     "correct": 1,
     "explain": "Agent can use both Knowledge Base (retrieval) and action groups (tools); configured in the agent.",
@@ -72,10 +72,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "For low-latency inference at high scale, a suitable option is:",
     "options": [
-      "Only Lambda with no concurrency for accounts that already enabled model access in the console",
+      "On-demand InvokeModel with Lambda concurrency capped at one worker",
       "Provisioned Throughput (dedicated capacity) or SageMaker real-time endpoint",
-      "Only on-demand with no cache if the knowledge base completed an incremental sync recently",
-      "Only batch for batch jobs that do not require streaming responses when IAM roles already include broad Amazon S3 permissions"
+      "On-demand calls with no cache and no reserved Bedrock model capacity",
+      "Bedrock batch inference jobs polled hourly for interactive chat completions"
     ],
     "correct": 1,
     "explain": "Provisioned Throughput = dedicated capacity, predictable latency; SageMaker = custom models with dedicated instances.",
@@ -89,10 +89,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Monitoring systems",
     "q": "To trace and debug Bedrock invocations in production, you can use:",
     "options": [
-      "Only CloudWatch Logs for accounts that already enabled model access in the console",
+      "CloudWatch Logs alone with no distributed traces across the API path",
       "AWS X-Ray (and CloudWatch) for tracing and metrics",
-      "Only Guardrails if the knowledge base completed an incremental sync recently",
-      "Only Knowledge Base logs for batch jobs that do not require streaming responses"
+      "Guardrails intervention counts as the only production debug signal",
+      "Knowledge Base sync job history without invocation traces"
     ],
     "correct": 1,
     "explain": "X-Ray = trace requests across services; CloudWatch = logs and metrics; use both for observability.",
@@ -106,10 +106,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Retrieval mechanisms",
     "q": "Hybrid search in a RAG context typically combines:",
     "options": [
-      "Only two embedding models for accounts that already enabled model access in the console",
+      "Two embedding models queried in parallel with no lexical index",
       "Keyword (e.g., BM25) and semantic (vector) search",
-      "Only vector search if the knowledge base completed an incremental sync recently",
-      "Only keyword search for batch jobs that do not require streaming responses"
+      "Dense vector search with keyword indexes disabled",
+      "Keyword search with embeddings omitted from the Knowledge Base"
     ],
     "correct": 1,
     "explain": "Hybrid = keyword + vector; improves retrieval when exact terms or semantics matter.",
@@ -123,10 +123,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "Agent memory (session state) in Bedrock Agents is used to:",
     "options": [
-      "Only store embeddings for accounts that already enabled model access in the console",
-      "Persist conversation context across turns",
-      "Only cache model output if the knowledge base completed an incremental sync recently",
-      "Only log actions for batch jobs that do not require streaming responses"
+      "Store embeddings for the current utterance and drop prior turns",
+      "Persist conversation context across turns in the agent session",
+      "Cache the last model completion and ignore session identifiers",
+      "Log action-group traces without retaining dialogue state"
     ],
     "correct": 1,
     "explain": "Session state = store conversation history and context so the agent has memory across turns.",
@@ -140,10 +140,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "AWS Lambda is a good fit for Bedrock invocation when:",
     "options": [
-      "Only long-running batch for accounts that already enabled model access in the console",
+      "Long-running Bedrock batch jobs that exceed the Lambda timeout window",
       "Event-driven, variable load, and invocation fits within Lambda timeout",
-      "Only real-time 24/7 if the knowledge base completed an incremental sync recently",
-      "Only Provisioned Throughput for batch jobs that do not require streaming responses"
+      "Always-on 24/7 chat hosts that need sticky in-memory session state on the host",
+      "Provisioned Throughput workers that must hold GPU memory for hours"
     ],
     "correct": 1,
     "explain": "Lambda = event-driven, scales automatically; ensure inference fits within 15 min timeout and memory limits.",
@@ -157,10 +157,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Retrieval mechanisms",
     "q": "Metadata filtering in a Knowledge Base query allows you to:",
     "options": [
-      "Only filter by date for accounts that already enabled model access in the console",
+      "Filter retrieve results by document byte size after ranking completes on the index",
       "Restrict retrieval to documents matching metadata (e.g., department, locale)",
-      "Only filter by size if the knowledge base completed an incremental sync recently",
-      "Only filter by model for batch jobs that do not require streaming responses when IAM roles already include broad Amazon S3 permissions"
+      "Filter chunks by the generation model ID stored on each vector record in OpenSearch",
+      "Filter by S3 storage class instead of document metadata field values"
     ],
     "correct": 1,
     "explain": "Metadata filters = narrow retrieval to chunks that match key-value filters; improves relevance.",
@@ -174,10 +174,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "Prepared prompts (prompt templates) in Bedrock Agents help with:",
     "options": [
-      "Only logging for accounts that already enabled model access in the console",
+      "Invocation logging with no reusable prompt variables",
       "Consistent, reusable prompt structure and variables",
-      "Only streaming if the knowledge base completed an incremental sync recently",
-      "Only action groups for batch jobs that do not require streaming responses"
+      "Response streaming with a different prompt body on every call",
+      "Action groups that embed a new instruction string per request"
     ],
     "correct": 1,
     "explain": "Prepared prompts = templates with placeholders; standardize and reuse prompt structure.",
@@ -191,10 +191,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Monitoring systems",
     "q": "CloudWatch metrics for Bedrock can include:",
     "options": [
-      "Only cost for accounts that already enabled model access in the console",
+      "S3 bucket size and Glacier restore counts for prompt archives",
       "Invocation count, latency, errors (by model, account)",
-      "Only tokens if the knowledge base completed an incremental sync recently",
-      "Only streaming for batch jobs that do not require streaming responses"
+      "OpenSearch shard counts with no Bedrock invocation metrics",
+      "Guardrail version numbers without latency or error series"
     ],
     "correct": 1,
     "explain": "Bedrock emits metrics (Invocations, InvocationLatency, etc.); use for monitoring and alarms.",
@@ -205,30 +205,13 @@ window.QUESTION_BANK_AWS_GENAI = [
   },
   {
     "mode": "exam",
-    "topic": "Foundation model selection",
-    "q": "Bedrock supports which type of models for text generation?",
-    "options": [
-      "Only Amazon models for accounts that already enabled model access in the console",
-      "Amazon (Titan, etc.) and third-party (Anthropic, Cohere, Meta, etc.)",
-      "Only open-source if the knowledge base completed an incremental sync recently",
-      "Only custom for batch jobs that do not require streaming responses when IAM roles already include broad Amazon S3 permissions"
-    ],
-    "correct": 1,
-    "explain": "Bedrock = multi-provider; Amazon Titan, Anthropic Claude, Cohere, Meta Llama, etc.; enable per model.",
-    "obj": "1.2",
-    "level": 3,
-    "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-main-0040"
-  },
-  {
-    "mode": "exam",
     "topic": "Retrieval mechanisms",
     "q": "When ingestion runs for a Bedrock Knowledge Base, it:",
     "options": [
-      "Only deletes data for accounts that already enabled model access in the console when the workload runs entirely inside a single Availability Zone",
+      "Deletes source objects from S3 after a successful embedding write completes",
       "Syncs data source (e.g., S3), chunks, generates embeddings, writes to vector store",
-      "Only invokes the model if the knowledge base completed an incremental sync recently",
-      "Only updates Guardrails for batch jobs that do not require streaming responses when IAM roles already include broad Amazon S3 permissions"
+      "Invokes the generation model and skips Knowledge Base chunking and embedding steps",
+      "Updates Guardrail policies and leaves the Knowledge Base vector index unchanged"
     ],
     "correct": 1,
     "explain": "Ingestion = read from data source, chunk, embed, store in vector store; run on schedule or on-demand.",
@@ -242,10 +225,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "Agent validation in Bedrock helps:",
     "options": [
-      "Only with cost for accounts that already enabled model access in the console",
+      "Estimate monthly Bedrock spend before any functional test cases",
       "Test the agent (e.g., test cases) before deployment",
-      "Only with streaming if the knowledge base completed an incremental sync recently",
-      "Only with action groups for batch jobs that do not require streaming responses"
+      "Confirm streaming works and skip tool and Knowledge Base tests",
+      "Attach action groups in production without a validation run"
     ],
     "correct": 1,
     "explain": "Validation = run test cases against the agent; ensure it behaves as expected before release.",
@@ -259,10 +242,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "Blue/green or canary deployment for a GenAI API is useful to:",
     "options": [
-      "Only reduce cost for accounts that already enabled model access in the console",
+      "Cut token cost by sending every request to the smallest model",
       "Roll out model or prompt changes with reduced risk",
-      "Only increase latency if the knowledge base completed an incremental sync recently",
-      "Only for batch for batch jobs that do not require streaming responses"
+      "Increase P95 latency so operators can inspect each completion",
+      "Force interactive chat onto Bedrock batch inference queues"
     ],
     "correct": 1,
     "explain": "Blue/green or canary = release new version to a subset; validate before full rollout.",
@@ -276,10 +259,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Foundation model selection",
     "q": "Converse API in Bedrock provides:",
     "options": [
-      "Only single-turn invoke for accounts that already enabled model access in the console",
+      "Single-turn InvokeModel bodies with a vendor-specific JSON schema per model",
       "Unified chat interface (messages, tool use, streaming) for supported models",
-      "Only embeddings if the knowledge base completed an incremental sync recently",
-      "Only batch for batch jobs that do not require streaming responses when IAM roles already include broad Amazon S3 permissions"
+      "Embedding-only requests with no chat message history",
+      "Asynchronous batch jobs as the required path for multi-turn chat"
     ],
     "correct": 1,
     "explain": "Converse API = multi-turn chat; send message history, optional tool config; simpler than raw InvokeModel for chat.",
@@ -293,10 +276,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Retrieval mechanisms",
     "q": "Re-ranking retrieved chunks before adding to the prompt can:",
     "options": [
-      "Only increase cost for accounts that already enabled model access in the console",
+      "Raise token spend by sending every retrieved chunk to the model",
       "Improve relevance by scoring and selecting the best chunks",
-      "Only decrease latency if the knowledge base completed an incremental sync recently",
-      "Only reduce tokens for batch jobs that do not require streaming responses"
+      "Cut retrieve latency by dropping scores and keeping random chunks",
+      "Shrink prompts by discarding citation metadata after retrieve"
     ],
     "correct": 1,
     "explain": "Re-ranking = score retrieved chunks (e.g., with a cross-encoder) and keep top-k; better context for the FM.",
@@ -310,10 +293,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "Orchestration in a Bedrock Agent refers to:",
     "options": [
-      "Only streaming for accounts that already enabled model access in the console",
+      "Streaming tokens from a single InvokeModel call with no tools",
       "Coordinating model calls, retrieval, and tool use in a loop",
-      "Only one action if the knowledge base completed an incremental sync recently",
-      "Only logging for batch jobs that do not require streaming responses"
+      "Executing one action group and ending the session immediately",
+      "Writing CloudWatch logs after the model returns a final answer"
     ],
     "correct": 1,
     "explain": "Orchestration = agent loop: reason, retrieve (if KB), call tools, reason again until final response.",
@@ -327,10 +310,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Monitoring systems",
     "q": "Evaluating a GenAI application in production should include:",
     "options": [
-      "Only latency for accounts that already enabled model access in the console",
+      "P95 latency with no quality, safety, or user-feedback signals",
       "Relevance, safety, and user feedback (and latency/cost)",
-      "Only cost if the knowledge base completed an incremental sync recently",
-      "Only token count for batch jobs that do not require streaming responses"
+      "Monthly Bedrock invoice totals as the sole production score",
+      "Output token counts without relevance or safety review"
     ],
     "correct": 1,
     "explain": "Evaluate quality (relevance, correctness), safety (guardrails), and operational metrics (latency, cost).",
@@ -344,10 +327,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Foundation model selection",
     "q": "Batch inference in Bedrock is suited for:",
     "options": [
-      "Only real-time chat for accounts that already enabled model access in the console",
+      "Interactive chat sessions that need sub-second first-token latency",
       "Large volumes of non-urgent requests (e.g., overnight processing)",
-      "Only streaming if the knowledge base completed an incremental sync recently",
-      "Only single request for batch jobs that do not require streaming responses"
+      "Token streaming to mobile clients during live conversation turns",
+      "A single synchronous InvokeModel call from a user-facing chat API"
     ],
     "correct": 1,
     "explain": "Batch = process many inputs asynchronously; lower priority, cost-effective for bulk workloads.",
@@ -361,10 +344,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Retrieval mechanisms",
     "q": "Source attribution in RAG responses helps with:",
     "options": [
-      "Only cost for accounts that already enabled model access in the console",
+      "Lowering embedding storage cost by dropping source document identifiers",
       "Showing which documents supported the answer (trust, compliance)",
-      "Only latency if the knowledge base completed an incremental sync recently",
-      "Only embedding for batch jobs that do not require streaming responses"
+      "Reducing retrieve latency by omitting citation payloads from the API",
+      "Selecting an embedding model based on citation font size in the UI"
     ],
     "correct": 1,
     "explain": "Source attribution = cite retrieved chunks; improves trust and allows users to verify.",
@@ -378,10 +361,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "Containerizing a GenAI app that calls Bedrock allows:",
     "options": [
-      "Only Lambda for accounts that already enabled model access in the console",
+      "Forcing every Bedrock caller onto Lambda with no container image",
       "Consistent runtime and deployment (e.g., ECS, EKS, SageMaker)",
-      "Only EC2 if the knowledge base completed an incremental sync recently",
-      "Only serverless for batch jobs that do not require streaming responses"
+      "Pinning the app to one EC2 instance with a local model copy",
+      "Requiring serverless functions even for long-lived GPU workers"
     ],
     "correct": 1,
     "explain": "Containers = portable; run on ECS, EKS, SageMaker, or Lambda (container support) for consistent deployment.",
@@ -391,48 +374,14 @@ window.QUESTION_BANK_AWS_GENAI = [
     "id": "genai-main-0054"
   },
   {
-    "mode": "comparison",
-    "topic": "Foundation model selection",
-    "q": "Which Bedrock API is used for embedding text into vectors?",
-    "options": [
-      "InvokeModel with a text FM for accounts that already enabled model access in the console",
-      "InvokeModel with an embedding model (e.g., Titan Embeddings)",
-      "Only Converse API if the knowledge base completed an incremental sync recently",
-      "Only batch API for batch jobs that do not require streaming responses"
-    ],
-    "correct": 1,
-    "explain": "Embedding models are invoked via InvokeModel; they take text input and return a vector array.",
-    "obj": "1.2",
-    "level": 3,
-    "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-main-0056"
-  },
-  {
-    "mode": "exam",
-    "topic": "Foundation model selection",
-    "q": "Region availability for Bedrock models means:",
-    "options": [
-      "All models are in all regions for accounts that already enabled model access in the console",
-      "You must enable and use models in each region where they are offered",
-      "Only us-east-1 has models if the knowledge base completed an incremental sync recently",
-      "Region does not matter for batch jobs that do not require streaming responses"
-    ],
-    "correct": 1,
-    "explain": "Model availability varies by region; enable and invoke in the region where the model is available.",
-    "obj": "1.2",
-    "level": 3,
-    "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-main-0057"
-  },
-  {
     "mode": "exam",
     "topic": "Foundation model selection",
     "q": "What is the main benefit of using the Converse API instead of raw InvokeModel for chat?",
     "options": [
-      "Lower cost for accounts that already enabled model access in the console when the workload runs entirely inside a single Availability Zone",
+      "Lower per-token prices because Converse bypasses Bedrock usage billing entirely",
       "Simpler message format and built-in support for multi-turn, tools, and streaming",
-      "Faster only if the knowledge base completed an incremental sync recently for batch jobs that do not require streaming responses",
-      "Only for batch for batch jobs that do not require streaming responses when IAM roles already include broad Amazon S3 permissions"
+      "Faster embeddings because Converse skips the InvokeModel control plane APIs",
+      "Mandatory batch inference for every multi-turn chat session in production"
     ],
     "correct": 1,
     "explain": "Converse API uses a unified message format and handles history, tools, and streaming more easily.",
@@ -446,10 +395,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Foundation model selection",
     "q": "Bedrock On-Demand Inference differs from Provisioned Throughput in that:",
     "options": [
-      "On-Demand requires a contract for accounts that already enabled model access in the console",
+      "On-Demand requires a signed capacity contract before the first token",
       "On-Demand has no capacity to reserve; you pay per token",
-      "On-Demand is only for batch if the knowledge base completed an incremental sync recently",
-      "There is no difference for batch jobs that do not require streaming responses"
+      "On-Demand is limited to Bedrock batch inference jobs",
+      "On-Demand and Provisioned Throughput bill and scale the same way"
     ],
     "correct": 1,
     "explain": "On-Demand = pay per use, no commitment; Provisioned = reserve capacity for predictable throughput.",
@@ -463,10 +412,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Foundation model selection",
     "q": "When invoking a model with streaming, the client should:",
     "options": [
-      "Wait for the full response for accounts that already enabled model access in the console",
+      "Wait until the full completion arrives before rendering any tokens",
       "Process response chunks as they arrive for lower perceived latency",
-      "Only use for batch if the knowledge base completed an incremental sync recently",
-      "Disable Guardrails for batch jobs that do not require streaming responses"
+      "Buffer stream events and replay them only for batch jobs",
+      "Disable Guardrails so stream chunks skip policy evaluation"
     ],
     "correct": 1,
     "explain": "Streaming = process chunks as they arrive; improves perceived latency and UX for long answers.",
@@ -480,9 +429,9 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Foundation model selection",
     "q": "Which Bedrock capability lets you pin a foundation model version and shift traffic without changing client application code?",
     "options": [
-      "Changing only the Region in each InvokeModel request.",
+      "Changing only the Region in each InvokeModel request with no inference profile.",
       "An application inference profile that routes to a chosen foundation model or version.",
-      "A hard-coded model ID string embedded only in custom model containers.",
+      "A hard-coded model ID string embedded only in custom model containers on ECS.",
       "Embedding selection limited to third-party models hosted outside Bedrock."
     ],
     "correct": 1,
@@ -495,29 +444,12 @@ window.QUESTION_BANK_AWS_GENAI = [
   {
     "mode": "exam",
     "topic": "Foundation model selection",
-    "q": "Which parameter typically controls randomness in Bedrock text generation?",
-    "options": [
-      "Only model ID for accounts that already enabled model access in the console",
-      "Temperature (and optionally top_p, top_k) in inference config",
-      "Only region if the knowledge base completed an incremental sync recently",
-      "Only timeout for batch jobs that do not require streaming responses"
-    ],
-    "correct": 1,
-    "explain": "Temperature (and top_p/top_k) control sampling; higher = more random, lower = more deterministic.",
-    "obj": "1.2",
-    "level": 3,
-    "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-main-0062"
-  },
-  {
-    "mode": "exam",
-    "topic": "Foundation model selection",
     "q": "For long-running embedding or video generation jobs that should not block the caller, which Bedrock invocation style fits best?",
     "options": [
-      "Synchronous InvokeModel for every short chat turn.",
+      "Synchronous InvokeModel for every short interactive chat turn in the UI.",
       "Asynchronous InvokeModel for supported modalities such as embeddings and video generation.",
-      "InvokeModelWithResponseStream for all batch PDF summarization.",
-      "ConverseStream for offline bulk embedding of millions of records."
+      "InvokeModelWithResponseStream for overnight PDF summarization batch workloads in S3.",
+      "ConverseStream for offline bulk embedding of millions of archive records."
     ],
     "correct": 1,
     "explain": "Asynchronous inference suits supported long-running embedding and video workloads; standard text summarization typically uses synchronous InvokeModel or Converse.",
@@ -527,31 +459,14 @@ window.QUESTION_BANK_AWS_GENAI = [
     "id": "genai-main-0063"
   },
   {
-    "mode": "comparison",
-    "topic": "Foundation model selection",
-    "q": "Amazon Titan Multimodal Embeddings can embed:",
-    "options": [
-      "Only text for accounts that already enabled model access in the console",
-      "Text and images (multimodal)",
-      "Only images if the knowledge base completed an incremental sync recently",
-      "Only audio for batch jobs that do not require streaming responses"
-    ],
-    "correct": 1,
-    "explain": "Titan Multimodal Embeddings = embed both text and images for multimodal RAG or search.",
-    "obj": "1.2",
-    "level": 3,
-    "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-main-0064"
-  },
-  {
     "mode": "exam",
     "topic": "Foundation model selection",
     "q": "To reduce latency for repeated prompts, you can use:",
     "options": [
-      "Only larger models for accounts that already enabled model access in the console",
+      "Switch every repeated prompt to a larger foundation model",
       "Prompt caching (cache common prefix) where supported",
-      "Only batch if the knowledge base completed an incremental sync recently",
-      "Only async for batch jobs that do not require streaming responses"
+      "Move repeated chat traffic onto Bedrock batch inference",
+      "Use asynchronous InvokeModel and discard cached prefixes"
     ],
     "correct": 1,
     "explain": "Prompt caching stores a repeated prefix; subsequent requests reuse it for lower latency and cost.",
@@ -565,10 +480,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Retrieval mechanisms",
     "q": "A Knowledge Base data source can be:",
     "options": [
-      "Only DynamoDB for accounts that already enabled model access in the console",
+      "A DynamoDB table as the required Knowledge Base data source",
       "S3, or other supported connectors (e.g., web crawler)",
-      "Only RDS if the knowledge base completed an incremental sync recently",
-      "Only Lambda for batch jobs that do not require streaming responses"
+      "An RDS instance that Bedrock queries with live SQL on each chat",
+      "A Lambda function that returns embeddings without a data source"
     ],
     "correct": 1,
     "explain": "Knowledge Bases support S3 and other data sources; sync and chunk during ingestion.",
@@ -582,10 +497,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Retrieval mechanisms",
     "q": "Number of documents retrieved (top-k) in RAG affects:",
     "options": [
-      "Only cost for accounts that already enabled model access in the console when the workload runs entirely inside a single Availability Zone",
+      "Monthly Bedrock cost with no effect on retrieved context window size",
       "Relevance and context size (too few = missing context; too many = noise)",
-      "Only latency if the knowledge base completed an incremental sync recently",
-      "Only embedding model for batch jobs that do not require streaming responses"
+      "Network latency of the embedding model endpoint in the Knowledge Base Region",
+      "Which embedding model ID the Knowledge Base is allowed to call at query time"
     ],
     "correct": 1,
     "explain": "Top-k = how many chunks to pass to the model; tune for relevance vs. context window and noise.",
@@ -599,10 +514,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Retrieval mechanisms",
     "q": "Semantic chunking vs. fixed-size chunking:",
     "options": [
-      "Only fixed-size is supported for accounts that already enabled model access in the console",
+      "Fixed-size chunking is the sole strategy Bedrock Knowledge Bases support",
       "Semantic respects boundaries (e.g., paragraphs); fixed-size is simpler",
-      "Only semantic if the knowledge base completed an incremental sync recently",
-      "They are the same for batch jobs that do not require streaming responses"
+      "Semantic chunking is available after a successful incremental sync",
+      "Semantic and fixed-size chunking produce identical chunk boundaries"
     ],
     "correct": 1,
     "explain": "Semantic = split by meaning/paragraphs; fixed-size = by character/token count; both have tradeoffs.",
@@ -616,10 +531,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Retrieval mechanisms",
     "q": "To improve RAG answer quality when retrieval returns irrelevant chunks, you should:",
     "options": [
-      "Only use a larger model for accounts that already enabled model access in the console",
+      "Switch to a larger generation model and leave retrieval unchanged",
       "Improve chunking, embeddings, or add re-ranking/metadata filters",
-      "Only increase top-k if the knowledge base completed an incremental sync recently",
-      "Only use one chunk for batch jobs that do not require streaming responses"
+      "Raise top-k so more weakly related chunks enter the prompt",
+      "Force numberOfResults to one even when the top chunk is off-topic"
     ],
     "correct": 1,
     "explain": "Better chunking, better embeddings, re-ranking, and metadata filters improve retrieval quality.",
@@ -633,10 +548,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Retrieval mechanisms",
     "q": "Knowledge Base sync (ingestion) can be triggered:",
     "options": [
-      "Only manually once for accounts that already enabled model access in the console",
+      "Once at Knowledge Base creation with no later ingestion runs",
       "On a schedule or on-demand (e.g., when S3 data changes)",
-      "Only at deploy time if the knowledge base completed an incremental sync recently",
-      "Only by Lambda for batch jobs that do not require streaming responses"
+      "At application deploy time when Lambda environment variables change",
+      "By a CloudWatch alarm that restarts the generation model"
     ],
     "correct": 1,
     "explain": "Ingestion can run on schedule or on-demand; some connectors support event-driven sync.",
@@ -650,10 +565,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Retrieval mechanisms",
     "q": "Vector similarity search returns chunks that:",
     "options": [
-      "Match keywords only for accounts that already enabled model access in the console",
+      "Match query keywords and ignore embedding distance scores",
       "Are closest in embedding space to the query embedding",
-      "Are random if the knowledge base completed an incremental sync recently",
-      "Are largest for batch jobs that do not require streaming responses"
+      "Are sampled at random from the Knowledge Base vector index",
+      "Are the largest source documents ranked by byte length"
     ],
     "correct": 1,
     "explain": "Similarity search = compare query embedding to stored vectors; return nearest neighbors.",
@@ -667,10 +582,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Retrieval mechanisms",
     "q": "Using the same embedding model at ingest and query time is important because:",
     "options": [
-      "It reduces cost only for accounts that already enabled model access in the console",
+      "It lowers embedding cost by mixing incompatible vector spaces",
       "Embeddings must be in the same space for meaningful similarity",
-      "Only for speed if the knowledge base completed an incremental sync recently",
-      "Only for Guardrails for batch jobs that do not require streaming responses"
+      "It speeds ingest by skipping query-time embedding model calls",
+      "It lets Guardrails reuse document vectors as denied-topic text"
     ],
     "correct": 1,
     "explain": "Query and document embeddings must come from the same (or compatible) model for correct similarity.",
@@ -684,10 +599,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Retrieval mechanisms",
     "q": "RAG hallucination can be reduced by:",
     "options": [
-      "Only using a larger model for accounts that already enabled model access in the console",
+      "Raising temperature so the model invents more fluent citations",
       "Retrieving relevant context and asking the model to cite sources",
-      "Only increasing temperature if the knowledge base completed an incremental sync recently",
-      "Only using one document for batch jobs that do not require streaming responses"
+      "Increasing top-p and omitting retrieved passages from the prompt",
+      "Sending a single unrelated document as the entire context window"
     ],
     "correct": 1,
     "explain": "Strong retrieval + source attribution and “answer only from context” prompts reduce hallucination.",
@@ -701,10 +616,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Vector store solutions",
     "q": "OpenSearch Serverless as a vector store for Knowledge Bases provides:",
     "options": [
-      "Only keyword search for accounts that already enabled model access in the console",
+      "Keyword search with vector indexes disabled on the collection",
       "Vector search and optionally hybrid (keyword + vector)",
-      "Only logging if the knowledge base completed an incremental sync recently",
-      "Only caching for batch jobs that do not require streaming responses"
+      "Invocation logging for Bedrock with no nearest-neighbor search",
+      "Prompt caching for repeated retrieve queries"
     ],
     "correct": 1,
     "explain": "OpenSearch Serverless supports vector and hybrid search for RAG.",
@@ -718,10 +633,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Retrieval mechanisms",
     "q": "A RAG pipeline typically sends to the FM:",
     "options": [
-      "Only the user question for accounts that already enabled model access in the console",
+      "The user question with retrieved chunks stripped from the prompt body",
       "User question plus retrieved context (e.g., in system or user message)",
-      "Only embeddings if the knowledge base completed an incremental sync recently",
-      "Only metadata for batch jobs that do not require streaming responses when IAM roles already include broad Amazon S3 permissions"
+      "Embedding vectors with no natural-language question text included in the call",
+      "Chunk metadata fields and no retrieved passage bodies in the prompt"
     ],
     "correct": 1,
     "explain": "Prompt = user question + retrieved text as context so the model can ground its answer.",
@@ -735,10 +650,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "An agent's action group is linked to:",
     "options": [
-      "Only the Knowledge Base for accounts that already enabled model access in the console",
+      "The Knowledge Base vector index and no callable API schema",
       "An OpenAPI schema and a Lambda or API endpoint",
-      "Only streaming if the knowledge base completed an incremental sync recently",
-      "Only one model for batch jobs that do not require streaming responses"
+      "A streaming InvokeModel session with no tool definition",
+      "A single foundation model ID shared by every action group"
     ],
     "correct": 1,
     "explain": "Action group = OpenAPI schema (parameters, paths) + Lambda or API backend for the agent to call.",
@@ -752,10 +667,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "When the agent decides to call a tool, it:",
     "options": [
-      "Ignores the result for accounts that already enabled model access in the console",
+      "Ignores the tool payload and continues with the original user text",
       "Sends the tool result back to the model for the next reasoning step",
-      "Only logs it if the knowledge base completed an incremental sync recently",
-      "Only streams it for batch jobs that do not require streaming responses"
+      "Writes the tool result to CloudWatch Logs and ends the agent turn",
+      "Streams the tool JSON to the client without another model reasoning call"
     ],
     "correct": 1,
     "explain": "Tool output is fed back into the model so it can reason and optionally call more tools or respond.",
@@ -769,10 +684,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "Bedrock Agent vs. single InvokeModel call:",
     "options": [
-      "No difference for accounts that already enabled model access in the console",
+      "No functional difference beyond the API operation name",
       "Agent can do multi-step reasoning, retrieval, and tool use",
-      "Only Agent streams if the knowledge base completed an incremental sync recently",
-      "Only InvokeModel supports tools for batch jobs that do not require streaming responses"
+      "Agents stream tokens while InvokeModel cannot return text",
+      "InvokeModel is the supported path for tool use and agents are chat-only"
     ],
     "correct": 1,
     "explain": "Agents orchestrate multiple steps (reason, retrieve, call tools); single invoke is one call.",
@@ -786,10 +701,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "Agent versioning and aliases help with:",
     "options": [
-      "Only cost for accounts that already enabled model access in the console when the workload runs entirely inside a single Availability Zone",
+      "Cutting token cost by pinning production traffic to the DRAFT agent version",
       "Promoting a tested agent version (e.g., DRAFT to LIVE) without code change",
-      "Only logging if the knowledge base completed an incremental sync recently for batch jobs that do not require streaming responses",
-      "Only streaming for batch jobs that do not require streaming responses when IAM roles already include broad Amazon S3 permissions"
+      "Enabling invocation logs after each production alias pointer change in the account",
+      "Turning on response streaming automatically when an alias is created"
     ],
     "correct": 1,
     "explain": "Version and alias let you test in DRAFT then point LIVE to the new version for safe rollout.",
@@ -803,10 +718,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "If an action group Lambda throws an error, the agent typically:",
     "options": [
-      "Ignores it for accounts that already enabled model access in the console",
+      "Ignores the Lambda error and fabricates a successful tool result",
       "Receives the error and can reason or retry or inform the user",
-      "Only stops if the knowledge base completed an incremental sync recently",
-      "Only logs for batch jobs that do not require streaming responses"
+      "Stops the AWS account from calling Bedrock until the role is deleted",
+      "Writes the stack trace to S3 and skips further model reasoning"
     ],
     "correct": 1,
     "explain": "Tool errors are returned to the model; it can adapt the response or try another action.",
@@ -820,10 +735,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "Agent instructions (system prompt) should include:",
     "options": [
-      "Only the model name for accounts that already enabled model access in the console",
+      "The foundation model display name and the AWS Region code",
       "Role, constraints, and how to use tools and knowledge",
-      "Only action group names if the knowledge base completed an incremental sync recently",
-      "Only region for batch jobs that do not require streaming responses"
+      "Action group ARNs with no behavioral constraints",
+      "The CloudWatch log group name used for invocation logs"
     ],
     "correct": 1,
     "explain": "Instructions define the agent's role, rules, and how to use tools/KB for consistent behavior.",
@@ -837,10 +752,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "Prepared data sources for an agent refer to:",
     "options": [
-      "Only Lambda for accounts that already enabled model access in the console",
+      "Lambda layers that store prompt templates for the agent runtime",
       "Knowledge Bases (or other data sources) the agent can query",
-      "Only S3 if the knowledge base completed an incremental sync recently",
-      "Only APIs for batch jobs that do not require streaming responses"
+      "S3 access logs collected after each completed agent session",
+      "API Gateway usage plans that throttle Bedrock InvokeModel calls"
     ],
     "correct": 1,
     "explain": "Prepared data sources = Knowledge Bases (or similar) attached to the agent for retrieval.",
@@ -854,10 +769,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "To limit what an agent can do, you should:",
     "options": [
-      "Only use one model for accounts that already enabled model access in the console",
+      "Bind the agent to one foundation model and grant AdministratorAccess",
       "Restrict action groups and use Guardrails + instructions",
-      "Only use streaming if the knowledge base completed an incremental sync recently",
-      "Only use one Knowledge Base for batch jobs that do not require streaming responses"
+      "Enable streaming and leave tool permissions unrestricted",
+      "Attach every Knowledge Base in the account to the agent"
     ],
     "correct": 1,
     "explain": "Limit tools (action groups), scope instructions, and apply Guardrails to keep agent in bounds.",
@@ -871,10 +786,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "Agentic workflow means:",
     "options": [
-      "Only one API call for accounts that already enabled model access in the console",
+      "A single InvokeModel call that returns one completion to the client",
       "The agent autonomously plans and uses tools/KB over multiple steps",
-      "Only batch if the knowledge base completed an incremental sync recently",
-      "Only streaming for batch jobs that do not require streaming responses"
+      "A Bedrock batch job that summarizes overnight archive documents",
+      "Token streaming from ConverseStream with no tool or retrieval loop"
     ],
     "correct": 1,
     "explain": "Agentic = agent decides when to retrieve, call tools, and respond over multiple turns.",
@@ -888,10 +803,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Input output safety",
     "q": "Guardrail content filter thresholds (e.g., for violence) let you:",
     "options": [
-      "Only block everything for accounts that already enabled model access in the console",
+      "Block harmful content at a fixed threshold you cannot change",
       "Set none/low/medium/high to tune sensitivity",
-      "Only allow everything if the knowledge base completed an incremental sync recently",
-      "Only for topics for batch jobs that do not require streaming responses"
+      "Allow harmful content through unless IAM denies InvokeModel",
+      "Apply topic policies and ignore content-filter strength"
     ],
     "correct": 1,
     "explain": "Thresholds control how sensitive the filter is; higher = more strict.",
@@ -905,10 +820,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Input output safety",
     "q": "Denied topics in a guardrail:",
     "options": [
-      "Only log for accounts that already enabled model access in the console",
+      "Write denied-topic matches to CloudWatch and still return the answer",
       "Cause the guardrail to block or filter content about those topics",
-      "Only at input if the knowledge base completed an incremental sync recently",
-      "Only for PII for batch jobs that do not require streaming responses"
+      "Evaluate denied topics on input and skip output evaluation",
+      "Redact PII and leave denied-topic text unchanged"
     ],
     "correct": 1,
     "explain": "Denied topics = content matching those topics can be blocked or filtered.",
@@ -922,10 +837,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Input output safety",
     "q": "To redact PII in model output before showing the user, you use:",
     "options": [
-      "Only encryption for accounts that already enabled model access in the console",
+      "S3 default encryption on the prompt archive bucket",
       "Guardrails PII filter with redact action",
-      "Only IAM if the knowledge base completed an incremental sync recently",
-      "Only VPC for batch jobs that do not require streaming responses"
+      "IAM policies that deny s3:GetObject on training data",
+      "A VPC endpoint with no content inspection on model output"
     ],
     "correct": 1,
     "explain": "Guardrails PII filter can detect and redact (e.g., mask) PII in input/output.",
@@ -939,10 +854,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Input output safety",
     "q": "Guardrails can be attached to:",
     "options": [
-      "Only one model for accounts that already enabled model access in the console",
+      "A single foundation model ID selected in the Bedrock console",
       "Bedrock model invocations and/or agents (configurable per use case)",
-      "Only agents if the knowledge base completed an incremental sync recently",
-      "Only Knowledge Base for batch jobs that do not require streaming responses"
+      "Agent aliases, with Guardrails unsupported on InvokeModel requests",
+      "Knowledge Base sync jobs, and not on generation or Converse requests"
     ],
     "correct": 1,
     "explain": "Guardrails are applied when invoking models or when using agents; attach per flow.",
@@ -956,10 +871,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Input output safety",
     "q": "Blocked word lists in Guardrails:",
     "options": [
-      "Only log for accounts that already enabled model access in the console",
+      "Write matching phrases to logs and return the original text",
       "Block input or output containing those phrases",
-      "Only for topics if the knowledge base completed an incremental sync recently",
-      "Only at ingest for batch jobs that do not require streaming responses"
+      "Apply word lists as denied topics and skip exact phrase matches",
+      "Scan S3 objects at ingest and skip runtime input/output checks"
     ],
     "correct": 1,
     "explain": "Word filters = block (or replace) specific words/phrases in content.",
@@ -973,10 +888,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Input output safety",
     "q": "Allowed topics in a guardrail:",
     "options": [
-      "Only log for accounts that already enabled model access in the console when the workload runs entirely inside a single Availability Zone",
+      "Log off-topic turns and still return unrestricted model output text",
       "Restrict conversation to only those topics; other content can be blocked",
-      "Only for PII if the knowledge base completed an incremental sync recently",
-      "Only at output for batch jobs that do not require streaming responses when IAM roles already include broad Amazon S3 permissions"
+      "Treat allowed topics as PII detectors with no conversational topic scope",
+      "Evaluate allowed topics on model output and skip user input checks"
     ],
     "correct": 1,
     "explain": "Allowed topics = allowlist; content outside can be blocked to keep the model on-topic.",
@@ -991,9 +906,9 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "Using multiple guardrails (e.g., one for PII, one for content):",
     "options": [
       "Use one guardrail per invocation; combine PII, content, word, and topic policies in that resource",
-      "Chain separate guardrail IDs on each InvokeModel call for every policy type",
-      "Only one guardrail per account if the knowledge base completed an incremental sync recently",
-      "Only for agents for batch jobs that do not require streaming responses"
+      "Chain separate guardrail IDs on each InvokeModel call for every policy type in the account stack",
+      "Keep one guardrail per AWS account and share it across apps without versioning",
+      "Attach Guardrails to agents and skip them on Converse and InvokeModel chat calls"
     ],
     "correct": 0,
     "explain": "Each InvokeModel, Converse, or Agent call applies at most one guardrail identifier/version. Combine policies in that guardrail instead of chaining multiple guardrail resources.",
@@ -1007,10 +922,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Input output safety",
     "q": "Guardrail versioning allows:",
     "options": [
-      "Only one version for accounts that already enabled model access in the console",
+      "Keep a single immutable guardrail with no draft or numbered versions",
       "Test changes (e.g., new version) before promoting to production",
-      "Only for word filters if the knowledge base completed an incremental sync recently",
-      "Only for topics for batch jobs that do not require streaming responses"
+      "Version word filters and leave topic policies on an unversioned draft",
+      "Version denied topics and skip content-filter updates until launch"
     ],
     "correct": 1,
     "explain": "Create new versions of a guardrail, test, then point invocations to the new version.",
@@ -1024,10 +939,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Data security privacy",
     "q": "Customer-managed keys (CMK) for Bedrock encryption:",
     "options": [
-      "Not supported for accounts that already enabled model access in the console",
+      "Customer-managed keys are unsupported for Bedrock encryption",
       "Allow you to control key lifecycle and access in KMS",
-      "Only for S3 if the knowledge base completed an incremental sync recently",
-      "Only for agents for batch jobs that do not require streaming responses"
+      "Apply to S3 prompt archives and not to Bedrock service encryption",
+      "Apply to agent aliases and not to model invocation payloads"
     ],
     "correct": 1,
     "explain": "You can use a CMK in KMS for Bedrock encryption at rest; you manage key policy.",
@@ -1041,10 +956,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Data security privacy",
     "q": "Least privilege for Bedrock usually means:",
     "options": [
-      "Grant bedrock:* to all for accounts that already enabled model access in the console",
+      "Grant bedrock:* on * to every developer role in the production account for speed",
       "IAM policies that allow only needed actions (e.g., InvokeModel for specific models)",
-      "Only VPC if the knowledge base completed an incremental sync recently for batch jobs that do not require streaming responses",
-      "Only Guardrails for batch jobs that do not require streaming responses when IAM roles already include broad Amazon S3 permissions"
+      "Rely on VPC security groups and omit Bedrock IAM invoke actions entirely",
+      "Use Guardrails as a substitute for IAM InvokeModel permissions on models"
     ],
     "correct": 1,
     "explain": "Limit IAM to specific models and actions (e.g., invoke only required model IDs).",
@@ -1058,10 +973,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Data security privacy",
     "q": "PrivateLink for Bedrock enables:",
     "options": [
-      "Only public access for accounts that already enabled model access in the console",
+      "Public Bedrock hostnames with API keys embedded in mobile apps",
       "Private connectivity from your VPC to Bedrock without internet",
-      "Only cross-account if the knowledge base completed an incremental sync recently",
-      "Only logging for batch jobs that do not require streaming responses"
+      "Cross-account RAM shares as a replacement for VPC endpoints",
+      "CloudWatch dashboards that keep InvokeModel traffic on the internet"
     ],
     "correct": 1,
     "explain": "PrivateLink = private endpoint in your VPC; traffic stays within AWS network.",
@@ -1075,10 +990,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Data security privacy",
     "q": "To audit who invoked which Bedrock model, use:",
     "options": [
-      "Only Guardrails for accounts that already enabled model access in the console",
+      "Guardrails intervention metrics as the audit trail of API callers",
       "CloudTrail (Bedrock API calls are logged)",
-      "Only X-Ray if the knowledge base completed an incremental sync recently",
-      "Only CloudWatch for batch jobs that do not require streaming responses"
+      "X-Ray traces with CloudTrail disabled in the account",
+      "CloudWatch CPU metrics on the client Lambda function"
     ],
     "correct": 1,
     "explain": "CloudTrail logs API calls (who, what, when) for audit and compliance.",
@@ -1092,10 +1007,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Data security privacy",
     "q": "Data residency for Bedrock inference:",
     "options": [
-      "Data always leaves the region for accounts that already enabled model access in the console",
+      "Prompt data is copied to every commercial Region on each invoke",
       "Data stays in the region where you invoke (by design)",
-      "Only in us-east-1 if the knowledge base completed an incremental sync recently",
-      "Only with CMK for batch jobs that do not require streaming responses"
+      "Inference always runs in us-east-1 regardless of the client Region",
+      "Residency is enforced by attaching a customer managed KMS key"
     ],
     "correct": 1,
     "explain": "Invoke in the region where you need residency; data is processed in that region.",
@@ -1109,10 +1024,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Data security privacy",
     "q": "Service control policies (SCPs) can restrict Bedrock:",
     "options": [
-      "Only in one account for accounts that already enabled model access in the console",
+      "A single IAM user policy inside one member account in the OU",
       "Across an OU (e.g., deny Bedrock in certain accounts)",
-      "Only for IAM if the knowledge base completed an incremental sync recently",
-      "Only for VPC for batch jobs that do not require streaming responses"
+      "IAM permission boundaries, and not AWS Organizations SCPs",
+      "VPC endpoint policies, and not AWS Organizations SCP denies"
     ],
     "correct": 1,
     "explain": "SCPs in Organizations can allow/deny Bedrock (or regions) for member accounts.",
@@ -1126,10 +1041,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Data security privacy",
     "q": "To allow a Lambda in account A to invoke Bedrock in account B:",
     "options": [
-      "Only IAM in A for accounts that already enabled model access in the console",
+      "IAM permissions in account A with no Bedrock resource policy in account B",
       "Resource policy on Bedrock in B allowing A + IAM in A allowing invoke",
-      "Only VPC peering if the knowledge base completed an incremental sync recently",
-      "Only Guardrails for batch jobs that do not require streaming responses"
+      "VPC peering between A and B with no Bedrock resource-based invoke policy",
+      "A shared Guardrail ID and no cross-account InvokeModel grant on the model"
     ],
     "correct": 1,
     "explain": "Cross-account: resource policy on Bedrock (B) allows A; IAM in A allows Lambda to call Bedrock.",
@@ -1143,10 +1058,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Data security privacy",
     "q": "Bedrock and PCI-DSS:",
     "options": [
-      "Bedrock is never used for PCI for accounts that already enabled model access in the console",
+      "Bedrock is out of scope for PCI workloads in every commercial Region worldwide",
       "Use encryption, VPC, IAM, Guardrails; validate with AWS compliance docs",
-      "Only encryption if the knowledge base completed an incremental sync recently",
-      "Only Guardrails for batch jobs that do not require streaming responses when IAM roles already include broad Amazon S3 permissions"
+      "Enable encryption at rest and skip IAM, VPC endpoints, and Guardrails",
+      "Attach Guardrails and treat PCI evidence and IAM reviews as optional"
     ],
     "correct": 1,
     "explain": "Use security controls and refer to AWS compliance documentation for PCI scope.",
@@ -1160,10 +1075,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "API Gateway in front of Lambda that calls Bedrock helps with:",
     "options": [
-      "Only cost for accounts that already enabled model access in the console",
+      "Lower token cost by caching completions in the browser",
       "Throttling, auth, and a stable API for clients",
-      "Only streaming if the knowledge base completed an incremental sync recently",
-      "Only batch for batch jobs that do not require streaming responses"
+      "Token streaming from Bedrock with no client authentication",
+      "Bedrock batch inference as the public chat front door"
     ],
     "correct": 1,
     "explain": "API Gateway = rate limiting, API keys/auth, and a single endpoint for your GenAI API.",
@@ -1177,10 +1092,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "For inference that exceeds Lambda timeout, use:",
     "options": [
-      "Only Lambda for accounts that already enabled model access in the console",
+      "Keep the call inside one Lambda invocation past the configured timeout",
       "Step Functions + Lambda (or ECS/Fargate) to orchestrate long runs",
-      "Only API Gateway if the knowledge base completed an incremental sync recently",
-      "Only on-demand for batch jobs that do not require streaming responses"
+      "Put API Gateway in front and leave the Lambda timeout value unchanged",
+      "Switch the long-running job to on-demand interactive chat completions"
     ],
     "correct": 1,
     "explain": "Step Functions can orchestrate multi-step or long-running inference beyond Lambda limits.",
@@ -1194,10 +1109,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "SageMaker vs. Bedrock for GenAI:",
     "options": [
-      "No difference for accounts that already enabled model access in the console when the workload runs entirely inside a single Availability Zone",
+      "Bedrock and SageMaker expose the same training, hosting, and tuning controls",
       "Bedrock = managed FMs; SageMaker = bring your own model, fine-tune, full control",
-      "Only SageMaker has streaming if the knowledge base completed an incremental sync recently",
-      "Only Bedrock has embeddings for batch jobs that do not require streaming responses"
+      "SageMaker is the streaming chat API and Bedrock cannot stream output tokens to clients",
+      "Bedrock hosts embeddings and SageMaker cannot run any embedding model jobs"
     ],
     "correct": 1,
     "explain": "Bedrock = managed multi-tenant FMs; SageMaker = your infrastructure, your model, more control.",
@@ -1211,10 +1126,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "To A/B test two models in production, you can:",
     "options": [
-      "Only deploy one for accounts that already enabled model access in the console",
+      "Deploy one model and compare playground screenshots by hand after launch",
       "Route a percentage of traffic to each model (e.g., Lambda or API Gateway)",
-      "Only use batch if the knowledge base completed an incremental sync recently",
-      "Only use Provisioned Throughput for batch jobs that do not require streaming responses"
+      "Send both model variants through Bedrock batch inference overnight jobs",
+      "Buy Provisioned Throughput for one model and skip production traffic splitting"
     ],
     "correct": 1,
     "explain": "Route by % traffic (e.g., 90% model A, 10% model B) to compare quality or latency.",
@@ -1228,10 +1143,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "Infrastructure as Code for a Bedrock-based app might include:",
     "options": [
-      "Only Bedrock console for accounts that already enabled model access in the console",
+      "Click-ops in the Bedrock console with no CloudFormation or Terraform stack",
       "Terraform or CloudFormation for Lambda, API Gateway, IAM, Bedrock access",
-      "Only IAM if the knowledge base completed an incremental sync recently for batch jobs that do not require streaming responses",
-      "Only CloudWatch for batch jobs that do not require streaming responses when IAM roles already include broad Amazon S3 permissions"
+      "IAM users created by hand after each console model-access request is approved",
+      "CloudWatch dashboards exported as the infrastructure definition of record"
     ],
     "correct": 1,
     "explain": "Define API Gateway, Lambda, IAM roles, and Bedrock permissions in IaC for reproducibility.",
@@ -1245,10 +1160,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "Cold start for Lambda calling Bedrock is reduced by:",
     "options": [
-      "Only increasing memory for accounts that already enabled model access in the console",
+      "Raising Lambda memory and leaving the function cold between chat requests",
       "Provisioned concurrency or keeping Lambda warm (e.g., periodic pings)",
-      "Only streaming if the knowledge base completed an incremental sync recently",
-      "Only batch for batch jobs that do not require streaming responses when IAM roles already include broad Amazon S3 permissions"
+      "Enabling response streaming on a cold Lambda start path with no warmers",
+      "Moving interactive chat traffic onto Bedrock batch inference overnight"
     ],
     "correct": 1,
     "explain": "Provisioned concurrency or warm-up keeps runtimes ready; reduces cold start latency.",
@@ -1262,10 +1177,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "To run your own fine-tuned model (e.g., from SageMaker) in production, you would typically:",
     "options": [
-      "Only use Bedrock for accounts that already enabled model access in the console",
+      "Import the SageMaker weights into Bedrock with no hosting endpoint",
       "Deploy on SageMaker real-time endpoint or in a container (ECS/EKS)",
-      "Only Lambda if the knowledge base completed an incremental sync recently",
-      "Only Knowledge Base for batch jobs that do not require streaming responses"
+      "Invoke the custom weights from Lambda with no model server",
+      "Load the fine-tuned model as a Knowledge Base data source"
     ],
     "correct": 1,
     "explain": "Custom/fine-tuned models run on SageMaker endpoints or in your own containers.",
@@ -1279,10 +1194,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "Canary deployment for a GenAI API means:",
     "options": [
-      "Only one version for accounts that already enabled model access in the console",
+      "Ship one version to 100% of traffic as soon as unit tests pass in CI",
       "Route a small % of traffic to new version, then increase if healthy",
-      "Only batch if the knowledge base completed an incremental sync recently",
-      "Only async for batch jobs that do not require streaming responses when IAM roles already include broad Amazon S3 permissions"
+      "Send canary traffic through Bedrock batch jobs overnight with no live split",
+      "Use asynchronous InvokeModel for the canary release and skip health checks"
     ],
     "correct": 1,
     "explain": "Canary = send a fraction of traffic to new version; monitor; then roll out fully.",
@@ -1296,10 +1211,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Model deployment",
     "q": "When to use ECS/Fargate vs. Lambda for Bedrock invocation:",
     "options": [
-      "Always Lambda for accounts that already enabled model access in the console when the workload runs entirely inside a single Availability Zone",
+      "Use Lambda for every Bedrock caller, including multi-hour stateful workers",
       "Lambda for event-driven, short runs; ECS for long-running or stateful workers",
-      "Always ECS if the knowledge base completed an incremental sync recently for batch jobs that do not require streaming responses",
-      "Only for batch for batch jobs that do not require streaming responses when IAM roles already include broad Amazon S3 permissions"
+      "Use ECS for every chat request, including sub-second tool-calling turns in production",
+      "Use Bedrock batch inference as the compute tier for live interactive chat"
     ],
     "correct": 1,
     "explain": "Lambda = event-driven, < 15 min; ECS = long-running, more control, stateful.",
@@ -1309,31 +1224,14 @@ window.QUESTION_BANK_AWS_GENAI = [
     "id": "genai-main-0111"
   },
   {
-    "mode": "comparison",
-    "topic": "Foundation model selection",
-    "q": "For a proof-of-concept with low traffic, the most cost-effective option is usually:",
-    "options": [
-      "Provisioned Throughput for accounts that already enabled model access in the console",
-      "On-Demand or Serverless (pay per use, no commitment)",
-      "Only batch if the knowledge base completed an incremental sync recently",
-      "Only custom model for batch jobs that do not require streaming responses"
-    ],
-    "correct": 1,
-    "explain": "POC = low volume; on-demand/serverless avoids upfront commitment.",
-    "obj": "1.2",
-    "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
-    "id": "genai-main-0120"
-  },
-  {
     "mode": "exam",
     "topic": "Monitoring systems",
     "q": "Key metrics to monitor for a Bedrock-based API include:",
     "options": [
-      "Only cost for accounts that already enabled model access in the console",
+      "Monthly invoice totals with no latency or throttle series",
       "Latency, error rate, token usage, and throttling",
-      "Only tokens if the knowledge base completed an incremental sync recently",
-      "Only Guardrails for batch jobs that do not require streaming responses"
+      "Output token counts and no error or throttle metrics",
+      "Guardrail version IDs with no invocation performance data"
     ],
     "correct": 1,
     "explain": "Monitor InvocationLatency, errors, token counts, and throttles for health and cost.",
@@ -1347,10 +1245,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Monitoring systems",
     "q": "To detect when a model response is off-topic or low quality, you can:",
     "options": [
-      "Only use more tokens for accounts that already enabled model access in the console",
+      "Raise max_tokens so longer answers hide quality and grounding issues",
       "Log inputs/outputs (redacted) and use evaluation or Guardrails metrics",
-      "Only use one model if the knowledge base completed an incremental sync recently",
-      "Only use batch for batch jobs that do not require streaming responses when IAM roles already include broad Amazon S3 permissions"
+      "Pin production to one model and skip quality sampling on live traffic",
+      "Move evaluation traffic onto Bedrock batch jobs and ignore chat quality"
     ],
     "correct": 1,
     "explain": "Evaluate outputs (relevance, safety) and use Guardrails; log for analysis (with PII redaction).",
@@ -1364,10 +1262,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Monitoring systems",
     "q": "X-Ray tracing for a GenAI request can show:",
     "options": [
-      "Only Bedrock for accounts that already enabled model access in the console",
+      "Bedrock console screenshots of the selected model ID",
       "API Gateway → Lambda → Bedrock and latency per segment",
-      "Only Lambda if the knowledge base completed an incremental sync recently",
-      "Only errors for batch jobs that do not require streaming responses"
+      "Lambda duration with no upstream or Bedrock subsegments",
+      "Error counts with no per-hop latency on the request path"
     ],
     "correct": 1,
     "explain": "X-Ray traces the full request path and segment latency across services.",
@@ -1381,10 +1279,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Monitoring systems",
     "q": "CloudWatch Logs for Bedrock invocations:",
     "options": [
-      "Always log full prompts by default for accounts that already enabled model access in the console",
+      "Bedrock writes full prompts to CloudWatch Logs by default on each invoke",
       "Can be enabled; ensure PII/sensitive data is not logged or is redacted",
-      "Only for batch if the knowledge base completed an incremental sync recently",
-      "Only for agents for batch jobs that do not require streaming responses when IAM roles already include broad Amazon S3 permissions"
+      "Invocation logging is available for batch jobs and not for interactive chat",
+      "Invocation logging is available for agents and not for Converse requests"
     ],
     "correct": 1,
     "explain": "Logging can include request/response; redact or restrict for compliance.",
@@ -1398,10 +1296,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Monitoring systems",
     "q": "Which CloudWatch metric should anchor an alarm when client-side Bedrock API calls are failing?",
     "options": [
-      "X-Ray trace count only, with no Bedrock namespace metrics.",
+      "X-Ray trace count only, with no Amazon Bedrock namespace metrics.",
       "InvocationClientErrors in the Amazon Bedrock CloudWatch namespace.",
-      "Guardrail intervention count alone, ignoring transport failures.",
-      "CloudTrail event volume without a linked Bedrock metric filter."
+      "Guardrail intervention count alone, ignoring transport and throttle failures.",
+      "CloudTrail event volume without a linked Bedrock CloudWatch metric filter."
     ],
     "correct": 1,
     "explain": "Monitor InvocationClientErrors (and related Bedrock invocation metrics) for client/API failure rates.",
@@ -1415,10 +1313,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Monitoring systems",
     "q": "Evaluating RAG quality might include:",
     "options": [
-      "Only latency for accounts that already enabled model access in the console",
+      "P95 generate latency as the sole RAG quality score for the assistant",
       "Relevance of retrieved chunks and faithfulness of the answer to context",
-      "Only token count if the knowledge base completed an incremental sync recently",
-      "Only cost for batch jobs that do not require streaming responses when IAM roles already include broad Amazon S3 permissions"
+      "Output token counts compared with the model context window size limit",
+      "Monthly embedding storage cost for the Knowledge Base vector collection"
     ],
     "correct": 1,
     "explain": "Measure retrieval relevance and whether the answer is grounded in the retrieved context.",
@@ -1432,10 +1330,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Monitoring systems",
     "q": "A/B test results for two models should compare:",
     "options": [
-      "Only cost for accounts that already enabled model access in the console",
+      "Token price per model with no quality or latency comparison",
       "Quality (e.g., relevance), latency, and cost",
-      "Only latency if the knowledge base completed an incremental sync recently",
-      "Only tokens for batch jobs that do not require streaming responses"
+      "P95 latency and skip relevance or cost on the golden set",
+      "Output token counts as the A/B winner criterion"
     ],
     "correct": 1,
     "explain": "Compare quality metrics, latency, and cost to choose the best model or prompt.",
@@ -1449,10 +1347,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Monitoring systems",
     "q": "Dashboard for a production GenAI app should include:",
     "options": [
-      "Only score for accounts that already enabled model access in the console",
+      "A single offline evaluation score with no live traffic or cost metrics",
       "Request count, latency (p50/p99), error rate, token usage, cost",
-      "Only Guardrails if the knowledge base completed an incremental sync recently",
-      "Only model ID for batch jobs that do not require streaming responses"
+      "Guardrail version history with no invocation, latency, or cost series",
+      "The production model ID as the dashboard headline metric for operators"
     ],
     "correct": 1,
     "explain": "Operational dashboard = traffic, latency, errors, tokens, and cost for capacity and health.",
@@ -1466,10 +1364,10 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Monitoring systems",
     "q": "Bedrock throttling (rate limits) means:",
     "options": [
-      "Only cost for accounts that already enabled model access in the console when the workload runs entirely inside a single Availability Zone",
+      "Throttling is a billing alert and does not limit Bedrock request rate in the Region",
       "Requests may be limited per second; use exponential backoff or Provisioned Throughput",
-      "Only for batch if the knowledge base completed an incremental sync recently for batch jobs that do not require streaming responses",
-      "Only for streaming for batch jobs that do not require streaming responses when IAM roles already include broad Amazon S3 permissions"
+      "Throttling applies to Bedrock batch jobs and not to on-demand chat APIs",
+      "Throttling applies to streaming APIs and not to synchronous InvokeModel"
     ],
     "correct": 1,
     "explain": "Bedrock has TPS limits; handle throttling with backoff or reserve capacity with Provisioned Throughput.",

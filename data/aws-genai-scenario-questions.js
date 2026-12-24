@@ -5,10 +5,10 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "Requirements and solution design",
     "q": "Which architecture BEST meets strict tenant isolation for thousands of customers?",
     "options": [
-      "One shared OpenSearch index with no ACLs while leaving retrieval and chunking unchanged without updating IAM roles or model access in the target Region",
+      "One shared OpenSearch index with no tenant ACLs or IAM scoping on retrieve calls",
       "Separate Bedrock Knowledge Bases (or collections) per tenant with IAM-scoped access and KMS encryption",
-      "Public S3 bucket for all manuals by disabling Guardrails instead of tuning retrieval parameters using only client-side JavaScript to hold long-lived credentials",
-      "Run models only on laptops using only client-side JavaScript to hold long-lived credentials and relying on a single synchronous InvokeModel call for all traffic"
+      "A public S3 bucket of manuals that every tenant reads with long-lived IAM access keys",
+      "On-device models on employee laptops that call Bedrock with keys stored in browser JavaScript and no tenant isolation"
     ],
     "correct": 1,
     "explain": "Per-tenant KB/index boundaries + IAM/KMS enforce isolation at scale.",
@@ -23,10 +23,10 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "Data validation pipelines",
     "q": "When customers upload revised PDFs, embeddings should update:",
     "options": [
-      "Rebuild entire platform nightly only while leaving retrieval and chunking unchanged",
+      "Rebuild the entire Knowledge Base platform nightly even when few PDFs changed in S3",
       "Incremental sync jobs into the Knowledge Base / vector store for changed objects",
-      "Delete all tenants by disabling Guardrails instead of tuning retrieval parameters",
-      "Disable versioning using only client-side JavaScript to hold long-lived credentials"
+      "Delete tenant indexes after each upload and wait for a manual full re-ingest job",
+      "Turn off S3 versioning so overwritten PDFs never trigger a new embedding ingest"
     ],
     "correct": 1,
     "explain": "Incremental ingestion keeps embeddings current without full rebuilds.",
@@ -41,10 +41,10 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "Input output safety",
     "q": "Unsafe or off-topic model outputs should be reduced with:",
     "options": [
-      "No controls while leaving retrieval and chunking unchanged without updating IAM roles or model access in the target Region",
+      "Ship the chatbot with no content filters, denied topics, or PII controls",
       "Amazon Bedrock Guardrails (content filters, denied topics, PII filters)",
-      "Hard-coded API keys in JS by disabling Guardrails instead of tuning retrieval parameters",
-      "Public endpoints without auth using only client-side JavaScript to hold long-lived credentials"
+      "Hard-code Bedrock API keys in browser JavaScript and skip Guardrails",
+      "Expose a public InvokeModel endpoint with no authentication or topic policy"
     ],
     "correct": 1,
     "explain": "Guardrails filter harmful or non-compliant generations at inference.",
@@ -59,10 +59,10 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "Data security privacy",
     "q": "Internal and external users need centralized auth to the app:",
     "options": [
-      "Shared admin password while leaving retrieval and chunking unchanged without updating IAM roles or model access in the target Region",
+      "A shared admin password distributed to internal and external users of the app",
       "Amazon Cognito (or federated IdP) with tenant claims mapped to IAM/KB access",
-      "API keys in mobile app binary by disabling Guardrails instead of tuning retrieval parameters",
-      "Disable TLS using only client-side JavaScript to hold long-lived credentials and relying on a single synchronous InvokeModel call for all traffic"
+      "API keys compiled into the mobile app binary for every tenant of the service",
+      "Disable TLS on the chat API and keep Bedrock credentials in client-side code"
     ],
     "correct": 1,
     "explain": "Cognito/federation provides tenant-aware identity for the assistant.",
@@ -78,9 +78,9 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "q": "Latency and token cost spikes should be tracked via:",
     "options": [
       "CloudWatch metrics on Bedrock invocations + application tracing",
-      "Paper logs only without updating IAM roles or model access in the target Region",
-      "S3 Glacier by disabling Guardrails instead of tuning retrieval parameters",
-      "WAF only using only client-side JavaScript to hold long-lived credentials"
+      "Paper runbooks filled in after weekly finance reviews of token spend",
+      "S3 Glacier inventory reports of archived prompt objects",
+      "AWS WAF sampled request logs with no Bedrock invocation metrics"
     ],
     "correct": 0,
     "explain": "Observability on model calls supports SLOs and cost control.",
@@ -95,10 +95,10 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "Requirements and solution design",
     "q": "Choosing models per tenant tier (fast vs capable) is done with:",
     "options": [
-      "Single largest model for everyone always while leaving retrieval and chunking unchanged",
+      "Pin every tenant to the largest foundation model regardless of the tenant SLA target",
       "Bedrock model IDs / inference profiles selected by tenant SLA and routing logic",
-      "Host weights on EC2 manually by disabling Guardrails instead of tuning retrieval parameters",
-      "Email PDFs to users using only client-side JavaScript to hold long-lived credentials"
+      "Copy model weights onto EC2 hosts that each tenant team patches by hand weekly",
+      "Email source PDFs to users instead of routing chat requests to a Bedrock model"
     ],
     "correct": 1,
     "explain": "Route requests to appropriate FMs/inference profiles per tier.",
@@ -113,10 +113,10 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "FM API integrations",
     "q": "Summaries miss nuance despite relevant chunks. What improves quality FIRST?",
     "options": [
-      "Lower temperature only while leaving retrieval and chunking unchanged without updating IAM roles or model access in the target Region",
+      "Lower temperature and leave chunking, metadata filters, and retrieval settings unchanged",
       "Tune chunking, metadata filters, and hybrid retrieval; refine system prompts with domain instructions",
-      "Remove guardrails by disabling Guardrails instead of tuning retrieval parameters using only client-side JavaScript to hold long-lived credentials",
-      "Use smaller context window using only client-side JavaScript to hold long-lived credentials and relying on a single synchronous InvokeModel call for all traffic"
+      "Remove Guardrails so the model can invent missing summary details from parametric memory on each turn",
+      "Shrink the context window so retrieved chunks are dropped before the generation call"
     ],
     "correct": 1,
     "explain": "Retrieval quality and prompt design drive financial nuance more than temperature alone.",
@@ -132,9 +132,9 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "q": "PII must be blocked in prompts and responses. Which combination applies?",
     "options": [
       "Macie/Comprehend PII detection on ingest + Bedrock Guardrails at inference",
-      "Store all filings public without updating IAM roles or model access in the target Region",
-      "Disable logging for privacy by disabling Guardrails instead of tuning retrieval parameters",
-      "Share root credentials using only client-side JavaScript to hold long-lived credentials"
+      "Publish filing PDFs to a public website so reviewers can spot PII by hand each week",
+      "Disable invocation logging and skip Guardrails PII filters on model responses",
+      "Share the account root credentials with the vendor that hosts the public chatbot"
     ],
     "correct": 0,
     "explain": "Detect PII in data pipeline; guardrails block sensitive content at generation.",
@@ -149,10 +149,10 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "Data validation pipelines",
     "q": "Complex PDF diagrams fail ingestion. Resilient processing uses:",
     "options": [
-      "Ignore failures while leaving retrieval and chunking unchanged without updating IAM roles or model access in the target Region",
+      "Ignore failed PDF ingest jobs and leave diagrams out of the Knowledge Base index",
       "Bedrock Knowledge Bases with OCR/layout parsing, DLQ/retry on failed documents",
-      "Delete S3 bucket by disabling Guardrails instead of tuning retrieval parameters",
-      "Only plain text uploads using only client-side JavaScript to hold long-lived credentials"
+      "Delete the source S3 bucket when a diagram PDF fails to parse during ingestion",
+      "Accept plain-text uploads and reject PDFs that contain diagrams or scanned pages"
     ],
     "correct": 1,
     "explain": "Managed KB ingestion with retries handles difficult PDFs; monitor failures.",
@@ -167,10 +167,10 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "AI governance compliance",
     "q": "All queries must be auditable. What should you enable?",
     "options": [
-      "No logs while leaving retrieval and chunking unchanged without updating IAM roles or model access in the target Region",
+      "Turn off CloudTrail and application logs so queries leave no durable audit trail",
       "CloudTrail for API calls + application logs of prompts/responses stored securely with retention policy",
-      "Public CloudWatch dashboard by disabling Guardrails instead of tuning retrieval parameters using only client-side JavaScript to hold long-lived credentials",
-      "Disable KMS using only client-side JavaScript to hold long-lived credentials and relying on a single synchronous InvokeModel call for all traffic"
+      "A public CloudWatch dashboard with prompt text visible to anonymous internet viewers worldwide",
+      "Disable KMS on log buckets and store chat transcripts in unencrypted S3 objects"
     ],
     "correct": 1,
     "explain": "API audit trails plus app-level query logs satisfy financial audit needs.",
@@ -185,10 +185,10 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "Data security privacy",
     "q": "Bedrock and S3 access from the app should use:",
     "options": [
-      "Long-lived IAM user keys in code while leaving retrieval and chunking unchanged",
+      "Long-lived IAM user access keys committed in application source code",
       "IAM roles with least privilege; no keys in repositories",
-      "Bucket public read by disabling Guardrails instead of tuning retrieval parameters",
-      "Root account for Lambda using only client-side JavaScript to hold long-lived credentials"
+      "Public-read S3 bucket policies so the app can skip IAM roles",
+      "The account root user keys on the Lambda execution environment"
     ],
     "correct": 1,
     "explain": "Roles and short-lived credentials reduce secret sprawl.",
@@ -203,10 +203,10 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "Evaluation systems",
     "q": "Before promoting prompt changes, measure quality with:",
     "options": [
-      "Guesswork while leaving retrieval and chunking unchanged without updating IAM roles or model access in the target Region",
+      "Promote prompt edits after an informal hallway review with no evaluation metrics recorded",
       "Human review sets + RAG evaluation metrics (faithfulness/relevance) on sample filings",
-      "Disable testing by disabling Guardrails instead of tuning retrieval parameters using only client-side JavaScript to hold long-lived credentials",
-      "Only latency tests using only client-side JavaScript to hold long-lived credentials and relying on a single synchronous InvokeModel call for all traffic"
+      "Skip evaluation jobs and disable Guardrails during the production prompt cutover",
+      "Measure P95 latency and skip faithfulness or relevance scores on sample filings"
     ],
     "correct": 1,
     "explain": "Structured eval on representative 10-K samples validates prompt/retrieval changes.",

@@ -15,6 +15,9 @@ all.forEach(function (q) {
   if (!q.id || q.id.indexOf('genai-gap66') !== 0) {
     return;
   }
+  if (q.id.indexOf('genai-gap66-15-') === 0) {
+    return;
+  }
   const patch = GAP66_BY_ID[q.id];
   if (!patch) {
     throw new Error('Missing hand-authored gap66 entry for ' + q.id);
