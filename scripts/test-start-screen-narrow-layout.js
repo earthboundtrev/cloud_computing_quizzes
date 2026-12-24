@@ -17,6 +17,8 @@ function assert(cond, msg) {
 
 assert(/clip-path:\s*inset\(50%\)/.test(css), 'visually-hidden uses clip-path inset to avoid scrollWidth bleed (#198)');
 assert(/@media \(max-width: 639px\)/.test(css), 'phone-only breakpoint for start screen');
+assert(/\.container:has\(#start-screen\)/.test(css), 'quiz-only container flex (not index hub)');
+assert(/overflow-wrap:\s*anywhere/.test(css), 'subtitle long tokens wrap on phone');
 assert(/start-screen-more/.test(css), 'start-screen-more styles');
 assert(/installNarrowStartScreenLayout/.test(engine), 'quiz-engine installs narrow layout');
 assert(/start-screen-more/.test(engine), 'details.start-screen-more marker in engine');

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Issue #198 — start screen at 360×640 / 360×740: no horizontal overflow, Start in viewport.
- * Regular quiz + aws_genai_quiz.html; also snapshots layout at tablet/desktop widths for regression.
+ * Regular quizzes + aws_genai_quiz.html; tablet/desktop layout regression checks.
  */
 
 import fs from 'fs';
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
-const ARTIFACTS = '/opt/cursor/artifacts';
+const ARTIFACTS = path.join(ROOT, '.playwright-artifacts', 'issue-198');
 
 let playwrightMod;
 try {
@@ -56,14 +56,37 @@ function assert(cond, msg) {
   if (!cond) throw new Error(msg || 'assertion failed');
 }
 
-async function waitForStartSettled(page) {
+function gamificationSeed() {
+  return {
+    cloudcram_game_v1: JSON.stringify({
+      v: 1,
+      firstRunDone: true,
+      dailyGoal: 20,
+      xp: 0,
+      streak: 0,
+      lastActiveDate: '2026-12-05'
+    })
+  };
+}
+
+async function settleStartScreen(page) {
+  await page.evaluate(async () => {
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+    }
+  });
+  await page.waitForTimeout(500);
+  const dismiss = page.locator('.app-update-banner-dismiss');
+  if ((await dismiss.count()) > 0 && (await dismiss.isVisible())) {
+    await dismiss.click();
+    await page.waitForTimeout(150);
+  }
   await page.waitForFunction(() => {
     const start = document.getElementById('start-btn');
     if (!start || start.classList.contains('hidden')) return false;
     const rect = start.getBoundingClientRect();
     return rect.height >= 44 && rect.width > 0;
   }, { timeout: 15000 });
-  await page.waitForTimeout(250);
 }
 
 async function assertStartViewport(page, label) {
@@ -72,7 +95,7 @@ async function assertStartViewport(page, label) {
     const sw = document.documentElement.scrollWidth;
     const start = document.getElementById('start-btn');
     const rect = start ? start.getBoundingClientRect() : null;
-  let worst = null;
+    let worst = null;
     for (const el of document.querySelectorAll('*')) {
       if (el.scrollWidth > vw + 1) {
         const ex = el.scrollWidth - vw;
@@ -87,23 +110,35 @@ async function assertStartViewport(page, label) {
         }
       }
     }
+    const banner = document.querySelector('.app-update-banner');
+    let bannerBox = null;
+    if (banner) {
+      const b = banner.getBoundingClientRect();
+      bannerBox = { top: b.top, bottom: b.bottom, height: b.height };
+    }
     return {
       vw,
       sw,
       start: rect
         ? { top: rect.top, bottom: rect.bottom, vh: window.innerHeight }
         : null,
-      worstOffender: worst
+      worstOffender: worst,
+      bannerBox
     };
   });
   assert(
     metrics.sw <= metrics.vw,
     `${label}: horizontal overflow scrollWidth=${metrics.sw} > innerWidth=${metrics.vw}` +
       (metrics.worstOffender
-        ? ` (worst: #${metrics.worstOffender.id || ''}.${metrics.worstOffender.cls} +${metrics.worstOffender.ex}px)`
+        ? ` (worst: #${metrics.worstOffender.id || ''} ${metrics.worstOffender.cls} +${metrics.worstOffender.ex}px)`
         : '')
   );
   assert(metrics.start, `${label}: missing #start-btn`);
+  if (metrics.bannerBox && metrics.bannerBox.height > 0) {
+    const overlaps =
+      metrics.start.top < metrics.bannerBox.bottom && metrics.start.bottom > metrics.bannerBox.top;
+    assert(!overlaps, `${label}: Start overlaps update banner`);
+  }
   assert(
     metrics.start.top >= 0 && metrics.start.bottom <= metrics.start.vh,
     `${label}: Start not fully in viewport top=${metrics.start.top} bottom=${metrics.start.bottom} vh=${metrics.start.vh}`
@@ -111,17 +146,25 @@ async function assertStartViewport(page, label) {
   return metrics;
 }
 
-function gamificationSeed() {
-  return {
-    cloudcram_game_v1: JSON.stringify({
-      v: 1,
-      firstRunDone: true,
-      dailyGoal: 20,
-      xp: 0,
-      streak: 0,
-      lastActiveDate: '2026-12-05'
-    })
-  };
+async function assertWideLayout(page, label) {
+  const layout = await page.evaluate(() => {
+    const details = document.querySelector('.start-screen-more');
+    const start = document.getElementById('start-btn');
+    const mode = document.querySelector('.mode-selector');
+    const startRect = start ? start.getBoundingClientRect() : null;
+    const modeRect = mode ? mode.getBoundingClientRect() : null;
+    return {
+      hasNarrowDetails: !!details,
+      startTop: startRect ? startRect.top : null,
+      modeTop: modeRect ? modeRect.top : null,
+      sw: document.documentElement.scrollWidth,
+      vw: window.innerWidth
+    };
+  });
+  assert(!layout.hasNarrowDetails, `${label}: narrow <details> must not appear on wide viewports`);
+  assert(layout.modeTop != null && layout.startTop != null, `${label}: missing mode or start`);
+  assert(layout.modeTop < layout.startTop, `${label}: desktop should keep mode selector above Start`);
+  assert(layout.sw <= layout.vw, `${label}: horizontal overflow on wide viewport`);
 }
 
 const { server, port } = await listen(staticHandler);
@@ -135,15 +178,16 @@ try {
     { width: 360, height: 640, name: '360x640' },
     { width: 360, height: 740, name: '360x740' }
   ];
-  const snapshotViewports = [
-    ...phoneViewports,
+  const wideViewports = [
     { width: 820, height: 1180, name: '820x1180' },
     { width: 1280, height: 800, name: '1280x800' }
   ];
 
   const quizPaths = [
     { path: '/aws_aif_quiz.html', label: 'AWS AIF (regular)' },
-    { path: '/aws_genai_quiz.html', label: 'AWS GenAI' }
+    { path: '/aws_genai_quiz.html', label: 'AWS GenAI' },
+    { path: '/az900_azure_fundamentals_quiz.html', label: 'AZ-900 (subtitle overflow)' },
+    { path: '/az305_azure_solutions_architect_quiz.html', label: 'AZ-305 (long subtitle)' }
   ];
 
   for (const q of quizPaths) {
@@ -158,14 +202,14 @@ try {
       }, gamificationSeed());
       const page = await context.newPage();
       await page.goto(base + q.path, { waitUntil: 'networkidle' });
-      await waitForStartSettled(page);
+      await settleStartScreen(page);
       await assertStartViewport(page, `${q.label} @ ${vp.name}`);
       await context.close();
     }
   }
 
-  for (const q of quizPaths) {
-    for (const vp of snapshotViewports) {
+  for (const q of quizPaths.slice(0, 2)) {
+    for (const vp of wideViewports) {
       const context = await browser.newContext({
         viewport: { width: vp.width, height: vp.height }
       });
@@ -176,15 +220,28 @@ try {
       }, gamificationSeed());
       const page = await context.newPage();
       await page.goto(base + q.path, { waitUntil: 'networkidle' });
-      await waitForStartSettled(page);
+      await settleStartScreen(page);
+      await assertWideLayout(page, `${q.label} @ ${vp.name}`);
       const slug = q.path.replace(/^\//, '').replace('.html', '');
-      const shot = path.join(ARTIFACTS, `issue-198-${slug}-${vp.name}.png`);
-      await page.screenshot({ path: shot, fullPage: false });
+      await page.screenshot({
+        path: path.join(ARTIFACTS, `issue-198-${slug}-${vp.name}.png`),
+        fullPage: false
+      });
       await context.close();
     }
   }
 
-  console.log('playwright-start-screen-viewport: OK (phone overflow + Start in viewport; snapshots saved)');
+  const hubCtx = await browser.newContext({ viewport: { width: 360, height: 640 } });
+  const hubPage = await hubCtx.newPage();
+  await hubPage.goto(base + '/index.html', { waitUntil: 'networkidle' });
+  const hubTitleTop = await hubPage.evaluate(() => {
+    const h1 = document.querySelector('.container > h1');
+    return h1 ? h1.getBoundingClientRect().top : null;
+  });
+  assert(hubTitleTop != null && hubTitleTop < 500, 'index hub title must stay near top at 360px');
+  await hubCtx.close();
+
+  console.log('playwright-start-screen-viewport: OK');
 } finally {
   await browser.close();
   server.close();

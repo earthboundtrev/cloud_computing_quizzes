@@ -761,20 +761,24 @@ body.app-update-banner-visible {
     margin: -1rem -1rem 1rem -1rem;
     padding: 0.75rem 1rem;
   }
-  .container {
+  .container:has(#start-screen) {
     display: flex;
     flex-direction: column;
   }
-  .container > h1,
-  .container > .subtitle,
-  .container > p.subtitle {
-    order: 30;
+  .container:has(#start-screen) > * {
+    min-width: 0;
   }
-  .container > #start-screen {
+  .container:has(#start-screen) > h1,
+  .container:has(#start-screen) > .subtitle,
+  .container:has(#start-screen) > p.subtitle {
+    order: 30;
+    overflow-wrap: anywhere;
+  }
+  .container:has(#start-screen) > #start-screen {
     order: 10;
   }
-  .container > #quiz-area,
-  .container > #results-area {
+  .container:has(#start-screen) > #quiz-area,
+  .container:has(#start-screen) > #results-screen {
     order: 40;
   }
   .start-screen {
@@ -804,11 +808,9 @@ body.app-update-banner-visible {
     padding: 0.25rem 0;
     cursor: pointer;
     font-weight: 600;
-    color: var(--accent);
-    list-style-position: outside;
-  }
-  .start-screen-more > summary::-webkit-details-marker {
-    color: var(--accent);
+    font-size: 1rem;
+    color: var(--text);
+    list-style-position: inside;
   }
   .start-screen-more[open] > summary {
     margin-bottom: 0.75rem;

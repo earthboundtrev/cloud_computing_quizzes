@@ -1534,11 +1534,15 @@
     var keep = new Set();
     var back = start.querySelector('.back-home');
     var hint = document.getElementById('focus-hint');
+    var mlConceptsBtn = document.getElementById('start-ml-concepts-btn');
     if (back) {
       keep.add(back);
     }
     if (hint) {
       keep.add(hint);
+    }
+    if (mlConceptsBtn) {
+      keep.add(mlConceptsBtn);
     }
     keep.add(startBtn);
     var details = document.createElement('details');
@@ -1931,5 +1935,16 @@
     window.addEventListener('pagehide', function () {
       flushPendingProfileWrite();
     });
+  }
+
+  if (typeof document !== 'undefined') {
+    function scheduleNarrowStartScreenOnDcl() {
+      installNarrowStartScreenLayout();
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', scheduleNarrowStartScreenOnDcl);
+    } else if (document.getElementById('start-screen')) {
+      scheduleNarrowStartScreenOnDcl();
+    }
   }
 })();
