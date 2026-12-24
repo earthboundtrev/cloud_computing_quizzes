@@ -1,0 +1,1461 @@
+[
+  {
+    "id": "aws_aif-0277",
+    "mode": "exam",
+    "topic": "AI and ML concepts",
+    "obj": "1.1",
+    "sub": "1.1.a",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/how-it-works-mlconcepts.html",
+    "q": "Which statement best defines machine learning as used in AWS AI services?",
+    "options": [
+      "Software stores a complete lookup table that maps each possible input to one recorded output",
+      "Software compiles application source into machine code without any reference to training examples or labeled datasets",
+      "Software waits for a human to approve every prediction before any stored model weight can change",
+      "Software infers decision patterns from example data instead of a developer encoding every rule by hand"
+    ],
+    "correct": 3,
+    "explain": "Machine learning generalizes from examples rather than relying on fully specified if-then rules. Strongest distractor: \"Software stores a complete lookup table that maps each possible input to one recorded output\" — a lookup table memorizes known keys and does not learn a generalizable mapping from training data."
+  },
+  {
+    "id": "aws_aif-0278",
+    "type": "match",
+    "mode": "comparison",
+    "topic": "AI and ML concepts",
+    "obj": "1.1",
+    "sub": "1.1.b",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/how-it-works-mlconcepts.html",
+    "q": "Match each AI term to the description that best fits its scope.",
+    "matchLeft": [
+      "Artificial intelligence",
+      "Machine learning",
+      "Deep learning",
+      "Generative AI"
+    ],
+    "options": [
+      "Neural networks with many layers that learn hierarchical features from data",
+      "The broad field of systems that perform tasks associated with human intelligence",
+      "Models that synthesize new text, images, or other artifacts from prompts",
+      "Algorithms that improve at a task by learning statistical patterns from data"
+    ],
+    "correctMatch": [
+      1,
+      3,
+      0,
+      2
+    ],
+    "explain": "AI is the broad field; ML learns from data; deep learning is multilayer neural ML; GenAI synthesizes new artifacts. Strongest distractor: \"Neural networks with many layers that learn hierarchical features from data\" — that is deep learning, not the broader AI field, so it is easy to swap with machine learning."
+  },
+  {
+    "id": "aws_aif-0279",
+    "type": "multi",
+    "mode": "comparison",
+    "topic": "AI and ML concepts",
+    "obj": "1.1",
+    "sub": "1.1.b",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+    "q": "Which TWO statements correctly contrast generative AI with classical supervised machine learning? (Select TWO)",
+    "options": [
+      "Generative models produce new artifacts such as text or images rather than a single class label",
+      "Generative models require a unique labeled row for every output token they might later emit",
+      "Foundation models are typically pretrained on large mixed corpora before any task-specific use",
+      "Classical supervised models cannot predict a numeric target from structured feature columns",
+      "Generative models cannot be prompted because they lack any learned language representation"
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "explain": "GenAI synthesizes new content and is usually pretrained at large scale; classical supervised ML typically maps features to labels or numbers. Strongest distractor: \"Generative models require a unique labeled row for every output token they might later emit\" — pretraining does not demand a labeled row per future token; that confuses next-token learning with fully supervised labeling."
+  },
+  {
+    "id": "aws_aif-0280",
+    "mode": "comparison",
+    "topic": "AI and ML concepts",
+    "obj": "1.1",
+    "sub": "1.1.b",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/how-it-works-mlconcepts.html",
+    "q": "How does deep learning typically differ from classical machine learning on structured tables?",
+    "options": [
+      "Deep learning forbids GPU acceleration and must train exclusively on a single CPU host",
+      "Classical ML cannot handle numeric features, so every table must be converted into raw images",
+      "Deep learning replaces the need for any training data because weights are chosen by a rule engine written by analysts",
+      "Deep learning uses multilayer neural nets; classical ML often uses trees, linear models, or similar learners"
+    ],
+    "correct": 3,
+    "explain": "Deep learning is neural ML with many layers; classical ML commonly uses linear models, trees, or similar algorithms on tabular features. Strongest distractor: \"Classical ML cannot handle numeric features, so every table must be converted into raw images\" — tabular classical ML is built around numeric and categorical features; it does not require converting tables into images."
+  },
+  {
+    "id": "aws_aif-0281",
+    "mode": "comparison",
+    "topic": "AI and ML concepts",
+    "obj": "1.1",
+    "sub": "1.1.b",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
+    "q": "A support bot must call ticketing APIs, remember prior turns, and retry failed steps. Which description best fits this system versus a single-turn completion?",
+    "options": [
+      "It is a batch SageMaker transform job that scores a CSV file of tickets overnight without tools",
+      "It is a static FAQ search index that returns keyword matches and does not invoke a language model",
+      "It is agentic AI: a generative model plus tools, memory, and orchestration around each user goal",
+      "It is unsupervised clustering of ticket embeddings with no generation, tools, or conversation state"
+    ],
+    "correct": 2,
+    "explain": "Agentic systems wrap a generative model with tools, memory, and orchestration so they can act toward a goal across steps. Strongest distractor: \"It is unsupervised clustering of ticket embeddings with no generation, tools, or conversation state\" — clustering groups similar tickets; it does not call APIs, keep turn memory, or orchestrate retries."
+  },
+  {
+    "id": "aws_aif-0282",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "AI and ML concepts",
+    "obj": "1.1",
+    "sub": "1.1.c",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
+    "q": "Which TWO SageMaker inference styles fit large payloads or delayed scoring rather than sub-second chat replies? (Select TWO)",
+    "options": [
+      "A real-time HTTPS endpoint that holds persistent instances for interactive millisecond scoring",
+      "Batch transform that scores an entire dataset offline and writes predictions to storage",
+      "A serverless endpoint that scales to zero between sparse interactive API calls from a UI",
+      "Asynchronous inference that queues requests and returns results when large jobs finish",
+      "A notebook cell that prints a metric chart without deploying any inference endpoint"
+    ],
+    "correct": [
+      1,
+      3
+    ],
+    "explain": "Batch transform and asynchronous inference are designed for offline or queued scoring of large jobs, not sub-second interactive chat. Strongest distractor: \"A serverless endpoint that scales to zero between sparse interactive API calls from a UI\" — serverless still serves interactive requests; it is not the delayed large-payload pattern named in the stem."
+  },
+  {
+    "id": "aws_aif-0283",
+    "mode": "exam",
+    "topic": "AI and ML concepts",
+    "obj": "1.1",
+    "sub": "1.1.c",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
+    "q": "A fraud team must score each card swipe within tens of milliseconds as the authorization happens. Which inference type fits?",
+    "options": [
+      "Overnight batch transform writing a full-day prediction file after the authorization window closes",
+      "Asynchronous inference that queues each swipe and returns a result several minutes later",
+      "A SageMaker notebook that a data scientist reruns by hand after each disputed transaction",
+      "Real-time endpoint inference that answers each authorization request with a live model score"
+    ],
+    "correct": 3,
+    "explain": "Live authorization needs low-latency real-time inference on a deployed endpoint. Strongest distractor: \"Asynchronous inference that queues each swipe and returns a result several minutes later\" — async inference is for large or delayed jobs, not tens-of-milliseconds authorization scoring."
+  },
+  {
+    "id": "aws_aif-0284",
+    "mode": "exam",
+    "topic": "AI and ML concepts",
+    "obj": "1.1",
+    "sub": "1.1.c",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
+    "q": "Traffic to a document classifier is bursty and idle overnight. Which inference option most directly avoids paying for idle instances between bursts?",
+    "options": [
+      "SageMaker serverless inference that scales capacity down when requests stop arriving",
+      "A persistent real-time endpoint sized for peak QPS and left running through the idle window",
+      "Batch transform scheduled once per week even when users need same-hour classifications",
+      "Asynchronous inference with a large payload quota used as the interactive UI path"
+    ],
+    "correct": 0,
+    "explain": "Serverless inference scales toward zero between bursts so you are not billed for idle real-time instances. Strongest distractor: \"A persistent real-time endpoint sized for peak QPS and left running through the idle window\" — a persistent peak-sized endpoint keeps paying for unused capacity overnight."
+  },
+  {
+    "id": "aws_aif-0285",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "AI and ML concepts",
+    "obj": "1.1",
+    "sub": "1.1.d",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/sms-data-input.html",
+    "q": "Which TWO examples are unstructured data commonly used to train AI models? (Select TWO)",
+    "options": [
+      "Warehouse camera frames used to detect damaged packages on a moving conveyor belt",
+      "A numeric feature table of SKU, price, and units sold used by a gradient-boosted tree",
+      "A two-column CSV of account ID and monthly invoice total with no free-text fields",
+      "A relational join of customer ID to subscription tier stored as typed database columns",
+      "Support emails and chat transcripts used to train a language or classification model"
+    ],
+    "correct": [
+      0,
+      4
+    ],
+    "explain": "Images and free-text transcripts are unstructured modalities; typed tables and CSVs are structured. Strongest distractor: \"A numeric feature table of SKU, price, and units sold used by a gradient-boosted tree\" — that is tabular structured data, not unstructured image or text input."
+  },
+  {
+    "id": "aws_aif-0286",
+    "mode": "exam",
+    "topic": "AI and ML concepts",
+    "obj": "1.1",
+    "sub": "1.1.d",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/how-it-works-mlconcepts.html",
+    "q": "A churn model trains on rows of account age, plan tier, and monthly spend with a stay-or-leave label. Which data type is this?",
+    "options": [
+      "Unlabeled image pixels from a product catalog with no associated churn target",
+      "Labeled tabular data pairing structured features with a known churn outcome",
+      "Streaming audio waveforms from call recordings used for speech-to-text rather than churn labels",
+      "Free-form policy PDFs stored as documents without extracted numeric columns"
+    ],
+    "correct": 1,
+    "explain": "Rows of structured features plus a stay-or-leave label are labeled tabular data. Strongest distractor: \"Unlabeled image pixels from a product catalog with no associated churn target\" — catalog images without a churn label are a different modality and lack the supervised target in the stem."
+  },
+  {
+    "id": "aws_aif-0287",
+    "mode": "exam",
+    "topic": "AI and ML concepts",
+    "obj": "1.1",
+    "sub": "1.1.d",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/how-it-works-mlconcepts.html",
+    "q": "Hourly energy readings ordered across months are used to forecast next-day demand. Which data characteristic matters most?",
+    "options": [
+      "Each hour is an independent image with no sequence among neighboring timestamps",
+      "Labels must be withheld because time-ordered readings cannot be used in supervised models",
+      "The observations are time-series data whose order and seasonality inform the forecast",
+      "The readings should be shuffled like i.i.d. table rows before any sequence model is trained"
+    ],
+    "correct": 2,
+    "explain": "Ordered timestamps with seasonality are time-series data; order is a modeling signal. Strongest distractor: \"The readings should be shuffled like i.i.d. table rows before any sequence model is trained\" — shuffling destroys temporal order that a demand forecast needs to learn."
+  },
+  {
+    "id": "aws_aif-0288",
+    "mode": "exam",
+    "topic": "AI and ML concepts",
+    "obj": "1.1",
+    "sub": "1.1.d",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/how-it-works-mlconcepts.html",
+    "q": "A retailer has millions of clickstream events and no human-assigned segment names. Which data-and-paradigm pairing fits a first clustering pass?",
+    "options": [
+      "Fully labeled supervised rows that already name each customer’s segment before any clustering job starts",
+      "Reinforcement-learning rewards from a warehouse robot with no clickstream events at all",
+      "Image bounding-box annotations from a separate computer-vision labeling job on photos",
+      "Unlabeled behavioral features grouped by unsupervised clustering to propose customer segments"
+    ],
+    "correct": 3,
+    "explain": "Clickstream without segment names is unlabeled data; unsupervised clustering is the matching first pass. Strongest distractor: \"Fully labeled supervised rows that already name each customer’s segment before any clustering job starts\" — the stem says no human-assigned segment names, so a labeled supervised table is not available yet."
+  },
+  {
+    "id": "aws_aif-0289",
+    "mode": "exam",
+    "topic": "AI and ML concepts",
+    "obj": "1.1",
+    "sub": "1.1.e",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/how-it-works-mlconcepts.html",
+    "q": "Which learning paradigm trains from example inputs paired with known target outputs?",
+    "options": [
+      "Supervised learning, which fits a mapping from input features to labeled target outputs",
+      "Unsupervised learning, which groups unlabeled examples without a target column",
+      "Reinforcement learning, which updates a policy from delayed environment rewards rather than paired labels",
+      "Rule mining, which writes if-then branches without estimating model parameters"
+    ],
+    "correct": 0,
+    "explain": "Supervised learning uses labeled input-output pairs. Strongest distractor: \"Unsupervised learning, which groups unlabeled examples without a target column\" — unsupervised methods have no labeled target for each example."
+  },
+  {
+    "id": "aws_aif-0290",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "Practical AI use cases",
+    "obj": "1.2",
+    "sub": "1.2.a",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/genai-guide.html",
+    "q": "Which TWO business problems are strong fits for AI or ML because patterns are noisy and high-volume? (Select TWO)",
+    "options": [
+      "Ranking product recommendations from millions of sparse customer interaction events",
+      "Computing a statutory sales-tax rate from a published jurisdiction table",
+      "Flagging likely defective parts from conveyor camera frames at line speed",
+      "Applying a fixed rounding rule to currency amounts in an invoice total",
+      "Looking up a warehouse bin location from a known SKU-to-bin mapping table"
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "explain": "Recommendation ranking and visual defect detection involve noisy, high-volume patterns that models handle well. Strongest distractor: \"Computing a statutory sales-tax rate from a published jurisdiction table\" — tax rates are deterministic lookups, not a noisy pattern-recognition problem."
+  },
+  {
+    "id": "aws_aif-0291",
+    "mode": "exam",
+    "topic": "Practical AI use cases",
+    "obj": "1.2",
+    "sub": "1.2.a",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/comprehend/latest/dg/what-is.html",
+    "q": "A retailer wants to surface likely-to-churn accounts from usage logs so agents can offer retention credits. Why is ML a reasonable fit?",
+    "options": [
+      "Churn is a single SQL unique-key lookup with no uncertainty across accounts",
+      "Historical usage patterns can be learned to estimate churn risk for similar accounts",
+      "Retention credits must be calculated from a tax table that forbids any statistical model",
+      "Usage logs are encrypted at rest, which prevents any model from reading training features"
+    ],
+    "correct": 1,
+    "explain": "Churn risk is a statistical pattern in usage history, which supervised ML can estimate. Strongest distractor: \"Churn is a single SQL unique-key lookup with no uncertainty across accounts\" — churn is not a deterministic key lookup; similar accounts still differ in outcome."
+  },
+  {
+    "id": "aws_aif-0292",
+    "mode": "exam",
+    "topic": "Practical AI use cases",
+    "obj": "1.2",
+    "sub": "1.2.a",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/rekognition/latest/dg/what-is.html",
+    "q": "A plant records thousands of part photos daily. Inspectors agree on obvious defects but miss subtle cracks. Where does computer vision add the most operational value?",
+    "options": [
+      "Replacing the plant’s ERP item master with a generative chatbot that invents SKU numbers",
+      "Printing a static PDF checklist that operators read once per shift with no image model",
+      "Scoring each photo for crack-like patterns so inspectors review a ranked defect queue",
+      "Deleting historical photos so the line has no images that could be used for training"
+    ],
+    "correct": 2,
+    "explain": "Vision models scale consistent scoring of subtle defects and feed a human review queue. Strongest distractor: \"Printing a static PDF checklist that operators read once per shift with no image model\" — a checklist does not score thousands of photos for missed cracks."
+  },
+  {
+    "id": "aws_aif-0293",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "Practical AI use cases",
+    "obj": "1.2",
+    "sub": "1.2.b",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/how-it-works-mlconcepts.html",
+    "q": "Which TWO situations are usually poor fits for training a new ML model? (Select TWO)",
+    "options": [
+      "Forecasting demand from years of noisy sales, promotions, and holiday effects",
+      "Enforcing a regulator’s exact formula for overtime pay from published wage rules",
+      "Detecting rare visual defects when labeled photos and a review loop already exist",
+      "Routing tickets with a 12-row lookup that maps each product code to one queue",
+      "Personalizing homepage modules from millions of sparse click and purchase events"
+    ],
+    "correct": [
+      1,
+      3
+    ],
+    "explain": "Exact statutory formulas and tiny deterministic lookups do not need a trained model. Strongest distractor: \"Detecting rare visual defects when labeled photos and a review loop already exist\" — labeled images plus review are a standard ML fit, not a reason to skip modeling."
+  },
+  {
+    "id": "aws_aif-0294",
+    "mode": "exam",
+    "topic": "Practical AI use cases",
+    "obj": "1.2",
+    "sub": "1.2.b",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/how-it-works-mlconcepts.html",
+    "q": "Payroll must apply a published overtime multiplier to hours already stored in the time system. What should the team use instead of a new ML model?",
+    "options": [
+      "A deep neural net trained on unlabeled badge photos from the office lobby cameras",
+      "A generative model that invents a new multiplier each pay period from recent chat logs",
+      "An unsupervised clustering job that groups employees by name length before paying them",
+      "Deterministic payroll logic that applies the published multiplier to the stored hours"
+    ],
+    "correct": 3,
+    "explain": "A published multiplier on known hours is a deterministic calculation, not a learning problem. Strongest distractor: \"A generative model that invents a new multiplier each pay period from recent chat logs\" — inventing multipliers from chat would violate the published payroll rule."
+  },
+  {
+    "id": "aws_aif-0295",
+    "mode": "exam",
+    "topic": "Practical AI use cases",
+    "obj": "1.2",
+    "sub": "1.2.b",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/how-it-works-mlconcepts.html",
+    "q": "A hospital wants an unattended model to change infusion pump rates from webcam images with no clinician review. Why is this a poor first ML deployment?",
+    "options": [
+      "Closed-loop clinical dosing from vision with no human override exceeds acceptable risk controls",
+      "Infusion pumps cannot be networked, so no hospital could ever collect pump telemetry of any kind",
+      "Webcam images are a supported computer-vision modality, so unattended dosing is automatically safe",
+      "SageMaker cannot host image classifiers, so the hospital would have no way to score a photo"
+    ],
+    "correct": 0,
+    "explain": "High-stakes closed-loop dosing without human review is an inappropriate first ML deployment even if vision models exist. Strongest distractor: \"Webcam images are a supported computer-vision modality, so unattended dosing is automatically safe\" — modality support does not make unattended clinical control an acceptable risk posture."
+  },
+  {
+    "id": "aws_aif-0296",
+    "mode": "comparison",
+    "topic": "Practical AI use cases",
+    "obj": "1.2",
+    "sub": "1.2.f",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/genai-guide.html",
+    "q": "When is a traditional supervised model on labeled tabular data a better starting point than a foundation model?",
+    "options": [
+      "The task is open-ended contract drafting from sparse policy PDFs with few numeric labels",
+      "The task is predicting a known numeric or class target from stable structured feature columns",
+      "The task is generating illustrated marketing copy in several languages from a short brief",
+      "The task is answering free-form policy questions with citations from frequently edited manuals"
+    ],
+    "correct": 1,
+    "explain": "Stable tabular features with a known target are the classic supervised ML setting and do not require a foundation model. Strongest distractor: \"The task is answering free-form policy questions with citations from frequently edited manuals\" — that retrieval-and-generation pattern is a foundation-model plus RAG fit, not a small tabular classifier."
+  },
+  {
+    "id": "aws_aif-0297",
+    "mode": "comparison",
+    "topic": "Practical AI use cases",
+    "obj": "1.2",
+    "sub": "1.2.f",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+    "q": "A support org has few labeled intent examples but thousands of handbook pages. Which approach is more appropriate than training a small classifier from scratch?",
+    "options": [
+      "Train a gradient-boosted tree on the twelve labeled intents and ignore the handbook pages",
+      "Cluster handbook embeddings and skip generating an answer a specialist can review",
+      "Use a foundation model with retrieval over the handbook so answers can cite current passages there",
+      "Wait to collect a million labeled intents before any automated draft can be shown to support agents"
+    ],
+    "correct": 2,
+    "explain": "Sparse labels plus a large prose handbook favor an FM with retrieval rather than a tiny classifier. Strongest distractor: \"Train a gradient-boosted tree on the twelve labeled intents and ignore the handbook pages\" — twelve labels underfit intent coverage and throw away the handbook knowledge the stem highlights."
+  },
+  {
+    "id": "aws_aif-0298",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "ML development lifecycle",
+    "obj": "1.3",
+    "sub": "1.3.b",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/jumpstart-models.html",
+    "q": "Which TWO are valid ways to obtain a foundation model for an AWS workload? (Select TWO)",
+    "options": [
+      "Select a pretrained model from SageMaker JumpStart or Amazon Bedrock model access",
+      "Train a new foundation model from scratch on a large proprietary corpus when that is justified",
+      "Copy model weights from a random public blog without a license or model card",
+      "Generate weights at inference time from a SQL unique-key lookup on customer IDs",
+      "Download weights by disabling IAM so anonymous internet callers can train in the account"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explain": "Teams either start from a hosted pretrained FM or, when justified, train a custom foundation model on their corpus. Strongest distractor: \"Copy model weights from a random public blog without a license or model card\" — unlicensed blog copies are not an approved model source and skip licensing and documentation."
+  },
+  {
+    "id": "aws_aif-0299",
+    "mode": "exam",
+    "topic": "ML development lifecycle",
+    "obj": "1.3",
+    "sub": "1.3.b",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/jumpstart-models.html",
+    "q": "A team wants a pretrained text model on SageMaker without running a multi-week pretraining job. Where should they look first?",
+    "options": [
+      "Amazon S3 inventory reports that list bucket object counts without any model artifacts",
+      "AWS CloudTrail event history for console sign-in records unrelated to model catalogs",
+      "Amazon Macie findings that classify S3 objects as sensitive without providing model weights",
+      "SageMaker JumpStart model catalogs that list pretrained foundation and task-specific models"
+    ],
+    "correct": 3,
+    "explain": "JumpStart catalogs pretrained models so teams can skip from-scratch pretraining. Strongest distractor: \"Amazon Macie findings that classify S3 objects as sensitive without providing model weights\" — Macie discovers sensitive data; it is not a pretrained model catalog."
+  },
+  {
+    "id": "aws_aif-0300",
+    "mode": "exam",
+    "topic": "ML development lifecycle",
+    "obj": "1.3",
+    "sub": "1.3.b",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
+    "q": "Public pretrained vision models miss a proprietary wafer-defect pattern that exists only in internal photos. What is a sound next source of a model?",
+    "options": [
+      "Custom training or fine-tuning on the internal labeled wafer photos rather than stopping at the public weights",
+      "Switching the line to a text chat model because vision weights cannot be customized on SageMaker training jobs",
+      "Deleting the internal photos so the public model does not see the proprietary defect pattern at all",
+      "Replacing inspection with a random coin flip that ignores both public weights and internal labels"
+    ],
+    "correct": 0,
+    "explain": "A defect that exists only in internal photos calls for custom training or fine-tuning on that labeled set. Strongest distractor: \"Switching the line to a text chat model because vision weights cannot be customized on SageMaker training jobs\" — SageMaker can train and fine-tune vision models; abandoning vision is not required."
+  },
+  {
+    "id": "aws_aif-0301",
+    "mode": "comparison",
+    "topic": "ML development lifecycle",
+    "obj": "1.3",
+    "sub": "1.3.c",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+    "q": "Which production pattern matches a managed foundation-model API rather than a self-hosted model server?",
+    "options": [
+      "Running an open-source container on Amazon EC2 that the team patches, scales, and monitors",
+      "Calling Amazon Bedrock InvokeModel so AWS hosts the FM and the app sends prompts over an API",
+      "Packaging a custom PyTorch server on Kubernetes that the platform team operates around the clock",
+      "Loading model weights into a laptop process that each engineer starts before a demo"
+    ],
+    "correct": 1,
+    "explain": "Bedrock InvokeModel is a managed FM API; the provider hosts the model. Strongest distractor: \"Running an open-source container on Amazon EC2 that the team patches, scales, and monitors\" — that is self-hosted operations, not a managed FM API."
+  },
+  {
+    "id": "aws_aif-0302",
+    "mode": "exam",
+    "topic": "ML development lifecycle",
+    "obj": "1.3",
+    "sub": "1.3.c",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
+    "q": "A lab must run a custom CUDA kernel inside the inference container and pin exact driver versions. Which production approach fits?",
+    "options": [
+      "A Bedrock on-demand chat model that does not expose custom CUDA kernels in the inference image",
+      "Amazon Comprehend’s built-in entity API, which does not run customer CUDA kernels",
+      "Self-hosted SageMaker or container inference where the team owns the runtime image and drivers",
+      "Amazon Translate’s managed language API, which does not accept a custom inference container"
+    ],
+    "correct": 2,
+    "explain": "Custom CUDA kernels and pinned drivers require a self-hosted runtime the team controls. Strongest distractor: \"A Bedrock on-demand chat model that does not expose custom CUDA kernels in the inference image\" — Bedrock managed APIs do not let you ship a custom CUDA inference image."
+  },
+  {
+    "id": "aws_aif-0303",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "ML development lifecycle",
+    "obj": "1.3",
+    "sub": "1.3.d",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
+    "q": "Which TWO AWS capabilities map most directly to the labeling and training stages of an ML pipeline? (Select TWO)",
+    "options": [
+      "Amazon SageMaker Ground Truth jobs that collect human labels on training examples",
+      "Amazon CloudFront distributions that cache a marketing website’s static images",
+      "AWS Cost Explorer reports that chart last month’s EC2 savings-plan coverage",
+      "Amazon SageMaker training jobs that fit model weights on labeled datasets in the account",
+      "Amazon Route 53 records that map a vanity hostname to a load balancer"
+    ],
+    "correct": [
+      0,
+      3
+    ],
+    "explain": "Ground Truth covers labeling; SageMaker training jobs run the fitting stage. Strongest distractor: \"Amazon CloudFront distributions that cache a marketing website’s static images\" — CDN caching is content delivery, not labeling or training."
+  },
+  {
+    "id": "aws_aif-0304",
+    "mode": "exam",
+    "topic": "ML development lifecycle",
+    "obj": "1.3",
+    "sub": "1.3.d",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html",
+    "q": "During the data-preparation stage, which AWS service is commonly used to catalog and transform source tables before training?",
+    "options": [
+      "Amazon Polly speaking articles aloud without transforming source tables for training",
+      "AWS Glue crawlers and jobs that catalog schemas and transform tabular sources for later training",
+      "Amazon Lex intent slots that collect chatbot utterances rather than ETL source tables",
+      "Amazon Rekognition face indexes that detect celebrities instead of preparing training tables for a model"
+    ],
+    "correct": 1,
+    "explain": "Glue catalogs schemas and runs transforms that feed later training. Strongest distractor: \"Amazon Lex intent slots that collect chatbot utterances rather than ETL source tables\" — Lex is conversational NLU, not the tabular ETL stage in the stem."
+  },
+  {
+    "id": "aws_aif-0305",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "GenAI concepts",
+    "obj": "2.1",
+    "sub": "2.1.b",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+    "q": "Which TWO are typical generative AI use cases rather than pure numeric regression? (Select TWO)",
+    "options": [
+      "Computing a closed-form net-present-value from a published discount-rate table",
+      "Drafting a first-pass customer email from a short product brief and tone instructions",
+      "Summarizing a one-hour meeting transcript into action items for the attendees",
+      "Looking up a tracking number’s carrier status from a deterministic shipment API",
+      "Applying a fixed rounding rule to currency subunits before printing an invoice"
+    ],
+    "correct": [
+      1,
+      2
+    ],
+    "explain": "Email drafting and meeting summarization are open-ended generation tasks. Strongest distractor: \"Looking up a tracking number’s carrier status from a deterministic shipment API\" — that is a deterministic API lookup, not generative drafting or summarization."
+  },
+  {
+    "id": "aws_aif-0306",
+    "mode": "exam",
+    "topic": "GenAI concepts",
+    "obj": "2.1",
+    "sub": "2.1.b",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+    "q": "Which task is a common generative use case for a large language model?",
+    "options": [
+      "Proposing starter source code from a natural-language description of a function",
+      "Sorting a list of integers with a deterministic comparison function in application code",
+      "Hashing a password with a published one-way function before storing the digest",
+      "Incrementing an invoice sequence number in a relational table under a unique constraint"
+    ],
+    "correct": 0,
+    "explain": "Code generation from a natural-language spec is a standard LLM use case. Strongest distractor: \"Sorting a list of integers with a deterministic comparison function in application code\" — sorting is a deterministic algorithm, not a generative coding task."
+  },
+  {
+    "id": "aws_aif-0307",
+    "mode": "exam",
+    "topic": "GenAI concepts",
+    "obj": "2.1",
+    "sub": "2.1.b",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/models.html",
+    "q": "Product wants illustrated social posts from a one-line campaign brief. Which GenAI modality pairing fits?",
+    "options": [
+      "A time-series forecast of next-quarter SKU units with no image or copy generation",
+      "A text-to-image or multimodal FM that drafts both caption copy and candidate artwork",
+      "A SageMaker linear learner that predicts click-through rate from historical ad tables",
+      "An Amazon Forecast predictor that outputs numeric demand without generating creative assets"
+    ],
+    "correct": 1,
+    "explain": "Illustrated posts need generative text and image (or multimodal) models, not a numeric forecast. Strongest distractor: \"A SageMaker linear learner that predicts click-through rate from historical ad tables\" — CTR regression estimates a number; it does not draft captions or artwork."
+  },
+  {
+    "id": "aws_aif-0308",
+    "type": "order",
+    "mode": "exam",
+    "topic": "GenAI concepts",
+    "obj": "2.1",
+    "sub": "2.1.c",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/custom-models.html",
+    "q": "Order these foundation-model lifecycle stages from first to last for a new custom FM application.",
+    "options": [
+      "Deploy the model and collect production feedback for later improvement",
+      "Train or customize the model on the selected data",
+      "Select and prepare the pretraining or customization dataset",
+      "Evaluate quality against task metrics and sampled human review"
+    ],
+    "correctOrder": [
+      2,
+      1,
+      3,
+      0
+    ],
+    "explain": "Data selection precedes training, evaluation gates deployment, and production feedback closes the loop. Strongest distractor: \"Deploy the model and collect production feedback for later improvement\" — deploying before evaluation ships an unmeasured model into production traffic."
+  },
+  {
+    "id": "aws_aif-0309",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "GenAI concepts",
+    "obj": "2.1",
+    "sub": "2.1.c",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/custom-models.html",
+    "q": "Which TWO activities belong in a foundation-model lifecycle after a candidate model exists? (Select TWO)",
+    "options": [
+      "Evaluate the candidate against task metrics and sampled human judgments",
+      "Skip evaluation and train a second model on the production database backups",
+      "Delete CloudTrail logs so later reviewers cannot reconstruct who invoked the model",
+      "Deploy an approved version and capture user feedback for the next improvement cycle",
+      "Regenerate IAM user passwords as a substitute for measuring generation quality"
+    ],
+    "correct": [
+      0,
+      3
+    ],
+    "explain": "After a candidate exists, teams evaluate it and then deploy with a feedback loop. Strongest distractor: \"Skip evaluation and train a second model on the production database backups\" — skipping evaluation and training on backups is not a gated lifecycle step after a candidate exists."
+  },
+  {
+    "id": "aws_aif-0310",
+    "mode": "exam",
+    "topic": "GenAI concepts",
+    "obj": "2.1",
+    "sub": "2.1.c",
+    "level": 4,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "q": "A custom FM assistant launched last quarter. Support now flags answers that cite retired SKUs, and retrieval indexes were not refreshed. Which lifecycle step was skipped or left idle?",
+    "options": [
+      "Initial model-access enablement in the account before the first InvokeModel call is made",
+      "Choosing a programming language for the chatbot’s front-end user interface screens",
+      "Post-deployment feedback and data refresh so production misses can update the system",
+      "Naming the CloudWatch dashboard that graphs HTTP 5xx counts on the load balancer"
+    ],
+    "correct": 2,
+    "explain": "Retired-SKU citations after launch point to a missing feedback and corpus-refresh loop, not to first-time model access. Strongest distractor: \"Initial model-access enablement in the account before the first InvokeModel call is made\" — the assistant already launched, so model access was already granted; the gap is post-deployment refresh."
+  },
+  {
+    "id": "aws_aif-0311",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "GenAI concepts",
+    "obj": "2.1",
+    "sub": "2.1.d",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+    "q": "Which TWO practices most directly reduce on-demand Bedrock inference cost for a chat assistant? (Select TWO)",
+    "options": [
+      "Trim retrieved context and conversation history so each call sends fewer input tokens",
+      "Attach every knowledge-base chunk in the account to every prompt regardless of relevance",
+      "Cap maximum output tokens to the length the user interface actually displays",
+      "Raise temperature to increase sampling diversity on every identical FAQ question",
+      "Duplicate the same prompt into five parallel InvokeModel calls for each user message"
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "explain": "On-demand charges track input and output tokens, so trimming context and capping completions cuts spend. Strongest distractor: \"Attach every knowledge-base chunk in the account to every prompt regardless of relevance\" — dumping the whole index inflates input tokens and cost without improving grounding."
+  },
+  {
+    "id": "aws_aif-0312",
+    "mode": "exam",
+    "topic": "GenAI concepts",
+    "obj": "2.1",
+    "sub": "2.1.d",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+    "q": "Why can two Bedrock chats that look similar in the UI produce different on-demand charges?",
+    "options": [
+      "Charges follow the number of IAM roles in the account rather than tokens on each call made",
+      "Charges follow the count of Guardrails policies defined, even when none are attached yet",
+      "Charges follow CloudTrail log-file gigabytes stored for console sign-in events rather than InvokeModel tokens",
+      "Charges follow billable input and output tokens, which differ with prompt and completion length"
+    ],
+    "correct": 3,
+    "explain": "On-demand inference is billed on input and output tokens, which vary with prompt and completion length. Strongest distractor: \"Charges follow the number of IAM roles in the account rather than tokens on each call made\" — role count is not the Bedrock on-demand usage dimension."
+  },
+  {
+    "id": "aws_aif-0313",
+    "mode": "exam",
+    "topic": "GenAI concepts",
+    "obj": "2.1",
+    "sub": "2.1.d",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-parameters.html",
+    "q": "A team pastes a 200-page PDF into every prompt and sets a high max-token completion. What is the most likely cost-and-latency effect?",
+    "options": [
+      "Input and output token counts rise, so on-demand cost and time-to-first-complete both increase",
+      "Bedrock stops metering tokens once a PDF is attached, so long prompts become free to run at scale",
+      "Latency falls because larger prompts let the model skip attention over most of the document text",
+      "Provisioned throughput is billed per IAM user instead of per model unit once PDFs are present"
+    ],
+    "correct": 0,
+    "explain": "Long prompts and long completions increase token-metered cost and usually add latency. Strongest distractor: \"Latency falls because larger prompts let the model skip attention over most of the document text\" — longer context generally increases compute; it does not skip attention to go faster."
+  },
+  {
+    "id": "aws_aif-0314",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "GenAI concepts",
+    "obj": "2.1",
+    "sub": "2.1.e",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-prompt-engineering.html",
+    "q": "Which TWO context-engineering actions help an FM stay inside its context window while answering from company docs? (Select TWO)",
+    "options": [
+      "Paste the entire document corpus into the system prompt on every turn",
+      "Retrieve a small set of relevant chunks instead of the full corpus",
+      "Disable all system instructions so the model has no task framing at all",
+      "Store conversation state in cookies and omit sending any retrieved passages",
+      "Summarize or drop older turns so history plus retrieval still fit the window"
+    ],
+    "correct": [
+      1,
+      4
+    ],
+    "explain": "Context engineering selects relevant retrieved chunks and manages history so the window is not exceeded. Strongest distractor: \"Paste the entire document corpus into the system prompt on every turn\" — stuffing the full corpus is the problem context engineering is meant to avoid."
+  },
+  {
+    "id": "aws_aif-0315",
+    "mode": "exam",
+    "topic": "GenAI concepts",
+    "obj": "2.1",
+    "sub": "2.1.e",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-prompt-engineering.html",
+    "q": "What is the primary job of context engineering in a foundation-model application?",
+    "options": [
+      "Retraining model weights after every user message so the window size no longer matters",
+      "Assembling instructions, history, and retrieved evidence that fit the model’s context window",
+      "Replacing IAM authorization with a longer prompt that lists every account in the organization",
+      "Turning off tokenization so the application can send unlimited raw bytes in one request"
+    ],
+    "correct": 1,
+    "explain": "Context engineering packs the right instructions, history, and evidence into the context window. Strongest distractor: \"Retraining model weights after every user message so the window size no longer matters\" — context engineering is prompt-time assembly, not per-message retraining."
+  },
+  {
+    "id": "aws_aif-0316",
+    "type": "match",
+    "mode": "exam",
+    "topic": "GenAI concepts",
+    "obj": "2.1",
+    "sub": "2.1.f",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-mcp.html",
+    "q": "Match each agentic AI building block to its role.",
+    "matchLeft": [
+      "Tool use",
+      "Agent memory",
+      "Model Context Protocol",
+      "Orchestration"
+    ],
+    "options": [
+      "A standard way for agents to connect to external tools and data sources",
+      "Calling APIs or functions so the agent can act beyond text generation",
+      "Coordinating steps, routing, and retries across one or more agents",
+      "Persisting conversation state or retrieved facts across turns or sessions"
+    ],
+    "correctMatch": [
+      1,
+      3,
+      0,
+      2
+    ],
+    "explain": "Tools call APIs, memory persists state, MCP standardizes tool connections, and orchestration coordinates steps. Strongest distractor: \"A standard way for agents to connect to external tools and data sources\" — that is MCP, which is easy to confuse with tool use itself or with orchestration."
+  },
+  {
+    "id": "aws_aif-0317",
+    "mode": "exam",
+    "topic": "GenAI concepts",
+    "obj": "2.1",
+    "sub": "2.1.f",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
+    "q": "A claims workflow needs a retriever agent, a policy-checker agent, and a writer agent that hand off a shared case file. Which agentic pattern is this?",
+    "options": [
+      "A single-turn completion that returns one paragraph and then discards all case state immediately",
+      "A batch SageMaker transform that scores a CSV of claims overnight with no agents in the loop",
+      "A multi-agent pattern in which specialized agents coordinate through shared memory and tools",
+      "An unsupervised clustering job that groups claim IDs without generating a decision letter at all"
+    ],
+    "correct": 2,
+    "explain": "Specialized agents that hand off a shared case file are a multi-agent orchestration pattern. Strongest distractor: \"A single-turn completion that returns one paragraph and then discards all case state immediately\" — a single completion has no agent handoff or shared case memory."
+  },
+  {
+    "id": "aws_aif-0318",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "GenAI capabilities and limits",
+    "obj": "2.2",
+    "sub": "2.2.a",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+    "q": "Which TWO advantages of generative AI are most relevant to a small team drafting customer help articles? (Select TWO)",
+    "options": [
+      "Rapid first drafts from a short outline instead of writing every sentence from a blank page",
+      "Guaranteed legal accuracy of every citation without any human editor in the loop",
+      "Bitwise-identical wording on every rerun even when sampling temperature stays high",
+      "Rewriting the same outline into several reading levels or languages from one source brief",
+      "Elimination of all token charges because drafting jobs are exempt from inference metering"
+    ],
+    "correct": [
+      0,
+      3
+    ],
+    "explain": "GenAI speeds first drafts and can rewrite one brief into multiple tones or languages. Strongest distractor: \"Guaranteed legal accuracy of every citation without any human editor in the loop\" — generations are not a substitute for editorial or legal review."
+  },
+  {
+    "id": "aws_aif-0319",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "GenAI capabilities and limits",
+    "obj": "2.2",
+    "sub": "2.2.a",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/genai-guide.html",
+    "q": "Which TWO GenAI advantages apply when a team has few labeled examples but a large prose knowledge base? (Select TWO)",
+    "options": [
+      "The model can invent ledger postings that skip the general-ledger approval workflow",
+      "In-context examples and retrieved passages can steer answers without a full training job",
+      "The same FM can draft, summarize, and answer questions across related document types",
+      "The model can replace IAM authorization because prompts list every permitted user",
+      "The model can freeze production databases so no further writes are required after go-live"
+    ],
+    "correct": [
+      1,
+      2
+    ],
+    "explain": "Few-shot plus retrieval and multi-task drafting are GenAI strengths when labels are scarce. Strongest distractor: \"The model can invent ledger postings that skip the general-ledger approval workflow\" — skipping financial controls is not an advantage of GenAI."
+  },
+  {
+    "id": "aws_aif-0320",
+    "mode": "exam",
+    "topic": "GenAI capabilities and limits",
+    "obj": "2.2",
+    "sub": "2.2.a",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+    "q": "Compared with a rigid mail-merge template, what advantage does a generative model offer for customer replies?",
+    "options": [
+      "It can post audited journal entries to the general ledger without a finance workflow in place",
+      "It can compute exact payroll withholdings from statute tables better than dedicated payroll calculation software",
+      "It can resolve DNS records for the corporate website without a hosted zone or registrar",
+      "It can vary wording to match the customer’s issue while still following supplied policy snippets"
+    ],
+    "correct": 3,
+    "explain": "GenAI adapts phrasing to the issue while remaining grounded in provided policy text. Strongest distractor: \"It can compute exact payroll withholdings from statute tables better than dedicated payroll calculation software\" — statutory payroll math is a deterministic system of record, not a GenAI advantage."
+  },
+  {
+    "id": "aws_aif-0321",
+    "mode": "exam",
+    "topic": "GenAI capabilities and limits",
+    "obj": "2.2",
+    "sub": "2.2.a",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
+    "q": "A handbook changes weekly. What GenAI advantage does retrieval-augmented generation provide versus a frozen fine-tune?",
+    "options": [
+      "Answers can cite newly ingested passages after the knowledge base is refreshed, without a full retrain",
+      "The model stops charging for output tokens once a knowledge base exists in the account, regardless of usage",
+      "Retrieval removes the need for IAM because any caller can read every source bucket object",
+      "Fine-tuning becomes mandatory after each weekly edit even when the corpus is already indexed"
+    ],
+    "correct": 0,
+    "explain": "RAG can pick up handbook edits by refreshing the index instead of retraining. Strongest distractor: \"Fine-tuning becomes mandatory after each weekly edit even when the corpus is already indexed\" — weekly fine-tunes are the costly alternative RAG is meant to avoid."
+  },
+  {
+    "id": "aws_aif-0322",
+    "mode": "exam",
+    "topic": "GenAI capabilities and limits",
+    "obj": "2.2",
+    "sub": "2.2.a",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/translate/latest/dg/what-is.html",
+    "q": "A product team needs help-center drafts in twelve languages from one English source. Which GenAI advantage is most relevant?",
+    "options": [
+      "Language models can replace Route 53 so each locale uses a different DNS algorithm for traffic",
+      "Language models can produce multilingual drafts from one source brief faster than writing each locale by hand",
+      "Language models can encrypt S3 objects without KMS because prompts include the word confidential in the request",
+      "Language models can resize EC2 instances automatically when a translation job is submitted"
+    ],
+    "correct": 1,
+    "explain": "Multilingual drafting from one source is a core GenAI productivity advantage. Strongest distractor: \"Language models can replace Route 53 so each locale uses a different DNS algorithm for traffic\" — DNS routing is not a generative-language capability."
+  },
+  {
+    "id": "aws_aif-0323",
+    "mode": "exam",
+    "topic": "GenAI capabilities and limits",
+    "obj": "2.2",
+    "sub": "2.2.a",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-prompt-engineering.html",
+    "q": "Why can a foundation model often start a new classification-style task with only a handful of labeled examples in the prompt?",
+    "options": [
+      "Pretrained representations let the model follow in-context examples without a full training job",
+      "The prompt examples retrain all model weights in the Region before the next token is sampled there",
+      "Few-shot examples disable tokenization so the model reads unlimited unlabeled corpora at once",
+      "Bedrock copies the examples into IAM policies that then classify every future request"
+    ],
+    "correct": 0,
+    "explain": "Pretraining plus in-context examples can steer a new task without a full training run. Strongest distractor: \"The prompt examples retrain all model weights in the Region before the next token is sampled there\" — in-context learning does not retrain hosted model weights on each prompt."
+  },
+  {
+    "id": "aws_aif-0324",
+    "mode": "comparison",
+    "topic": "GenAI capabilities and limits",
+    "obj": "2.2",
+    "sub": "2.2.a",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/comprehend/latest/dg/what-is.html",
+    "q": "Compared with a dedicated entity-recognition API, where does a generative model add the most extra value on support tickets?",
+    "options": [
+      "Extracting a closed list of account numbers with a higher F1 than a purpose-built NER model would",
+      "Returning a deterministic JSON schema that cannot vary even when temperature is raised",
+      "Replacing the ticketing system of record so agents no longer store status in a database",
+      "Drafting a suggested reply and a short summary in addition to tagging entities in the ticket"
+    ],
+    "correct": 3,
+    "explain": "GenAI’s extra value is open-ended drafting and summarization on top of (or besides) entity tags. Strongest distractor: \"Extracting a closed list of account numbers with a higher F1 than a purpose-built NER model would\" — a dedicated NER API is usually the stronger fit for closed entity extraction."
+  },
+  {
+    "id": "aws_aif-0325",
+    "type": "match",
+    "mode": "exam",
+    "topic": "GenAI capabilities and limits",
+    "obj": "2.2",
+    "sub": "2.2.b",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+    "q": "Match each generative AI limitation to the operational symptom it causes.",
+    "matchLeft": [
+      "Hallucination",
+      "Nondeterminism",
+      "Context-window limit",
+      "Intellectual-property risk"
+    ],
+    "options": [
+      "The same prompt can yield different wording across independent inference runs",
+      "Generated text may reproduce copyrighted phrasing from training data",
+      "The model invents fluent facts that are not grounded in provided sources",
+      "Earlier prompt details drop out when the conversation exceeds token capacity"
+    ],
+    "correctMatch": [
+      2,
+      0,
+      3,
+      1
+    ],
+    "explain": "Hallucinations invent facts, sampling varies wording, long chats overflow the window, and training data can raise IP issues. Strongest distractor: \"The same prompt can yield different wording across independent inference runs\" — that is nondeterminism, often confused with hallucination because both make outputs feel unreliable."
+  },
+  {
+    "id": "aws_aif-0326",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "GenAI capabilities and limits",
+    "obj": "2.2",
+    "sub": "2.2.b",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+    "q": "Which TWO limitations should a team plan for when an LLM drafts customer-facing policy answers? (Select TWO)",
+    "options": [
+      "The model may state a policy clause that is not present in the retrieved handbook passages",
+      "Repeated runs of the same prompt may differ in wording even when the facts stay similar",
+      "The model will refuse to generate any text until a custom GPU cluster is provisioned",
+      "On-demand Bedrock APIs cannot be called from an AWS account that has IAM enabled",
+      "Tokenization is skipped for policy questions, so context windows no longer apply"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explain": "Hallucinated clauses and wording drift are expected LLM limitations on policy drafts. Strongest distractor: \"The model will refuse to generate any text until a custom GPU cluster is provisioned\" — managed FM APIs already host GPUs; lack of a customer cluster is not the limitation in the stem."
+  },
+  {
+    "id": "aws_aif-0327",
+    "mode": "exam",
+    "topic": "GenAI capabilities and limits",
+    "obj": "2.2",
+    "sub": "2.2.b",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-parameters.html",
+    "q": "Legal wants nearly identical wording when the same policy prompt is rerun. Which GenAI limitation are they pushing against?",
+    "options": [
+      "Nondeterministic sampling, which can change wording across independent runs of one prompt",
+      "Batch transform throughput, which applies to SageMaker CSV scoring jobs rather than chat wording",
+      "Image-resolution limits on Amazon Rekognition celebrity recognition requests",
+      "S3 object-lock retention, which prevents deleting handbook PDFs after ingestion"
+    ],
+    "correct": 0,
+    "explain": "Sampling makes repeated completions diverge; that is nondeterminism. Strongest distractor: \"Batch transform throughput, which applies to SageMaker CSV scoring jobs rather than chat wording\" — batch transform is an ML inference mode, not the wording-variability limitation in the stem."
+  },
+  {
+    "id": "aws_aif-0328",
+    "mode": "comparison",
+    "topic": "GenAI capabilities and limits",
+    "obj": "2.2",
+    "sub": "2.2.b",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-prompt-engineering.html",
+    "q": "A 400-page manual is pasted into one prompt and the answer omits a clause from page 12. Which limitation explains this better than hallucination?",
+    "options": [
+      "The model deleted the S3 object that stored page 12 before sampling the next output token",
+      "The context window cannot hold the full manual, so early pages may be truncated or under-attended",
+      "IAM denied InvokeModel, which still returns a fluent answer without any tokens billed",
+      "Provisioned throughput converts long PDFs into images that Rekognition must classify before any tokens are billed"
+    ],
+    "correct": 1,
+    "explain": "A full manual can exceed the context window, so earlier clauses drop out even when the model is not inventing facts. Strongest distractor: \"IAM denied InvokeModel, which still returns a fluent answer without any tokens billed\" — an authorization failure does not produce a partial fluent answer from a truncated prompt."
+  },
+  {
+    "id": "aws_aif-0329",
+    "mode": "exam",
+    "topic": "GenAI capabilities and limits",
+    "obj": "2.2",
+    "sub": "2.2.b",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+    "q": "A marketing model sometimes reproduces a distinctive slogan from a competitor’s public ads. Which limitation is this closest to?",
+    "options": [
+      "Serverless inference scaling to zero between sparse InvokeModel requests from the client",
+      "SageMaker batch transform writing predictions to an output S3 prefix after the job",
+      "Intellectual-property risk from generated text that may echo training or public phrasing",
+      "CloudWatch metric math that graphs HTTP 4xx counts on an Application Load Balancer"
+    ],
+    "correct": 2,
+    "explain": "Echoing a distinctive third-party slogan is an IP-risk limitation of generative models. Strongest distractor: \"SageMaker batch transform writing predictions to an output S3 prefix after the job\" — batch transform is a scoring mode and does not explain reproduced slogans."
+  },
+  {
+    "id": "aws_aif-0330",
+    "mode": "exam",
+    "topic": "GenAI capabilities and limits",
+    "obj": "2.2",
+    "sub": "2.2.c",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/models.html",
+    "q": "A mobile app needs sub-second replies and can accept slightly shorter answers. Which model-selection factor should weigh most?",
+    "options": [
+      "Choosing the largest available FM regardless of tokens per second on the interactive path",
+      "Disabling streaming so the client waits for the entire completion before rendering text",
+      "Selecting a model family whose measured latency and quality meet the interactive budget",
+      "Fine-tuning a new model after every user message so latency is dominated by training jobs"
+    ],
+    "correct": 2,
+    "explain": "Interactive apps pick a model that meets a latency budget with acceptable quality, not simply the largest FM. Strongest distractor: \"Choosing the largest available FM regardless of tokens per second on the interactive path\" — raw size can miss the sub-second constraint in the stem."
+  },
+  {
+    "id": "aws_aif-0331",
+    "mode": "exam",
+    "topic": "GenAI capabilities and limits",
+    "obj": "2.2",
+    "sub": "2.2.c",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/models.html",
+    "q": "A global help desk must answer in languages the current FM handles poorly. Which selection action is most appropriate?",
+    "options": [
+      "Keep the same monolingual model and translate UI chrome, leaving customer answers in a single language",
+      "Pick a multilingual FM or pair generation with a translation step that covers the required locales",
+      "Lower max output tokens so unsupported languages fit by truncating mid-sentence",
+      "Raise temperature so sampling randomly invents fluent text in languages the model lacks"
+    ],
+    "correct": 1,
+    "explain": "Language coverage is a model-selection (or pipeline) criterion; a weak locale needs a multilingual FM or a translation stage. Strongest distractor: \"Raise temperature so sampling randomly invents fluent text in languages the model lacks\" — temperature does not add language capability the base model does not have."
+  },
+  {
+    "id": "aws_aif-0332",
+    "mode": "exam",
+    "topic": "GenAI capabilities and limits",
+    "obj": "2.2",
+    "sub": "2.2.c",
+    "level": 4,
+    "ref": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/genai-guide.html",
+    "q": "A bank must keep prompts and completions in-Region, meet latency SLOs, and stay inside a fixed monthly token budget. Which selection process is MOST complete?",
+    "options": [
+      "Pick the cheapest model in any Region and ignore residency, then raise temperature hoping that cuts billed tokens",
+      "Score candidate FMs on residency, measured latency, quality on golden prompts, and projected token cost together",
+      "Choose the largest multimodal model in a distant Region because size guarantees SLO compliance there",
+      "Skip evaluation on golden prompts and rely on the vendor’s blog screenshots of unrelated product demos"
+    ],
+    "correct": 1,
+    "explain": "Regulated interactive apps need joint scoring of residency, latency, quality, and token cost. Strongest distractor: \"Choose the largest multimodal model in a distant Region because size guarantees SLO compliance there\" — a distant oversized model can miss both residency and latency even if it is capable."
+  },
+  {
+    "id": "aws_aif-0333",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "GenAI capabilities and limits",
+    "obj": "2.2",
+    "sub": "2.2.d",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "q": "Which TWO metrics best show whether a GenAI assistant is delivering business value? (Select TWO)",
+    "options": [
+      "Count of IAM roles in the account that could theoretically call Bedrock",
+      "Share of tickets resolved without escalation after the assistant draft is used",
+      "Number of unused Elastic IP addresses remaining in the VPC that hosts the UI",
+      "Average handle time or cost per assisted interaction compared with the prior baseline",
+      "Count of CloudFormation stacks that have not been updated in the logging account"
+    ],
+    "correct": [
+      1,
+      3
+    ],
+    "explain": "Business value shows up in outcomes such as fewer escalations and lower handle time or cost per interaction. Strongest distractor: \"Count of IAM roles in the account that could theoretically call Bedrock\" — unused role counts are not an assistant outcome metric."
+  },
+  {
+    "id": "aws_aif-0334",
+    "mode": "exam",
+    "topic": "GenAI capabilities and limits",
+    "obj": "2.2",
+    "sub": "2.2.d",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "q": "A VP asks whether a writing assistant is worth keeping. Which signal is the most direct business-value measure?",
+    "options": [
+      "The number of Bedrock foundation models enabled in the account console",
+      "The number of Guardrails policies defined but not attached to any production alias",
+      "Hours saved per writer per week compared with the pre-assistant baseline",
+      "The number of S3 buckets in the account that have default encryption enabled"
+    ],
+    "correct": 2,
+    "explain": "Hours saved against a baseline is a direct productivity value metric. Strongest distractor: \"The number of Bedrock foundation models enabled in the account console\" — enabled-model count is setup state, not realized writing-time value."
+  },
+  {
+    "id": "aws_aif-0335",
+    "mode": "exam",
+    "topic": "GenAI capabilities and limits",
+    "obj": "2.2",
+    "sub": "2.2.d",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "q": "An e-commerce chatbot’s token bill is rising while conversion is flat. Which value check should finance request first?",
+    "options": [
+      "Whether CloudTrail is enabled in an unused Region that has no chatbot traffic",
+      "Whether the UI uses HTTP/2 rather than HTTP/1.1 on the public load balancer",
+      "Whether Amazon Polly voices are enabled even though the chatbot returns text replies",
+      "Whether incremental conversion or deflection justifies the added token spend"
+    ],
+    "correct": 3,
+    "explain": "Value is whether extra tokens buy conversion or deflection, not unrelated service toggles. Strongest distractor: \"Whether Amazon Polly voices are enabled even though the chatbot returns text replies\" — a text chatbot’s Polly setting does not explain a rising token bill versus flat conversion."
+  },
+  {
+    "id": "aws_aif-0336",
+    "mode": "exam",
+    "topic": "GenAI capabilities and limits",
+    "obj": "2.2",
+    "sub": "2.2.d",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "q": "Agents like the assistant’s tone, but quality review finds 18% of drafts need factual rewrites. Which metric pair should leadership track together?",
+    "options": [
+      "Employee satisfaction with the tool and the rate of factual edits required before send",
+      "The count of unused NAT gateways and the number of Elastic IPs in the VPC",
+      "The number of JumpStart notebooks cloned and the size of the SageMaker Studio EBS volume",
+      "The number of unused security groups and the count of idle RDS instances"
+    ],
+    "correct": 0,
+    "explain": "Satisfaction without factual-edit rate hides quality cost; both belong on the value dashboard. Strongest distractor: \"The count of unused NAT gateways and the number of Elastic IPs in the VPC\" — unused network resources are not assistant quality or value metrics."
+  },
+  {
+    "id": "aws_aif-0337",
+    "mode": "exam",
+    "topic": "GenAI capabilities and limits",
+    "obj": "2.2",
+    "sub": "2.2.d",
+    "level": 4,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "q": "Before expanding a GenAI claims assistant from a pilot queue to all regions, which evaluation is MOST critical for business sign-off?",
+    "options": [
+      "Whether the chatbot’s CSS theme matches the marketing site’s hex colors on launch",
+      "Task-completion quality, residual error cost, and projected token spend at full-queue volume",
+      "Whether SageMaker Canvas is installed on analyst laptops that do not call the claims assistant at all",
+      "Whether the team renamed the CloudWatch log group that stores ALB access logs"
+    ],
+    "correct": 1,
+    "explain": "Scale-up sign-off needs quality, residual error cost, and token spend at full volume. Strongest distractor: \"Whether SageMaker Canvas is installed on analyst laptops that do not call the claims assistant at all\" — Canvas on unused laptops is unrelated to claims-assistant scale-up risk."
+  },
+  {
+    "id": "aws_aif-0338",
+    "mode": "comparison",
+    "topic": "AWS GenAI infrastructure",
+    "obj": "2.3",
+    "sub": "2.3.a",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
+    "q": "A builder needs an FM that can call internal APIs to look up order status during a chat. Which AWS GenAI capability fits that requirement most directly?",
+    "options": [
+      "Amazon Translate’s managed language API, which converts text between languages without tool calling",
+      "Amazon Polly’s speech synthesis API, which turns text into audio without invoking order systems",
+      "Amazon Bedrock Agents, which orchestrate an FM with action groups that call application APIs",
+      "Amazon Comprehend’s built-in sentiment API, which returns a label without calling order APIs"
+    ],
+    "correct": 2,
+    "explain": "Bedrock Agents attach action groups so the FM can call application APIs during a conversation. Strongest distractor: \"Amazon Comprehend’s built-in sentiment API, which returns a label without calling order APIs\" — sentiment classification does not orchestrate tool calls to an order system."
+  },
+  {
+    "id": "aws_aif-0339",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "AWS GenAI infrastructure",
+    "obj": "2.3",
+    "sub": "2.3.b",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+    "q": "Which TWO advantages do teams typically get by using Amazon Bedrock instead of self-managing GPU hosts? (Select TWO)",
+    "options": [
+      "API access to multiple foundation models without operating the GPU fleet yourself",
+      "A requirement to patch hypervisor firmware on the Bedrock control plane each week",
+      "A requirement to place public model weights on an unencrypted internet FTP server",
+      "Automatic scaling of hosted FM capacity as on-demand InvokeModel traffic changes",
+      "A requirement to run a custom CUDA kernel in the Bedrock managed inference image"
+    ],
+    "correct": [
+      0,
+      3
+    ],
+    "explain": "Bedrock provides managed multi-model APIs and scales hosted inference without a customer GPU fleet. Strongest distractor: \"A requirement to patch hypervisor firmware on the Bedrock control plane each week\" — customers do not patch Bedrock’s control-plane hypervisors; that work stays with AWS."
+  },
+  {
+    "id": "aws_aif-0340",
+    "mode": "exam",
+    "topic": "AWS GenAI infrastructure",
+    "obj": "2.3",
+    "sub": "2.3.b",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+    "q": "What is a primary advantage of building on Amazon Bedrock rather than renting dedicated GPU instances for every prototype?",
+    "options": [
+      "Teams must buy reserved GPU capacity before they can send a single evaluation prompt",
+      "Teams lose IAM because Bedrock invocations cannot be authorized with identity policies in the account",
+      "Teams must train a new foundation model from scratch before any chat prototype can run",
+      "Teams can invoke hosted foundation models through an API without standing up GPU servers first"
+    ],
+    "correct": 3,
+    "explain": "Bedrock lets prototypes call hosted FMs through an API instead of first provisioning GPUs. Strongest distractor: \"Teams must buy reserved GPU capacity before they can send a single evaluation prompt\" — on-demand Bedrock access is the opposite of a reserved-GPU gate on the first prompt."
+  },
+  {
+    "id": "aws_aif-0341",
+    "mode": "exam",
+    "topic": "AWS GenAI infrastructure",
+    "obj": "2.3",
+    "sub": "2.3.b",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/models.html",
+    "q": "A team wants to try several FM providers through one AWS integration. Which Bedrock advantage applies?",
+    "options": [
+      "A single API surface can reach multiple available foundation models after model access is enabled",
+      "Each provider requires a separate VPC that cannot share IAM roles with the application account",
+      "Bedrock allows a single model in the account, so provider comparison needs extra AWS organizations",
+      "Model access is granted by posting weights to a public S3 bucket with a canned ACL of AllUsers"
+    ],
+    "correct": 0,
+    "explain": "Bedrock exposes multiple FMs through one API after you enable model access. Strongest distractor: \"Bedrock allows a single model in the account, so provider comparison needs extra AWS organizations\" — accounts can enable more than one model; extra organizations are not required for comparison."
+  },
+  {
+    "id": "aws_aif-0342",
+    "mode": "exam",
+    "topic": "AWS GenAI infrastructure",
+    "obj": "2.3",
+    "sub": "2.3.b",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
+    "q": "Why is Amazon Bedrock Knowledge Bases an advantage when adding RAG to a chatbot?",
+    "options": [
+      "It retrains foundation-model weights on every user question so retrieval is unnecessary afterward",
+      "It stores generated answers in browser cookies as the authoritative document corpus for the app",
+      "It grants anonymous public read access to every private S3 source bucket by default when the knowledge base is created",
+      "It manages ingestion, embeddings, and retrieval so the team does not build that pipeline from scratch"
+    ],
+    "correct": 3,
+    "explain": "Knowledge Bases provide managed ingest-embed-retrieve plumbing for RAG. Strongest distractor: \"It retrains foundation-model weights on every user question so retrieval is unnecessary afterward\" — Knowledge Bases retrieve chunks; they do not retrain the generator per question."
+  },
+  {
+    "id": "aws_aif-0343",
+    "mode": "comparison",
+    "topic": "AWS GenAI infrastructure",
+    "obj": "2.3",
+    "sub": "2.3.b",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/jumpstart-models.html",
+    "q": "When should a team prefer SageMaker JumpStart over Bedrock on-demand APIs?",
+    "options": [
+      "They need a one-line InvokeModel call and do not want to manage any training or hosting jobs for the prototype",
+      "They need Amazon Lex slot elicitation for a DTMF phone tree with no foundation model in the path",
+      "They need to fine-tune and host a JumpStart model with SageMaker training and endpoints they control",
+      "They need Amazon Polly to narrate a static FAQ page without any custom model weights involved"
+    ],
+    "correct": 2,
+    "explain": "JumpStart is the path when you want SageMaker-hosted fine-tuning and endpoints you operate. Strongest distractor: \"They need a one-line InvokeModel call and do not want to manage any training or hosting jobs for the prototype\" — that is the Bedrock on-demand pattern, not JumpStart hosting."
+  },
+  {
+    "id": "aws_aif-0344",
+    "mode": "exam",
+    "topic": "AWS GenAI infrastructure",
+    "obj": "2.3",
+    "sub": "2.3.b",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/security-iam.html",
+    "q": "Which advantage do AWS identity controls give a Bedrock prototype compared with an unmanaged public model website?",
+    "options": [
+      "Bedrock invocations skip CloudTrail, so identity is inferred from the prompt text alone",
+      "Bedrock requires hard-coded long-lived keys in mobile apps instead of IAM roles",
+      "Anyone on the internet can invoke every enabled model without an AWS identity",
+      "IAM policies can allow or deny InvokeModel on specific models for specific identities"
+    ],
+    "correct": 3,
+    "explain": "IAM can scope who may call which Bedrock models. Strongest distractor: \"Anyone on the internet can invoke every enabled model without an AWS identity\" — that describes an unmanaged public endpoint, not Bedrock’s IAM-gated API."
+  },
+  {
+    "id": "aws_aif-0345",
+    "mode": "exam",
+    "topic": "AWS GenAI infrastructure",
+    "obj": "2.3",
+    "sub": "2.3.c",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html",
+    "q": "Which AWS infrastructure capability helps keep Bedrock prompts and completions protected at rest in a regulated workload?",
+    "options": [
+      "Encryption of stored data with AWS KMS keys under the customer’s account key controls",
+      "Posting plaintext prompts to a public gist so reviewers can search them without using IAM or encryption",
+      "Disabling bucket encryption so retrieval corpora stay faster to list in the console",
+      "Embedding long-lived access keys in a mobile app binary instead of using IAM roles"
+    ],
+    "correct": 0,
+    "explain": "KMS-backed encryption at rest is the AWS control for stored prompts, completions, and corpora. Strongest distractor: \"Disabling bucket encryption so retrieval corpora stay faster to list in the console\" — turning encryption off works against regulated data-protection requirements."
+  },
+  {
+    "id": "aws_aif-0346",
+    "mode": "exam",
+    "topic": "AWS GenAI infrastructure",
+    "obj": "2.3",
+    "sub": "2.3.c",
+    "level": 3,
+    "ref": "https://aws.amazon.com/compliance/shared-responsibility-model/",
+    "q": "A customer runs a Bedrock chat app that stores transcripts in S3. Under the shared responsibility model, which duty stays with the customer?",
+    "options": [
+      "Patching the physical hosts that run Amazon Bedrock’s managed model-hosting fleet overnight",
+      "Configuring bucket policies, encryption, and IAM so transcripts are not world-readable",
+      "Replacing the Region’s network backbone when a transit provider fails a fiber path",
+      "Manufacturing the accelerators that AWS uses inside the Bedrock service boundary today"
+    ],
+    "correct": 1,
+    "explain": "Customers own access policies and encryption on their S3 transcripts; AWS owns the Bedrock host fleet. Strongest distractor: \"Patching the physical hosts that run Amazon Bedrock’s managed model-hosting fleet overnight\" — host patching inside the managed service is AWS’s responsibility, not the customer’s."
+  },
+  {
+    "id": "aws_aif-0347",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "AWS GenAI infrastructure",
+    "obj": "2.3",
+    "sub": "2.3.d",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
+    "q": "Which TWO cost levers apply when a Bedrock workload moves from a prototype to steady production traffic? (Select TWO)",
+    "options": [
+      "On-demand charges that grow with input and output tokens on each invocation",
+      "Provisioned throughput that reserves model capacity for sustained high-volume traffic",
+      "A flat fee per IAM user in the account, billed even when no model is invoked",
+      "A surcharge for enabling CloudWatch in the Region, billed per unused dashboard",
+      "A mandatory reserved GPU purchase on EC2 before any InvokeModel call can succeed"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explain": "Production spend is driven by token-metered on-demand use and, at sustained volume, provisioned throughput. Strongest distractor: \"A mandatory reserved GPU purchase on EC2 before any InvokeModel call can succeed\" — Bedrock does not require a customer reserved GPU to invoke a managed model."
+  },
+  {
+    "id": "aws_aif-0348",
+    "mode": "exam",
+    "topic": "AWS GenAI infrastructure",
+    "obj": "2.3",
+    "sub": "2.3.d",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+    "q": "A weekend prototype sends a few dozen Bedrock prompts. Which pricing approach usually fits that burst better than reserved capacity?",
+    "options": [
+      "Purchasing provisioned throughput for a month of unused reserved model units after a low-volume weekend prototype",
+      "Training a custom FM from scratch so on-demand chat becomes unnecessary for the prototype",
+      "On-demand token billing that charges for the tokens actually sent and generated on those few dozen prompts",
+      "Running a 24×7 SageMaker real-time endpoint sized for weekday peak QPS on idle nights"
+    ],
+    "correct": 2,
+    "explain": "Sparse prototype traffic is a natural on-demand token workload. Strongest distractor: \"Purchasing provisioned throughput for a month of unused reserved model units after a low-volume weekend prototype\" — reserved units waste spend when the prototype only sends a few dozen prompts."
+  },
+  {
+    "id": "aws_aif-0349",
+    "mode": "exam",
+    "topic": "AWS GenAI infrastructure",
+    "obj": "2.3",
+    "sub": "2.3.d",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html",
+    "q": "The same long system prompt is sent on every chat turn. Which cost-reduction feature should the team evaluate on supported Bedrock models?",
+    "options": [
+      "Deleting the system prompt so each turn has no task instructions at all",
+      "Duplicating the prompt into five parallel InvokeModel calls to average the answers",
+      "Raising max output tokens so completions run longer and hide the repeated input cost",
+      "Prompt caching so repeated prefix tokens can be billed and computed more cheaply"
+    ],
+    "correct": 3,
+    "explain": "Prompt caching targets repeated prefixes such as a stable system prompt. Strongest distractor: \"Raising max output tokens so completions run longer and hide the repeated input cost\" — longer completions increase output-token charges; they do not cheapen a repeated prefix."
+  },
+  {
+    "id": "aws_aif-0350",
+    "mode": "exam",
+    "topic": "AWS GenAI infrastructure",
+    "obj": "2.3",
+    "sub": "2.3.d",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
+    "q": "Finance can forecast token volume within 10% and needs stable interactive latency during weekday peaks. Which Bedrock cost model should they compare with pure on-demand?",
+    "options": [
+      "Provisioned throughput that reserves capacity for the predicted peak instead of competing for on-demand quota",
+      "Spot EC2 GPU bids that interrupt in-flight chats whenever capacity is reclaimed from the fleet",
+      "S3 Intelligent-Tiering on handbook PDFs, which changes InvokeModel token meters without a Bedrock pricing change",
+      "AWS Glue job bookmarks, which replace Bedrock inference billing with ETL DPU-hours on crawlers"
+    ],
+    "correct": 0,
+    "explain": "Predictable peaks with a latency SLO are the usual case for comparing provisioned throughput with on-demand. Strongest distractor: \"Spot EC2 GPU bids that interrupt in-flight chats whenever capacity is reclaimed from the fleet\" — Spot interruptions fight an interactive latency SLO and are not a Bedrock FM pricing model."
+  }
+]
