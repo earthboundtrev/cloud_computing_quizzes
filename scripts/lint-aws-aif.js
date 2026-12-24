@@ -3,7 +3,7 @@
  * AWS Certified AI Practitioner (AIF-C01) ramp metadata and quality gates (#65).
  *
  * Usage:
- *   node scripts/lint-aws-aif.js [--ci] [--phase 65a|65b|full]
+ *   node scripts/lint-aws-aif.js [--ci] [--phase 65a|65b|full]  (default phase: 65b)
  */
 'use strict';
 
@@ -15,7 +15,7 @@ const { wrongOnlyPatternErrors } = require('./lib/aws-genai-answer-cue-lint');
 
 const CI = process.argv.includes('--ci');
 const phaseFlag = process.argv.indexOf('--phase');
-const PHASE = phaseFlag >= 0 && process.argv[phaseFlag + 1] ? process.argv[phaseFlag + 1] : '65a';
+const PHASE = phaseFlag >= 0 && process.argv[phaseFlag + 1] ? process.argv[phaseFlag + 1] : '65b';
 
 const BANK_FILE = 'data/aws-aif-questions.js';
 const ID_RE = /^aws_aif-\d{4}$/;

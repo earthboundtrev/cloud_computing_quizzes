@@ -48,13 +48,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/how-it-works-mlconcepts.html",
     "q": "How do AI, machine learning, deep learning, generative AI, and agentic AI relate in scope?",
     "options": [
-      "Machine learning is unrelated to AI and excludes each neural-network-based approach",
-      "Agentic AI and generative AI are fixed rule engines that omit learned neural model weights",
-      "Machine learning and deep learning sit inside the broader AI field; generative AI applies learned models, and agentic patterns add goal-directed tools on top of generative capabilities",
-      "Deep learning is broader than AI and covers symbolic expert systems without any learning"
+      "Machine learning is unrelated to broader AI and excludes each neural-network-based approach",
+      "Agentic AI and generative AI are fixed rule engines that omit learned neural model weights entirely",
+      "ML and deep learning nest within AI (deep learning within ML); GenAI generates with learned models; agentic adds tools on GenAI",
+      "Deep learning is broader than AI and covers symbolic expert systems without any statistical learning"
     ],
     "correct": 2,
-    "explain": "AI is broad; ML learns from data; deep learning is multi-layer neural ML; GenAI creates content; agentic systems orchestrate GenAI with tools and goals. Strongest distractor: \"Agentic AI and generative AI are fixed rule engines that omit learned neural model weights\" — modern GenAI and agents typically rely on trained neural foundation models, not fixed rule lists."
+    "explain": "AI is broad; ML learns from data; deep learning is neural ML inside ML; GenAI creates content; agentic systems add tools on GenAI. Strongest distractor: \"Agentic AI and generative AI are fixed rule engines that omit learned neural model weights entirely\" — modern GenAI and agents rely on trained neural foundation models, not fixed rule lists."
   },
   {
     "id": "aws_aif-0004",
@@ -509,12 +509,12 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
     "q": "During the training stage of an ML pipeline on AWS, which service most directly runs the training jobs?",
     "options": [
-      "Amazon Bedrock Knowledge Bases for vector retrieval indexing",
-      "AWS CloudFormation for packaging inference templates without running training jobs",
-      "Amazon SageMaker training jobs on managed compute clusters",
-      "Amazon EventBridge rules scheduling weekly report emails without model fitting"
+      "Amazon Bedrock Knowledge Bases indexing document chunks for retrieval at inference time",
+      "AWS CloudFormation templates that package inference endpoints without running training jobs",
+      "Amazon SageMaker managed training jobs that fit neural network weights on elastic compute clusters",
+      "Amazon Comprehend built-in models that classify text without running a custom training job"
     ],
-    "explain": "SageMaker training jobs execute the model fitting stage. Strongest distractor: \"Amazon Bedrock Knowledge Bases for vector retrieval indexing\" — retrieval indexes support inference RAG; they do not run the heavy model-fitting training jobs in the stem.",
+    "explain": "SageMaker training jobs execute the model fitting stage. Strongest distractor: \"Amazon Bedrock Knowledge Bases indexing document chunks for retrieval at inference time\" — retrieval indexes support inference RAG; they do not run the heavy model-fitting training jobs in the stem.",
     "correct": 2
   },
   {
@@ -593,13 +593,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html",
     "q": "Which practice improves label quality for supervised training?",
     "options": [
-      "Clear annotation guidelines and inter-annotator agreement checks",
-      "Random guessing labels to maximize labeling throughput without quality review",
-      "Deleting minority classes to artificially balance category counts",
-      "Shuffling labeled train and test rows into one pool before splitting"
+      "Written annotation guidelines with periodic inter-annotator agreement checks on labeled samples",
+      "Random label guessing to maximize labeling throughput without any quality review",
+      "Deleting minority classes to artificially balance category counts in the training set",
+      "Merging labeled train and test rows into one pool before splitting for evaluation"
     ],
     "correct": 0,
-    "explain": "Consistent labeling rubrics reduce noise. Strongest distractor: \"Shuffling labeled train and test rows into one pool before splitting\" — pooling train and test before splitting leaks labels and distorts quality measurement."
+    "explain": "Consistent labeling rubrics reduce noise. Strongest distractor: \"Merging labeled train and test rows into one pool before splitting for evaluation\" — pooling train and test before splitting leaks labels and distorts quality measurement."
   },
   {
     "id": "aws_aif-0033",
@@ -706,13 +706,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/jumpstart-models.html",
     "q": "What distinguishes a foundation model from a small task-specific model?",
     "options": [
-      "It is pretrained at scale but cannot be fine-tuned or adapted for downstream tasks",
-      "Broad pretraining on large corpora, adapted by prompting or fine-tuning",
-      "It is typically smaller than task-specific models and rarely needs accelerator hardware",
-      "Streaming IoT device telemetry packets carrying MAC address headers without labels"
+      "A frozen rules engine with no large-scale pretraining or downstream adaptation path",
+      "Broad pretraining on large corpora, adapted later by prompting or fine-tuning",
+      "A compact linear model that typically outperforms billion-parameter transformers on every task",
+      "A batch scoring pipeline that never uses GPU accelerators during inference calls"
     ],
     "correct": 1,
-    "explain": "FMs are large pretrained models adapted downstream. Strongest distractor: \"It is pretrained at scale but cannot be fine-tuned or adapted for downstream tasks\" — foundation models are defined by large pretraining plus downstream adaptation, not by being frozen after pretraining."
+    "explain": "FMs are large pretrained models adapted downstream. Strongest distractor: \"A frozen rules engine with no large-scale pretraining or downstream adaptation path\" — foundation models are defined by large pretraining plus downstream adaptation, not by fixed rules alone."
   },
   {
     "id": "aws_aif-0039",
@@ -724,13 +724,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/models.html",
     "q": "Large language models primarily operate on which type of input representation?",
     "options": [
-      "Sequences of subword tokens derived from natural-language text input",
-      "Knowledge cutoff dates limiting training data recency without retrieval grounding",
-      "Streaming IoT device telemetry packets carrying MAC address headers without text tokens",
-      "Raw waveform audio samples with no tokenizer vocabulary mapping"
+      "Sequences of subword tokens produced by a tokenizer from natural-language text",
+      "Knowledge cutoff dates that describe how stale the pretrained corpus may be",
+      "Fixed-length one-hot vectors for whole documents without subword tokenization",
+      "Raw PCM audio waveforms passed directly without a speech tokenizer vocabulary"
     ],
     "correct": 0,
-    "explain": "LLMs model token sequences. Strongest distractor: \"Knowledge cutoff dates limiting training data recency without retrieval grounding\" — cutoff dates describe training freshness; the stem asks for the input representation LLMs consume."
+    "explain": "LLMs model token sequences. Strongest distractor: \"Fixed-length one-hot vectors for whole documents without subword tokenization\" — LLMs consume subword token sequences, not whole-document one-hot encodings."
   },
   {
     "id": "aws_aif-0040",
@@ -855,13 +855,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
     "q": "When an LLM fabricates a plausible but false citation, this is commonly called what?",
     "options": [
-      "Hallucination: confident but false or ungrounded model output",
-      "Prompt injection attacks altering model instructions maliciously",
-      "Temperature drift from hardware thermal throttling on GPU hosts",
-      "Knowledge cutoff dates limiting training data recency without live retrieval"
+      "Hallucination: confident model output that is false or not grounded in cited sources",
+      "Prompt injection: malicious instructions that override the developer system prompt",
+      "Prompt leakage: users extracting hidden system instructions from the chat UI",
+      "Knowledge cutoff: the date after which pretrained weights exclude newer public facts"
     ],
     "correct": 0,
-    "explain": "Hallucinations are confident but incorrect generations. Strongest distractor: \"Prompt injection attacks altering model instructions maliciously\" — injection hijacks prompts; it is not the term for fabricating false citations."
+    "explain": "Hallucinations are confident but incorrect generations. Strongest distractor: \"Prompt injection: malicious instructions that override the developer system prompt\" — injection hijacks prompts; it is not the term for fabricating false citations."
   },
   {
     "id": "aws_aif-0047",
@@ -1212,13 +1212,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/canvas.html",
     "q": "Which SageMaker tool targets business analysts building models without writing code?",
     "options": [
-      "SageMaker Canvas",
-      "Amazon Inspector vulnerability scans for EC2 hosts",
-      "SageMaker Model Monitor drift jobs without AutoML canvas workflows",
-      "AWS Cloud9 collaborative development environments for custom notebooks"
+      "Amazon SageMaker Canvas for visual no-code AutoML model building by business analysts",
+      "SageMaker Studio notebook kernels for engineers writing custom Python training code",
+      "SageMaker Model Monitor jobs that detect data drift without building new models",
+      "AWS Cloud9 cloud IDE environments for engineers writing custom training notebooks"
     ],
     "correct": 0,
-    "explain": "Canvas provides visual ML for analysts. Strongest distractor: \"SageMaker Model Monitor drift jobs without AutoML canvas workflows\" — Model Monitor tracks drift; Canvas targets analyst-led AutoML without notebook coding."
+    "explain": "Canvas provides visual ML for analysts. Strongest distractor: \"SageMaker Studio notebook kernels for engineers writing custom Python training code\" — Studio targets engineer notebooks; Canvas targets analyst-led AutoML without coding."
   },
   {
     "id": "aws_aif-0066",
@@ -1394,12 +1394,12 @@ window.QUESTION_BANK_AWS_AIF = [
     "sub": "2.2.d",
     "level": 1,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "q": "A finance lead forecasts next quarter Bedrock spend from steady chat traffic. Which input should the model use?",
+    "q": "A finance lead forecasts next quarter on-demand Bedrock chat spend from expected InvokeModel volume. Which input should the forecast use?",
     "options": [
       "Average characters per user prompt before applying the model tokenizer",
-      "Billable tokens in prompts and completions per InvokeModel call",
-      "Count of Bedrock foundation models enabled in the Regional model catalog",
-      "Peak Amazon S3 object storage gigabytes in the Region, without tokenized Bedrock inference meters"
+      "Billable input and output tokens recorded on each Bedrock InvokeModel call",
+      "Count of foundation models enabled in the Regional Bedrock model access catalog",
+      "Number of Guardrails policies created in the account without any model invocations"
     ],
     "correct": 1,
     "explain": "Spend forecasts multiply per-call token usage by expected request volume. Strongest distractor: \"Average characters per user prompt before applying the model tokenizer\" — character counts approximate size but Bedrock billing and forecasts use tokenized input and output units.",
@@ -1414,13 +1414,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
     "q": "Context engineering for LLMs primarily addresses which constraint?",
     "options": [
-      "Running complete foundation-model pretraining before every minor prompt tweak",
-      "Raising TLS cipher strength so larger prompts fit inside the context window",
-      "Finite context windows and what evidence fits inside one prompt",
-      "Granting account-wide AdministratorAccess IAM policies so engineers can edit prompts without role boundaries"
+      "Running full foundation-model pretraining before each minor wording change to a prompt",
+      "Increasing max output tokens so the model context window grows beyond its fixed limit",
+      "Finite context windows and curating the evidence that fits inside one prompt",
+      "Concatenating every retrieved document chunk into one prompt without relevance ranking"
     ],
     "correct": 2,
-    "explain": "Teams curate snippets that fit token limits while preserving task signal. Strongest distractor: \"Running complete foundation-model pretraining before every minor prompt tweak\" — pretraining is unrelated to selecting and ordering evidence within an existing context window.",
+    "explain": "Teams curate snippets that fit token limits while preserving task signal. Strongest distractor: \"Running full foundation-model pretraining before each minor wording change to a prompt\" — pretraining is unrelated to selecting and ordering evidence within an existing context window.",
     "topic": "GenAI concepts"
   },
   {
@@ -1505,13 +1505,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/models.html",
     "q": "A support chatbot must reply in Japanese, Korean, and English. Which FM selection criterion is most directly involved?",
     "options": [
-      "Provisioned throughput units reserved for a single AWS Region",
-      "The number of CloudWatch dashboards attached to the account",
-      "Multilingual generation quality across the required languages",
-      "Whether Amazon S3 versioning is enabled on the prompt bucket"
+      "Bedrock provisioned throughput purchased for the target AWS Region",
+      "Low-latency streaming response support for interactive chat sessions",
+      "Multilingual generation quality across Japanese, Korean, and English user messages",
+      "Model card documentation of vision modality for combined image-and-text inputs"
     ],
     "correct": 2,
-    "explain": "Language coverage is a first-class FM selection criterion when users write in more than one language. Strongest distractor: \"Provisioned throughput units reserved for a single AWS Region\" — reserved capacity affects throughput and cost, not whether the model can answer in Japanese, Korean, and English."
+    "explain": "Language coverage is a first-class FM selection criterion when users write in more than one language. Strongest distractor: \"Bedrock provisioned throughput purchased for the target AWS Region\" — reserved capacity affects throughput and cost, not whether the model can answer in Japanese, Korean, and English."
   },
   {
     "id": "aws_aif-0082",
@@ -1523,13 +1523,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/models.html",
     "q": "An architect must summarize 90-page contracts in one model call. Which selection criterion should be weighted most heavily?",
     "options": [
-      "Context-window size and maximum output length for one call",
-      "The count of IAM roles that can open the Bedrock console",
-      "Whether the team already purchased EC2 Savings Plans",
-      "The default font size used in the architecture wiki notes page"
+      "Maximum context-window and output length limits for a single InvokeModel request",
+      "Cross-Region inference profile enablement for the same Bedrock model identifier",
+      "Bedrock Guardrails policies attached to every developer sandbox test account",
+      "Model card documentation of parameter counts for the largest catalog variant"
     ],
     "correct": 0,
-    "explain": "Long contracts consume many input tokens, so the context window and output length limits decide whether one call can hold the document and the summary. Strongest distractor: \"The count of IAM roles that can open the Bedrock console\" — console access does not determine how many tokens a model can read or emit in one request."
+    "explain": "Long contracts consume many input tokens, so the context window and output length limits decide whether one call can hold the document and the summary. Strongest distractor: \"Cross-Region inference profile enablement for the same Bedrock model identifier\" — cross-Region routing affects availability and latency; it does not set how many tokens fit in one request."
   },
   {
     "id": "aws_aif-0083",
@@ -1542,17 +1542,17 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/models.html",
     "q": "Which TWO criteria belong on an FM selection checklist for a latency-sensitive image-captioning product? (Select TWO)",
     "options": [
-      "Support for image inputs as a required captioning modality",
-      "Inference latency that meets the interactive caption budget",
-      "Whether the model card lists a public Wikipedia training dump",
-      "The number of IAM users currently signed in to the AWS account",
-      "The color theme chosen for the operations console homepage"
+      "Support for image inputs as a required captioning modality in the product flow",
+      "Inference latency that meets the interactive caption generation time budget",
+      "Batch-only inference support without real-time endpoint caption generation",
+      "Model card listing text-only modality without multimodal image input support",
+      "Provisioned throughput units reserved for offline batch caption workloads only"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Captioning needs a model that accepts images and returns captions inside the product latency budget. Strongest distractor: \"Whether the model card lists a public Wikipedia training dump\" — a public corpus mention does not prove image modality support or interactive latency."
+    "explain": "Captioning needs a model that accepts images and returns captions inside the product latency budget. Strongest distractor: \"Batch-only inference support without real-time endpoint caption generation\" — batch jobs defer scoring; interactive captioning needs low-latency real-time inference."
   },
   {
     "id": "aws_aif-0084",
@@ -1735,15 +1735,15 @@ window.QUESTION_BANK_AWS_AIF = [
     "sub": "3.1.d",
     "level": 1,
     "ref": "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-vector-search.html",
-    "q": "Which AWS service is commonly used to store embeddings and run nearest-neighbor vector search?",
+    "q": "Which AWS service is commonly used for k-NN vector collections that store embeddings and run similarity search?",
     "options": [
-      "Amazon OpenSearch Service vector collections with k-NN similarity search",
-      "Amazon Simple Queue Service queues that buffer unscored text messages",
-      "AWS Certificate Manager private certificate authorities for TLS issuance",
-      "Amazon Simple Email Service identities used to send notification mail"
+      "Amazon OpenSearch Service vector collections with k-NN similarity search over embeddings",
+      "Amazon DynamoDB tables that store raw text snippets without any vector index",
+      "Amazon Bedrock Knowledge Bases configured without a backing vector store",
+      "Amazon S3 buckets that hold PDF files without chunked embedding indexes"
     ],
     "correct": 0,
-    "explain": "OpenSearch Service supports k-NN vector fields so applications can store embeddings and retrieve nearest neighbors. Strongest distractor: \"Amazon Simple Queue Service queues that buffer unscored text messages\" — SQS transports messages; it does not index embedding vectors for similarity search."
+    "explain": "OpenSearch Service supports k-NN vector fields so applications can store embeddings and retrieve nearest neighbors. Strongest distractor: \"Amazon Bedrock Knowledge Bases configured without a backing vector store\" — Knowledge Bases orchestrate retrieval; they still require a vector store for embedding similarity search."
   },
   {
     "id": "aws_aif-0094",
@@ -1755,13 +1755,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/prescriptive-guidance/latest/choosing-an-aws-vector-database-for-rag-use-cases/vector-db-comparison.html",
     "q": "A team already stores operational rows in Amazon RDS for PostgreSQL and wants embeddings beside those rows. Which approach fits?",
     "options": [
-      "Move the embeddings into Amazon SES bounce logs for later SQL joins",
-      "Enable pgvector and index the embedding columns in PostgreSQL tables",
-      "Export every operational row to CloudFront as a static JSON cache file",
-      "Replace PostgreSQL with Amazon Route 53 weighted routing record sets"
+      "Copy embeddings into Amazon S3 objects without a similarity index for retrieval",
+      "Enable the pgvector extension and index embedding columns in PostgreSQL tables",
+      "Mirror operational rows to Amazon OpenSearch without enabling k-NN vector fields",
+      "Store vectors only in ElastiCache Redis caches with time-to-live expiration"
     ],
     "correct": 1,
-    "explain": "RDS for PostgreSQL supports pgvector, so embeddings can live in the same relational database as operational tables. Strongest distractor: \"Move the embeddings into Amazon SES bounce logs for later SQL joins\" — email bounce logs are not a vector store and cannot run similarity search next to SQL rows."
+    "explain": "RDS for PostgreSQL supports pgvector, so embeddings can live in the same relational database as operational tables. Strongest distractor: \"Mirror operational rows to Amazon OpenSearch without enabling k-NN vector fields\" — OpenSearch without k-NN vector fields cannot run embedding similarity search beside SQL rows."
   },
   {
     "id": "aws_aif-0095",
@@ -1773,13 +1773,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/neptune-analytics/latest/userguide/vector-similarity.html",
     "q": "When is Amazon Neptune a stronger embedding store than a generic document index?",
     "options": [
-      "When the workload needs SMTP delivery of weekly PDF newsletter files",
-      "When vectors must be stored as unindexed CSV files in a bucket",
-      "When the application requires DNS failover across hosted zones",
-      "When retrieval must combine similarity search with graph links"
+      "When the workload needs only keyword search over PDF filenames in Amazon S3",
+      "When embeddings should remain unindexed in comma-separated files in a bucket",
+      "When the application must rank documents by upload date without semantic similarity",
+      "When retrieval must combine vector similarity search with graph relationship links"
     ],
     "correct": 3,
-    "explain": "Neptune Analytics can attach embeddings to graph nodes and combine nearest-neighbor search with relationship traversals. Strongest distractor: \"When vectors must be stored as unindexed CSV files in a bucket\" — unindexed files do not provide graph traversal or managed vector search."
+    "explain": "Neptune Analytics can attach embeddings to graph nodes and combine nearest-neighbor search with relationship traversals. Strongest distractor: \"When embeddings should remain unindexed in comma-separated files in a bucket\" — unindexed files do not provide graph traversal or managed vector search."
   },
   {
     "id": "aws_aif-0096",
@@ -1792,17 +1792,17 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-setup.html",
     "q": "Which TWO AWS services can store embeddings for vector search used by RAG applications? (Select TWO)",
     "options": [
-      "Amazon OpenSearch Service with k-NN vector indexes for embeddings",
-      "Amazon Aurora PostgreSQL using the pgvector extension for vectors",
-      "Amazon Simple Queue Service standard message queues for buffering",
-      "AWS Certificate Manager issued TLS certificate inventory records",
-      "Amazon CloudFront edge caches of static stylesheet and script files"
+      "Amazon OpenSearch Service with k-NN vector indexes for document embeddings",
+      "Amazon Aurora PostgreSQL using the pgvector extension for stored embeddings",
+      "Amazon ElastiCache clusters that cache prompt strings without vector search",
+      "Amazon Kendra indexes that retrieve documents with enterprise search ranking",
+      "Amazon MemoryDB caches that store chat transcripts without embedding indexes"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "OpenSearch k-NN indexes and Aurora PostgreSQL with pgvector are documented vector stores for Knowledge Bases and RAG. Strongest distractor: \"Amazon Simple Queue Service standard message queues for buffering\" — queues buffer messages and do not index embeddings for similarity retrieval."
+    "explain": "OpenSearch k-NN indexes and Aurora PostgreSQL with pgvector are documented vector stores for Knowledge Bases and RAG. Strongest distractor: \"Amazon Kendra indexes that retrieve documents with enterprise search ranking\" — Kendra search differs from embedding similarity stores used for RAG vector retrieval."
   },
   {
     "id": "aws_aif-0097",
@@ -1891,13 +1891,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
     "q": "What is the primary role of an AI agent compared with a single foundation-model completion?",
     "options": [
-      "To store TLS certificates for the application load balancer",
-      "To compile SQL schemas into Amazon S3 inventory reports",
-      "To replace IAM policies with unsigned browser cookies",
-      "To plan multi-step work, call tools, and use data sources"
+      "To return one static completion without planning steps or calling external tools",
+      "To fine-tune foundation-model weights on every user message before answering",
+      "To host open-weight models on self-managed EC2 instances the team must patch",
+      "To plan multi-step work, call tools, and query data sources to finish a goal"
     ],
     "correct": 3,
-    "explain": "Agents break a user goal into steps, invoke APIs or knowledge bases, and continue until the task is complete. Strongest distractor: \"To compile SQL schemas into Amazon S3 inventory reports\" — inventory reporting is a data-management task, not the orchestration role of an AI agent."
+    "explain": "Agents break a user goal into steps, invoke APIs or knowledge bases, and continue until the task is complete. Strongest distractor: \"To return one static completion without planning steps or calling external tools\" — a single completion does not orchestrate tools or multi-step work like an agent."
   },
   {
     "id": "aws_aif-0102",
@@ -1909,13 +1909,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
     "q": "An insurer wants software that collects claim details, checks policy documents, and opens a claim in the core system. Which design fits?",
     "options": [
-      "A static FAQ page that does not call internal claims APIs at runtime",
-      "An AI agent that converses, queries policies, and invokes claim APIs",
-      "A nightly Amazon S3 inventory report of unopened claim PDF files",
-      "A CloudWatch alarm that emails operators when CPU exceeds 80 percent"
+      "A static FAQ page that lists claim steps without calling internal claims APIs",
+      "An AI agent that converses, queries policies, and invokes claim system APIs",
+      "A single InvokeModel summary of FAQs without action groups or retrieval",
+      "Amazon Bedrock Guardrails that filter toxic text but do not open claim tickets"
     ],
     "correct": 1,
-    "explain": "Bedrock agents can gather missing details, retrieve policy text, and call company APIs to fulfill a claims workflow. Strongest distractor: \"A static FAQ page that does not call internal claims APIs at runtime\" — a static page cannot collect claim details or open a claim in the core system."
+    "explain": "Bedrock agents can gather missing details, retrieve policy text, and call company APIs to fulfill a claims workflow. Strongest distractor: \"A static FAQ page that lists claim steps without calling internal claims APIs\" — a static page cannot collect claim details or open a claim in the core system."
   },
   {
     "id": "aws_aif-0103",
@@ -1929,16 +1929,16 @@ window.QUESTION_BANK_AWS_AIF = [
     "q": "Which TWO capabilities are typical of Amazon Bedrock agents in a business workflow? (Select TWO)",
     "options": [
       "Break a user request into steps and invoke action-group API calls",
-      "Query a knowledge base to ground answers in company source data",
-      "Replace relational databases with unsigned text files on laptops",
-      "Train a new foundation model from scratch on each customer chat",
-      "Serve static HTML from Amazon S3 with no model orchestration loop"
+      "Query a knowledge base to ground answers in company source documents",
+      "Return one InvokeModel completion with no tools, retrieval, or orchestration loop",
+      "Run a SageMaker training job that pre-trains weights on each customer chat",
+      "Serve a static chat widget that never calls Bedrock agents or knowledge bases"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Agents orchestrate multi-step actions and can query knowledge bases to supplement those actions. Strongest distractor: \"Train a new foundation model from scratch on each customer chat\" — agents call existing models and tools at runtime; they do not pre-train a new FM for every conversation."
+    "explain": "Agents orchestrate multi-step actions and can query knowledge bases to supplement those actions. Strongest distractor: \"Run a SageMaker training job that pre-trains weights on each customer chat\" — agents call existing models and tools at runtime; they do not pre-train a new FM for every conversation."
   },
   {
     "id": "aws_aif-0104",
@@ -2029,17 +2029,17 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-engineering-guidelines.html",
     "q": "Which TWO constructs commonly appear as components of a Bedrock text prompt? (Select TWO)",
     "options": [
-      "The task instruction that states what the model should do on the input",
-      "Domain context describing the source or setting of the supplied input",
-      "The Amazon VPC subnet ID used by the calling Lambda function runtime",
-      "The provisioned throughput model-unit count reserved for the AWS account",
-      "The CloudWatch alarm threshold that pages the on-call engineer overnight"
+      "The task instruction that states what the model should do on the supplied input",
+      "Domain context that describes the setting or source of the supplied input text",
+      "Inference parameters such as temperature and max output tokens in the request body",
+      "A custom model Amazon Resource Name from a Bedrock fine-tuning import job",
+      "A Guardrails policy identifier attached to the InvokeModel API call"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Bedrock prompt components include the instruction, context, examples, and input text. Strongest distractor: \"The Amazon VPC subnet ID used by the calling Lambda function runtime\" — network placement is infrastructure, not a prompt construct that guides the model."
+    "explain": "Bedrock prompt components include the instruction, context, examples, and input text. Strongest distractor: \"Inference parameters such as temperature and max output tokens in the request body\" — sampling parameters change generation behavior; they are not prompt constructs like instruction or context."
   },
   {
     "id": "aws_aif-0109",
@@ -2087,13 +2087,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/design-a-prompt.html",
     "q": "How does few-shot prompting differ from zero-shot prompting on Bedrock text models?",
     "options": [
-      "Few-shot retrains model weights; zero-shot changes the VPC endpoint policy",
-      "Few-shot lowers max tokens to zero; zero-shot raises temperature above 1",
-      "Few-shot adds example pairs in the prompt; zero-shot omits those examples",
-      "Few-shot stores prompts in Glacier; zero-shot stores them in DynamoDB"
+      "Few-shot retrains model weights overnight; zero-shot changes VPC endpoint policies",
+      "Few-shot lowers max tokens to zero; zero-shot sets temperature above one every time",
+      "Few-shot adds labeled example pairs in the prompt; zero-shot omits those examples",
+      "Few-shot stores prompts in Prompt Management; zero-shot stores them in a Knowledge Base"
     ],
     "correct": 2,
-    "explain": "A shot is a paired example in the prompt; few-shot includes several, while zero-shot includes none. Strongest distractor: \"Few-shot retrains model weights; zero-shot changes the VPC endpoint policy\" — both techniques are in-context prompting and leave weights and network policy unchanged."
+    "explain": "A shot is a paired example in the prompt; few-shot includes several, while zero-shot includes none. Strongest distractor: \"Few-shot retrains model weights overnight; zero-shot changes VPC endpoint policies\" — both techniques are in-context prompting and leave weights and network policy unchanged."
   },
   {
     "id": "aws_aif-0112",
@@ -2122,19 +2122,19 @@ window.QUESTION_BANK_AWS_AIF = [
     "sub": "3.2.b",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-engineering-guidelines.html",
-    "q": "Which TWO items are prompt-engineering techniques named for AIF task 3.2? (Select TWO)",
+    "q": "Which TWO approaches are established prompt-engineering techniques for Bedrock text models? (Select TWO)",
     "options": [
-      "Chain-of-thought reasoning that walks through intermediate steps",
-      "Few-shot prompting that includes several labeled demonstration pairs",
-      "Purchasing provisioned throughput model units for steady traffic",
-      "Creating an OpenSearch vector index for Knowledge Base retrieval",
-      "Enabling CloudTrail data events on an unrelated S3 access-log bucket"
+      "Chain-of-thought reasoning that walks through intermediate steps before the answer",
+      "Few-shot prompting that includes several labeled demonstration pairs in the prompt",
+      "Purchasing Bedrock provisioned throughput units for steady production traffic",
+      "Creating an OpenSearch vector index for a Bedrock Knowledge Base data source",
+      "Running automatic Bedrock model evaluations without any labeled prompt dataset"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Chain-of-thought and few-shot are prompting techniques; capacity and vector stores are other design choices. Strongest distractor: \"Purchasing provisioned throughput model units for steady traffic\" — throughput is a capacity purchase, not a prompt technique such as few-shot or chain-of-thought."
+    "explain": "Chain-of-thought and few-shot are prompting techniques; capacity purchases and vector indexes are separate design choices. Strongest distractor: \"Purchasing Bedrock provisioned throughput units for steady production traffic\" — throughput is a capacity purchase, not a prompt technique such as few-shot or chain-of-thought."
   },
   {
     "id": "aws_aif-0114",
@@ -2300,7 +2300,7 @@ window.QUESTION_BANK_AWS_AIF = [
     "sub": "3.2.d",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-prompt-attack.html",
-    "q": "Which TWO items are prompt risks or limitations named for foundation-model apps? (Select TWO)",
+    "q": "Which TWO items are security or abuse risks when deploying prompt-based foundation-model apps? (Select TWO)",
     "options": [
       "Prompt leakage that tries to expose hidden system instructions",
       "Jailbreaking that tries to bypass model safety and moderation",
@@ -2361,12 +2361,12 @@ window.QUESTION_BANK_AWS_AIF = [
     "q": "What is the main purpose of Amazon Bedrock Prompt Management?",
     "options": [
       "Create, test, save, and reuse prompts across workflows and applications",
-      "Train a new foundation model from scratch on unlabeled public web text dumps",
-      "Replace IAM policies with prompt text stored in a public S3 website",
-      "Host relational transactions for order rows in Amazon Aurora clusters"
+      "Pre-train a new foundation model from scratch on each prompt wording change",
+      "Store production prompts only in unversioned local text files on developer laptops",
+      "Run SageMaker training jobs that rewrite model weights whenever a prompt is edited"
     ],
     "correct": 0,
-    "explain": "Prompt Management lets teams construct, test, save, and reuse prompts, including variables and versions. Strongest distractor: \"Train a new foundation model from scratch on unlabeled public web text dumps\" — pre-training builds model weights; Prompt Management stores and versions prompt assets."
+    "explain": "Prompt Management lets teams construct, test, save, and reuse prompts, including variables and versions. Strongest distractor: \"Pre-train a new foundation model from scratch on each prompt wording change\" — pre-training builds model weights; Prompt Management stores and versions prompt assets."
   },
   {
     "id": "aws_aif-0126",
@@ -2399,15 +2399,15 @@ window.QUESTION_BANK_AWS_AIF = [
     "options": [
       "Variables in double curly braces that applications fill in at invoke time",
       "Prompt variants that teams can compare before keeping one configuration",
-      "Automatic rewriting of IAM permission boundaries across member AWS accounts",
-      "Provisioning of GPU clusters that customers must patch, scale, and monitor",
-      "Replacement of S3 with prompt text stored on attached EBS volumes"
+      "SageMaker training jobs that rewrite foundation-model weights on each invoke",
+      "Knowledge Base ingestion jobs that embed documents without storing prompt text",
+      "Automatic import of custom model weights from an S3 bucket during each invoke"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Prompt Management supports variables and comparable variants, plus versions for reuse. Strongest distractor: \"Automatic rewriting of IAM permission boundaries across member AWS accounts\" — IAM boundaries are account security controls, not Prompt Management features."
+    "explain": "Prompt Management supports variables and comparable variants for reuse across applications. Strongest distractor: \"SageMaker training jobs that rewrite foundation-model weights on each invoke\" — training jobs update model weights; Prompt Management stores and versions prompt assets at inference time."
   },
   {
     "id": "aws_aif-0128",
@@ -2794,13 +2794,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/custom-model-fine-tuning.html",
     "q": "Supervised fine-tuning needs labeled data because the model must learn what?",
     "options": [
-      "Which GPU instance type should host the training job in the account",
-      "Which outputs should be generated for the given training inputs",
-      "Which IAM role should encrypt the custom model artifacts at rest",
-      "Which Region should serve provisioned throughput units later"
+      "Which hyperparameter learning rate schedule minimizes Bedrock training wall-clock time",
+      "Which outputs should be generated for the given supervised training input examples",
+      "Which IAM role Amazon Resource Name should sign the customization job API requests",
+      "Which AWS Region should host provisioned throughput for the finished custom model"
     ],
     "correct": 1,
-    "explain": "Labeled examples show the model which outputs belong with which inputs so supervised fine-tuning can adjust weights for that task. Strongest distractor: \"Which GPU instance type should host the training job in the account\" — instance choice is infrastructure, not the labeled target the model learns."
+    "explain": "Labeled examples show the model which outputs belong with which inputs so supervised fine-tuning can adjust weights for that task. Strongest distractor: \"Which hyperparameter learning rate schedule minimizes Bedrock training wall-clock time\" — learning rate tuning is training configuration, not the labeled target mapping the model must learn."
   },
   {
     "id": "aws_aif-0148",
@@ -2969,15 +2969,15 @@ window.QUESTION_BANK_AWS_AIF = [
     "options": [
       "Automatic jobs that compute metrics on built-in or custom prompt datasets",
       "Human-worker jobs that collect ratings from a configured work team",
-      "Guardrails content-filter jobs that replace model quality scoring",
-      "CloudWatch alarm jobs that count throttled InvokeModel errors in production",
-      "IAM policy simulation jobs that score prompt injection resistance"
+      "Knowledge Base ingestion jobs that embed documents without scoring model quality",
+      "Prompt Management variant comparisons without labeled expected answers for scoring",
+      "Guardrails content-filter policies that block topics during live inference traffic"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Bedrock evaluations include automatic metric jobs and human-worker rating jobs. Strongest distractor: \"Guardrails content-filter jobs that replace model quality scoring\" — Guardrails filter content at inference time; they are not a Bedrock Model Evaluation job type."
+    "explain": "Bedrock evaluations include automatic metric jobs and human-worker rating jobs. Strongest distractor: \"Guardrails content-filter policies that block topics during live inference traffic\" — Guardrails filter content at inference time; they are not a Bedrock Model Evaluation job type."
   },
   {
     "id": "aws_aif-0157",
@@ -3163,17 +3163,17 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "q": "Which TWO measures help determine whether an FM meets business objectives? (Select TWO)",
     "options": [
-      "Reduction in average handling time for the supported workflow",
-      "Repeat usage and return rate of employees using the assistant",
-      "Number of foundation models listed in the Bedrock catalog",
-      "Size of the largest GPU instance available in the Region",
-      "Count of IAM users who can open the Amazon Bedrock console"
+      "Reduction in average handling time for the supported employee workflow",
+      "Repeat usage and return rate of employees using the assistant productively",
+      "Average ROUGE scores on a labeled internal summarization evaluation set",
+      "Peak GPU instance size available for SageMaker training jobs in the Region",
+      "Number of foundation models listed in the public Bedrock model catalog"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Productivity and engagement signals show whether the application helps the business, not catalog or console counts. Strongest distractor: \"Number of foundation models listed in the Bedrock catalog\" — catalog size does not measure handling time or whether employees keep using the assistant."
+    "explain": "Productivity and engagement signals show whether the application helps the business, not catalog or hardware counts. Strongest distractor: \"Average ROUGE scores on a labeled internal summarization evaluation set\" — offline metric scores help model quality but do not by themselves prove business productivity or engagement objectives."
   },
   {
     "id": "aws_aif-0167",
@@ -3258,17 +3258,17 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
     "q": "Which TWO checks belong in evaluation of an FM agent application? (Select TWO)",
     "options": [
-      "Whether the agent completed the requested task with the correct action",
-      "Whether the agent selected appropriate tools and APIs for each step",
-      "Whether the Bedrock console theme matches the company brand colors",
-      "Whether developers preferred a larger context window in a hallway poll",
-      "Whether the monthly AWS invoice PDF used a smaller font size on page one"
+      "Whether the agent completed the requested task with the correct final action",
+      "Whether the agent selected appropriate tools and APIs for each orchestration step",
+      "Whether automatic ROUGE scores on a static benchmark replaced orchestration checks",
+      "Whether the team counted foundation models in the catalog instead of agent actions",
+      "Whether developers preferred a larger context window during an informal hallway survey"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Agent evaluation checks task completion and whether the right tools were called. Strongest distractor: \"Whether developers preferred a larger context window in a hallway poll\" — an informal context-window preference does not measure completed actions or tool selection."
+    "explain": "Agent evaluation checks task completion and whether the right tools were called. Strongest distractor: \"Whether automatic ROUGE scores on a static benchmark replaced orchestration checks\" — offline text metrics do not verify that the agent completed the workflow or chose the right APIs."
   },
   {
     "id": "aws_aif-0172",
@@ -3381,13 +3381,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
     "q": "Cost per interaction for a RAG assistant should include which spend?",
     "options": [
-      "The one-time cost of creating the Amazon S3 bucket used for source documents",
-      "The public list price of unused GPU instances in another AWS account",
-      "Average cost of tokens, embeddings, retrieval, and related calls per request",
-      "The salary of the team that originally wrote the knowledge-base articles"
+      "One-time Amazon S3 bucket creation charges for the Knowledge Base source prefix",
+      "Annual SageMaker notebook instance costs for exploratory data-science experiments",
+      "Average tokens, embeddings, retrieval, and model charges per user interaction",
+      "Front-end domain registration fees for the public chatbot marketing website"
     ],
     "correct": 2,
-    "explain": "Cost per interaction is the average spend to serve one user request, including tokens, embeddings, and retrieval. Strongest distractor: \"The one-time cost of creating the Amazon S3 bucket used for source documents\" — bucket creation is a setup cost, not the recurring per-request interaction cost."
+    "explain": "Cost per interaction is the average spend to serve one user request, including tokens, embeddings, and retrieval. Strongest distractor: \"Annual SageMaker notebook instance costs for exploratory data-science experiments\" — notebook spend is exploratory infrastructure, not the recurring per-request RAG assistant interaction cost."
   },
   {
     "id": "aws_aif-0178",
