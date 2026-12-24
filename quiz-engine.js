@@ -43,6 +43,9 @@
   var sessionQuestions = [];
   var selectedMode = 'mixed';
   var quizSessionActive = false;
+  var narrowStartLayoutMql = null;
+  var narrowStartLayoutListenerReady = false;
+  var narrowStartLayoutOriginalChildOrder = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
   var quizSessionId = null;
   var profileWriteQueue = Promise.resolve();
   var pendingProfileFlush = null;
@@ -1441,6 +1444,7 @@
     document.getElementById('start-screen').classList.remove('hidden');
     document.getElementById('results-screen').classList.add('hidden');
     updateFocusHint();
+    syncNarrowStartScreenLayout();
   }
 
   function saveSessionToProfile() {
@@ -1708,22 +1712,18 @@
     updateFocusHint();
   }
 
-  /**
-   * Issue #198: on narrow viewports, keep Start near the top; tuck mode/import rows
-   * behind a collapsed <details> (desktop/tablet DOM untouched).
-   */
-  function installNarrowStartScreenLayout() {
-    if (typeof window.matchMedia !== 'function' || !window.matchMedia('(max-width: 639px)').matches) {
-      return;
+  function narrowStartLayoutShouldSkip() {
+    if (quizSessionActive) {
+      return true;
     }
-    var start = document.getElementById('start-screen');
-    if (!start || start.getAttribute('data-narrow-layout') === '1') {
-      return;
+    var quizArea = document.getElementById('quiz-area');
+    if (quizArea && !quizArea.classList.contains('hidden')) {
+      return true;
     }
-    var startBtn = document.getElementById('start-btn');
-    if (!startBtn) {
-      return;
-    }
+    return false;
+  }
+
+  function getNarrowStartKeepNodes(start, startBtn) {
     var keep = new Set();
     var back = start.querySelector('.back-home');
     var hint = document.getElementById('focus-hint');
@@ -1738,15 +1738,84 @@
       keep.add(mlConceptsBtn);
     }
     keep.add(startBtn);
+    return { keep: keep, back: back, hint: hint, startBtn: startBtn };
+  }
+
+  function rememberNarrowStartOriginalOrder(start) {
+    if (narrowStartLayoutOriginalChildOrder && narrowStartLayoutOriginalChildOrder.has(start)) {
+      return;
+    }
+    if (start.querySelector('details.start-screen-more')) {
+      return;
+    }
+    var order = Array.prototype.slice.call(start.children);
+    if (narrowStartLayoutOriginalChildOrder) {
+      narrowStartLayoutOriginalChildOrder.set(start, order);
+    } else {
+      start._narrowLayoutOriginalOrder = order;
+    }
+  }
+
+  function getNarrowStartOriginalOrder(start) {
+    if (narrowStartLayoutOriginalChildOrder && narrowStartLayoutOriginalChildOrder.has(start)) {
+      return narrowStartLayoutOriginalChildOrder.get(start);
+    }
+    return start._narrowLayoutOriginalOrder || null;
+  }
+
+  function restoreNarrowStartOriginalOrder(start) {
+    var order = getNarrowStartOriginalOrder(start);
+    if (!order || !order.length) {
+      return;
+    }
+    order.forEach(function (node) {
+      if (!node || !node.parentNode) {
+        return;
+      }
+      if (start === node.parentNode || start.contains(node)) {
+        start.appendChild(node);
+      }
+    });
+  }
+
+  function activeElementWithin(node) {
+    if (!node || typeof document === 'undefined' || !document.activeElement) {
+      return false;
+    }
+    var active = document.activeElement;
+    return node === active || (node.contains && node.contains(active));
+  }
+
+  /**
+   * Issue #198 / #214: narrow viewports tuck mode/import behind <details>; wide restores
+   * exact original child order. Listener toggles on resize without cloning nodes.
+   */
+  function applyNarrowStartScreenWrap(start) {
+    if (!start || start.getAttribute('data-narrow-layout') === '1') {
+      return;
+    }
+    var startBtn = document.getElementById('start-btn');
+    if (!startBtn) {
+      return;
+    }
+    rememberNarrowStartOriginalOrder(start);
+    var parts = getNarrowStartKeepNodes(start, startBtn);
+    var keep = parts.keep;
+    var back = parts.back;
+    var hint = parts.hint;
     var details = document.createElement('details');
     details.className = 'start-screen-more';
     var summary = document.createElement('summary');
     summary.appendChild(document.createTextNode('Mode, timing & import'));
     details.appendChild(summary);
+    var hideFocusedControl = false;
     var kids = Array.prototype.slice.call(start.children);
     kids.forEach(function (ch) {
       if (keep.has(ch)) {
         return;
+      }
+      if (activeElementWithin(ch)) {
+        hideFocusedControl = true;
       }
       details.appendChild(ch);
     });
@@ -1761,6 +1830,79 @@
       start.insertBefore(hint, startBtn);
     }
     start.setAttribute('data-narrow-layout', '1');
+    if (hideFocusedControl && typeof summary.focus === 'function') {
+      summary.focus();
+    }
+  }
+
+  function removeNarrowStartScreenWrap(start) {
+    if (!start) {
+      return;
+    }
+    var details = start.querySelector('details.start-screen-more');
+    if (!details) {
+      start.removeAttribute('data-narrow-layout');
+      return;
+    }
+    var active = typeof document !== 'undefined' ? document.activeElement : null;
+    var refocusEl = null;
+    if (active && details.contains(active) && active.tagName !== 'SUMMARY') {
+      refocusEl = active;
+    }
+    Array.prototype.slice.call(details.children).forEach(function (ch) {
+      if (ch.tagName === 'SUMMARY') {
+        return;
+      }
+      start.appendChild(ch);
+    });
+    details.remove();
+    restoreNarrowStartOriginalOrder(start);
+    start.removeAttribute('data-narrow-layout');
+    if (refocusEl && refocusEl.focus && start.contains(refocusEl)) {
+      refocusEl.focus();
+    }
+  }
+
+  function syncNarrowStartScreenLayout() {
+    if (narrowStartLayoutShouldSkip()) {
+      return;
+    }
+    var start = document.getElementById('start-screen');
+    if (!start || start.classList.contains('hidden')) {
+      return;
+    }
+    if (typeof window.matchMedia !== 'function') {
+      return;
+    }
+    if (!narrowStartLayoutMql) {
+      narrowStartLayoutMql = window.matchMedia('(max-width: 639px)');
+    }
+    if (narrowStartLayoutMql.matches) {
+      applyNarrowStartScreenWrap(start);
+    } else {
+      removeNarrowStartScreenWrap(start);
+    }
+  }
+
+  function ensureNarrowStartScreenLayoutListener() {
+    if (narrowStartLayoutListenerReady || typeof window.matchMedia !== 'function') {
+      return;
+    }
+    narrowStartLayoutMql = window.matchMedia('(max-width: 639px)');
+    var onChange = function () {
+      syncNarrowStartScreenLayout();
+    };
+    if (narrowStartLayoutMql.addEventListener) {
+      narrowStartLayoutMql.addEventListener('change', onChange);
+    } else if (narrowStartLayoutMql.addListener) {
+      narrowStartLayoutMql.addListener(onChange);
+    }
+    narrowStartLayoutListenerReady = true;
+  }
+
+  function installNarrowStartScreenLayout() {
+    ensureNarrowStartScreenLayoutListener();
+    syncNarrowStartScreenLayout();
   }
 
   function onImportFile(ev) {

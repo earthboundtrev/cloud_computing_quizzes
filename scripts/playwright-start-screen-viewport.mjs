@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Issue #198 / #215 — start screen viewports, Start above fold, WCAG AA Start contrast,
- * 44px tap targets (back-home, import buttons), mobile import button spacing.
+ * Issue #198 / #215 / #214 — start screen viewports, Start above fold, WCAG AA Start contrast,
+ * 44px tap targets, narrow ↔ wide resize (state, DOM order, focus), active-quiz no-op.
  */
 
 import fs from 'fs';
@@ -345,6 +345,29 @@ async function assertWideLayout(page, label) {
   assert(layout.sw <= layout.vw, `${label}: horizontal overflow on wide viewport`);
 }
 
+async function readStartScreenState(page) {
+  return page.evaluate(() => {
+    const modeBtn = document.querySelector('.mode-selector .mode-btn.selected');
+    const timeSel = document.getElementById('session-time-limit');
+    const custom = document.getElementById('session-time-custom');
+    const ta = document.getElementById('import-results');
+    return {
+      mode: modeBtn ? modeBtn.getAttribute('data-mode') : null,
+      timeLimit: timeSel ? timeSel.value : null,
+      custom: custom ? custom.value : null,
+      importText: ta ? ta.value : null,
+      childSig: Array.from(document.getElementById('start-screen').children).map((ch) => {
+        const id = ch.id ? '#' + ch.id : '';
+        const cls =
+          ch.className && typeof ch.className === 'string'
+            ? '.' + String(ch.className).trim().split(/\s+/)[0]
+            : '';
+        return ch.tagName + id + cls;
+      })
+    };
+  });
+}
+
 const { server, port } = await listen(staticHandler);
 const base = 'http://127.0.0.1:' + port;
 const browser = await chromium.launch();
@@ -445,6 +468,128 @@ try {
   });
   assert(hubTitleTop != null && hubTitleTop < 500, 'index hub title must stay near top at 360px');
   await hubCtx.close();
+
+  // Issue #214 — narrow → wide → narrow on one quiz (state, DOM order, focus, layout)
+  {
+    const pathQuiz = '/aws_aif_quiz.html';
+    const wideBaselineCtx = await browser.newContext({
+      viewport: { width: 820, height: 1180 }
+    });
+    await wideBaselineCtx.addInitScript((seed) => {
+      for (const [k, v] of Object.entries(seed)) {
+        localStorage.setItem(k, v);
+      }
+    }, gamificationSeed());
+    const wideBaselinePage = await wideBaselineCtx.newPage();
+    await wideBaselinePage.goto(base + pathQuiz, { waitUntil: 'networkidle' });
+    await settleStartScreen(wideBaselinePage);
+    const baselineSig = (await readStartScreenState(wideBaselinePage)).childSig;
+    await wideBaselineCtx.close();
+
+    const transitionCtx = await browser.newContext({
+      viewport: { width: 360, height: 640 }
+    });
+    await transitionCtx.addInitScript((seed) => {
+      for (const [k, v] of Object.entries(seed)) {
+        localStorage.setItem(k, v);
+      }
+    }, gamificationSeed());
+    const page = await transitionCtx.newPage();
+    await page.goto(base + pathQuiz, { waitUntil: 'networkidle' });
+    await settleStartScreen(page);
+
+    await openStartScreenMoreIfPresent(page);
+    await page.locator('.mode-selector .mode-btn[data-mode="exam"]').click();
+    await page.selectOption('#session-time-limit', '90');
+    await page.fill('#session-time-custom', '42');
+    await page.fill('#import-results', 'viewport-resize-fixture');
+
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await page.waitForTimeout(400);
+    await settleStartScreen(page);
+    await assertWideLayout(page, '#214 after expand');
+    const afterWide = await readStartScreenState(page);
+    assert(afterWide.mode === 'exam', '#214 mode preserved after expand');
+    assert(afterWide.timeLimit === '90', '#214 time select preserved');
+    assert(afterWide.custom === '42', '#214 custom minutes preserved');
+    assert(afterWide.importText === 'viewport-resize-fixture', '#214 import text preserved');
+    assert(
+      JSON.stringify(afterWide.childSig) === JSON.stringify(baselineSig),
+      '#214 wide DOM child order matches fresh wide load'
+    );
+
+    await page.locator('#import-results').focus();
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.waitForTimeout(400);
+    const collapsedFocus = await page.evaluate(() => ({
+      tag: document.activeElement && document.activeElement.tagName,
+      inDetails: !!(
+        document.activeElement &&
+        document.activeElement.closest('.start-screen-more')
+      ),
+      isSummary: document.activeElement && document.activeElement.tagName === 'SUMMARY'
+    }));
+    assert(collapsedFocus.isSummary, '#214 focus moves to disclosure summary when import collapses');
+
+    await page.locator('.start-screen-more').evaluate((el) => {
+      el.open = true;
+    });
+    await page.waitForTimeout(100);
+    await page.locator('#session-time-limit').focus();
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await page.waitForTimeout(400);
+    const expandedFocus = await page.evaluate(() => ({
+      id: document.activeElement && document.activeElement.id,
+      noDetails: !document.querySelector('.start-screen-more')
+    }));
+    assert(expandedFocus.noDetails, '#214 wide layout after re-expand');
+    assert(
+      expandedFocus.id === 'session-time-limit',
+      '#214 focus preserved on session-time select when expanding'
+    );
+
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.waitForTimeout(400);
+    const afterReturn = await readStartScreenState(page);
+    assert(afterReturn.mode === 'exam', '#214 mode preserved after return to narrow');
+    assert(afterReturn.importText === 'viewport-resize-fixture', '#214 import text after return');
+    assert(
+      (await page.locator('.start-screen-more').count()) === 1,
+      '#214 narrow disclosure present again'
+    );
+    await assertStartViewport(page, '#214 final narrow');
+    await transitionCtx.close();
+  }
+
+  // Issue #214 — active quiz: resize does not disturb in-progress question UI
+  {
+    const ctx = await browser.newContext({ viewport: { width: 360, height: 640 } });
+    await ctx.addInitScript((seed) => {
+      for (const [k, v] of Object.entries(seed)) {
+        localStorage.setItem(k, v);
+      }
+    }, gamificationSeed());
+    const page = await ctx.newPage();
+    await page.goto(base + '/aws_aif_quiz.html', { waitUntil: 'networkidle' });
+    await settleStartScreen(page);
+    const narrowBeforeQuiz = await page.evaluate(() => ({
+      hasDetails: !!document.querySelector('.start-screen-more'),
+      startHidden: document.getElementById('start-screen').classList.contains('hidden')
+    }));
+    assert(narrowBeforeQuiz.hasDetails, '#214 quiz start: narrow layout applied');
+    await page.locator('#start-btn').click();
+    await page.waitForSelector('#quiz-area:not(.hidden)', { timeout: 15000 });
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await page.waitForTimeout(400);
+    const duringQuiz = await page.evaluate(() => ({
+      quizVisible: !document.getElementById('quiz-area').classList.contains('hidden'),
+      startHidden: document.getElementById('start-screen').classList.contains('hidden'),
+      qText: document.getElementById('question-text').textContent.length > 0
+    }));
+    assert(duringQuiz.quizVisible && duringQuiz.startHidden, '#214 active quiz stays on question screen');
+    assert(duringQuiz.qText, '#214 question text still rendered after resize');
+    await ctx.close();
+  }
 
   console.log('playwright-start-screen-viewport: OK');
 } finally {

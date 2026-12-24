@@ -26,5 +26,11 @@ assert(/\.back-home[\s\S]*min-height:\s*44px/.test(css), '#215 back-home 44px ta
 assert(/#import-submit-btn[\s\S]*min-height:\s*44px/.test(css), '#215 import buttons min-height');
 assert(/installNarrowStartScreenLayout/.test(engine), 'quiz-engine installs narrow layout');
 assert(/start-screen-more/.test(engine), 'details.start-screen-more marker in engine');
+assert(/max-width: 639px/.test(engine), '#214 matchMedia narrow breakpoint in engine');
+assert(/ensureNarrowStartScreenLayoutListener/.test(engine), '#214 idempotent matchMedia listener');
+assert(/syncNarrowStartScreenLayout/.test(engine), '#214 resize sync helper');
+assert(/removeNarrowStartScreenWrap/.test(engine), '#214 wide unwrap path');
+assert(/restoreNarrowStartOriginalOrder/.test(engine), '#214 restores original DOM order');
+assert(/narrowStartLayoutShouldSkip/.test(engine), '#214 active-quiz guard');
 
 console.log('test-start-screen-narrow-layout: OK');
