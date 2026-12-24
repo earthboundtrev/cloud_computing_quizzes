@@ -60,7 +60,7 @@ module.exports.TASK15_NEW = [
       "Disable metadata on chunks so OpenSearch stores vectors and raw text bodies"
     ],
     "correct": 0,
-    "explain": "Hybrid search merges lexical matching for exact codes with semantic vectors for natural-language queries on the same index. Strongest distractor: \"Switch the embedding model to the smallest Titan variant and skip re-ingesting formulary chunks\" — shrinking top-k hurts recall on exact code lookups rather than fixing weak keyword matching."
+    "explain": "Hybrid search merges lexical matching for exact codes with semantic vectors for natural-language queries on the same index. Strongest distractor: \"Switch the embedding model to the smallest Titan variant and skip re-ingesting formulary chunks\" — a smaller embedding without re-ingestion does not add lexical matching for exact National Drug Codes and leaves stale vectors in the index."
   },
   {
     "id": "genai-gap66-15-005",
@@ -95,7 +95,7 @@ module.exports.TASK15_NEW = [
       1,
       4
     ],
-    "explain": "Effective ingestion combines sized chunks tuned on real queries, structural metadata for later filters, and content-aware splitting for long manuals—not arbitrary one-size defaults. Strongest distractor: \"Use one fixed ten-kilobyte chunk size for PDFs, Word files, and Markdown and skip content-aware breaks\" — microscopic chunks explode vector count, hurt context quality, and often increase total embedding cost.",
+    "explain": "Effective ingestion combines sized chunks tuned on real queries, structural metadata for later filters, and content-aware splitting for long manuals—not arbitrary one-size defaults. Strongest distractor: \"Use one fixed ten-kilobyte chunk size for PDFs, Word files, and Markdown and skip content-aware breaks\" — a single fixed size ignores code fences and section boundaries, breaking SDK samples and page-accurate citations.",
     "type": "multi"
   },
   {
@@ -126,7 +126,7 @@ module.exports.TASK15_NEW = [
       "Larger numberOfResults so the model sees each locale and chooses the best language itself for the user"
     ],
     "correct": 0,
-    "explain": "Metadata filtering restricts the candidate chunk set at retrieval time, enforcing residency of content before generation sees it. Strongest distractor: \"Cross-Region inference profiles so retrieve runs closer to each store and partitions data automatically\" — increasing top-k exposes more cross-border chunks and relies on the model to ignore them, which fails compliance."
+    "explain": "Metadata filtering restricts the candidate chunk set at retrieval time, enforcing residency of content before generation sees it. Strongest distractor: \"Cross-Region inference profiles so retrieve runs closer to each store and partitions data automatically\" — inference profile Region choice does not scope chunks by country, so foreign pricing addenda can still rank highly at retrieve time."
   },
   {
     "id": "genai-gap66-15-009",
@@ -141,7 +141,7 @@ module.exports.TASK15_NEW = [
       "Turn off citations in retrieve-and-generate so the model invents fuller answers from parametric memory"
     ],
     "correct": 0,
-    "explain": "Query reformulation improves retrieval when user phrasing mismatches chunked policy text by refining the search query automatically. Strongest distractor: \"Turn off citations in retrieve-and-generate so the model invents fuller answers from parametric memory\" — very large top-k adds noise and latency without fixing vocabulary mismatch between short queries and paragraph chunks."
+    "explain": "Query reformulation improves retrieval when user phrasing mismatches chunked policy text by refining the search query automatically. Strongest distractor: \"Turn off citations in retrieve-and-generate so the model invents fuller answers from parametric memory\" — turning off citations encourages ungrounded answers and does not rewrite short keyword queries to match long policy paragraphs."
   },
   {
     "id": "genai-gap66-15-010",
@@ -171,7 +171,7 @@ module.exports.TASK15_NEW = [
       "Agent InvokeAgent with retrieval disabled so orchestration traces return to the caller"
     ],
     "correct": 0,
-    "explain": "The Retrieve API returns passages and scores from the knowledge base without invoking answer generation. Strongest distractor: \"Bedrock Batch inference on the embedding model to rewrite queries offline before production cutover\" — retrieve-and-generate still engages generation configuration and billing rather than a retrieve-only test path."
+    "explain": "The Retrieve API returns passages and scores from the knowledge base without invoking answer generation. Strongest distractor: \"Bedrock Batch inference on the embedding model to rewrite queries offline before production cutover\" — batch embedding jobs are asynchronous and do not return ranked passages and similarity scores for a live retrieve-only integration test."
   },
   {
     "id": "genai-gap66-15-012",
@@ -186,7 +186,7 @@ module.exports.TASK15_NEW = [
       "Ingest the repository as one chunk per file so retrieve returns the full source file"
     ],
     "correct": 0,
-    "explain": "Structure-aware chunking keeps logical units like code fences intact, improving retrieval quality for technical references. Strongest distractor: \"Disable overlap and split each document at exactly five hundred characters regardless of syntax\" — whole-file chunks exceed context limits and dilute relevance for specific API questions."
+    "explain": "Structure-aware chunking keeps logical units like code fences intact, improving retrieval quality for technical references. Strongest distractor: \"Disable overlap and split each document at exactly five hundred characters regardless of syntax\" — blind five-hundred-character splits cut through code blocks and break SDK samples that must stay intact."
   },
   {
     "id": "genai-gap66-15-013",
@@ -252,7 +252,7 @@ module.exports.TASK15_NEW = [
       "Use Guardrails deny topics to block company names that do not match the asking user’s email domain"
     ],
     "correct": 0,
-    "explain": "Tenant isolation at retrieval requires enforced metadata filters so vector search never returns another customer’s chunks. Strongest distractor: \"Use Guardrails deny topics to block company names that do not match the asking user’s email domain\" — temperature does not prevent retrieval of another tenant’s chunks if search is not filtered."
+    "explain": "Tenant isolation at retrieval requires enforced metadata filters so vector search never returns another customer’s chunks. Strongest distractor: \"Use Guardrails deny topics to block company names that do not match the asking user’s email domain\" — topic denies run at generation time and do not stop another tenant’s chunks from being retrieved when search lacks a tenantId filter."
   },
   {
     "id": "genai-gap66-15-017",
@@ -312,7 +312,7 @@ module.exports.TASK15_NEW = [
       "Double the embedding dimensions on ingested chunks and skip re-evaluating labeled questions to force higher similarity scores"
     ],
     "correct": 0,
-    "explain": "Hybrid retrieval migrations need measured tuning of keyword-vector balance, chunking, and rerankers against labeled sets—not reverting or disabling semantics outright. Strongest distractor: \"Double the embedding dimensions on ingested chunks and skip re-evaluating labeled questions to force higher similarity scores\" — keyword-only search sacrifices paraphrase recall leadership explicitly still wants."
+    "explain": "Hybrid retrieval migrations need measured tuning of keyword-vector balance, chunking, and rerankers against labeled sets—not reverting or disabling semantics outright. Strongest distractor: \"Double the embedding dimensions on ingested chunks and skip re-evaluating labeled questions to force higher similarity scores\" — higher dimensions alone do not rebalance hybrid keyword and semantic recall without labeled A/B tests on real questions."
   },
   {
     "id": "genai-gap66-15-021",

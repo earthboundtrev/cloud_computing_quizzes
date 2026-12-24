@@ -18,7 +18,7 @@ window.QUIZ_CONFIG = [
   { id: 'aws_mlea', navLabel: 'AWS MLA', name: 'AWS ML Engineer Associate', href: 'aws_mlea_quiz.html', desc: '210+ Q • case-study mini-exams • SageMaker &amp; ML ops', cardClass: 'aws', closed: false, examCode: 'MLA-C02' },
   { id: 'aws_dea', navLabel: 'AWS DEA', name: 'AWS Data Engineer Associate', href: 'aws_data_engineering_quiz.html', desc: '215+ Q • case-study blocks • Glue, Kinesis, Redshift, Lake Formation', cardClass: 'aws', closed: false, examCode: 'DEA-C01' },
   { id: 'terraform', navLabel: 'Terraform', name: 'HashiCorp Certified: Terraform Associate (004)', href: 'terraform_associate_quiz.html', desc: '004 • 500+ Q • labs in terraform-labs/ • lifecycle, validation, ephemeral, HCP', cardClass: 'terraform', closed: false, examCode: '004' },
-  { id: 'aws_genai', navLabel: 'AWS GenAI', name: 'AWS Certified Generative AI Developer – Professional', href: 'aws_genai_quiz.html', desc: '300 Q • AIP-C01 • multi-select + scenarios', cardClass: 'aws', closed: false, examCode: 'AIP-C01' },
+  { id: 'aws_genai', navLabel: 'AWS GenAI', name: 'AWS Certified Generative AI Developer – Professional', href: 'aws_genai_quiz.html', desc: '315 Q • AIP-C01 • multi-select + scenarios', cardClass: 'aws', closed: false, examCode: 'AIP-C01' },
   {
     id: 'aws_aif',
     navLabel: 'AWS AIF',
