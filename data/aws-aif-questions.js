@@ -3029,7 +3029,7 @@ window.QUESTION_BANK_AWS_AIF = [
     "sub": "3.4.b",
     "level": 1,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation-tasks.html",
-    "q": "Which metric is commonly used to score generated summaries against reference summaries?",
+    "q": "Which recall-oriented overlap metric is commonly used to score generated summaries against reference summaries?",
     "options": [
       "BLEU n-gram precision designed mainly for machine translation",
       "BERTScore embedding similarity used when wording may differ",
@@ -3209,7 +3209,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Counting tokens in the system prompt without defining the user job"
     ],
     "correct": 1,
-    "explain": "Task engineering names the job to be done and the measurable criteria used to judge success. Strongest distractor: \"Changing nucleus sampling so that outputs vary more during playground experiments\" — temperature changes sampling diversity; it does not define the business task or success criteria."
+    "explain": "Task engineering names the job to be done and the measurable criteria used to judge success. Strongest distractor: \"Changing nucleus sampling so that outputs vary more during playground experiments\" — top-p nucleus sampling changes decoding diversity; it does not define the business task or success criteria."
   },
   {
     "id": "aws_aif-0169",
