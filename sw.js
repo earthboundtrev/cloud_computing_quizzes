@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const CACHE_NAME = 'cloudcram-v87';
+const CACHE_NAME = 'cloudcram-v88';
 
 const PRECACHE_PATHS = [
   '/index.html',

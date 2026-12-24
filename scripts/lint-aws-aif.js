@@ -3,7 +3,7 @@
  * AWS Certified AI Practitioner (AIF-C01) ramp metadata and quality gates (#65).
  *
  * Usage:
- *   node scripts/lint-aws-aif.js [--ci] [--phase 65a|65b|65c|full]  (default phase: 65c)
+ *   node scripts/lint-aws-aif.js [--ci] [--phase 65a|65b|65c|full]  (default phase: full)
  */
 'use strict';
 
@@ -14,8 +14,14 @@ const { validateAwsDocRef } = require('./lib/aws-doc-ref-lint');
 const { wrongOnlyPatternErrors } = require('./lib/aws-genai-answer-cue-lint');
 
 const CI = process.argv.includes('--ci');
+const VALID_PHASES = ['65a', '65b', '65c', 'full'];
 const phaseFlag = process.argv.indexOf('--phase');
-const PHASE = phaseFlag >= 0 && process.argv[phaseFlag + 1] ? process.argv[phaseFlag + 1] : '65c';
+const phaseArg = phaseFlag >= 0 && process.argv[phaseFlag + 1] ? process.argv[phaseFlag + 1] : 'full';
+if (phaseFlag >= 0 && process.argv[phaseFlag + 1] && VALID_PHASES.indexOf(phaseArg) < 0) {
+  console.error('Unknown --phase ' + phaseArg + ' (expected 65a|65b|65c|full)');
+  process.exit(1);
+}
+const PHASE = phaseArg;
 
 const BANK_FILE = 'data/aws-aif-questions.js';
 const ID_RE = /^aws_aif-\d{4}$/;
@@ -101,9 +107,10 @@ const PHASE_CONFIG = {
   full: {
     activeTasks: null,
     taskMin: 20,
-    subMin: 8,
-    poolMin: 280,
-    poolMax: 380,
+    // 350-item cap vs 69 subs: floor 8 is infeasible (69×8>350); 3 = meaningful coverage per sub (#65d).
+    subMin: 3,
+    poolMin: 350,
+    poolMax: 350,
     multiMinPct: 15,
     multiMaxPct: 25,
     orderMinPct: 4,
@@ -112,7 +119,9 @@ const PHASE_CONFIG = {
     shortestSingleMax: 35,
     shortestMultiMax: 40,
     longestMultiMax: 40,
-    requireExplainDistractor: true
+    keyPositionMaxPct: 35,
+    requireExplainDistractor: true,
+    absolutistWrongOnlyMax: 12
   }
 };
 
@@ -668,8 +677,40 @@ function validateCoverage(bank, allowedTasks, allSubs, taskDefs) {
   if (cfg.orderMin != null && order < cfg.orderMin) {
     fail('order items: ' + order + ' (need ≥' + cfg.orderMin + ' in phase ' + PHASE + ')');
   }
+  if (cfg.orderMinPct != null) {
+    const orderPct = (order / total) * 100;
+    if (orderPct < cfg.orderMinPct) {
+      fail(
+        'order ' +
+          orderPct.toFixed(1) +
+          '% (' +
+          order +
+          ' items; need ≥' +
+          cfg.orderMinPct +
+          '% in phase ' +
+          PHASE +
+          ')'
+      );
+    }
+  }
   if (cfg.matchMin != null && !cfg.matchInD45Only && match < cfg.matchMin) {
     fail('match items: ' + match + ' (need ≥' + cfg.matchMin + ' in phase ' + PHASE + ')');
+  }
+  if (cfg.matchMinPct != null) {
+    const matchPct = (match / total) * 100;
+    if (matchPct < cfg.matchMinPct) {
+      fail(
+        'match ' +
+          matchPct.toFixed(1) +
+          '% (' +
+          match +
+          ' items; need ≥' +
+          cfg.matchMinPct +
+          '% in phase ' +
+          PHASE +
+          ')'
+      );
+    }
   }
 
   const loSingle = longestLeak(bank, 'single');
