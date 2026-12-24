@@ -238,7 +238,9 @@ function validateQ(q, file, idx, validObj) {
       fail(label + ': stem must end with ? or include Which/Choose/Select instruction');
     }
   }
-  /* Option-length ±25% is not enforced when text is restored from main (#66 — no slice/pad). */
+  if (!optionLengthSpread(q)) {
+    fail(label + ': option lengths outside ±25% of item mean');
+  }
   (q.options || []).forEach(function (opt, oi) {
     if (CONFESSION.test(opt)) {
       fail(label + ': option ' + oi + ' uses confession-style distractor padding');

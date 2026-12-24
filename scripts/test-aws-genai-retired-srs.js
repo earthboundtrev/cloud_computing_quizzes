@@ -63,6 +63,27 @@ if (gap66Targets > 0) {
   process.exit(1);
 }
 
+const retiredKeys = new Set(Object.keys(retired));
+const { issue66LoadAll } = require('./lib/aws-genai-bank-io');
+const liveIds = Object.create(null);
+issue66LoadAll().forEach(function (q) {
+  if (q && q.id) {
+    liveIds[q.id] = true;
+  }
+});
+replaceKeys.forEach(function (k) {
+  let dest = map.replace[k];
+  const seen = Object.create(null);
+  while (dest && retiredKeys.has(dest) && !seen[dest]) {
+    seen[dest] = true;
+    dest = retired[dest];
+  }
+  if (!dest || !liveIds[dest]) {
+    console.error('Replace target must be a live bank id:', k, '->', map.replace[k], 'resolved', dest);
+    process.exit(1);
+  }
+});
+
 const shared = new LocalStorageMock();
 const srs = loadSrs({ localStorage: shared, locks: null });
 
