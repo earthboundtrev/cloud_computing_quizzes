@@ -199,6 +199,9 @@ jobs:
     - name: Local reminder schedule (#112)
       run: node scripts/test-reminder-schedule.js
 
+    - name: Readiness engine v2 (#99)
+      run: node scripts/test-readiness-engine.js
+
     - name: Entry HTML CSP and no inline handlers (#111)
       run: node scripts/lint-html-entry.js
 
