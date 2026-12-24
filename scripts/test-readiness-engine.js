@@ -206,6 +206,16 @@ test('exam blend inside vs outside 21-day window', function () {
   ];
   var noBlend = re.readiness(srs, old, obj, now);
   assert.strictEqual(noBlend.D['1'], base.D['1']);
+
+  var practice = [
+    {
+      at: msAt('2026-11-20'),
+      mode: 'comparison',
+      perDomain: { 1: { c: 10, t: 10 } }
+    }
+  ];
+  var noPracticeBlend = re.readiness(srs, practice, obj, now);
+  assert.strictEqual(noPracticeBlend.D['1'], base.D['1']);
 });
 
 test('estimate flag: 1 vs 2 passing exam runs', function () {

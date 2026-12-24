@@ -206,6 +206,10 @@
     return ((Number(cell.c) || 0) / t) * 100;
   }
 
+  function isExamRun(run) {
+    return !!(run && String(run.mode) === 'exam');
+  }
+
   function runInBlendWindow(run, nowMs) {
     var at = run.at;
     if (at == null) return false;
@@ -220,7 +224,7 @@
     var sum = 0;
     var n = 0;
     examRuns.forEach(function (run) {
-      if (!runInBlendWindow(run, nowMs)) return;
+      if (!isExamRun(run) || !runInBlendWindow(run, nowMs)) return;
       var acc = examDomainAccuracy(run, domainId);
       if (acc == null) return;
       sum += acc;
@@ -245,7 +249,7 @@
     if (!Array.isArray(examRuns)) return 0;
     var n = 0;
     examRuns.forEach(function (run) {
-      if (run && run.mode && String(run.mode) !== 'exam') return;
+      if (!isExamRun(run)) return;
       if (isPassingRun(run, passMark)) n += 1;
     });
     return n;
