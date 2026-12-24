@@ -2,7 +2,8 @@
 
 - **Issue:** https://github.com/earthboundtrev/cloud_computing_quizzes/issues/65 (increment **65b**; issue stays **OPEN**)
 - **Branch:** `cursor/aws-aif-65b-domain3-0ebf`
-- **PR:** (see deploy stage)
+- **PR:** https://github.com/earthboundtrev/cloud_computing_quizzes/pull/210
+- **Head:** `fe25a25`
 - **Diff base:** `origin/main` @ `cloudcram-v84` (80-item 65a bank)
 
 ## Pointer log
