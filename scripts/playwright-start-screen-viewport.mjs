@@ -69,6 +69,28 @@ function gamificationSeed() {
   };
 }
 
+async function injectSettledUpdateBanner(page) {
+  await page.evaluate(() => {
+    if (document.getElementById('app-update-banner')) {
+      return;
+    }
+    const banner = document.createElement('div');
+    banner.id = 'app-update-banner';
+    banner.className = 'app-update-banner';
+    banner.setAttribute('role', 'status');
+    banner.innerHTML =
+      '<span class="app-update-banner-text">A new version is ready.</span>' +
+      '<div class="app-update-banner-actions">' +
+      '<button type="button" class="app-update-banner-reload">Reload</button>' +
+      '<button type="button" class="app-update-banner-dismiss">Dismiss</button>' +
+      '</div>';
+    document.body.appendChild(banner);
+    document.body.classList.add('app-update-banner-visible');
+    document.body.style.setProperty('--app-update-banner-height', banner.offsetHeight + 'px');
+  });
+  await page.waitForTimeout(100);
+}
+
 async function settleStartScreen(page) {
   await page.evaluate(async () => {
     if (document.fonts && document.fonts.ready) {
@@ -76,11 +98,6 @@ async function settleStartScreen(page) {
     }
   });
   await page.waitForTimeout(500);
-  const dismiss = page.locator('.app-update-banner-dismiss');
-  if ((await dismiss.count()) > 0 && (await dismiss.isVisible())) {
-    await dismiss.click();
-    await page.waitForTimeout(150);
-  }
   await page.waitForFunction(() => {
     const start = document.getElementById('start-btn');
     if (!start || start.classList.contains('hidden')) return false;
@@ -204,6 +221,8 @@ try {
       await page.goto(base + q.path, { waitUntil: 'networkidle' });
       await settleStartScreen(page);
       await assertStartViewport(page, `${q.label} @ ${vp.name}`);
+      await injectSettledUpdateBanner(page);
+      await assertStartViewport(page, `${q.label} @ ${vp.name} (update banner settled)`);
       await context.close();
     }
   }
