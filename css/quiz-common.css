@@ -260,7 +260,7 @@ button.secondary:hover { background: rgba(100,116,139,0.1); }
 }
 .match-select:focus { outline: none; border-color: var(--accent); }
 .match-check-wrap { margin-top: 0.75rem; }
-.match-check-btn { margin: 0; }
+.match-check-btn { margin: 0; min-height: 44px; }
 @media (max-width: 400px) {
   .match-row { grid-template-columns: 1fr; }
 }

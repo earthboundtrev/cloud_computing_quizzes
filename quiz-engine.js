@@ -977,6 +977,7 @@
       return;
     }
     if (q.type === 'match') {
+      delete q._matchDraft;
       var mleft = q.matchLeft || [];
       var rightPairs = (q.options || []).map(function (text, i) { return { text: text, i: i }; });
       var mshuffled = shuffle(rightPairs);
@@ -1058,6 +1059,13 @@
       var mleft = q.matchLeft || [];
       var mrights = q._shuffledOptions || q.options || [];
       var mcorr = q._correctDisplayMatch || q.correctMatch || [];
+      if (!mleft.length || mleft.length !== mrights.length) {
+        var errEl = document.createElement('p');
+        errEl.className = 'match-hint';
+        errEl.textContent = 'This matching item is misconfigured (missing prompts or choices).';
+        opts.appendChild(errEl);
+        return;
+      }
       var isMatchCorrect =
         answered[currentIndex] !== undefined && matchMatches(answered[currentIndex], mcorr);
       opts.classList.add('match-options');
@@ -1091,6 +1099,9 @@
           var rowOk = parseInt(chosen, 10) === mcorr[rowIdx];
           row.classList.add(rowOk ? 'correct' : 'wrong');
         } else {
+          if (q._matchDraft && q._matchDraft[rowIdx] != null && q._matchDraft[rowIdx] !== undefined) {
+            sel.value = String(q._matchDraft[rowIdx]);
+          }
           sel.addEventListener('change', function () {
             updateMatchDraft(currentIndex, q, opts);
           });
@@ -1111,6 +1122,9 @@
         mcheckWrap.appendChild(mcheckBtn);
         opts.appendChild(mcheckWrap);
         q._matchCheckBtn = mcheckBtn;
+        if (q._matchDraft) {
+          updateMatchDraft(currentIndex, q, opts);
+        }
       }
       if (answered[currentIndex] !== undefined) {
         fb.classList.remove('hidden');
@@ -1302,15 +1316,20 @@
 
   function submitMatch(pos, q) {
     if (answered[pos] !== undefined) return;
+    var mleftLen = (q.matchLeft || []).length;
+    if (!mleftLen) return;
     var opts = document.getElementById('options');
     var rows = opts.querySelectorAll('.match-row');
+    if (rows.length !== mleftLen) return;
     var picks = [];
     for (var ri = 0; ri < rows.length; ri++) {
       var sel = rows[ri].querySelector('.match-select');
       if (!sel || sel.value === '') return;
       picks.push(parseInt(sel.value, 10));
     }
+    if (picks.length !== mleftLen) return;
     answered[pos] = picks;
+    delete q._matchDraft;
     var mcorr = q._correctDisplayMatch || q.correctMatch || [];
     var isCorrect = matchMatches(picks, mcorr);
     if (isCorrect) score++;
@@ -1550,8 +1569,11 @@
             : q.type === 'match'
             ? (q.matchLeft || [])
                 .map(function (left, row) {
-                  var di = (q._correctDisplayMatch || q.correctMatch || [])[row];
-                  return left + ' \u2192 ' + (sh[di] != null ? sh[di] : q.options[q.correctMatch[row]]);
+                  var cm = q.correctMatch || [];
+                  var di = (q._correctDisplayMatch || cm)[row];
+                  var fallback =
+                    cm[row] != null && q.options && q.options[cm[row]] != null ? q.options[cm[row]] : '';
+                  return left + ' \u2192 ' + (sh[di] != null ? sh[di] : fallback);
                 })
                 .join('; ')
             : q.type === 'multi'

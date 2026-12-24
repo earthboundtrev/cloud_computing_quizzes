@@ -290,6 +290,16 @@ function validateSchema(questions, trackId, fileName) {
             error(`${qId}: correctMatch index ${val} out of range`);
           }
         });
+        mleft.forEach(function (s, mi) {
+          if (!String(s || '').trim()) {
+            error(`${qId}: matchLeft[${mi}] must be a non-empty trimmed string`);
+          }
+        });
+        q.options.forEach(function (s, oi) {
+          if (!String(s || '').trim()) {
+            error(`${qId}: options[${oi}] must be a non-empty trimmed string`);
+          }
+        });
       }
     } else if (qType === 'multi' || qType === 'order') {
       if (!Array.isArray(q.correct) && !Array.isArray(q.correctOrder)) {

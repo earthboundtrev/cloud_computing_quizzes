@@ -3657,10 +3657,10 @@ window.QUESTION_BANK_AWS_AIF = [
       "Which Region hosts the AWS Artifact portal used for compliance downloads",
       "Which Region has the most IAM Identity Center permission sets defined",
       "Which Region and instance mix uses less energy for the expected load",
-      "Which Region CloudTrail trail has the longest configured trail name"
+      "Which Region shows the lowest on-demand price per token in the public pricing page"
     ],
     "correct": 2,
-    "explain": "When SLOs allow a choice, Region and capacity mix affect the energy used to serve the workload. Strongest distractor: \"Which Region hosts the AWS Artifact portal used for compliance downloads\" — Artifact is a compliance download portal, not a measure of inference energy use."
+    "explain": "When SLOs allow a choice, Region and capacity mix affect the energy used to serve the workload. Strongest distractor: \"Which Region shows the lowest on-demand price per token in the public pricing page\" — cost per token alone does not account for energy mix, utilization, or capacity planning for sustainability."
   },
   {
     "id": "aws_aif-0191",
@@ -3894,10 +3894,10 @@ window.QUESTION_BANK_AWS_AIF = [
       "Raise the model temperature so mismatched tags become less visible",
       "Move the dataset to a colder S3 storage class to freeze the labels",
       "Analyze label quality and error metrics on that language subgroup",
-      "Replace Clarify reports with a count of unused IAM access keys"
+      "Run one global accuracy score on the full dataset without subgroup breakdown"
     ],
     "correct": 2,
-    "explain": "Subgroup label-quality analysis finds slice-specific tagging errors that overall rates hide. Strongest distractor: \"Raise the model temperature so mismatched tags become less visible\" — temperature changes generation randomness; it does not repair or measure label quality."
+    "explain": "Subgroup label-quality analysis finds slice-specific tagging errors that overall rates hide. Strongest distractor: \"Run one global accuracy score on the full dataset without subgroup breakdown\" — aggregate accuracy can look fine while a language slice has systematic label errors."
   },
   {
     "id": "aws_aif-0203",
@@ -4236,7 +4236,7 @@ window.QUESTION_BANK_AWS_AIF = [
       "Post-hoc explanations can add insight while keeping a stronger model",
       "Transparency requires publishing customer prompts on a public website",
       "Safety improves when IAM authentication is removed from the endpoint",
-      "Interpretability is measured by counting unused NAT gateway resources"
+      "Interpretability is measured only by the total parameter count on the model card"
     ],
     "correct": [
       0,
@@ -5153,9 +5153,9 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html",
     "q": "A policy says chatbot transcripts must be deleted after 90 days. Which governance strategy is that?",
     "options": [
-      "Spot placement rules that pick unused GPU hosts",
+      "Encryption rules that mandate customer managed KMS on every object version",
       "Residency rules that pin data to a named country",
-      "VPC peering rules that connect two private networks",
+      "Monitoring rules that archive CloudTrail logs with no delete policy",
       "Retention rules that set how long records are kept"
     ],
     "correct": 3,

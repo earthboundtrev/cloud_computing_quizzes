@@ -321,23 +321,37 @@ function validateQ(q, idx, validObj, validSub, allowedTasks) {
     fail(label + ': order item needs correctOrder array');
   }
   if (t === 'match') {
-    if (!q.matchLeft || !Array.isArray(q.matchLeft) || q.matchLeft.length < 2) {
+    const mleft = q.matchLeft;
+    if (!mleft || !Array.isArray(mleft) || mleft.length < 2) {
       fail(label + ': match item needs matchLeft array (2+ rows)');
-    } else if (!q.options || q.matchLeft.length !== q.options.length) {
-      fail(label + ': matchLeft length must equal options length');
-    }
-    if (!Array.isArray(q.correctMatch) || q.correctMatch.length !== (q.matchLeft || []).length) {
-      fail(label + ': match item needs correctMatch array same length as matchLeft');
-    } else if (q.options) {
-      const perm = new Set(q.correctMatch);
-      if (perm.size !== q.correctMatch.length) {
-        fail(label + ': correctMatch must be a permutation (unique right indices)');
-      }
-      q.correctMatch.forEach(function (val) {
-        if (typeof val !== 'number' || val < 0 || val >= q.options.length) {
-          fail(label + ': correctMatch index out of range');
+    } else {
+      mleft.forEach(function (s, mi) {
+        if (!String(s || '').trim()) {
+          fail(label + ': matchLeft[' + mi + '] must be a non-empty trimmed string');
         }
       });
+      if (!q.options || mleft.length !== q.options.length) {
+        fail(label + ': matchLeft length must equal options length');
+      } else {
+        q.options.forEach(function (s, oi) {
+          if (!String(s || '').trim()) {
+            fail(label + ': options[' + oi + '] must be a non-empty trimmed string');
+          }
+        });
+      }
+      if (!Array.isArray(q.correctMatch) || q.correctMatch.length !== mleft.length) {
+        fail(label + ': match item needs correctMatch array same length as matchLeft');
+      } else if (q.options) {
+        const perm = new Set(q.correctMatch);
+        if (perm.size !== q.correctMatch.length) {
+          fail(label + ': correctMatch must be a permutation (unique right indices)');
+        }
+        q.correctMatch.forEach(function (val) {
+          if (typeof val !== 'number' || val < 0 || val >= q.options.length) {
+            fail(label + ': correctMatch index out of range');
+          }
+        });
+      }
     }
     if (cfg.requireExplainDistractor) {
       const ex = String(q.explain);
