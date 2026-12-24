@@ -11,7 +11,6 @@ const { contrastRatio } = require('./wcag-contrast.js');
 const ROOT = path.join(__dirname, '..');
 const AA = 4.5;
 const DARK_FG = '#0f1419';
-const LIGHT_FG = '#ffffff';
 
 const QUIZ_HTML = fs
   .readdirSync(ROOT)

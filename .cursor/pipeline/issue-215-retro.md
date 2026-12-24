@@ -12,7 +12,7 @@
 | BUGBOT | 2026-12-24 | Pass 1: AWS focus ring + import row gap → fixed `f8ff9a1` |
 | BUGBOT | 2026-12-24 | **Pass 2: CLEAN** (`grok-4.6` high) |
 | TESTS | 2026-12-24 | Full `lint.yml` bank set + `test-start-btn-contrast` + Playwright viewport (17×2) |
-| ARCHITECT | 2026-12-24 | _(pending)_ |
+| ARCHITECT | 2026-12-24 | **Merge-ready** (`grok-4.6` high) |
 | DEPLOY | open | PR `Refs #215`; human merge |
 
 ## Bugbot runs
@@ -26,7 +26,7 @@
 
 | Run | Model | Verdict |
 |-----|--------|---------|
-| _(fill after architect)_ | | |
+| **Final** | `grok-4.6` (high) | **Merge-ready Y** — no blockers |
 
 ## Cache / pins
 
