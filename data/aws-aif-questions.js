@@ -1,5 +1,5 @@
 /**
- * AWS Certified AI Practitioner (AIF-C01) — phase 65b (domains 1–3).
+ * AWS Certified AI Practitioner (AIF-C01) — phase 65c (domains 1–5).
  */
 window.QUESTION_BANK_AWS_AIF = [
   {
@@ -708,8 +708,8 @@ window.QUESTION_BANK_AWS_AIF = [
     "options": [
       "A frozen rules engine with no large-scale pretraining or downstream adaptation path",
       "Broad pretraining on large corpora, adapted later by prompting or fine-tuning",
-      "A compact linear model that typically outperforms billion-parameter transformers on every task",
-      "A batch scoring pipeline that never uses GPU accelerators during inference calls"
+      "A compact linear model sized for one narrow task rather than broad pretraining and adaptation",
+      "A batch scoring pipeline that omits GPU accelerators during inference calls"
     ],
     "correct": 1,
     "explain": "FMs are large pretrained models adapted downstream. Strongest distractor: \"A frozen rules engine with no large-scale pretraining or downstream adaptation path\" — foundation models are defined by large pretraining plus downstream adaptation, not by fixed rules alone."
@@ -1544,7 +1544,7 @@ window.QUESTION_BANK_AWS_AIF = [
     "options": [
       "Support for image inputs as a required captioning modality in the product flow",
       "Inference latency that meets the interactive caption generation time budget",
-      "Batch-only inference support without real-time endpoint caption generation",
+      "Batch-only inference support that omits real-time endpoint caption generation",
       "Model card listing text-only modality without multimodal image input support",
       "Provisioned throughput units reserved for offline batch caption workloads only"
     ],
@@ -1552,7 +1552,7 @@ window.QUESTION_BANK_AWS_AIF = [
       0,
       1
     ],
-    "explain": "Captioning needs a model that accepts images and returns captions inside the product latency budget. Strongest distractor: \"Batch-only inference support without real-time endpoint caption generation\" — batch jobs defer scoring; interactive captioning needs low-latency real-time inference."
+    "explain": "Captioning needs a model that accepts images and returns captions inside the product latency budget. Strongest distractor: \"Batch-only inference support that omits real-time endpoint caption generation\" — batch jobs defer scoring; interactive captioning needs low-latency real-time inference."
   },
   {
     "id": "aws_aif-0084",
@@ -1738,12 +1738,12 @@ window.QUESTION_BANK_AWS_AIF = [
     "q": "Which AWS service is commonly used for k-NN vector collections that store embeddings and run similarity search?",
     "options": [
       "Amazon OpenSearch Service vector collections with k-NN similarity search over embeddings",
-      "Amazon DynamoDB tables that store raw text snippets without any vector index",
-      "Amazon Bedrock Knowledge Bases configured without a backing vector store",
-      "Amazon S3 buckets that hold PDF files without chunked embedding indexes"
+      "Amazon DynamoDB tables that store raw text snippets but lack a vector index",
+      "Amazon Bedrock Knowledge Bases configured with no backing vector store selected",
+      "Amazon S3 buckets that hold PDF files but lack chunked embedding indexes"
     ],
     "correct": 0,
-    "explain": "OpenSearch Service supports k-NN vector fields so applications can store embeddings and retrieve nearest neighbors. Strongest distractor: \"Amazon Bedrock Knowledge Bases configured without a backing vector store\" — Knowledge Bases orchestrate retrieval; they still require a vector store for embedding similarity search."
+    "explain": "OpenSearch Service supports k-NN vector fields so applications can store embeddings and retrieve nearest neighbors. Strongest distractor: \"Amazon Bedrock Knowledge Bases configured with no backing vector store selected\" — Knowledge Bases orchestrate retrieval; they still require a vector store for embedding similarity search."
   },
   {
     "id": "aws_aif-0094",
@@ -1755,13 +1755,13 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/prescriptive-guidance/latest/choosing-an-aws-vector-database-for-rag-use-cases/vector-db-comparison.html",
     "q": "A team already stores operational rows in Amazon RDS for PostgreSQL and wants embeddings beside those rows. Which approach fits?",
     "options": [
-      "Copy embeddings into Amazon S3 objects without a similarity index for retrieval",
+      "Copy embeddings into Amazon S3 objects that lack a similarity index for retrieval",
       "Enable the pgvector extension and index embedding columns in PostgreSQL tables",
-      "Mirror operational rows to Amazon OpenSearch without enabling k-NN vector fields",
+      "Mirror operational rows to Amazon OpenSearch that omit k-NN vector fields",
       "Store vectors only in ElastiCache Redis caches with time-to-live expiration"
     ],
     "correct": 1,
-    "explain": "RDS for PostgreSQL supports pgvector, so embeddings can live in the same relational database as operational tables. Strongest distractor: \"Mirror operational rows to Amazon OpenSearch without enabling k-NN vector fields\" — OpenSearch without k-NN vector fields cannot run embedding similarity search beside SQL rows."
+    "explain": "RDS for PostgreSQL supports pgvector, so embeddings can live in the same relational database as operational tables. Strongest distractor: \"Mirror operational rows to Amazon OpenSearch that omit k-NN vector fields\" — OpenSearch without k-NN vector fields cannot run embedding similarity search beside SQL rows."
   },
   {
     "id": "aws_aif-0095",
@@ -1773,9 +1773,9 @@ window.QUESTION_BANK_AWS_AIF = [
     "ref": "https://docs.aws.amazon.com/neptune-analytics/latest/userguide/vector-similarity.html",
     "q": "When is Amazon Neptune a stronger embedding store than a generic document index?",
     "options": [
-      "When the workload needs only keyword search over PDF filenames in Amazon S3",
+      "When the workload needs keyword search alone over PDF filenames in Amazon S3",
       "When embeddings should remain unindexed in comma-separated files in a bucket",
-      "When the application must rank documents by upload date without semantic similarity",
+      "When the application must rank documents by upload date and omit semantic similarity",
       "When retrieval must combine vector similarity search with graph relationship links"
     ],
     "correct": 3,
@@ -2362,7 +2362,7 @@ window.QUESTION_BANK_AWS_AIF = [
     "options": [
       "Create, test, save, and reuse prompts across workflows and applications",
       "Pre-train a new foundation model from scratch on each prompt wording change",
-      "Store production prompts only in unversioned local text files on developer laptops",
+      "Store production prompts in unversioned local text files on developer laptops",
       "Run SageMaker training jobs that rewrite model weights whenever a prompt is edited"
     ],
     "correct": 0,
@@ -3260,15 +3260,15 @@ window.QUESTION_BANK_AWS_AIF = [
     "options": [
       "Whether the agent completed the requested task with the correct final action",
       "Whether the agent selected appropriate tools and APIs for each orchestration step",
-      "Whether automatic ROUGE scores on a static benchmark replaced orchestration checks",
-      "Whether the team counted foundation models in the catalog instead of agent actions",
+      "Whether automatic ROUGE scores on a static benchmark measure summary overlap",
+      "Whether the team counted foundation models listed in the account catalog",
       "Whether developers preferred a larger context window during an informal hallway survey"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Agent evaluation checks task completion and whether the right tools were called. Strongest distractor: \"Whether automatic ROUGE scores on a static benchmark replaced orchestration checks\" — offline text metrics do not verify that the agent completed the workflow or chose the right APIs."
+    "explain": "Agent evaluation checks task completion and whether the right tools were called. Strongest distractor: \"Whether automatic ROUGE scores on a static benchmark measure summary overlap\" — ROUGE overlap on a static set does not verify that the agent completed the workflow or chose the right APIs."
   },
   {
     "id": "aws_aif-0172",
@@ -3406,5 +3406,2027 @@ window.QUESTION_BANK_AWS_AIF = [
     ],
     "correct": 1,
     "explain": "Cost savings do not justify a model that misses completion and satisfaction targets. Strongest distractor: \"Ship the cheaper model because lower cost per interaction outweighs the other targets\" — business alignment requires the completion and satisfaction targets as well as cost."
+  },
+  {
+    "id": "aws_aif-0179",
+    "mode": "comparison",
+    "topic": "Responsible AI development",
+    "obj": "4.1",
+    "sub": "4.1.a",
+    "level": 1,
+    "ref": "https://aws.amazon.com/ai/responsible-ai/",
+    "q": "Which set lists core features of a responsible AI system?",
+    "options": [
+      "Bias, fairness, inclusivity, robustness, safety, and veracity of outputs",
+      "Accuracy, latency, throughput, and token cost of the hosted foundation model",
+      "IAM least privilege, KMS key rotation, and PrivateLink endpoint hostnames",
+      "CloudTrail event names, Config rule identifiers, and Artifact report titles"
+    ],
+    "correct": 0,
+    "explain": "Responsible AI programs track bias, fairness, inclusivity, robustness, safety, and veracity. Strongest distractor: \"Accuracy, latency, throughput, and token cost of the hosted foundation model\" — those are performance and cost metrics, not the responsible-AI quality features named in the stem."
+  },
+  {
+    "id": "aws_aif-0180",
+    "type": "match",
+    "mode": "exam",
+    "topic": "Responsible AI development",
+    "obj": "4.1",
+    "sub": "4.1.a",
+    "level": 2,
+    "ref": "https://aws.amazon.com/ai/responsible-ai/",
+    "q": "Match each responsible AI feature to the outcome it protects.",
+    "matchLeft": [
+      "Fairness",
+      "Robustness",
+      "Veracity",
+      "Inclusivity"
+    ],
+    "options": [
+      "Outputs stay accurate when inputs are noisy or slightly shifted",
+      "People from varied backgrounds can use the system effectively",
+      "Comparable groups receive comparable treatment from the model",
+      "Generated claims stay truthful and grounded in available evidence"
+    ],
+    "correctMatch": [
+      2,
+      0,
+      3,
+      1
+    ],
+    "explain": "Fairness is comparable treatment, robustness is stability under shift, veracity is truthfulness, and inclusivity is usable access for diverse people. Strongest distractor: \"Outputs stay accurate when inputs are noisy or slightly shifted\" — that describes robustness, which is easy to swap with fairness when both sound like quality goals."
+  },
+  {
+    "id": "aws_aif-0181",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "Responsible AI development",
+    "obj": "4.1",
+    "sub": "4.1.a",
+    "level": 1,
+    "ref": "https://aws.amazon.com/ai/responsible-ai/",
+    "q": "Which TWO items are features of responsible AI? (Select TWO)",
+    "options": [
+      "Safety of model behavior for people who rely on the system",
+      "Fairness of outcomes across groups affected by predictions",
+      "Amazon Macie findings that list S3 objects containing personal data",
+      "AWS Config rules that record whether training buckets stay encrypted",
+      "Amazon Inspector scans of container images used by inference hosts"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explain": "Safety and fairness are named responsible AI features. Strongest distractor: \"Amazon Macie findings that list S3 objects containing personal data\" — Macie supports privacy discovery, but it is a security service rather than a core responsible-AI feature such as safety or fairness."
+  },
+  {
+    "id": "aws_aif-0182",
+    "mode": "exam",
+    "topic": "Responsible AI development",
+    "obj": "4.1",
+    "sub": "4.1.a",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor.html",
+    "q": "A hiring model keeps high overall accuracy, yet error rates jump when resume layouts change slightly. Which responsible AI feature is weakest?",
+    "options": [
+      "Inclusivity of the careers-site language pack for applicants",
+      "Robustness of predictions when input format shifts a little",
+      "Veracity of the public model-card marketing summary text",
+      "Fairness of interview scheduling across recruiter calendars"
+    ],
+    "correct": 1,
+    "explain": "A sharp quality drop after small input-format changes is a robustness failure. Strongest distractor: \"Fairness of interview scheduling across recruiter calendars\" — calendar fairness is an operations issue; the stem describes unstable predictions under input shift."
+  },
+  {
+    "id": "aws_aif-0183",
+    "mode": "comparison",
+    "topic": "Responsible AI development",
+    "obj": "4.1",
+    "sub": "4.1.b",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
+    "q": "What is the primary role of Amazon Bedrock Guardrails in a generative application?",
+    "options": [
+      "Detect sensitive data in S3 training buckets with Amazon Macie jobs",
+      "Record InvokeModel API calls in AWS CloudTrail for later compliance audit",
+      "Filter harmful prompts and responses with configurable safety policies",
+      "Document intended use and evaluation results in SageMaker Model Cards"
+    ],
+    "correct": 2,
+    "explain": "Bedrock Guardrails apply configurable filters to prompts and model responses. Strongest distractor: \"Detect sensitive data in S3 training buckets with Amazon Macie jobs\" — Macie classifies data at rest; Guardrails filter live prompts and completions."
+  },
+  {
+    "id": "aws_aif-0184",
+    "type": "match",
+    "mode": "exam",
+    "topic": "Responsible AI development",
+    "obj": "4.1",
+    "sub": "4.1.b",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-components.html",
+    "q": "Match each Bedrock Guardrails control to the risk it is built to reduce.",
+    "matchLeft": [
+      "Denied topics",
+      "Sensitive information filters",
+      "Prompt attack filters",
+      "Word filters"
+    ],
+    "options": [
+      "Blocks jailbreak-style attempts to override the system prompt",
+      "Masks or blocks personal data such as account numbers in text",
+      "Stops discussion of subjects the application must refuse",
+      "Removes or blocks listed phrases, including profanity terms"
+    ],
+    "correctMatch": [
+      2,
+      1,
+      0,
+      3
+    ],
+    "explain": "Denied topics refuse subjects, sensitive filters handle PII, prompt-attack filters target jailbreaks, and word filters block listed phrases. Strongest distractor: \"Blocks jailbreak-style attempts to override the system prompt\" — that is prompt-attack filtering, which reviewers often confuse with denied topics."
+  },
+  {
+    "id": "aws_aif-0185",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "Responsible AI development",
+    "obj": "4.1",
+    "sub": "4.1.b",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-sensitive-filters.html",
+    "q": "Select TWO Bedrock Guardrails capabilities that help identify responsible AI issues at inference time. (Select TWO)",
+    "options": [
+      "Sensitive information filters that detect personal data in prompt text",
+      "Content filters that score hate, violence, and similar harm categories",
+      "Amazon Macie discovery jobs that scan S3 objects for personal data",
+      "SageMaker Clarify bias reports computed on a held-out training dataset",
+      "AWS Config rules that check whether inference buckets stay encrypted"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explain": "Sensitive-information filters and content filters are Guardrails controls for privacy and harmful content. Strongest distractor: \"Amazon Macie discovery jobs that scan S3 objects for personal data\" — Macie inspects stored objects, not live Guardrails checks at inference time."
+  },
+  {
+    "id": "aws_aif-0186",
+    "mode": "exam",
+    "topic": "Responsible AI development",
+    "obj": "4.1",
+    "sub": "4.1.b",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-prompt-attack.html",
+    "q": "Users paste instructions that try to override a support bot system prompt. Which AWS control is the most direct fit?",
+    "options": [
+      "Amazon Macie jobs that classify objects already stored in S3 buckets",
+      "AWS Artifact downloads of third-party compliance report PDFs",
+      "SageMaker Ground Truth labeling jobs for image bounding boxes",
+      "Bedrock Guardrails prompt-attack filters on the live invoke path"
+    ],
+    "correct": 3,
+    "explain": "Prompt-attack filters in Bedrock Guardrails target jailbreak and prompt-injection attempts on the invoke path. Strongest distractor: \"Amazon Macie jobs that classify objects already stored in S3 buckets\" — Macie finds sensitive data at rest; it does not inspect live prompt-injection attempts."
+  },
+  {
+    "id": "aws_aif-0187",
+    "mode": "comparison",
+    "topic": "Responsible AI development",
+    "obj": "4.1",
+    "sub": "4.1.c",
+    "level": 1,
+    "ref": "https://aws.amazon.com/ai/responsible-ai/",
+    "q": "When selecting a model responsibly, which extra factor belongs beside accuracy and latency?",
+    "options": [
+      "Environmental impact and sustainability of training and inference",
+      "Whether Amazon Inspector found CVEs on the AMIs used by training hosts",
+      "Whether AWS Artifact can download the latest SOC report for the account",
+      "Whether CloudTrail is enabled for management events in the AWS account"
+    ],
+    "correct": 0,
+    "explain": "Responsible model selection includes environmental and sustainability considerations. Strongest distractor: \"Whether Amazon Inspector found CVEs on the AMIs used by training hosts\" — Inspector findings are a host-security check, not the sustainability factor that sits beside accuracy and latency."
+  },
+  {
+    "id": "aws_aif-0188",
+    "mode": "exam",
+    "topic": "Responsible AI development",
+    "obj": "4.1",
+    "sub": "4.1.c",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+    "q": "Two Bedrock models meet the quality bar for a FAQ bot. Which choice better supports sustainability?",
+    "options": [
+      "Pick the larger model because extra parameters raise brand prestige",
+      "Prefer the smaller model that still meets the stated quality bar",
+      "Run both models on all traffic so energy use is easier to ignore",
+      "Disable request logging so the carbon estimate cannot be computed"
+    ],
+    "correct": 1,
+    "explain": "When quality is sufficient, a smaller model typically uses fewer compute resources. Strongest distractor: \"Pick the larger model because extra parameters raise brand prestige\" — parameter count is not a sustainability benefit when a smaller model already meets the bar."
+  },
+  {
+    "id": "aws_aif-0189",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "Responsible AI development",
+    "obj": "4.1",
+    "sub": "4.1.c",
+    "level": 3,
+    "ref": "https://aws.amazon.com/ai/responsible-ai/",
+    "q": "Which TWO practices belong in responsible model selection? (Select TWO)",
+    "options": [
+      "Compare energy and compute cost of candidate models that meet quality targets",
+      "Document why a chosen model is sufficient for the task and the audience",
+      "Select the largest available model even when a smaller one meets the quality bar",
+      "Ignore Region energy mix because inference location cannot affect impact",
+      "Skip quality evaluation if the model card uses sustainability language"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explain": "Responsible selection compares resource cost among models that meet quality targets and records why the choice is sufficient. Strongest distractor: \"Select the largest available model even when a smaller one meets the quality bar\" — oversizing raises compute and energy use without a quality need."
+  },
+  {
+    "id": "aws_aif-0190",
+    "mode": "exam",
+    "topic": "Responsible AI development",
+    "obj": "4.1",
+    "sub": "4.1.c",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+    "q": "A team can host the same FM in more than one Region and still meet latency SLOs. What sustainability question should they ask?",
+    "options": [
+      "Which Region hosts the AWS Artifact portal used for compliance downloads",
+      "Which Region has the most IAM Identity Center permission sets defined",
+      "Which Region and instance mix uses less energy for the expected load",
+      "Which Region shows the lowest on-demand price per token in the public pricing page"
+    ],
+    "correct": 2,
+    "explain": "When SLOs allow a choice, Region and capacity mix affect the energy used to serve the workload. Strongest distractor: \"Which Region shows the lowest on-demand price per token in the public pricing page\" — cost per token alone does not account for energy mix, utilization, or capacity planning for sustainability."
+  },
+  {
+    "id": "aws_aif-0191",
+    "mode": "comparison",
+    "topic": "Responsible AI development",
+    "obj": "4.1",
+    "sub": "4.1.d",
+    "level": 1,
+    "ref": "https://aws.amazon.com/ai/responsible-ai/",
+    "q": "A GenAI image tool reproduces a copyrighted character from a user prompt. Which legal risk is this?",
+    "options": [
+      "Data residency drift from storing prompts in a second AWS Region",
+      "Privacy exposure from Macie findings copied into an email report",
+      "Fairness regression after a Guardrails content filter is attached",
+      "Intellectual property infringement from generated output"
+    ],
+    "correct": 3,
+    "explain": "Reproducing protected creative work can create intellectual property infringement claims. Strongest distractor: \"Data residency drift from storing prompts in a second AWS Region\" — residency is a location-control issue; the stem describes copying a protected character in generated output."
+  },
+  {
+    "id": "aws_aif-0192",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "Responsible AI development",
+    "obj": "4.1",
+    "sub": "4.1.d",
+    "level": 2,
+    "ref": "https://aws.amazon.com/ai/responsible-ai/",
+    "q": "Which TWO are legal or trust risks of working with generative AI? (Select TWO)",
+    "options": [
+      "Intellectual property claims tied to training data or generated output",
+      "Loss of customer trust after biased or harmful generated model responses",
+      "A requirement to disable KMS encryption so Clarify can read model weights",
+      "A mandate that Guardrails replace IAM roles on the model invoke path",
+      "An obligation to publish Model Monitor dashboards as public websites"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explain": "IP claims and loss of customer trust are recognized GenAI legal and business risks. Strongest distractor: \"A requirement to disable KMS encryption so Clarify can read model weights\" — Clarify does not require turning off encryption, and that is not a recognized GenAI legal or trust risk."
+  },
+  {
+    "id": "aws_aif-0193",
+    "mode": "exam",
+    "topic": "Responsible AI development",
+    "obj": "4.1",
+    "sub": "4.1.d",
+    "level": 4,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
+    "q": "A medical FAQ bot invents dosage numbers, and patients act on them. Which pair of risks is most directly in play?",
+    "options": [
+      "Hallucinated facts that create end-user harm and loss of customer trust",
+      "A missing Amazon Macie job on the FAQ source documents stored in S3",
+      "An unattached Bedrock Guardrails policy on a separate marketing chatbot",
+      "A SageMaker Model Monitor schedule that samples a different endpoint"
+    ],
+    "correct": 0,
+    "explain": "Invented dosage advice is a hallucination that can harm end users and destroy trust. Strongest distractor: \"A missing Amazon Macie job on the FAQ source documents stored in S3\" — Macie would classify stored files; it would not stop the bot from inventing dosage numbers that patients follow."
+  },
+  {
+    "id": "aws_aif-0194",
+    "mode": "comparison",
+    "topic": "Responsible AI development",
+    "obj": "4.1",
+    "sub": "4.1.e",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-detect-data-bias.html",
+    "q": "What does a balanced dataset aim to provide for model training?",
+    "options": [
+      "Encryption of training objects with a customer managed AWS KMS key",
+      "Similar representation of the classes or groups the model must serve",
+      "PrivateLink connectivity from the training VPC to Amazon S3 endpoints",
+      "CloudTrail data events that log GetObject calls on the training prefix"
+    ],
+    "correct": 1,
+    "explain": "A balanced dataset represents the relevant classes or groups at comparable rates. Strongest distractor: \"Encryption of training objects with a customer managed AWS KMS key\" — KMS encryption protects confidentiality; it does not balance classes or demographic groups."
+  },
+  {
+    "id": "aws_aif-0195",
+    "mode": "exam",
+    "topic": "Responsible AI development",
+    "obj": "4.1",
+    "sub": "4.1.e",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/sms-data-input.html",
+    "q": "Why do responsible AI programs prefer curated data sources?",
+    "options": [
+      "Curation removes the need to measure model quality after training",
+      "Curation automatically encrypts objects with a customer managed key",
+      "Curated sources have known origin, quality checks, and usage rights",
+      "Curated sources guarantee that a model cannot hallucinate at inference"
+    ],
+    "correct": 2,
+    "explain": "Curated sources document origin, quality, and rights so teams know what entered training. Strongest distractor: \"Curation removes the need to measure model quality after training\" — curated data still requires evaluation; curation is not a substitute for metrics."
+  },
+  {
+    "id": "aws_aif-0196",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "Responsible AI development",
+    "obj": "4.1",
+    "sub": "4.1.e",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-measure-data-bias.html",
+    "q": "Which TWO dataset characteristics support responsible model development? (Select TWO)",
+    "options": [
+      "Inclusivity so underrepresented groups appear in the training sample",
+      "Diversity of examples that match the population the model will serve",
+      "A hidden copy of production secrets mixed into free-text training fields",
+      "Labels assigned by sorting rows on file name rather than content",
+      "Training files limited to one ZIP code regardless of the user base"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explain": "Inclusivity and diversity help the training sample reflect the people the model will serve. Strongest distractor: \"Training files limited to one ZIP code regardless of the user base\" — a single ZIP code sample is the opposite of a diverse, inclusive dataset."
+  },
+  {
+    "id": "aws_aif-0197",
+    "mode": "comparison",
+    "topic": "Responsible AI development",
+    "obj": "4.1",
+    "sub": "4.1.f",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/how-it-works-mlconcepts.html",
+    "q": "What is a common effect of high model bias in the statistical sense?",
+    "options": [
+      "Overfitting, where the model memorizes training rows and fails on new data",
+      "Bias metrics from SageMaker Clarify that compare groups in the dataset",
+      "Data-drift alerts from SageMaker Model Monitor on a live inference endpoint",
+      "Underfitting, where the model misses the true pattern in the data"
+    ],
+    "correct": 3,
+    "explain": "High statistical bias often shows up as underfitting: the model is too simple to capture the pattern. Strongest distractor: \"Overfitting, where the model memorizes training rows and fails on new data\" — overfitting is high variance, the opposite statistical problem from high bias."
+  },
+  {
+    "id": "aws_aif-0198",
+    "type": "order",
+    "mode": "exam",
+    "topic": "Responsible AI development",
+    "obj": "4.1",
+    "sub": "4.1.f",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-detect-post-training-bias.html",
+    "q": "Order these checks when a model looks accurate overall but may harm a demographic group.",
+    "options": [
+      "Measure error rates and fairness metrics for each important subgroup",
+      "Confirm overall holdout accuracy against the published quality bar",
+      "Decide whether to retrain, reweight, or add Guardrails before launch",
+      "Inspect training data balance and label quality for those subgroups"
+    ],
+    "correctOrder": [
+      1,
+      0,
+      3,
+      2
+    ],
+    "explain": "Teams confirm overall quality, measure subgroup metrics, inspect data and labels, then choose a mitigation. Strongest distractor: \"Decide whether to retrain, reweight, or add Guardrails before launch\" — mitigation comes after subgroup measurement and data inspection, not before."
+  },
+  {
+    "id": "aws_aif-0199",
+    "mode": "exam",
+    "topic": "Responsible AI development",
+    "obj": "4.1",
+    "sub": "4.1.f",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-detect-post-training-bias.html",
+    "q": "A credit model has similar overall AUC across months, yet false-negative rates are much higher for one age band. What does this pattern show?",
+    "options": [
+      "Bias that harms a demographic group even when aggregate scores look fine",
+      "The model is fully fair because overall AUC stayed stable",
+      "Variance collapse caused by disabling CloudWatch metric collection job alarms",
+      "Overfitting that can be diagnosed from S3 bucket versioning status"
+    ],
+    "correct": 0,
+    "explain": "Stable aggregate scores can hide higher error rates for a demographic group. Strongest distractor: \"The model is fully fair because overall AUC stayed stable\" — overall AUC does not prove equal error rates across age bands."
+  },
+  {
+    "id": "aws_aif-0200",
+    "mode": "comparison",
+    "topic": "Responsible AI development",
+    "obj": "4.1",
+    "sub": "4.1.g",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-detect-data-bias.html",
+    "q": "Which AWS tool is designed to detect bias in datasets and model predictions?",
+    "options": [
+      "Amazon SageMaker Model Monitor data-quality and drift detection schedules",
+      "Amazon SageMaker Clarify bias and explainability analyses",
+      "Amazon Bedrock Guardrails content and sensitive-information filters",
+      "Amazon Macie discovery jobs for sensitive data stored in S3 buckets"
+    ],
+    "correct": 1,
+    "explain": "SageMaker Clarify measures data bias, model bias, and feature attributions. Strongest distractor: \"Amazon SageMaker Model Monitor data-quality and drift detection schedules\" — Model Monitor watches live data quality and drift; Clarify is the tool built to detect dataset and prediction bias."
+  },
+  {
+    "id": "aws_aif-0201",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "Responsible AI development",
+    "obj": "4.1",
+    "sub": "4.1.g",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/sms-data-labeling.html",
+    "q": "Which TWO methods help detect and monitor bias, trustworthiness, and truthfulness? (Select TWO)",
+    "options": [
+      "Human audits of sampled model outputs against a written review rubric",
+      "Subgroup analysis that compares metrics across demographic slices",
+      "Renaming the production endpoint while leaving the deployed model unchanged",
+      "Increasing the CloudWatch dashboard refresh interval to one day",
+      "Disabling label review so Ground Truth jobs finish faster"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explain": "Human audits and subgroup analysis are standard ways to monitor bias and truthfulness. Strongest distractor: \"Disabling label review so Ground Truth jobs finish faster\" — skipping label review hides label-quality problems instead of monitoring them."
+  },
+  {
+    "id": "aws_aif-0202",
+    "mode": "exam",
+    "topic": "Responsible AI development",
+    "obj": "4.1",
+    "sub": "4.1.g",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-measure-data-bias.html",
+    "q": "Label quality looks high overall, but one language slice has many mismatched tags. Which monitoring step fits best?",
+    "options": [
+      "Raise the model temperature so mismatched tags become less visible",
+      "Move the dataset to a colder S3 storage class to freeze the labels",
+      "Analyze label quality and error metrics on that language subgroup",
+      "Run one global accuracy score on the full dataset without subgroup breakdown"
+    ],
+    "correct": 2,
+    "explain": "Subgroup label-quality analysis finds slice-specific tagging errors that overall rates hide. Strongest distractor: \"Run one global accuracy score on the full dataset without subgroup breakdown\" — aggregate accuracy can look fine while a language slice has systematic label errors."
+  },
+  {
+    "id": "aws_aif-0203",
+    "mode": "comparison",
+    "topic": "Transparent and explainable models",
+    "obj": "4.2",
+    "sub": "4.2.a",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-model-explainability.html",
+    "q": "What distinguishes a transparent model from a model that is not transparent?",
+    "options": [
+      "A transparent model publishes SageMaker Model Cards with intended-use notes",
+      "A transparent model logs InvokeModel calls to AWS CloudTrail for auditors",
+      "A transparent model returns SHAP values after each prediction is scored",
+      "A transparent model lets reviewers inspect how inputs are mapped to outputs"
+    ],
+    "correct": 3,
+    "explain": "Transparency means people can inspect how the model turns inputs into outputs. Strongest distractor: \"A transparent model returns SHAP values after each prediction is scored\" — SHAP is post-hoc explainability; transparency is the ability to inspect the mapping itself."
+  },
+  {
+    "id": "aws_aif-0204",
+    "mode": "exam",
+    "topic": "Transparent and explainable models",
+    "obj": "4.2",
+    "sub": "4.2.a",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-model-explainability.html",
+    "q": "Why is a small decision tree often easier to explain than a large neural network?",
+    "options": [
+      "The tree can be read as a sequence of feature splits a reviewer can follow",
+      "The tree requires post-hoc SHAP values because splits cannot be inspected",
+      "The tree is scored by Bedrock model evaluation jobs instead of a reviewer",
+      "The tree documents intended use in a SageMaker Model Card after training"
+    ],
+    "correct": 0,
+    "explain": "A small tree exposes feature splits that a reviewer can follow from root to leaf. Strongest distractor: \"The tree requires post-hoc SHAP values because splits cannot be inspected\" — a small tree is readable directly; SHAP is used when internals stay hard to inspect."
+  },
+  {
+    "id": "aws_aif-0205",
+    "type": "match",
+    "mode": "exam",
+    "topic": "Transparent and explainable models",
+    "obj": "4.2",
+    "sub": "4.2.a",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-model-explainability.html",
+    "q": "Match each model description to the transparency or explainability trait it illustrates.",
+    "matchLeft": [
+      "Linear scorecard with published coefficients",
+      "Deep network with no feature attributions",
+      "Post-hoc SHAP values on a tree ensemble",
+      "Closed API that returns text and no rationale"
+    ],
+    "options": [
+      "Post-hoc explainable: feature attributions show what drove the score",
+      "Opaque API output: the caller gets text with no decision rationale",
+      "Intrinsically transparent: a reviewer can inspect the scoring formula",
+      "Not explainable: reviewers cannot see which features affected output"
+    ],
+    "correctMatch": [
+      2,
+      3,
+      0,
+      1
+    ],
+    "explain": "Published coefficients are intrinsically transparent, missing attributions leave a deep net unexplained, SHAP adds post-hoc explainability, and a closed API returns text with no rationale. Strongest distractor: \"Not explainable: reviewers cannot see which features affected output\" — that fits the deep network, and it is easy to attach to the closed API instead."
+  },
+  {
+    "id": "aws_aif-0206",
+    "mode": "comparison",
+    "topic": "Transparent and explainable models",
+    "obj": "4.2",
+    "sub": "4.2.a",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-model-explainability.html",
+    "q": "What does explainability add when a model is not fully transparent?",
+    "options": [
+      "A requirement that model weights be posted on a public wiki",
+      "Methods that show which inputs influenced a prediction",
+      "Automatic conversion of the model into a rules engine",
+      "Removal of the need to log inference requests for audit"
+    ],
+    "correct": 1,
+    "explain": "Explainability methods show which inputs influenced a prediction even when internals stay complex. Strongest distractor: \"A requirement that model weights be posted on a public wiki\" — publishing weights is not the same as explaining a specific prediction."
+  },
+  {
+    "id": "aws_aif-0207",
+    "mode": "exam",
+    "topic": "Transparent and explainable models",
+    "obj": "4.2",
+    "sub": "4.2.a",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+    "q": "A hosted foundation model returns answers through an API and exposes no weights or feature attributions. How should a team classify it?",
+    "options": [
+      "Fully transparent because the API documentation lists the model name",
+      "Explainable by default because large models cite their own training rows",
+      "Not transparent and not explainable unless extra attribution tools are added",
+      "Transparent because HTTPS encrypts the request on the way to the model endpoint"
+    ],
+    "correct": 2,
+    "explain": "An API that hides weights and attributions is neither transparent nor explainable until extra tools are added. Strongest distractor: \"Fully transparent because the API documentation lists the model name\" — knowing the model name does not reveal how a given answer was produced."
+  },
+  {
+    "id": "aws_aif-0208",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "Transparent and explainable models",
+    "obj": "4.2",
+    "sub": "4.2.a",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-model-explainability.html",
+    "q": "Which TWO statements describe models that are not transparent? (Select TWO)",
+    "options": [
+      "Reviewers cannot inspect the internal mapping from inputs to outputs",
+      "Users receive a prediction that lacks a readable decision path",
+      "The scoring formula and coefficients are published for auditor review",
+      "A small ruleset lists each condition that fired for the case",
+      "Feature splits in a shallow tree are printed beside the score"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explain": "Non-transparent models hide the internal mapping and give users no readable decision path. Strongest distractor: \"The scoring formula and coefficients are published for auditor review\" — published coefficients are a hallmark of a transparent scorecard."
+  },
+  {
+    "id": "aws_aif-0209",
+    "mode": "exam",
+    "topic": "Transparent and explainable models",
+    "obj": "4.2",
+    "sub": "4.2.a",
+    "level": 4,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/model-cards.html",
+    "q": "A lender must tell applicants why credit was denied. The candidate model is a high-AUC neural net with no attributions. What is the core problem?",
+    "options": [
+      "The model fails a fairness review because Clarify was skipped on training data",
+      "The model fails a robustness review because Model Monitor is not attached",
+      "The model fails a privacy review because Macie is off on the feature store",
+      "The model cannot meet a transparency need even if aggregate accuracy is high"
+    ],
+    "correct": 3,
+    "explain": "Adverse-action notices need a reason a person can review; high AUC without attributions does not supply that. Strongest distractor: \"The model fails a fairness review because Clarify was skipped on training data\" — Clarify fairness checks matter, but the stem is about explaining a denial, which is a transparency gap."
+  },
+  {
+    "id": "aws_aif-0210",
+    "mode": "comparison",
+    "topic": "Transparent and explainable models",
+    "obj": "4.2",
+    "sub": "4.2.b",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/model-cards.html",
+    "q": "What do Amazon SageMaker Model Cards document for a trained model?",
+    "options": [
+      "Intended use, evaluation results, and other transparency details",
+      "Feature attributions and partial dependence plots from SageMaker Clarify",
+      "Data-quality drift baselines captured by SageMaker Model Monitor jobs",
+      "Prompt and response filter hits recorded by Amazon Bedrock Guardrails"
+    ],
+    "correct": 0,
+    "explain": "Model Cards record intended use, evaluation, and related transparency details. Strongest distractor: \"Feature attributions and partial dependence plots from SageMaker Clarify\" — Clarify produces explainability analyses; Model Cards are the documentation artifact for intended use and evaluation notes."
+  },
+  {
+    "id": "aws_aif-0211",
+    "type": "match",
+    "mode": "exam",
+    "topic": "Transparent and explainable models",
+    "obj": "4.2",
+    "sub": "4.2.b",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/model-cards.html",
+    "q": "Match each transparency tool or artifact to the information it provides.",
+    "matchLeft": [
+      "SageMaker Model Cards",
+      "Bedrock model evaluation jobs",
+      "Open-source model license",
+      "SageMaker Clarify attributions"
+    ],
+    "options": [
+      "Scores quality, toxicity, or robustness on chosen test sets",
+      "Shows which input features pushed a prediction up or down",
+      "Records intended use, metrics, and risk notes for reviewers",
+      "States how the weights and code may be used or redistributed"
+    ],
+    "correctMatch": [
+      2,
+      0,
+      3,
+      1
+    ],
+    "explain": "Model Cards document intended use, evaluation jobs score behavior, licenses govern reuse, and Clarify attributions show feature influence. Strongest distractor: \"Scores quality, toxicity, or robustness on chosen test sets\" — that is model evaluation, which is often mixed up with Model Card documentation."
+  },
+  {
+    "id": "aws_aif-0212",
+    "mode": "exam",
+    "topic": "Transparent and explainable models",
+    "obj": "4.2",
+    "sub": "4.2.b",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/governance.html",
+    "q": "Why do open-source model licenses matter for transparency reviews?",
+    "options": [
+      "The license replaces the need to evaluate accuracy on a holdout set",
+      "The license states permitted use, redistribution, and attribution duties",
+      "The license encrypts prompts before they reach the live inference endpoint",
+      "The license assigns IAM roles to users who open the published model card"
+    ],
+    "correct": 1,
+    "explain": "Licenses document permitted use, redistribution, and attribution, which reviewers need. Strongest distractor: \"The license replaces the need to evaluate accuracy on a holdout set\" — a license does not measure model quality on holdout data."
+  },
+  {
+    "id": "aws_aif-0213",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "Transparent and explainable models",
+    "obj": "4.2",
+    "sub": "4.2.b",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "q": "Which TWO tools help a team identify whether a model is transparent or explainable? (Select TWO)",
+    "options": [
+      "SageMaker Model Cards that record intended use and evaluation notes for review",
+      "Amazon Bedrock model evaluation jobs that score model behavior",
+      "Amazon Macie jobs that classify sensitive fields in the training bucket",
+      "AWS Config rules that record encryption on the model artifact data store",
+      "Amazon Inspector findings for CVEs on the inference container image"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explain": "Model Cards and Bedrock model evaluation jobs give reviewers documentation and measured behavior. Strongest distractor: \"Amazon Macie jobs that classify sensitive fields in the training bucket\" — Macie finds sensitive data at rest; it does not show whether a model is transparent or explainable."
+  },
+  {
+    "id": "aws_aif-0214",
+    "mode": "comparison",
+    "topic": "Transparent and explainable models",
+    "obj": "4.2",
+    "sub": "4.2.b",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "q": "What can Amazon Bedrock model evaluation jobs contribute to a transparency review?",
+    "options": [
+      "Feature-level bias metrics computed by SageMaker Clarify on tabular columns",
+      "Drift violations raised by SageMaker Model Monitor against a saved baseline",
+      "Measured scores for quality, toxicity, or robustness on test prompts",
+      "Sensitive-data findings produced by Amazon Macie on the archived prompt logs"
+    ],
+    "correct": 2,
+    "explain": "Bedrock evaluation jobs measure quality, toxicity, or robustness on chosen test prompts. Strongest distractor: \"Feature-level bias metrics computed by SageMaker Clarify on tabular columns\" — Clarify bias metrics apply to SageMaker models and datasets, not Bedrock evaluation jobs on test prompts."
+  },
+  {
+    "id": "aws_aif-0215",
+    "mode": "exam",
+    "topic": "Transparent and explainable models",
+    "obj": "4.2",
+    "sub": "4.2.b",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/model-cards.html",
+    "q": "A vendor shares weights but withholds training-data sources and the license. What transparency gap remains?",
+    "options": [
+      "The weights file cannot be stored in Amazon S3 if a license PDF is missing",
+      "CloudTrail stops recording InvokeModel calls until a license is attached",
+      "SageMaker endpoints refuse to load weights that lack a public blog post",
+      "Reviewers still cannot judge data origin, usage rights, or the allowed use"
+    ],
+    "correct": 3,
+    "explain": "Weights alone do not reveal data origin, rights, or allowed use. Strongest distractor: \"The weights file cannot be stored in Amazon S3 if a license PDF is missing\" — S3 can store the file; the gap is missing provenance and license information."
+  },
+  {
+    "id": "aws_aif-0216",
+    "mode": "comparison",
+    "topic": "Transparent and explainable models",
+    "obj": "4.2",
+    "sub": "4.2.c",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-model-explainability.html",
+    "q": "What tradeoff often appears between model safety and transparency?",
+    "options": [
+      "A more interpretable model may give up some predictive performance",
+      "A more interpretable model may store prompts outside the residency boundary",
+      "A safer model may omit Model Cards so reviewers skip evaluation notes",
+      "Transparency may require publishing KMS key material beside the formula"
+    ],
+    "correct": 0,
+    "explain": "Teams often trade some predictive performance for a model people can interpret. Strongest distractor: \"A more interpretable model may store prompts outside the residency boundary\" — residency is a data-location choice, not the usual safety-versus-transparency tradeoff."
+  },
+  {
+    "id": "aws_aif-0217",
+    "mode": "exam",
+    "topic": "Transparent and explainable models",
+    "obj": "4.2",
+    "sub": "4.2.c",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-model-explainability.html",
+    "q": "A hospital can choose a slightly less accurate but fully explainable scorecard. Why might that be acceptable?",
+    "options": [
+      "Explainable scorecards remove the need to protect stored patient records",
+      "Clinicians can inspect the factors behind each score before acting",
+      "Lower accuracy is required before SageMaker will host the model",
+      "Scorecards automatically satisfy medical device regulations in force"
+    ],
+    "correct": 1,
+    "explain": "In high-stakes care, inspectable factors can outweigh a small accuracy gain. Strongest distractor: \"Explainable scorecards remove the need to protect stored patient records\" — explainability does not replace privacy controls for patient data."
+  },
+  {
+    "id": "aws_aif-0218",
+    "mode": "exam",
+    "topic": "Transparent and explainable models",
+    "obj": "4.2",
+    "sub": "4.2.c",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-model-explainability.html",
+    "q": "A fraud team wants both high recall and a reason code for each blocked payment. Which design addresses that tradeoff?",
+    "options": [
+      "Drop the fraud model and approve payments using a random coin-flip rule",
+      "Hide reason codes so attackers cannot see which features mattered",
+      "Keep the stronger model and add feature attributions plus reason codes",
+      "Publish raw customer PANs in the explanation text for auditors"
+    ],
+    "correct": 2,
+    "explain": "Attributions and reason codes can add explainability while keeping a stronger model. Strongest distractor: \"Hide reason codes so attackers cannot see which features mattered\" — hiding reasons may help security, but it fails the stated need for a reason on each block."
+  },
+  {
+    "id": "aws_aif-0219",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "Transparent and explainable models",
+    "obj": "4.2",
+    "sub": "4.2.c",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-model-explainability.html",
+    "q": "Which TWO statements describe safety versus transparency tradeoffs? (Select TWO)",
+    "options": [
+      "Teams may accept a small accuracy drop to gain inspectable decisions",
+      "Post-hoc explanations can add insight while keeping a stronger model",
+      "Transparency requires publishing customer prompts on a public website",
+      "Safety improves when IAM authentication is removed from the endpoint",
+      "Interpretability is measured only by the total parameter count on the model card"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explain": "Teams may trade a little accuracy for inspectable decisions, or add post-hoc explanations to a stronger model. Strongest distractor: \"Transparency requires publishing customer prompts on a public website\" — public prompt dumps harm privacy and are not a transparency requirement."
+  },
+  {
+    "id": "aws_aif-0220",
+    "mode": "exam",
+    "topic": "Transparent and explainable models",
+    "obj": "4.2",
+    "sub": "4.2.c",
+    "level": 4,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/model-cards.html",
+    "q": "A regulator asks for the top factors in each denied loan. The production net is more accurate than a scorecard but currently returns a score alone. What should the team do first?",
+    "options": [
+      "Raise temperature so denied applicants receive more varied explanation prose",
+      "Replace CloudTrail with screenshots of the training notebook home page",
+      "Move the endpoint to a public subnet so regulators can packet-capture live traffic",
+      "Add per-decision attributions or reason codes and record them on the model card"
+    ],
+    "correct": 3,
+    "explain": "The first gap is missing per-decision factors; attributions or reason codes plus model-card notes address it. Strongest distractor: \"Raise temperature so denied applicants receive more varied explanation prose\" — temperature changes wording variety; it does not produce faithful factor attributions."
+  },
+  {
+    "id": "aws_aif-0221",
+    "mode": "exam",
+    "topic": "Transparent and explainable models",
+    "obj": "4.2",
+    "sub": "4.2.c",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "q": "A distilled student model is easier to explain and slightly less accurate than the teacher. When is the student the better production choice?",
+    "options": [
+      "When the use case needs inspectable behavior and the student still meets the quality bar",
+      "When the teacher model is cheaper to host and already includes reason codes",
+      "When regulators forbid any evaluation of distilled models on labeled holdout prompt sets",
+      "When the student cannot be invoked from Amazon Bedrock or SageMaker"
+    ],
+    "correct": 0,
+    "explain": "If inspectability matters and the student still meets the quality bar, the student can be the better choice. Strongest distractor: \"When the teacher model is cheaper to host and already includes reason codes\" — if the teacher is cheaper and already explainable, distillation is not required for that tradeoff."
+  },
+  {
+    "id": "aws_aif-0222",
+    "mode": "comparison",
+    "topic": "Transparent and explainable models",
+    "obj": "4.2",
+    "sub": "4.2.d",
+    "level": 1,
+    "ref": "https://aws.amazon.com/ai/responsible-ai/",
+    "q": "What is a core principle of human-centered design for explainable AI?",
+    "options": [
+      "Explanations are written in internal tensor notation for compiler authors",
+      "People who are affected can understand and act on the explanation",
+      "Users are blocked from sending feedback about confusing answers",
+      "Decision details stay hidden so the interface looks simpler"
+    ],
+    "correct": 1,
+    "explain": "Human-centered explainable AI makes explanations understandable and useful to the people affected. Strongest distractor: \"Explanations are written in internal tensor notation for compiler authors\" — tensor dumps are not usable explanations for affected users."
+  },
+  {
+    "id": "aws_aif-0223",
+    "mode": "exam",
+    "topic": "Transparent and explainable models",
+    "obj": "4.2",
+    "sub": "4.2.d",
+    "level": 2,
+    "ref": "https://aws.amazon.com/ai/responsible-ai/",
+    "q": "Why should an explainable AI product include a user-feedback mechanism?",
+    "options": [
+      "Feedback widgets replace the need to evaluate model accuracy",
+      "Feedback forms automatically retrain foundation-model weights on each click",
+      "Users can flag unclear or wrong explanations so the team can improve them",
+      "Feedback is stored so IAM can delete the user after one complaint"
+    ],
+    "correct": 2,
+    "explain": "Feedback lets people flag unclear or wrong explanations so the product can improve. Strongest distractor: \"Feedback widgets replace the need to evaluate model accuracy\" — feedback complements evaluation; it does not replace accuracy measurement."
+  },
+  {
+    "id": "aws_aif-0224",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "Transparent and explainable models",
+    "obj": "4.2",
+    "sub": "4.2.d",
+    "level": 2,
+    "ref": "https://aws.amazon.com/ai/responsible-ai/",
+    "q": "Which TWO practices fit human-centered design for explainable AI? (Select TWO)",
+    "options": [
+      "Show the main factors behind a decision in language the user can follow",
+      "Offer a way for users to contest or comment on an automated decision",
+      "Hide confidence and factors so the screen shows a single unexplained score",
+      "Write explanations using internal layer indices and raw logit dumps",
+      "Disable support channels after the model is promoted to production"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explain": "Human-centered design shows factors in plain language and lets users contest or comment. Strongest distractor: \"Write explanations using internal layer indices and raw logit dumps\" — layer indices are not usable explanations for affected people."
+  },
+  {
+    "id": "aws_aif-0225",
+    "mode": "exam",
+    "topic": "Transparent and explainable models",
+    "obj": "4.2",
+    "sub": "4.2.d",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-model-explainability.html",
+    "q": "An insurance app shows approve or deny with no factors. Adjusters cannot tell customers why. Which change best improves AI decision transparency?",
+    "options": [
+      "Attach a Bedrock Guardrails content filter to the approve or deny label text",
+      "Export SageMaker Model Cards as a PDF and hide the contributing factors",
+      "Enable Amazon Macie on the DynamoDB table that stores the binary decision",
+      "Display the top contributing factors and a short reason with each decision"
+    ],
+    "correct": 3,
+    "explain": "Decision transparency means showing contributing factors and a reason, not just the binary outcome. Strongest distractor: \"Attach a Bedrock Guardrails content filter to the approve or deny label text\" — Guardrails filter harmful content; they do not explain which factors drove an insurance decision."
+  },
+  {
+    "id": "aws_aif-0226",
+    "mode": "comparison",
+    "topic": "Transparent and explainable models",
+    "obj": "4.2",
+    "sub": "4.2.d",
+    "level": 1,
+    "ref": "https://aws.amazon.com/ai/responsible-ai/",
+    "q": "What does contestability mean in a human-centered AI workflow?",
+    "options": [
+      "A person can challenge an automated decision and request a review",
+      "A reviewer can inspect SageMaker Clarify attributions after the decision",
+      "An auditor can download AWS Artifact reports for the hosting AWS account",
+      "A monitor can raise SageMaker Model Monitor drift alerts on live traffic"
+    ],
+    "correct": 0,
+    "explain": "Contestability lets a person challenge an automated decision and request review. Strongest distractor: \"A reviewer can inspect SageMaker Clarify attributions after the decision\" — attributions help explain a score; contestability is the right to challenge the decision and get a review."
+  },
+  {
+    "id": "aws_aif-0227",
+    "mode": "exam",
+    "topic": "Transparent and explainable models",
+    "obj": "4.2",
+    "sub": "4.2.d",
+    "level": 4,
+    "ref": "https://aws.amazon.com/ai/responsible-ai/",
+    "q": "Users say explanations are accurate but too technical, and they have no way to report mistakes. Which redesign best follows human-centered explainable AI?",
+    "options": [
+      "Keep the technical dump and add a disclaimer that users should learn tensor algebra first",
+      "Rewrite explanations in plain language and add a feedback path for disputed decisions",
+      "Remove explanations so users cannot notice that the wording is technical",
+      "Require users to open a support ticket in a separate account before seeing a score"
+    ],
+    "correct": 1,
+    "explain": "Human-centered design needs plain-language explanations and a path to dispute mistakes. Strongest distractor: \"Keep the technical dump and add a disclaimer that users should learn tensor algebra first\" — a disclaimer does not make the explanation usable for affected people."
+  },
+  {
+    "id": "aws_aif-0228",
+    "mode": "comparison",
+    "topic": "Securing AI systems",
+    "obj": "5.1",
+    "sub": "5.1.a",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html",
+    "q": "How do IAM roles help secure an AI application on AWS?",
+    "options": [
+      "They compress model weights so inference uses fewer GPU hours",
+      "They translate prompts into languages that Amazon Translate currently supports",
+      "They grant scoped permissions to services and users that call the model",
+      "They replace encryption at rest for objects stored in Amazon S3"
+    ],
+    "correct": 2,
+    "explain": "IAM roles grant scoped permissions for who can invoke models and read data. Strongest distractor: \"They compress model weights so inference uses fewer GPU hours\" — IAM controls access; it does not compress weights."
+  },
+  {
+    "id": "aws_aif-0229",
+    "type": "match",
+    "mode": "exam",
+    "topic": "Securing AI systems",
+    "obj": "5.1",
+    "sub": "5.1.a",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/security.html",
+    "q": "Match each AWS security capability to the AI protection it provides.",
+    "matchLeft": [
+      "IAM policies",
+      "Amazon Macie",
+      "AWS PrivateLink",
+      "Bedrock Guardrails"
+    ],
+    "options": [
+      "Finds sensitive data such as personal identifiers in S3 objects",
+      "Keeps model traffic on private network paths instead of the public internet",
+      "Limits which principals can invoke models or read training buckets",
+      "Filters harmful prompts and responses according to safety policies"
+    ],
+    "correctMatch": [
+      2,
+      0,
+      1,
+      3
+    ],
+    "explain": "IAM limits principals, Macie finds sensitive data, PrivateLink keeps traffic private, and Guardrails filter harmful content. Strongest distractor: \"Finds sensitive data such as personal identifiers in S3 objects\" — that is Macie, which is often confused with Guardrails PII filters."
+  },
+  {
+    "id": "aws_aif-0230",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "Securing AI systems",
+    "obj": "5.1",
+    "sub": "5.1.a",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html",
+    "q": "Which TWO AWS capabilities help secure AI systems? (Select TWO)",
+    "options": [
+      "IAM roles and policies that scope who can call a model endpoint",
+      "Amazon Macie discovery of sensitive data sitting in S3 buckets",
+      "SageMaker Model Cards that document intended use for transparency reviews",
+      "Amazon Bedrock model evaluation jobs that score toxicity on test prompts",
+      "SageMaker Clarify reports that measure demographic bias in training data"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explain": "IAM scopes model access, and Macie finds sensitive data in S3. Strongest distractor: \"SageMaker Model Cards that document intended use for transparency reviews\" — Model Cards support transparency documentation, not access control or sensitive-data discovery."
+  },
+  {
+    "id": "aws_aif-0231",
+    "type": "match",
+    "mode": "exam",
+    "topic": "Securing AI systems",
+    "obj": "5.1",
+    "sub": "5.1.a",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/kms/latest/developerguide/overview.html",
+    "q": "Match each control to the protection it gives an AI workload.",
+    "matchLeft": [
+      "AWS KMS customer managed keys",
+      "Encryption in transit with TLS",
+      "Shared responsibility model",
+      "VPC interface endpoints for Bedrock"
+    ],
+    "options": [
+      "Splits duties: AWS secures the cloud; the customer secures data and access in the cloud",
+      "Protects prompts and responses while they travel between client and service",
+      "Lets the customer control key policy for encrypted training and log objects",
+      "Allows private connectivity from a VPC to the Bedrock API"
+    ],
+    "correctMatch": [
+      2,
+      1,
+      0,
+      3
+    ],
+    "explain": "KMS keys control encryption of stored objects, TLS protects data in transit, shared responsibility splits duties, and interface endpoints keep Bedrock calls private. Strongest distractor: \"Protects prompts and responses while they travel between client and service\" — that is TLS, which is easy to mix up with KMS at-rest encryption."
+  },
+  {
+    "id": "aws_aif-0232",
+    "mode": "exam",
+    "topic": "Securing AI systems",
+    "obj": "5.1",
+    "sub": "5.1.a",
+    "level": 3,
+    "ref": "https://aws.amazon.com/compliance/shared-responsibility-model/",
+    "q": "Under the AWS shared responsibility model, who configures IAM policies that allow InvokeModel on a Bedrock endpoint?",
+    "options": [
+      "AWS, because foundation-model weights are stored in AWS data centers",
+      "Amazon Macie, because it classifies objects that contain personal data fields",
+      "The model provider, because they trained the weights used by Bedrock",
+      "The customer, because access management in the cloud is a customer duty"
+    ],
+    "correct": 3,
+    "explain": "Customers configure IAM for access in the cloud; AWS secures the underlying cloud. Strongest distractor: \"AWS, because foundation-model weights are stored in AWS data centers\" — AWS protecting facilities does not transfer IAM policy design to AWS."
+  },
+  {
+    "id": "aws_aif-0233",
+    "mode": "comparison",
+    "topic": "Securing AI systems",
+    "obj": "5.1",
+    "sub": "5.1.b",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html",
+    "q": "What does data lineage record for an AI dataset?",
+    "options": [
+      "Where the data came from and how it was transformed over time",
+      "Which IAM principals invoked the model endpoint during the last hour",
+      "Which Guardrails filters fired on prompts during the last evaluation",
+      "Which Model Monitor baselines drifted after the last production deploy"
+    ],
+    "correct": 0,
+    "explain": "Lineage records origin and transformations so teams can trace a dataset. Strongest distractor: \"Which IAM principals invoked the model endpoint during the last hour\" — invoke identity is access logging, not a record of dataset origin and transformations."
+  },
+  {
+    "id": "aws_aif-0234",
+    "mode": "exam",
+    "topic": "Securing AI systems",
+    "obj": "5.1",
+    "sub": "5.1.b",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/model-cards.html",
+    "q": "How can SageMaker Model Cards support source citation for a deployed model?",
+    "options": [
+      "They automatically crawl the public web and download missing source citations",
+      "They can record training data sources, intended use, and evaluation notes",
+      "They replace AWS Glue crawlers for discovering tables in a data lake",
+      "They sign TLS certificates for the inference endpoint hostname"
+    ],
+    "correct": 1,
+    "explain": "Model Cards can document training sources, intended use, and evaluation for later review. Strongest distractor: \"They automatically crawl the public web and download missing source citations\" — Model Cards store what the team records; they do not crawl the web for citations."
+  },
+  {
+    "id": "aws_aif-0235",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "Securing AI systems",
+    "obj": "5.1",
+    "sub": "5.1.b",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html",
+    "q": "Which TWO practices document data origins for an AI system? (Select TWO)",
+    "options": [
+      "Keep a data catalog entry that names the source system and owner",
+      "Record lineage from raw ingest through cleaning and feature builds",
+      "Delete source filenames so training jobs cannot see where rows came from",
+      "Store prompts in browser local storage as the system of record",
+      "Replace catalog metadata with the instance type used for training"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explain": "Catalog entries and lineage records document origin and later transformations. Strongest distractor: \"Delete source filenames so training jobs cannot see where rows came from\" — deleting origin metadata hides provenance instead of documenting it."
+  },
+  {
+    "id": "aws_aif-0236",
+    "mode": "exam",
+    "topic": "Securing AI systems",
+    "obj": "5.1",
+    "sub": "5.1.b",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html",
+    "q": "An auditor asks which lake tables fed last quarter's training set. Which AWS capability answers that with cataloged metadata?",
+    "options": [
+      "AWS CloudTrail trails that record who called CreateTrainingJob last quarter",
+      "Amazon SageMaker Model Cards that list intended use of the trained model",
+      "AWS Glue Data Catalog entries plus recorded job lineage",
+      "Amazon Macie findings that classify sensitive columns in the lake tables"
+    ],
+    "correct": 2,
+    "explain": "The Glue Data Catalog and job lineage show which tables and transforms fed training. Strongest distractor: \"AWS CloudTrail trails that record who called CreateTrainingJob last quarter\" — CloudTrail shows who started training; it does not catalog which lake tables fed the training set."
+  },
+  {
+    "id": "aws_aif-0237",
+    "mode": "comparison",
+    "topic": "Securing AI systems",
+    "obj": "5.1",
+    "sub": "5.1.b",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
+    "q": "Why should a RAG assistant cite sources in its answers?",
+    "options": [
+      "Citations disable encryption for objects stored in the source bucket",
+      "Citations compress the foundation-model weights before each invoke",
+      "Citations replace IAM authentication on the Knowledge Base APIs",
+      "Citations let reviewers check the documents that grounded the answer"
+    ],
+    "correct": 3,
+    "explain": "Source citations let reviewers open the documents that grounded the generated answer. Strongest distractor: \"Citations compress the foundation-model weights before each invoke\" — citations document sources; they do not compress weights."
+  },
+  {
+    "id": "aws_aif-0238",
+    "mode": "comparison",
+    "topic": "Securing AI systems",
+    "obj": "5.1",
+    "sub": "5.1.c",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/sms-data-input.html",
+    "q": "Why is data-quality assessment part of secure data engineering for AI?",
+    "options": [
+      "Poor quality data can produce unsafe or unreliable downstream model behavior",
+      "Quality checks replace the need for encryption of training buckets",
+      "Quality scores automatically grant public read access to the training dataset",
+      "Quality assessment deletes CloudTrail logs after each training job"
+    ],
+    "correct": 0,
+    "explain": "Low-quality or corrupted data can make model behavior unsafe or unreliable. Strongest distractor: \"Quality checks replace the need for encryption of training buckets\" — quality assessment does not replace encryption."
+  },
+  {
+    "id": "aws_aif-0239",
+    "mode": "exam",
+    "topic": "Securing AI systems",
+    "obj": "5.1",
+    "sub": "5.1.c",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html",
+    "q": "Which action is a privacy-enhancing step before training on customer records?",
+    "options": [
+      "Copy the raw records into a public S3 bucket for easier sharing",
+      "Tokenize or redact direct identifiers that the model does not need",
+      "Embed access keys in the training script so jobs can skip IAM roles",
+      "Turn off Macie so sensitive-data findings cannot delay the project"
+    ],
+    "correct": 1,
+    "explain": "Tokenizing or redacting unneeded identifiers reduces privacy exposure in training data. Strongest distractor: \"Copy the raw records into a public S3 bucket for easier sharing\" — public copies increase exposure instead of protecting privacy."
+  },
+  {
+    "id": "aws_aif-0240",
+    "type": "order",
+    "mode": "exam",
+    "topic": "Securing AI systems",
+    "obj": "5.1",
+    "sub": "5.1.c",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/sms-security.html",
+    "q": "Order these secure data-engineering steps before a training job starts.",
+    "options": [
+      "Restrict bucket and dataset access with IAM and encryption",
+      "Inventory sources and classify sensitive fields",
+      "Validate integrity and quality of the curated training set",
+      "Apply redaction or tokenization to fields the model does not need"
+    ],
+    "correctOrder": [
+      1,
+      3,
+      0,
+      2
+    ],
+    "explain": "Teams inventory and classify sources, redact unneeded sensitive fields, lock down access, then validate the curated set. Strongest distractor: \"Validate integrity and quality of the curated training set\" — quality checks belong after classification, redaction, and access controls are in place."
+  },
+  {
+    "id": "aws_aif-0241",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "Securing AI systems",
+    "obj": "5.1",
+    "sub": "5.1.c",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingEncryption.html",
+    "q": "Which TWO controls belong in secure data engineering for AI? (Select TWO)",
+    "options": [
+      "Encrypt training objects at rest with keys the team can govern",
+      "Limit dataset access to roles that need the data for the training job",
+      "Publish raw customer tables on a public website for peer review",
+      "Store long-lived access keys in the model card free-text field",
+      "Disable integrity checks so corrupted files still enter the training job"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explain": "Encryption at rest and least-privilege dataset access are core secure data-engineering controls. Strongest distractor: \"Publish raw customer tables on a public website for peer review\" — public raw tables violate access control and privacy."
+  },
+  {
+    "id": "aws_aif-0242",
+    "mode": "exam",
+    "topic": "Securing AI systems",
+    "obj": "5.1",
+    "sub": "5.1.c",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html",
+    "q": "A training bucket is encrypted, but any account principal can overwrite objects. Which gap remains?",
+    "options": [
+      "Model transparency, because KMS keys hide SageMaker Clarify attributions",
+      "Data residency, because encryption pins objects to a single AWS Region",
+      "Data integrity and access control, because unauthorized writes are still possible",
+      "Prompt privacy, because bucket encryption turns off Bedrock Guardrails filters"
+    ],
+    "correct": 2,
+    "explain": "Encryption does not stop unauthorized principals from overwriting objects; IAM must protect integrity. Strongest distractor: \"Data residency, because encryption pins objects to a single AWS Region\" — KMS encryption does not pin a bucket to one Region or replace access control on writes."
+  },
+  {
+    "id": "aws_aif-0243",
+    "mode": "comparison",
+    "topic": "Securing AI systems",
+    "obj": "5.1",
+    "sub": "5.1.d",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-prompt-attack.html",
+    "q": "What is prompt injection in a generative AI application?",
+    "options": [
+      "An IAM deny that stops a role from calling InvokeModel on the endpoint",
+      "A retrieval query that pulls extra Knowledge Base chunks into context",
+      "A Guardrails content filter that blocks a violent completion at runtime",
+      "Untrusted text that tries to override the system instructions"
+    ],
+    "correct": 3,
+    "explain": "Prompt injection uses untrusted text to override system instructions. Strongest distractor: \"A retrieval query that pulls extra Knowledge Base chunks into context\" — extra retrieved chunks are a RAG design choice, not an attempt to override system instructions."
+  },
+  {
+    "id": "aws_aif-0244",
+    "type": "match",
+    "mode": "exam",
+    "topic": "Securing AI systems",
+    "obj": "5.1",
+    "sub": "5.1.d",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/security.html",
+    "q": "Match each AI security concern to the control that addresses it.",
+    "matchLeft": [
+      "Prompt injection",
+      "Data leakage in outputs",
+      "Missing audit trail",
+      "Toxic model responses"
+    ],
+    "options": [
+      "CloudTrail and application logs of prompts, invokes, and admin actions",
+      "Guardrails content filters that block hate, violence, and insults",
+      "Input isolation plus Guardrails prompt-attack detection",
+      "Output filtering and PII redaction before the answer is shown"
+    ],
+    "correctMatch": [
+      2,
+      3,
+      0,
+      1
+    ],
+    "explain": "Prompt-attack controls target injection, output filters reduce leakage, logs provide an audit trail, and content filters reduce toxicity. Strongest distractor: \"Output filtering and PII redaction before the answer is shown\" — that addresses leakage, which is often confused with prompt injection."
+  },
+  {
+    "id": "aws_aif-0245",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "Securing AI systems",
+    "obj": "5.1",
+    "sub": "5.1.d",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html",
+    "q": "Which TWO controls address privacy and audit needs for AI interactions? (Select TWO)",
+    "options": [
+      "Encrypt prompts and logs at rest and protect traffic with TLS in transit",
+      "Retain an audit trail of model invokes and administrative changes",
+      "Print full prompts, including secrets, into a public status page",
+      "Disable CloudTrail so invoke events cannot be reviewed later",
+      "Share a single root access key among application developers on the platform team"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explain": "Encryption and an audit trail protect AI interactions and support later review. Strongest distractor: \"Disable CloudTrail so invoke events cannot be reviewed later\" — turning off CloudTrail removes the audit trail the stem asks for."
+  },
+  {
+    "id": "aws_aif-0246",
+    "mode": "exam",
+    "topic": "Securing AI systems",
+    "obj": "5.1",
+    "sub": "5.1.d",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
+    "q": "A chatbot sometimes repeats account numbers that appeared in retrieved tickets. Which control best reduces that leakage?",
+    "options": [
+      "Output filtering and sensitive-information redaction before display",
+      "Raising temperature so account numbers are paraphrased into longer prose",
+      "Moving the chat UI to a larger CloudFront price class",
+      "Renaming the Knowledge Base while leaving retrieval filters unchanged"
+    ],
+    "correct": 0,
+    "explain": "Output filtering and PII redaction stop account numbers from reaching the user. Strongest distractor: \"Raising temperature so account numbers are paraphrased into longer prose\" — higher temperature does not reliably remove sensitive identifiers."
+  },
+  {
+    "id": "aws_aif-0247",
+    "mode": "exam",
+    "topic": "Securing AI systems",
+    "obj": "5.1",
+    "sub": "5.1.d",
+    "level": 4,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/security-iam.html",
+    "q": "A public agent can call internal tools, logs omit prompts, and Guardrails are off. Which combination should the team fix first?",
+    "options": [
+      "Enable Amazon Macie on marketing assets and leave tool IAM roles unchanged",
+      "Scope tool IAM, enable Guardrails, and log prompts with access controls",
+      "Turn on AWS Artifact downloads and skip Guardrails until the next audit",
+      "Attach SageMaker Model Monitor to a batch job and leave prompt logs off"
+    ],
+    "correct": 1,
+    "explain": "The urgent gaps are over-broad tool permissions, missing Guardrails, and missing prompt logs. Strongest distractor: \"Enable Amazon Macie on marketing assets and leave tool IAM roles unchanged\" — Macie on marketing files does not close the agent tool, Guardrails, or prompt-logging gaps in the stem."
+  },
+  {
+    "id": "aws_aif-0248",
+    "mode": "comparison",
+    "topic": "Securing AI systems",
+    "obj": "5.1",
+    "sub": "5.1.e",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
+    "q": "How does RAG grounding reduce hallucinations?",
+    "options": [
+      "The model disables TLS so retrieved passages travel faster",
+      "The model retrains its weights on each user question in real time",
+      "The model answers from retrieved passages instead of memory alone",
+      "The model stores answers in CloudTrail as the knowledge corpus"
+    ],
+    "correct": 2,
+    "explain": "RAG grounds answers in retrieved passages rather than unsupported model memory. Strongest distractor: \"The model retrains its weights on each user question in real time\" — RAG retrieves context; it does not retrain weights on each question."
+  },
+  {
+    "id": "aws_aif-0249",
+    "type": "match",
+    "mode": "exam",
+    "topic": "Securing AI systems",
+    "obj": "5.1",
+    "sub": "5.1.e",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
+    "q": "Match each hallucination control to what it checks or supplies.",
+    "matchLeft": [
+      "RAG grounding",
+      "Output validation",
+      "Confidence scoring",
+      "Citation checks"
+    ],
+    "options": [
+      "Flags answers whose supporting evidence looks weak or missing",
+      "Confirms claims appear in the retrieved source passages",
+      "Supplies retrieved documents that the generator must use",
+      "Tests the answer against schemas, ranges, or business rules"
+    ],
+    "correctMatch": [
+      2,
+      3,
+      0,
+      1
+    ],
+    "explain": "RAG supplies documents, validation tests rules, confidence scoring flags weak evidence, and citation checks confirm claims against sources. Strongest distractor: \"Tests the answer against schemas, ranges, or business rules\" — that is output validation, which is easy to swap with citation checks."
+  },
+  {
+    "id": "aws_aif-0250",
+    "mode": "exam",
+    "topic": "Securing AI systems",
+    "obj": "5.1",
+    "sub": "5.1.e",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "q": "What should an application do when a hallucination confidence score is low?",
+    "options": [
+      "Publish the low-confidence answer and hide the score from reviewers",
+      "Raise temperature so the model sounds more certain in its wording",
+      "Delete the Knowledge Base so retrieval cannot lower the score",
+      "Withhold the answer, ask a clarifying question, or route to a human"
+    ],
+    "correct": 3,
+    "explain": "Low confidence should trigger a safer path such as clarification or human review. Strongest distractor: \"Raise temperature so the model sounds more certain in its wording\" — sounding certain does not make a low-confidence answer factual."
+  },
+  {
+    "id": "aws_aif-0251",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "Securing AI systems",
+    "obj": "5.1",
+    "sub": "5.1.e",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-config.html",
+    "q": "Which TWO methods improve factual accuracy of FM answers? (Select TWO)",
+    "options": [
+      "Ground generation in retrieved Knowledge Base source passages",
+      "Validate outputs against allowed values and source citations",
+      "Disable retrieval so the model relies on parametric memory",
+      "Hide citations so users cannot check whether a claim is sourced",
+      "Skip evaluation because Guardrails already rewrite generated facts"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explain": "RAG grounding and output validation against sources improve factual accuracy. Strongest distractor: \"Disable retrieval so the model relies on parametric memory\" — removing retrieval increases hallucination risk."
+  },
+  {
+    "id": "aws_aif-0252",
+    "mode": "comparison",
+    "topic": "AI governance and compliance",
+    "obj": "5.2",
+    "sub": "5.2.a",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html",
+    "q": "What does AWS CloudTrail record for governance of AI workloads?",
+    "options": [
+      "API activity such as model invokes and administrative changes",
+      "Resource configuration history such as bucket encryption over time",
+      "Sensitive-data findings for objects discovered in Amazon S3 buckets",
+      "Bias and feature-attribution reports from SageMaker Clarify analysis jobs"
+    ],
+    "correct": 0,
+    "explain": "CloudTrail records API activity, including many model and admin calls. Strongest distractor: \"Resource configuration history such as bucket encryption over time\" — that history is AWS Config, not the API activity CloudTrail records."
+  },
+  {
+    "id": "aws_aif-0253",
+    "type": "match",
+    "mode": "exam",
+    "topic": "AI governance and compliance",
+    "obj": "5.2",
+    "sub": "5.2.a",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html",
+    "q": "Match each AWS governance service to its primary job.",
+    "matchLeft": [
+      "AWS Config",
+      "AWS CloudTrail",
+      "AWS Artifact",
+      "Amazon Inspector"
+    ],
+    "options": [
+      "Provides on-demand access to AWS compliance reports",
+      "Records API calls for audit and investigation",
+      "Assesses resource configuration against desired rules",
+      "Scans workloads for software vulnerabilities"
+    ],
+    "correctMatch": [
+      2,
+      1,
+      0,
+      3
+    ],
+    "explain": "Config checks resource configuration, CloudTrail records APIs, Artifact supplies compliance reports, and Inspector scans for vulnerabilities. Strongest distractor: \"Records API calls for audit and investigation\" — that is CloudTrail, which teams often confuse with Config."
+  },
+  {
+    "id": "aws_aif-0254",
+    "mode": "comparison",
+    "topic": "AI governance and compliance",
+    "obj": "5.2",
+    "sub": "5.2.a",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html",
+    "q": "What is AWS Artifact used for in a compliance program?",
+    "options": [
+      "Recording API activity for model invokes and admin changes over time",
+      "Downloading AWS compliance reports and agreements on demand",
+      "Evaluating resource configurations such as encryption with managed rules",
+      "Scanning container images for CVEs before an inference host is launched"
+    ],
+    "correct": 1,
+    "explain": "Artifact provides on-demand access to AWS compliance reports and agreements. Strongest distractor: \"Recording API activity for model invokes and admin changes over time\" — that is CloudTrail, not the Artifact compliance-document portal."
+  },
+  {
+    "id": "aws_aif-0255",
+    "type": "match",
+    "mode": "exam",
+    "topic": "AI governance and compliance",
+    "obj": "5.2",
+    "sub": "5.2.a",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html",
+    "q": "Match each operations question to the AWS service that answers it.",
+    "matchLeft": [
+      "Are our EC2 hosts missing security patches?",
+      "Did this IAM role invoke the model last night?",
+      "Is the S3 bucket still blocking public access?",
+      "Where can auditors download the SOC report?"
+    ],
+    "options": [
+      "AWS CloudTrail event history",
+      "AWS Artifact reports console",
+      "Amazon Inspector findings",
+      "AWS Config resource compliance"
+    ],
+    "correctMatch": [
+      2,
+      0,
+      3,
+      1
+    ],
+    "explain": "Inspector reports missing patches, CloudTrail shows invokes, Config checks bucket public-access settings, and Artifact hosts SOC reports. Strongest distractor: \"AWS Config resource compliance\" — Config is the right check for bucket settings, and it is often chosen for patch questions by mistake."
+  },
+  {
+    "id": "aws_aif-0256",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "AI governance and compliance",
+    "obj": "5.2",
+    "sub": "5.2.a",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-concepts.html",
+    "q": "Which TWO AWS services support governance evidence for AI systems? (Select TWO)",
+    "options": [
+      "AWS CloudTrail logs of management events and data events",
+      "AWS Config records of resource configuration over time",
+      "Amazon Bedrock playground chats that are not written to an audit log",
+      "SageMaker Studio notebook idle-shutdown timers for unused kernels",
+      "Amazon CloudWatch dashboards that display GPU utilization graphs"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explain": "CloudTrail and Config provide audit and configuration evidence for governance. Strongest distractor: \"Amazon CloudWatch dashboards that display GPU utilization graphs\" — utilization graphs help operations; they are not the audit or configuration evidence CloudTrail and Config supply."
+  },
+  {
+    "id": "aws_aif-0257",
+    "mode": "exam",
+    "topic": "AI governance and compliance",
+    "obj": "5.2",
+    "sub": "5.2.a",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html",
+    "q": "A security review needs CVE findings on the containers that host a self-managed model. Which service fits?",
+    "options": [
+      "AWS Artifact downloads of the AWS SOC 2 report PDF",
+      "Amazon Macie discovery jobs that classify stored objects in S3 buckets",
+      "Amazon Inspector vulnerability scans of the container images and hosts",
+      "Amazon Bedrock Guardrails denied-topic configuration"
+    ],
+    "correct": 2,
+    "explain": "Inspector scans hosts and container images for software vulnerabilities such as CVEs. Strongest distractor: \"Amazon Macie discovery jobs that classify stored objects in S3 buckets\" — Macie finds sensitive data; it does not scan container CVEs."
+  },
+  {
+    "id": "aws_aif-0258",
+    "mode": "comparison",
+    "topic": "AI governance and compliance",
+    "obj": "5.2",
+    "sub": "5.2.a",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/awssupport/latest/user/trusted-advisor.html",
+    "q": "How can AWS Trusted Advisor help an AI account stay within good practice?",
+    "options": [
+      "It replaces IAM Identity Center as the workforce login system",
+      "It fine-tunes foundation models on the customer's private training corpus",
+      "It generates ROUGE scores for summarization evaluation jobs",
+      "It flags cost, security, fault-tolerance, and service-limit issues"
+    ],
+    "correct": 3,
+    "explain": "Trusted Advisor checks cost, security, fault tolerance, performance, and service limits. Strongest distractor: \"It fine-tunes foundation models on the customer's private training corpus\" — Trusted Advisor does not train or fine-tune models."
+  },
+  {
+    "id": "aws_aif-0259",
+    "mode": "exam",
+    "topic": "AI governance and compliance",
+    "obj": "5.2",
+    "sub": "5.2.a",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/config/latest/developerguide/evaluate-config.html",
+    "q": "A governance rule says training buckets must stay encrypted. Which service continuously evaluates that configuration?",
+    "options": [
+      "AWS Config rules that check bucket encryption settings",
+      "AWS CloudTrail trails that record who last called PutBucketEncryption",
+      "Amazon Macie jobs that classify objects stored inside those buckets",
+      "AWS Artifact downloads of the latest SOC report for the AWS account"
+    ],
+    "correct": 0,
+    "explain": "AWS Config rules can continuously evaluate whether buckets remain encrypted. Strongest distractor: \"AWS CloudTrail trails that record who last called PutBucketEncryption\" — CloudTrail shows who changed encryption; Config continuously evaluates whether the bucket is still encrypted."
+  },
+  {
+    "id": "aws_aif-0260",
+    "mode": "exam",
+    "topic": "AI governance and compliance",
+    "obj": "5.2",
+    "sub": "5.2.a",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html",
+    "q": "An external auditor asks for the latest AWS ISO report covering the Regions that host the FM app. Where should the team go?",
+    "options": [
+      "Amazon SageMaker Clarify, which measures feature attributions",
+      "AWS Artifact, which provides AWS compliance reports on demand",
+      "Amazon Bedrock Guardrails, which filters harmful model text",
+      "AWS Glue crawlers, which infer schemas from lake files"
+    ],
+    "correct": 1,
+    "explain": "Artifact is the portal for AWS compliance reports such as ISO attestations. Strongest distractor: \"Amazon SageMaker Clarify, which measures feature attributions\" — Clarify explains model features; it does not host ISO reports."
+  },
+  {
+    "id": "aws_aif-0261",
+    "mode": "comparison",
+    "topic": "AI governance and compliance",
+    "obj": "5.2",
+    "sub": "5.2.b",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html",
+    "q": "What does data residency mean for an AI workload?",
+    "options": [
+      "Copying prompts into public paste sites for debugging",
+      "Storing model weights in the browser cache of each signed-in user",
+      "Keeping data in approved geographic Regions or locations",
+      "Running inference on any Region with spare GPU capacity"
+    ],
+    "correct": 2,
+    "explain": "Residency means data stays in approved geographic locations. Strongest distractor: \"Running inference on any Region with spare GPU capacity\" — chasing spare capacity can violate residency rules."
+  },
+  {
+    "id": "aws_aif-0262",
+    "type": "match",
+    "mode": "exam",
+    "topic": "AI governance and compliance",
+    "obj": "5.2",
+    "sub": "5.2.b",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/governance.html",
+    "q": "Match each data-governance strategy to the control it describes.",
+    "matchLeft": [
+      "Retention",
+      "Residency",
+      "Logging",
+      "Lifecycle"
+    ],
+    "options": [
+      "Records who accessed data and which jobs used it",
+      "Moves or deletes data when it reaches an age or stage",
+      "Keeps data inside approved countries or Regions",
+      "Defines how long prompts, datasets, and logs are kept"
+    ],
+    "correctMatch": [
+      3,
+      2,
+      0,
+      1
+    ],
+    "explain": "Retention sets how long data is kept, residency keeps it in approved locations, logging records access, and lifecycle moves or deletes data by stage. Strongest distractor: \"Defines how long prompts, datasets, and logs are kept\" — that is retention, which is often mixed up with lifecycle."
+  },
+  {
+    "id": "aws_aif-0263",
+    "mode": "exam",
+    "topic": "AI governance and compliance",
+    "obj": "5.2",
+    "sub": "5.2.b",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html",
+    "q": "A policy says chatbot transcripts must be deleted after 90 days. Which governance strategy is that?",
+    "options": [
+      "Encryption rules that mandate customer managed KMS on every object version",
+      "Residency rules that pin data to a named country",
+      "Monitoring rules that archive CloudTrail logs with no delete policy",
+      "Retention rules that set how long records are kept"
+    ],
+    "correct": 3,
+    "explain": "A 90-day delete rule is a retention control. Strongest distractor: \"Residency rules that pin data to a named country\" — residency is about location, not how long transcripts are kept."
+  },
+  {
+    "id": "aws_aif-0264",
+    "type": "order",
+    "mode": "exam",
+    "topic": "AI governance and compliance",
+    "obj": "5.2",
+    "sub": "5.2.b",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/governance.html",
+    "q": "Order a simple data lifecycle for prompts collected by an AI assistant.",
+    "options": [
+      "Delete or archive prompts after the retention period ends",
+      "Collect prompts under a stated purpose and consent notice",
+      "Monitor access and quality while the prompts remain in use",
+      "Store prompts in the approved Region with encryption"
+    ],
+    "correctOrder": [
+      1,
+      3,
+      2,
+      0
+    ],
+    "explain": "Collect under a stated purpose, store in the approved Region, monitor while in use, then delete or archive at retention end. Strongest distractor: \"Delete or archive prompts after the retention period ends\" — deletion is the last lifecycle step, not the first."
+  },
+  {
+    "id": "aws_aif-0265",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "AI governance and compliance",
+    "obj": "5.2",
+    "sub": "5.2.b",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html",
+    "q": "Which TWO items belong in an AI data-governance strategy? (Select TWO)",
+    "options": [
+      "Residency rules that keep customer data in approved Regions",
+      "Logging of dataset access and model invokes for later review",
+      "A plan to copy production prompts into personal email for convenience",
+      "A rule that disables encryption after the first successful demo",
+      "A practice of keeping transcripts forever with no owner"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explain": "Residency and logging are core data-governance strategies. Strongest distractor: \"A practice of keeping transcripts forever with no owner\" — unbounded retention with no owner is the opposite of governed data."
+  },
+  {
+    "id": "aws_aif-0266",
+    "mode": "exam",
+    "topic": "AI governance and compliance",
+    "obj": "5.2",
+    "sub": "5.2.b",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+    "q": "Customer contracts require EU residency. The app currently invokes a Bedrock model in us-east-1. What should the team change?",
+    "options": [
+      "Invoke a supported model in an EU Region and keep related data there",
+      "Keep us-east-1 invokes and add a footer that mentions EU privacy law",
+      "Turn on CloudFront so cached answers appear closer to EU users",
+      "Export CloudTrail logs to us-east-1 and call that an EU control"
+    ],
+    "correct": 0,
+    "explain": "EU residency requires the model invoke and related data to stay in an approved EU Region. Strongest distractor: \"Keep us-east-1 invokes and add a footer that mentions EU privacy law\" — a footer does not move processing into an EU Region."
+  },
+  {
+    "id": "aws_aif-0267",
+    "mode": "comparison",
+    "topic": "AI governance and compliance",
+    "obj": "5.2",
+    "sub": "5.2.b",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html",
+    "q": "Why does AI data governance include monitoring and observation?",
+    "options": [
+      "Monitoring replaces the need to encrypt datasets at rest",
+      "Teams need ongoing visibility into access, quality, and policy drift",
+      "Observation automatically grants public access to the training buckets",
+      "Dashboards delete CloudTrail trails after each successful login"
+    ],
+    "correct": 1,
+    "explain": "Governance needs ongoing visibility into access, quality, and whether controls still hold. Strongest distractor: \"Monitoring replaces the need to encrypt datasets at rest\" — monitoring does not replace encryption."
+  },
+  {
+    "id": "aws_aif-0268",
+    "mode": "exam",
+    "topic": "AI governance and compliance",
+    "obj": "5.2",
+    "sub": "5.2.b",
+    "level": 4,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/governance.html",
+    "q": "A deletion request arrives for a user. Prompts sit in app logs, a Knowledge Base, and a fine-tuning snapshot. What governance action is required?",
+    "options": [
+      "Run Amazon Macie on the Knowledge Base and treat the findings as a completed deletion",
+      "Delete CloudTrail management events for that user and leave the prompt stores intact",
+      "Follow the lifecycle to purge or de-identify that user across logs, indexes, and snapshots",
+      "Archive the fine-tuning snapshot with a KMS key and treat that archive as deletion"
+    ],
+    "correct": 2,
+    "explain": "A deletion request requires purging or de-identifying the user across logs, retrieval indexes, and training snapshots. Strongest distractor: \"Archive the fine-tuning snapshot with a KMS key and treat that archive as deletion\" — encrypting and archiving the snapshot still retains the personal data."
+  },
+  {
+    "id": "aws_aif-0269",
+    "mode": "comparison",
+    "topic": "AI governance and compliance",
+    "obj": "5.2",
+    "sub": "5.2.c",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/governance.html",
+    "q": "What is the purpose of an AI governance framework?",
+    "options": [
+      "Filter harmful prompts and responses with Amazon Bedrock Guardrails",
+      "Record API activity for model invokes through an AWS CloudTrail trail",
+      "Measure dataset bias and feature attributions with SageMaker Clarify",
+      "Define policies, owners, and review steps for responsible operation"
+    ],
+    "correct": 3,
+    "explain": "A governance framework sets policies, owners, and review steps for operating AI systems. Strongest distractor: \"Record API activity for model invokes through an AWS CloudTrail trail\" — CloudTrail is one evidence source; a governance framework is the policy, ownership, and review structure around it."
+  },
+  {
+    "id": "aws_aif-0270",
+    "type": "match",
+    "mode": "exam",
+    "topic": "AI governance and compliance",
+    "obj": "5.2",
+    "sub": "5.2.c",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/governance.html",
+    "q": "Match each governance protocol to the practice it requires.",
+    "matchLeft": [
+      "Policies",
+      "Review cadence",
+      "Team training",
+      "Transparency standards"
+    ],
+    "options": [
+      "Scheduled re-evaluation of risks, metrics, and controls",
+      "Written rules for acceptable use, data handling, and escalation",
+      "Required disclosures about model purpose, limits, and data use",
+      "Instruction so staff can follow the AI rules in daily work"
+    ],
+    "correctMatch": [
+      1,
+      0,
+      3,
+      2
+    ],
+    "explain": "Policies are written rules, cadence is scheduled review, training prepares staff, and transparency standards require disclosures. Strongest distractor: \"Scheduled re-evaluation of risks, metrics, and controls\" — that is review cadence, which is easy to confuse with policies."
+  },
+  {
+    "id": "aws_aif-0271",
+    "mode": "exam",
+    "topic": "AI governance and compliance",
+    "obj": "5.2",
+    "sub": "5.2.c",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/model-dashboard.html",
+    "q": "Why do governance programs set a review cadence for production AI systems?",
+    "options": [
+      "Risks, data, and regulations change, so controls need scheduled rechecks",
+      "Cadence replaces the need to write any acceptable-use policy",
+      "A fixed cadence automatically retrains production foundation models nightly",
+      "Review meetings encrypt S3 buckets while skipping AWS KMS keys"
+    ],
+    "correct": 0,
+    "explain": "Scheduled reviews catch drift in risks, data, and regulations after launch. Strongest distractor: \"Cadence replaces the need to write any acceptable-use policy\" — reviews enforce policy; they do not replace writing it."
+  },
+  {
+    "id": "aws_aif-0272",
+    "type": "order",
+    "mode": "exam",
+    "topic": "AI governance and compliance",
+    "obj": "5.2",
+    "sub": "5.2.c",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/governance.html",
+    "q": "Order these governance steps for launching a new internal FM assistant.",
+    "options": [
+      "Run the scheduled post-launch review against the same policy checks",
+      "Write acceptable-use and data-handling policies for the assistant",
+      "Train the operating team on those policies and escalation paths",
+      "Approve the launch after risk review against the written policies"
+    ],
+    "correctOrder": [
+      1,
+      2,
+      3,
+      0
+    ],
+    "explain": "Write policies, train the team, approve launch against those policies, then run the scheduled post-launch review. Strongest distractor: \"Run the scheduled post-launch review against the same policy checks\" — post-launch review comes after policies, training, and launch approval."
+  },
+  {
+    "id": "aws_aif-0273",
+    "type": "multi",
+    "mode": "exam",
+    "topic": "AI governance and compliance",
+    "obj": "5.2",
+    "sub": "5.2.c",
+    "level": 2,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/governance.html",
+    "q": "Which TWO practices belong in an AI governance protocol? (Select TWO)",
+    "options": [
+      "Written policies that define acceptable use and escalation",
+      "Required training so staff can apply those written policies",
+      "A rule that production models skip review after the first demo",
+      "A practice of hiding model limits from the teams that operate them",
+      "A plan to disable logging once the assistant is popular"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explain": "Governance protocols include written policies and training so staff can apply them. Strongest distractor: \"A rule that production models skip review after the first demo\" — skipping review after a demo is the opposite of a governance protocol."
+  },
+  {
+    "id": "aws_aif-0274",
+    "mode": "exam",
+    "topic": "AI governance and compliance",
+    "obj": "5.2",
+    "sub": "5.2.c",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/security.html",
+    "q": "A team uses the Generative AI Security Scoping Matrix during design. What is the point of that framework?",
+    "options": [
+      "Select Guardrails content-filter strengths for a single chatbot product launch",
+      "Scope security duties by how the organization consumes or builds GenAI",
+      "Document intended use and evaluation metrics in a SageMaker Model Card",
+      "Schedule SageMaker Model Monitor baselines for a deployed tabular scoring model"
+    ],
+    "correct": 1,
+    "explain": "The Generative AI Security Scoping Matrix helps teams scope security duties based on how they consume or build GenAI. Strongest distractor: \"Select Guardrails content-filter strengths for a single chatbot product launch\" — Guardrails tuning is one control choice, not the purpose of the scoping matrix."
+  },
+  {
+    "id": "aws_aif-0275",
+    "mode": "comparison",
+    "topic": "AI governance and compliance",
+    "obj": "5.2",
+    "sub": "5.2.c",
+    "level": 1,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/governance.html",
+    "q": "Why do governance programs require team training on AI policies?",
+    "options": [
+      "Training automatically creates IAM roles for chatbot visitor accounts",
+      "Training replaces encryption of prompts stored in application log files",
+      "Staff need to know the rules before they operate or change the system",
+      "Training deletes Model Cards so reviewers cannot see intended use"
+    ],
+    "correct": 2,
+    "explain": "Training makes sure operators know the AI rules before they run or change the system. Strongest distractor: \"Training replaces encryption of prompts stored in application log files\" — training does not replace encryption controls."
+  },
+  {
+    "id": "aws_aif-0276",
+    "mode": "exam",
+    "topic": "AI governance and compliance",
+    "obj": "5.2",
+    "sub": "5.2.c",
+    "level": 4,
+    "ref": "https://docs.aws.amazon.com/sagemaker/latest/dg/model-cards.html",
+    "q": "A transparency standard requires a public model card, but the last review is 18 months old and staff skipped refresher training. What should governance do?",
+    "options": [
+      "Raise model temperature so users notice fewer missing disclosures",
+      "Leave the stale card in place because a public URL already exists",
+      "Disable CloudTrail so the missed review cannot be reconstructed later on local disk",
+      "Update the model card, complete the overdue review, and retrain the operating team"
+    ],
+    "correct": 3,
+    "explain": "The gaps are a stale disclosure, a missed review cadence, and skipped training; all three need to be closed. Strongest distractor: \"Leave the stale card in place because a public URL already exists\" — a public URL does not satisfy a standard that requires current disclosures and reviews."
   }
 ];

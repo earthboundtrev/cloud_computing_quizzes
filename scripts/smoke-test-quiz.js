@@ -199,6 +199,14 @@ function makeElement(doc, tag, opts) {
       }
     },
   });
+  Object.defineProperty(el, 'value', {
+    get() {
+      return el._value != null ? el._value : '';
+    },
+    set(v) {
+      el._value = v == null ? '' : String(v);
+    },
+  });
   if (opts.id) doc.registerId(opts.id, el);
   return el;
 }
@@ -527,6 +535,22 @@ function answerCurrentQuestion(doc) {
   if (orderItems.length) {
     const check = opts.querySelector('.order-check-btn');
     if (check) check.click();
+    return;
+  }
+
+  const matchSelects = opts.querySelectorAll('.match-select');
+  if (matchSelects.length) {
+    matchSelects.forEach(function (sel, rowIdx) {
+      const optsList = sel.querySelectorAll('option');
+      if (optsList.length > rowIdx + 1) {
+        sel.value = optsList[rowIdx + 1].value;
+        (sel._listeners.change || []).forEach(function (fn) {
+          fn({ target: sel, preventDefault: function () {} });
+        });
+      }
+    });
+    const mcheck = opts.querySelector('.match-check-btn');
+    if (mcheck && !mcheck.disabled) mcheck.click();
     return;
   }
 

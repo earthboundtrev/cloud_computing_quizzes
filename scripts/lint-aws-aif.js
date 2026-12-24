@@ -3,7 +3,7 @@
  * AWS Certified AI Practitioner (AIF-C01) ramp metadata and quality gates (#65).
  *
  * Usage:
- *   node scripts/lint-aws-aif.js [--ci] [--phase 65a|65b|full]  (default phase: 65b)
+ *   node scripts/lint-aws-aif.js [--ci] [--phase 65a|65b|65c|full]  (default phase: 65c)
  */
 'use strict';
 
@@ -15,7 +15,7 @@ const { wrongOnlyPatternErrors } = require('./lib/aws-genai-answer-cue-lint');
 
 const CI = process.argv.includes('--ci');
 const phaseFlag = process.argv.indexOf('--phase');
-const PHASE = phaseFlag >= 0 && process.argv[phaseFlag + 1] ? process.argv[phaseFlag + 1] : '65b';
+const PHASE = phaseFlag >= 0 && process.argv[phaseFlag + 1] ? process.argv[phaseFlag + 1] : '65c';
 
 const BANK_FILE = 'data/aws-aif-questions.js';
 const ID_RE = /^aws_aif-\d{4}$/;
@@ -62,6 +62,41 @@ const PHASE_CONFIG = {
     keyPositionMaxPct: 35,
     requireExplainDistractor: true,
     absolutistWrongOnlyMax: 12
+  },
+  '65c': {
+    activeTasks: [
+      '1.1',
+      '1.2',
+      '1.3',
+      '2.1',
+      '2.2',
+      '2.3',
+      '3.1',
+      '3.2',
+      '3.3',
+      '3.4',
+      '4.1',
+      '4.2',
+      '5.1',
+      '5.2'
+    ],
+    taskMin: 5,
+    taskExact: { '4.1': 24, '4.2': 25, '5.1': 24, '5.2': 25 },
+    poolMin: 276,
+    poolMax: 276,
+    multiMinPct: 10,
+    multiMaxPct: 25,
+    orderMin: 10,
+    matchMin: 10,
+    matchInD45Only: true,
+    longestSingleMax: 35,
+    shortestSingleMax: 35,
+    shortestMultiMax: 40,
+    longestMultiMax: 40,
+    keyPositionMaxPct: 35,
+    requireExplainDistractor: true,
+    absolutistWrongOnlyMax: 12,
+    requireSubGuideD4D5: true
   },
   full: {
     activeTasks: null,
@@ -245,6 +280,7 @@ function validateQ(q, idx, validObj, validSub, allowedTasks) {
   if (!q.mode || (q.mode !== 'comparison' && q.mode !== 'exam')) {
     fail(label + ': mode must be comparison or exam (engine filters exclude other values)');
   }
+  const t = q.type || 'single';
   if (!q.explain) {
     fail(label + ': missing explain');
   } else if (cfg.requireExplainDistractor && !STRONGEST_DISTRACTOR.test(q.explain)) {
@@ -256,11 +292,23 @@ function validateQ(q, idx, validObj, validSub, allowedTasks) {
       fail(label + ': explain must use Strongest distractor: "<exact option>" — reason');
     } else if ((q.options || []).indexOf(m[1]) < 0) {
       fail(label + ': strongest distractor quote must match an option string exactly');
-    } else if (CANNED_EXPLAIN_RE.test(ex)) {
-      fail(label + ': explain must give a specific factual reason, not the canned weaker-fit phrase');
+    } else {
+      if (t !== 'match' && t !== 'multi') {
+        const keyed =
+          typeof q.correct === 'number' && q.options && q.options[q.correct] != null ? q.options[q.correct] : '';
+        if (keyed && m[1] === keyed) {
+          fail(label + ': strongest distractor must not quote the keyed correct option');
+        }
+      } else if (t === 'multi' && Array.isArray(q.correct)) {
+        if (q.correct.some(function (ci) { return q.options[ci] === m[1]; })) {
+          fail(label + ': strongest distractor must not quote a keyed correct option');
+        }
+      }
+      if (CANNED_EXPLAIN_RE.test(ex)) {
+        fail(label + ': explain must give a specific factual reason, not the canned weaker-fit phrase');
+      }
     }
   }
-  const t = q.type || 'single';
   if (t === 'multi') {
     if (!q.options || q.options.length < 5) {
       fail(label + ': multi item needs 5+ options');
@@ -271,6 +319,47 @@ function validateQ(q, idx, validObj, validSub, allowedTasks) {
   }
   if (t === 'order' && !Array.isArray(q.correctOrder) && !Array.isArray(q.correct)) {
     fail(label + ': order item needs correctOrder array');
+  }
+  if (t === 'match') {
+    const mleft = q.matchLeft;
+    if (!mleft || !Array.isArray(mleft) || mleft.length < 2) {
+      fail(label + ': match item needs matchLeft array (2+ rows)');
+    } else {
+      mleft.forEach(function (s, mi) {
+        if (!String(s || '').trim()) {
+          fail(label + ': matchLeft[' + mi + '] must be a non-empty trimmed string');
+        }
+      });
+      if (!q.options || mleft.length !== q.options.length) {
+        fail(label + ': matchLeft length must equal options length');
+      } else {
+        q.options.forEach(function (s, oi) {
+          if (!String(s || '').trim()) {
+            fail(label + ': options[' + oi + '] must be a non-empty trimmed string');
+          }
+        });
+      }
+      if (!Array.isArray(q.correctMatch) || q.correctMatch.length !== mleft.length) {
+        fail(label + ': match item needs correctMatch array same length as matchLeft');
+      } else if (q.options) {
+        const perm = new Set(q.correctMatch);
+        if (perm.size !== q.correctMatch.length) {
+          fail(label + ': correctMatch must be a permutation (unique right indices)');
+        }
+        q.correctMatch.forEach(function (val) {
+          if (typeof val !== 'number' || val < 0 || val >= q.options.length) {
+            fail(label + ': correctMatch index out of range');
+          }
+        });
+      }
+    }
+    if (cfg.requireExplainDistractor) {
+      const ex = String(q.explain);
+      const m = ex.match(/Strongest distractor:\s*"((?:\\.|[^"\\])*)"\s*—/);
+      if (!m || (q.options || []).indexOf(m[1]) < 0) {
+        fail(label + ': match explain strongest distractor must quote an exact option string');
+      }
+    }
   }
   (q.options || []).forEach(function (opt, oi) {
     if (FILLER_RE.test(opt)) {
@@ -313,6 +402,7 @@ function validateCoverage(bank, allowedTasks, allSubs, taskDefs) {
   const byDomain = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
   let multi = 0;
   let order = 0;
+  let match = 0;
 
   bank.forEach(function (q) {
     byTask[q.obj] = (byTask[q.obj] || 0) + 1;
@@ -329,6 +419,9 @@ function validateCoverage(bank, allowedTasks, allSubs, taskDefs) {
     if (t === 'order') {
       order++;
     }
+    if (t === 'match') {
+      match++;
+    }
   });
 
   const tasksToCheck = allowedTasks || Object.keys(byTask);
@@ -342,6 +435,70 @@ function validateCoverage(bank, allowedTasks, allSubs, taskDefs) {
       fail('task ' + taskId + ' has ' + n + ' items (need ≥' + cfg.taskMin + ')');
     }
   });
+
+  function validateDomainSubs(taskIds, taskExactMap) {
+    taskIds.forEach(function (taskId) {
+      const taskDef = (taskDefs || []).find(function (t) {
+        return String(t.id) === taskId;
+      });
+      if (!taskDef || !taskDef.subs) {
+        return;
+      }
+      const subs = taskDef.subs;
+      const totalForTask = byTask[taskId] || 0;
+      const expectedExact = taskExactMap && taskExactMap[taskId];
+      if (expectedExact != null && totalForTask !== expectedExact) {
+        return;
+      }
+      const counts = subs.map(function (sid) {
+        return bySub[sid] || 0;
+      });
+      const min = Math.min.apply(null, counts);
+      const max = Math.max.apply(null, counts);
+      if (max - min > 1) {
+        fail('phase ' + PHASE + ': task ' + taskId + ' sub counts differ by more than 1: ' + JSON.stringify(counts));
+      }
+      const sum = counts.reduce(function (a, n) {
+        return a + n;
+      }, 0);
+      if (expectedExact != null && sum !== expectedExact) {
+        fail('phase ' + PHASE + ': task ' + taskId + ' sub sum ' + sum + ' != ' + expectedExact);
+      }
+    });
+  }
+
+  if (PHASE === '65c') {
+    const d4 = byDomain[4] || 0;
+    const d5 = byDomain[5] || 0;
+    if (d4 !== 49) {
+      fail('phase 65c: domain 4 has ' + d4 + ' items (need 49)');
+    }
+    if (d5 !== 49) {
+      fail('phase 65c: domain 5 has ' + d5 + ' items (need 49)');
+    }
+    validateDomainSubs(['4.1', '4.2', '5.1', '5.2'], cfg.taskExact);
+    const d45 = bank.filter(function (q) {
+      const d = taskDomain(q.obj);
+      return d === 4 || d === 5;
+    });
+    let d45Match = 0;
+    d45.forEach(function (q) {
+      if ((q.type || 'single') === 'match') {
+        d45Match++;
+      }
+    });
+    if (cfg.matchMin != null && d45Match < cfg.matchMin) {
+      fail('domains 4–5 match items: ' + d45Match + ' (need ≥' + cfg.matchMin + ')');
+    }
+    if (cfg.matchInD45Only) {
+      const outside = bank.filter(function (q) {
+        return (q.type || 'single') === 'match' && taskDomain(q.obj) < 4;
+      });
+      if (outside.length > 0) {
+        fail('phase 65c: match items outside domains 4–5: ' + outside.map(function (q) { return q.id; }).join(', '));
+      }
+    }
+  }
 
   if (PHASE === '65b') {
     Object.keys(byDomain).forEach(function (k) {
@@ -511,6 +668,9 @@ function validateCoverage(bank, allowedTasks, allSubs, taskDefs) {
   if (cfg.orderMin != null && order < cfg.orderMin) {
     fail('order items: ' + order + ' (need ≥' + cfg.orderMin + ' in phase ' + PHASE + ')');
   }
+  if (cfg.matchMin != null && !cfg.matchInD45Only && match < cfg.matchMin) {
+    fail('match items: ' + match + ' (need ≥' + cfg.matchMin + ' in phase ' + PHASE + ')');
+  }
 
   const loSingle = longestLeak(bank, 'single');
   const shSingle = shortestLeak(bank, 'single');
@@ -576,13 +736,38 @@ function validateCoverage(bank, allowedTasks, allSubs, taskDefs) {
       '%; multi ' +
       multiPct.toFixed(1) +
       '%; order ' +
-      order
+      order +
+      '; match ' +
+      match
   );
+}
+
+function validateSubGuide() {
+  if (!cfg.requireSubGuideD4D5) {
+    return;
+  }
+  global.window = {};
+  require(path.resolve('data/aws-aif-objectives.js'));
+  const guide = global.window.OBJECTIVES_AWS_AIF_SUB_GUIDE || {};
+  ['4.1', '4.2', '5.1', '5.2'].forEach(function (taskId) {
+    const taskDef = (global.window.OBJECTIVES_AWS_AIF || []).find(function (t) {
+      return String(t.id) === taskId;
+    });
+    if (!taskDef || !taskDef.subs) {
+      return;
+    }
+    taskDef.subs.forEach(function (sid) {
+      if (!guide[sid] || String(guide[sid]).trim().length < 20) {
+        fail('OBJECTIVES_AWS_AIF_SUB_GUIDE missing or too short for ' + sid);
+      }
+    });
+  });
 }
 
 function main() {
   const loaded = loadObjectives();
   validateDomainTitles(loaded.domains);
+  validateSubGuide();
   const validObj = new Set(loaded.tasks.map(function (t) {
     return String(t.id);
   }));

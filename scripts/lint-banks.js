@@ -268,7 +268,40 @@ function validateSchema(questions, trackId, fileName) {
     // Validate correct answer
     trackStats.byType[qType] = (trackStats.byType[qType] || 0) + 1;
     
-    if (qType === 'multi' || qType === 'order') {
+    if (qType === 'match') {
+      const mleft = q.matchLeft;
+      if (!mleft || !Array.isArray(mleft) || mleft.length < 2) {
+        error(`${qId}: match questions need matchLeft array with 2+ items`);
+      } else if (q.options && mleft.length !== q.options.length) {
+        error(`${qId}: matchLeft length must equal options length`);
+      }
+      const cm = q.correctMatch;
+      if (!mleft || !Array.isArray(mleft)) {
+        error(`${qId}: match questions need matchLeft array with 2+ items`);
+      } else if (!Array.isArray(cm) || cm.length !== mleft.length) {
+        error(`${qId}: match questions need correctMatch array same length as matchLeft`);
+      } else if (q.options) {
+        const perm = new Set(cm);
+        if (perm.size !== cm.length) {
+          error(`${qId}: correctMatch must be a permutation (no duplicate right indices)`);
+        }
+        cm.forEach(function (val) {
+          if (typeof val !== 'number' || val < 0 || val >= q.options.length) {
+            error(`${qId}: correctMatch index ${val} out of range`);
+          }
+        });
+        mleft.forEach(function (s, mi) {
+          if (!String(s || '').trim()) {
+            error(`${qId}: matchLeft[${mi}] must be a non-empty trimmed string`);
+          }
+        });
+        q.options.forEach(function (s, oi) {
+          if (!String(s || '').trim()) {
+            error(`${qId}: options[${oi}] must be a non-empty trimmed string`);
+          }
+        });
+      }
+    } else if (qType === 'multi' || qType === 'order') {
       if (!Array.isArray(q.correct) && !Array.isArray(q.correctOrder)) {
         error(`${qId}: ${qType} questions require array for 'correct' or 'correctOrder'`);
       } else {
