@@ -46,7 +46,26 @@ window.OBJECTIVES_AWS_AIF_SUB_GUIDE = {
   '2.3.a': 'AWS services/features to develop GenAI applications',
   '2.3.b': 'Advantages of using AWS GenAI services',
   '2.3.c': 'Benefits of AWS infrastructure for GenAI (security, compliance, safety)',
-  '2.3.d': 'Cost tradeoffs of AWS GenAI services (tokens, provisioned throughput, …)'
+  '2.3.d': 'Cost tradeoffs of AWS GenAI services (tokens, provisioned throughput, …)',
+  '3.1.a': 'FM selection criteria (cost, modality, latency, multilingual, size, complexity, customization, length, prompt caching)',
+  '3.1.b': 'Inference parameters (temperature, input/output length) and model responses',
+  '3.1.c': 'RAG and business applications (e.g. Amazon Bedrock Knowledge Bases)',
+  '3.1.d': 'AWS services for vector storage (OpenSearch, Aurora, Neptune, RDS PostgreSQL)',
+  '3.1.e': 'Cost tradeoffs of FM customization (pre-training, fine-tuning, ICL, RAG, distillation)',
+  '3.1.f': 'AI agents and business applications',
+  '3.2.a': 'Prompt engineering concepts (context, instruction, negative prompts)',
+  '3.2.b': 'Prompt techniques (chain-of-thought, zero/single/few-shot, templates)',
+  '3.2.c': 'Prompt engineering benefits and best practices',
+  '3.2.d': 'Prompt risks and limitations (exposure, poisoning, hijacking, jailbreaking)',
+  '3.2.e': 'Prompt versioning and Amazon Bedrock Prompt Management',
+  '3.3.a': 'Training FM elements (pre-training, fine-tuning, continuous pre-training, distillation)',
+  '3.3.b': 'Fine-tuning methods (instruction tuning, domain adaptation, transfer learning, CPT)',
+  '3.3.c': 'Fine-tuning data prep (curation, governance, size, labeling, representativeness, RLHF)',
+  '3.4.a': 'FM evaluation approaches (human-in-the-loop, benchmarks, Bedrock Model Evaluation)',
+  '3.4.b': 'Metrics (ROUGE, BLEU, BERTScore, LLM-as-a-judge)',
+  '3.4.c': 'Whether an FM meets business objectives (productivity, engagement, task engineering)',
+  '3.4.d': 'Evaluating FM applications (RAG, agents, workflows)',
+  '3.4.e': 'Business alignment metrics (task completion, satisfaction, cost per interaction)'
 };
 
 /** Fourteen exam tasks; task weights sum to 1.00 (domain weight ÷ tasks in domain). */

@@ -133,9 +133,9 @@ jobs:
     - name: AWS GenAI ramp metadata lint
       run: node scripts/lint-aws-genai-ramp.js --ci
 
-    - name: AWS AIF ramp metadata lint (#65a)
+    - name: AWS AIF ramp metadata lint (#65b)
       run: |
-        node scripts/lint-aws-aif.js --ci --phase 65a
+        node scripts/lint-aws-aif.js --ci --phase 65b
         node scripts/test-aws-aif-objectives-lint.js
 
     - name: AWS GenAI issue #66 unit tests

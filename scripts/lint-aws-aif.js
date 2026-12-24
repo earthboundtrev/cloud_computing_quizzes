@@ -3,7 +3,7 @@
  * AWS Certified AI Practitioner (AIF-C01) ramp metadata and quality gates (#65).
  *
  * Usage:
- *   node scripts/lint-aws-aif.js [--ci] [--phase 65a|full]
+ *   node scripts/lint-aws-aif.js [--ci] [--phase 65a|65b|full]  (default phase: 65b)
  */
 'use strict';
 
@@ -11,10 +11,11 @@ const fs = require('fs');
 const path = require('path');
 const { repeatedSentenceErrors } = require('./lib/repeated-sentence-lint');
 const { validateAwsDocRef } = require('./lib/aws-doc-ref-lint');
+const { wrongOnlyPatternErrors } = require('./lib/aws-genai-answer-cue-lint');
 
 const CI = process.argv.includes('--ci');
 const phaseFlag = process.argv.indexOf('--phase');
-const PHASE = phaseFlag >= 0 && process.argv[phaseFlag + 1] ? process.argv[phaseFlag + 1] : '65a';
+const PHASE = phaseFlag >= 0 && process.argv[phaseFlag + 1] ? process.argv[phaseFlag + 1] : '65b';
 
 const BANK_FILE = 'data/aws-aif-questions.js';
 const ID_RE = /^aws_aif-\d{4}$/;
@@ -39,6 +40,28 @@ const PHASE_CONFIG = {
     longestMultiMax: 40,
     keyPositionMaxPct: 35,
     requireExplainDistractor: true
+  },
+  '65b': {
+    activeTasks: ['1.1', '1.2', '1.3', '2.1', '2.2', '2.3', '3.1', '3.2', '3.3', '3.4'],
+    taskMin: 5,
+    taskExact: { '3.1': 24, '3.2': 25, '3.3': 24, '3.4': 25 },
+    poolMin: 178,
+    poolMax: 178,
+    multiMinPct: 10,
+    multiMaxPct: 25,
+    domain3MultiMinPct: 18,
+    domain3MultiMaxPct: 22,
+    domain3OrderMinPct: 8,
+    domain3OrderMaxPct: 10,
+    domain3LevelTarget: true,
+    orderMin: 8,
+    longestSingleMax: 35,
+    shortestSingleMax: 35,
+    shortestMultiMax: 40,
+    longestMultiMax: 40,
+    keyPositionMaxPct: 35,
+    requireExplainDistractor: true,
+    absolutistWrongOnlyMax: 12
   },
   full: {
     activeTasks: null,
@@ -311,10 +334,108 @@ function validateCoverage(bank, allowedTasks, allSubs, taskDefs) {
   const tasksToCheck = allowedTasks || Object.keys(byTask);
   tasksToCheck.forEach(function (taskId) {
     const n = byTask[taskId] || 0;
-    if (n < cfg.taskMin) {
+    if (cfg.taskExact && cfg.taskExact[taskId] != null) {
+      if (n !== cfg.taskExact[taskId]) {
+        fail('task ' + taskId + ' has ' + n + ' items (need exactly ' + cfg.taskExact[taskId] + ')');
+      }
+    } else if (n < cfg.taskMin) {
       fail('task ' + taskId + ' has ' + n + ' items (need ≥' + cfg.taskMin + ')');
     }
   });
+
+  if (PHASE === '65b') {
+    Object.keys(byDomain).forEach(function (k) {
+      const domain = parseInt(k, 10);
+      if (domain > 3 && byDomain[domain] > 0) {
+        fail('phase 65b: unexpected items in domain ' + domain);
+      }
+    });
+    const d3Tasks = ['3.1', '3.2', '3.3', '3.4'];
+    d3Tasks.forEach(function (taskId) {
+      const taskDef = (taskDefs || []).find(function (t) {
+        return String(t.id) === taskId;
+      });
+      if (!taskDef || !taskDef.subs) {
+        return;
+      }
+      const subs = taskDef.subs;
+      const expected = (cfg.taskExact[taskId] || 0) / subs.length;
+      if (Math.floor(expected) !== expected) {
+        fail('phase 65b: task ' + taskId + ' count not evenly divisible across subs');
+      }
+      subs.forEach(function (sid) {
+        const n = bySub[sid] || 0;
+        if (n !== expected) {
+          fail('phase 65b: sub ' + sid + ' has ' + n + ' items (need ' + expected + ' each)');
+        }
+      });
+    });
+
+    const d3 = bank.filter(function (q) {
+      return taskDomain(q.obj) === 3;
+    });
+    const d3Total = d3.length;
+    if (d3Total !== 98) {
+      fail('phase 65b: domain 3 has ' + d3Total + ' items (need 98)');
+    }
+    if (cfg.domain3LevelTarget) {
+      const d3Levels = { 1: 0, 2: 0, 3: 0, 4: 0 };
+      d3.forEach(function (q) {
+        if (d3Levels[q.level] != null) {
+          d3Levels[q.level]++;
+        }
+      });
+      Object.keys(LEVEL_TARGET).forEach(function (lv) {
+        const pct = (d3Levels[lv] || 0) / d3Total;
+        if (pct < LEVEL_TARGET[lv] - LEVEL_TOL || pct > LEVEL_TARGET[lv] + LEVEL_TOL) {
+          fail(
+            'domain 3 level L' +
+              lv +
+              ' share ' +
+              (pct * 100).toFixed(1) +
+              '% (target ' +
+              LEVEL_TARGET[lv] * 100 +
+              '% ±5 pts)'
+          );
+        }
+      });
+    }
+    let d3Multi = 0;
+    let d3Order = 0;
+    d3.forEach(function (q) {
+      const t = q.type || 'single';
+      if (t === 'multi') {
+        d3Multi++;
+      }
+      if (t === 'order') {
+        d3Order++;
+      }
+    });
+    const d3MultiPct = (d3Multi / d3Total) * 100;
+    const d3OrderPct = (d3Order / d3Total) * 100;
+    if (d3MultiPct < cfg.domain3MultiMinPct || d3MultiPct > cfg.domain3MultiMaxPct) {
+      fail(
+        'domain 3 multi-response ' +
+          d3MultiPct.toFixed(1) +
+          '% (target ' +
+          cfg.domain3MultiMinPct +
+          '–' +
+          cfg.domain3MultiMaxPct +
+          '%)'
+      );
+    }
+    if (d3OrderPct < cfg.domain3OrderMinPct || d3OrderPct > cfg.domain3OrderMaxPct) {
+      fail(
+        'domain 3 order ' +
+          d3OrderPct.toFixed(1) +
+          '% (target ' +
+          cfg.domain3OrderMinPct +
+          '–' +
+          cfg.domain3OrderMaxPct +
+          '%)'
+      );
+    }
+  }
 
   if (PHASE === '65a') {
     Object.keys(byDomain).forEach(function (k) {
@@ -365,14 +486,22 @@ function validateCoverage(bank, allowedTasks, allSubs, taskDefs) {
     }
   }
 
-  Object.keys(LEVEL_TARGET).forEach(function (lv) {
-    const pct = (levelCounts[lv] || 0) / total;
-    if (pct < LEVEL_TARGET[lv] - LEVEL_TOL || pct > LEVEL_TARGET[lv] + LEVEL_TOL) {
-      fail(
-        'level L' + lv + ' share ' + (pct * 100).toFixed(1) + '% (target ' + LEVEL_TARGET[lv] * 100 + '% ±5 pts)'
-      );
-    }
-  });
+  if (!cfg.domain3LevelTarget) {
+    Object.keys(LEVEL_TARGET).forEach(function (lv) {
+      const pct = (levelCounts[lv] || 0) / total;
+      if (pct < LEVEL_TARGET[lv] - LEVEL_TOL || pct > LEVEL_TARGET[lv] + LEVEL_TOL) {
+        fail(
+          'level L' +
+            lv +
+            ' share ' +
+            (pct * 100).toFixed(1) +
+            '% (target ' +
+            LEVEL_TARGET[lv] * 100 +
+            '% ±5 pts)'
+        );
+      }
+    });
+  }
 
   const multiPct = (multi / total) * 100;
   if (multiPct < cfg.multiMinPct || multiPct > cfg.multiMaxPct) {
@@ -473,6 +602,53 @@ function main() {
 
   if (CI) {
     validateCoverage(bank, allowedTasks, loaded.subs, loaded.tasks);
+    if (cfg.absolutistWrongOnlyMax != null) {
+      const { wrongOptionIndices, correctOptionTexts } = require('./lib/aws-genai-bank-pollution');
+      let wrongOnlyItemCount = 0;
+      bank.forEach(function (q) {
+        const patterns = new Set();
+        wrongOptionIndices(q).forEach(function (wi) {
+          const m = String(q.options[wi] || '').match(/\b(only|always|never)\b/gi);
+          if (m) {
+            m.forEach(function (p) {
+              patterns.add(p.toLowerCase());
+            });
+          }
+        });
+        const onCorrect = new Set();
+        correctOptionTexts(q).forEach(function (t) {
+          const m = String(t || '').match(/\b(only|always|never)\b/gi);
+          if (m) {
+            m.forEach(function (p) {
+              onCorrect.add(p.toLowerCase());
+            });
+          }
+        });
+        let itemWrongOnly = false;
+        patterns.forEach(function (p) {
+          if (!onCorrect.has(p)) {
+            itemWrongOnly = true;
+          }
+        });
+        if (itemWrongOnly) {
+          wrongOnlyItemCount++;
+        }
+      });
+      if (wrongOnlyItemCount > cfg.absolutistWrongOnlyMax) {
+        fail(
+          'absolutist only/always/never on distractors only: ' +
+            wrongOnlyItemCount +
+            ' items (max ' +
+            cfg.absolutistWrongOnlyMax +
+            ' in phase ' +
+            PHASE +
+            ')'
+        );
+      }
+    }
+    wrongOnlyPatternErrors(bank, 'aws_aif').forEach(function (e) {
+      fail(e);
+    });
   }
 
   if (warnings.length) {
