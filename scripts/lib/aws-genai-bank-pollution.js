@@ -229,6 +229,11 @@ function scrubQuestionText(q) {
 
 function correctOptionTexts(q) {
   const opts = q.options || [];
+  if ((q.type || 'single') === 'match') {
+    return (q.correctMatch || []).map(function (i) {
+      return normalizeText(opts[i]);
+    });
+  }
   if ((q.type || 'single') === 'multi' && Array.isArray(q.correct)) {
     return q.correct.map(function (i) {
       return normalizeText(opts[i]);
@@ -241,6 +246,11 @@ function correctOptionTexts(q) {
 function wrongOptionIndices(q) {
   const opts = q.options || [];
   const out = [];
+  if ((q.type || 'single') === 'match') {
+    return opts.map(function (_, i) {
+      return i;
+    });
+  }
   if ((q.type || 'single') === 'multi' && Array.isArray(q.correct)) {
     for (let i = 0; i < opts.length; i++) {
       if (q.correct.indexOf(i) < 0) {

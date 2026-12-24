@@ -65,7 +65,26 @@ window.OBJECTIVES_AWS_AIF_SUB_GUIDE = {
   '3.4.b': 'Metrics (ROUGE, BLEU, BERTScore, LLM-as-a-judge)',
   '3.4.c': 'Whether an FM meets business objectives (productivity, engagement, task engineering)',
   '3.4.d': 'Evaluating FM applications (RAG, agents, workflows)',
-  '3.4.e': 'Business alignment metrics (task completion, satisfaction, cost per interaction)'
+  '3.4.e': 'Business alignment metrics (task completion, satisfaction, cost per interaction)',
+  '4.1.a': 'Features of responsible AI (bias, fairness, inclusivity, robustness, safety, veracity)',
+  '4.1.b': 'Tools to identify responsible AI features (for example, Amazon Bedrock Guardrails)',
+  '4.1.c': 'Responsible practices to select a model (environmental considerations, sustainability)',
+  '4.1.d': 'Legal risks of working with generative AI (IP infringement, biased outputs, trust, end-user risk, hallucinations)',
+  '4.1.e': 'Characteristics of datasets (inclusivity, diversity, curated sources, balanced datasets)',
+  '4.1.f': 'Effects of bias and variance (demographic groups, inaccuracy, overfitting, underfitting)',
+  '4.1.g': 'Tools to detect and monitor bias, trustworthiness, and truthfulness (label quality, human audits, subgroup analysis)',
+  '4.2.a': 'Differences between transparent and explainable models and opaque models',
+  '4.2.b': 'Tools to identify transparent and explainable models (SageMaker Model Cards, Bedrock Model Evaluation, open models, licensing)',
+  '4.2.c': 'Tradeoffs between model safety and transparency (interpretability versus performance)',
+  '4.2.d': 'Human-centered design for explainable AI (user feedback, AI decision transparency)',
+  '5.1.a': 'AWS services and features to secure AI systems (IAM, encryption, Macie, PrivateLink, shared responsibility, Bedrock AgentCore Identity, Policy in AgentCore, Guardrails)',
+  '5.1.b': 'Source citation and documenting data origins (data lineage, cataloging, SageMaker Model Cards)',
+  '5.1.c': 'Best practices for secure data engineering (data quality, privacy-enhancing tech, access control, integrity)',
+  '5.1.d': 'Security and privacy considerations (application security, threat detection, prompt injection, encryption, data leakage, output filtering, audit logging, toxicity)',
+  '5.1.e': 'Hallucination detection and grounding (RAG grounding, output validation, confidence scoring)',
+  '5.2.a': 'AWS services for governance and compliance (AWS Config, Inspector, Artifact, CloudTrail, Trusted Advisor)',
+  '5.2.b': 'Data governance strategies (lifecycles, logging, residency, monitoring, retention)',
+  '5.2.c': 'Processes for governance protocols (policies, review cadence, frameworks such as Gen AI Security Scoping Matrix, transparency, training)'
 };
 
 /** Fourteen exam tasks; task weights sum to 1.00 (domain weight ÷ tasks in domain). */
