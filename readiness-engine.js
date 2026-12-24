@@ -181,39 +181,47 @@
     return String(id);
   }
 
-  function examRunPercent(run) {
-    if (!run || typeof run !== 'object') return null;
-    if (run.percent != null && !isNaN(Number(run.percent))) return Number(run.percent);
-    if (run.scorePercent != null && !isNaN(Number(run.scorePercent))) return Number(run.scorePercent);
-    if (run.scaledScore != null && run.scale != null) {
-      var scale = Number(run.scale);
-      if (scale > 0) return (Number(run.scaledScore) / scale) * 100;
-    }
-    var per = run.perDomain;
-    if (!per || typeof per !== 'object') return null;
-    var c = 0;
-    var t = 0;
-    Object.keys(per).forEach(function (d) {
-      var cell = per[d];
-      if (!cell) return;
-      c += Number(cell.c) || 0;
-      t += Number(cell.t) || 0;
-    });
-    if (t <= 0) return null;
-    return (c / t) * 100;
-  }
-
-  function examDomainAccuracy(run, domainId) {
-    if (!run || !run.perDomain) return null;
-    var cell = run.perDomain[domainKey(domainId)] || run.perDomain[domainId];
-    if (!cell) return null;
+  function clampExamCounts(cell) {
+    if (!cell || typeof cell !== 'object') return null;
     var t = Number(cell.t);
     if (!Number.isFinite(t) || t <= 0) return null;
     var c = Number(cell.c);
     if (!Number.isFinite(c)) c = 0;
     if (c < 0) c = 0;
     if (c > t) c = t;
+    return { c: c, t: t };
+  }
+
+  function examRunPercent(run) {
+    if (!run || typeof run !== 'object') return null;
+    if (run.percent != null && !isNaN(Number(run.percent))) return clampPercent(Number(run.percent));
+    if (run.scorePercent != null && !isNaN(Number(run.scorePercent))) {
+      return clampPercent(Number(run.scorePercent));
+    }
+    if (run.scaledScore != null && run.scale != null) {
+      var scale = Number(run.scale);
+      if (scale > 0) return clampPercent((Number(run.scaledScore) / scale) * 100);
+    }
+    var per = run.perDomain;
+    if (!per || typeof per !== 'object') return null;
+    var c = 0;
+    var t = 0;
+    Object.keys(per).forEach(function (d) {
+      var pair = clampExamCounts(per[d]);
+      if (!pair) return;
+      c += pair.c;
+      t += pair.t;
+    });
+    if (t <= 0) return null;
     return clampPercent((c / t) * 100);
+  }
+
+  function examDomainAccuracy(run, domainId) {
+    if (!run || !run.perDomain) return null;
+    var cell = run.perDomain[domainKey(domainId)] || run.perDomain[domainId];
+    var pair = clampExamCounts(cell);
+    if (!pair) return null;
+    return clampPercent((pair.c / pair.t) * 100);
   }
 
   function isExamRun(run) {
@@ -264,9 +272,12 @@
 
   function isRunEligibleForEstimate(run, nowMs) {
     if (!isExamRun(run)) return false;
-    var atMs = examRunAtMs(run);
-    if (atMs == null) return true;
-    return atMs <= nowMs;
+    if (run.at != null && run.at !== '') {
+      var atMs = examRunAtMs(run);
+      if (atMs == null) return false;
+      return atMs <= nowMs;
+    }
+    return true;
   }
 
   function countPassingRuns(examRuns, passMark, nowMs) {

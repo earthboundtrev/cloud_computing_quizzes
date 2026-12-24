@@ -323,6 +323,8 @@ test('estimate flag: 1 vs 2 passing exam runs; future runs ignored', function ()
   assert.strictEqual(re.readiness({ items: {}, mastered: {} }, [pass70, pass70], obj, now).estimate, false);
   assert.strictEqual(re.readiness({ items: {}, mastered: {} }, [pass70, pass68], obj, now).estimate, true);
   assert.strictEqual(re.readiness({ items: {}, mastered: {} }, [pass70, futurePass], obj, now).estimate, true);
+  var badDate = { at: 'not-a-date', mode: 'exam', percent: 99 };
+  assert.strictEqual(re.readiness({ items: {}, mastered: {} }, [badDate, badDate], obj, now).estimate, true);
 });
 
 test('scaled pass mark (720/1000)', function () {
@@ -340,6 +342,14 @@ test('scaled pass mark (720/1000)', function () {
 
   var scaledOnly = { at: now, mode: 'exam', scaledScore: 725 };
   assert.strictEqual(re.readiness({}, [scaledOnly, scaledOnly], obj, now).estimate, false);
+});
+
+test('inflated c>t in perDomain does not clear estimate without explicit percent', function () {
+  var now = msAt('2026-12-01');
+  var obj = { bank: buildBank(1, '1'), domains: [{ id: '1', weight: 1 }], passMark: { percent: 70 } };
+  var inflated = { at: now, mode: 'exam', perDomain: { 1: { c: 99, t: 10 } } };
+  assert.strictEqual(re.readiness({ items: {}, mastered: {} }, [inflated], obj, now).estimate, true);
+  assert.strictEqual(re.readiness({ items: {}, mastered: {} }, [inflated, inflated], obj, now).estimate, false);
 });
 
 test('exam per-domain counts clamped to 0..t', function () {
