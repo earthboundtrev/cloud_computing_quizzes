@@ -6,7 +6,7 @@
 | Base | `main` @ `0f55276` |
 | Branch | `cursor/readme-rhcsa10-issue-94-3e85` |
 | **Head (Bugbot / Architect / CI)** | `e40f4b737d5149b608bd2763925e1bc453ef6bc9` |
-| Diff range | `origin/main..e8dc80f` |
+| Diff range | `origin/main..e40f4b7` |
 | Scope | Docs only — `README.MD` |
 
 ## Pointer log
