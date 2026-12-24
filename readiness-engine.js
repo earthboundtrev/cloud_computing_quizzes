@@ -76,10 +76,19 @@
     return Math.pow(0.5, daysOverdue / DECAY_HALF_LIFE_DAYS);
   }
 
+  function isLastWrong(rec) {
+    if (!rec) return false;
+    if (rec.lastOutcome === 'wrong') return true;
+    if (rec.lastOutcome === 'correct') return false;
+    if (rec.phase === 'mastered_check') return false;
+    // #75 SRS miss: reset to step 1 and clear lastForwardDate (no lastOutcome field).
+    return Number(rec.step) === 1 && !rec.lastForwardDate;
+  }
+
   function baseMasteryFromRecord(rec, isMasteredOnly) {
     if (isMasteredOnly) return 1;
     if (!rec) return 0;
-    if (rec.lastOutcome === 'wrong') return 0.1;
+    if (isLastWrong(rec)) return 0.1;
     var phase = rec.phase;
     if (phase === 'mastered_check') return 1;
     var step = rec.step;
@@ -113,6 +122,7 @@
           phase: raw.phase,
           due: raw.due,
           lastReviewed: raw.lastReviewed,
+          lastForwardDate: raw.lastForwardDate,
           lastOutcome: raw.lastOutcome
         };
       });
@@ -221,11 +231,12 @@
   }
 
   function isPassingRun(run, passMark) {
-    var pct = examRunPercent(run);
-    if (pct == null) return false;
-    if (passMark.scaled != null && passMark.scale != null && run.scaledScore != null) {
+    passMark = passMark || {};
+    if (passMark.scaled != null && run && run.scaledScore != null) {
       return Number(run.scaledScore) >= Number(passMark.scaled);
     }
+    var pct = examRunPercent(run);
+    if (pct == null) return false;
     var need = passMark.percent != null ? Number(passMark.percent) : 70;
     return pct >= need;
   }

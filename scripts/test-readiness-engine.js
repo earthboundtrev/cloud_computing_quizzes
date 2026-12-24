@@ -60,6 +60,27 @@ test('mastery states: never seen, wrong, steps 1-4, mastered_check, mastered map
   assert.strictEqual(re.baseMasteryFromRecord(null, true), 1);
 });
 
+test('SRS miss fingerprint (step 1, lastForwardDate null, no lastOutcome) is 0.1 not 0.3', function () {
+  var miss = { step: 1, phase: 'ladder', due: '2026-12-02', lastReviewed: '2026-12-01', lastForwardDate: null };
+  assert.strictEqual(re.baseMasteryFromRecord(miss, false), 0.1);
+  var now = msAt('2026-12-01');
+  var bank = buildBank(20, '1', 'miss');
+  var srs = { items: Object.create(null), mastered: Object.create(null) };
+  bank.forEach(function (q) {
+    srs.items[q.id] = {
+      step: 1,
+      phase: 'ladder',
+      due: '2026-12-02',
+      lastReviewed: '2026-12-01',
+      lastForwardDate: null
+    };
+  });
+  var obj = { bank: bank, domains: [{ id: '1', weight: 1 }], passMark: { percent: 70 } };
+  var out = re.readiness(srs, [], obj, now);
+  assert.strictEqual(out.D['1'], 10);
+  assert.strictEqual(out.R, 10);
+});
+
 test('decay at 0 and 14 days overdue; 7 days ~0.707', function () {
   var due = '2026-11-01';
   var t0 = msAt('2026-11-01', 12);
@@ -214,6 +235,11 @@ test('scaled pass mark (720/1000)', function () {
   assert.strictEqual(re.readiness({}, [runPass], obj, now).estimate, true);
   assert.strictEqual(re.readiness({}, [runPass, runPass], obj, now).estimate, false);
   assert.strictEqual(re.readiness({}, [runPass, runFail], obj, now).estimate, true);
+
+  var scaledOnly = { at: now, mode: 'exam', scaledScore: 725 };
+  var scaledFailOnly = { at: now, mode: 'exam', scaledScore: 700 };
+  assert.strictEqual(re.readiness({}, [scaledOnly, scaledOnly], obj, now).estimate, false);
+  assert.strictEqual(re.readiness({}, [scaledOnly, scaledFailOnly], obj, now).estimate, true);
 });
 
 test('XP, streaks, and extra gamification fields do not change R', function () {
@@ -224,7 +250,16 @@ test('XP, streaks, and extra gamification fields do not change R', function () {
     mastered: {}
   };
   var junkSrs = {
-    items: baseSrs.items,
+    items: {
+      'xp-q0': {
+        step: 2,
+        phase: 'ladder',
+        due: '2026-12-10',
+        lastOutcome: 'correct',
+        rev: 99999,
+        lastReviewed: '2026-12-01'
+      }
+    },
     mastered: {},
     xp: 99999,
     streak: 400,
