@@ -28,7 +28,7 @@
 | 2026-12-25 | grok-4.6 | `61c6b55` | **No** | RHCSA objectives key; domain weights 0 → R stuck at 0% |
 | 2026-12-25 | grok-4.6 | `e8432f4` | **Yes** | Catalog weights via index; objectives loader aligned with lint-banks |
 | 2026-12-25 | grok-4.6 | `2a45ec0` | **No** | Prune evicted active sess markers (same-session double XP) |
-| 2026-12-25 | grok-4.6 | post-fix | **Yes** | protectSessionId on prune + gamification reconcile |
+| 2026-12-25 | grok-4.6 | `a7e428b` | **Yes** | protectSessionId on prune + gamification reconcile |
 
 ## Architect
 
