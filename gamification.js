@@ -23,6 +23,12 @@
   var VACATION_MAX_DAYS = 14;
   var VACATION_MAX_USES_PER_YEAR = 2;
   var GOAL_CHOICES = [3, 10, 20, 40];
+  var FULL_SESSION_QUESTIONS = 40;
+
+  function xpApi() {
+    var g = typeof globalThis !== 'undefined' ? globalThis : null;
+    return (g && g.CloudCramXp) || null;
+  }
 
   function rhcsa10IdApi() {
     var g = typeof globalThis !== 'undefined' ? globalThis : null;
@@ -178,7 +184,9 @@
       lastRepairCompletedAt: 0,
       vacationStartedAt: 0,
       vacationEndedAt: 0,
-      settingsRevision: { soundOn: 0, goal: 0 }
+      settingsRevision: { soundOn: 0, goal: 0 },
+      xpEvents: Object.create(null),
+      totalXp: 0
     };
   }
 
@@ -303,7 +311,9 @@
       met: !!rec.met,
       celebrated: !!rec.celebrated,
       streakAwarded: !!rec.streakAwarded,
-      kind: rec.kind || 'normal'
+      kind: rec.kind || 'normal',
+      shortOnly: !!rec.shortOnly,
+      hadFullSession: !!rec.hadFullSession
     };
   }
 
@@ -350,6 +360,15 @@
     s.vacationStartedAt = parseInt(raw.vacationStartedAt, 10) || 0;
     s.vacationEndedAt = parseInt(raw.vacationEndedAt, 10) || 0;
     s.settingsRevision = normalizeSettingsRevision(raw.settingsRevision);
+    var xp = xpApi();
+    if (xp) {
+      s.xpEvents = xp.normalizeXpEvents(raw.xpEvents);
+      s.totalXp = xp.clampTotalXp(raw.totalXp);
+      xp.reconcileTotalXp(s);
+    } else {
+      s.xpEvents = Object.create(null);
+      s.totalXp = 0;
+    }
     if (s.repair) ensureRepairMissedDays(s.repair);
     return s;
   }
@@ -603,9 +622,18 @@
         met: met,
         celebrated: da.celebrated || db.celebrated,
         streakAwarded: da.streakAwarded || db.streakAwarded,
-        kind: kind
+        kind: kind,
+        hadFullSession: da.hadFullSession || db.hadFullSession,
+        shortOnly:
+          !(da.hadFullSession || db.hadFullSession) && (da.shortOnly || db.shortOnly)
       };
     });
+    var xp = xpApi();
+    if (xp) {
+      out.xpEvents = xp.mergeXpEvents(base.xpEvents, other.xpEvents);
+      xp.reconcileTotalXp(out);
+      out.totalXp = Math.max(xp.clampTotalXp(base.totalXp), xp.clampTotalXp(other.totalXp), out.totalXp);
+    }
     Object.keys(base.dayRecords).forEach(function (day) {
       if (!out.dayRecords[day]) out.dayRecords[day] = normalizeDayRecord(base.dayRecords[day]);
     });
@@ -779,6 +807,9 @@
     var next;
     if (answerDelta) {
       next = applyAnswerDelta(current, answerDelta.sessionId, answerDelta.questionId);
+      if (mutator) {
+        next = mutator(next) || next;
+      }
     } else {
       next = mutator(current);
     }
@@ -1052,6 +1083,10 @@
 
   function onGoalMet(state, dateStr) {
     var rec = ensureDay(state, dateStr);
+    var xp = xpApi();
+    if (xp) {
+      xp.awardDailyGoalBonus(state, dateStr);
+    }
     if (rec.met) {
       trackRepairProgress(state, dateStr);
       return;
@@ -1126,15 +1161,83 @@
     };
   }
 
-  function recordAnswer(sessionId, questionId) {
-    if (!sessionId || !questionId) return Promise.resolve(null);
-    return withLockedWrite(null, { sessionId: sessionId, questionId: questionId }).then(function (state) {
+  function applyXpForAnswer(state, sessionId, questionId, isCorrect) {
+    var xp = xpApi();
+    if (!xp || !state) return 0;
+    var today = effectiveToday(state, deps.now());
+    var before = xp.clampTotalXp(state.totalXp);
+    xp.awardAnswerXp(state, {
+      sessionId: sessionId,
+      questionId: questionId,
+      isCorrect: isCorrect,
+      today: today
+    });
+    xp.reconcileTotalXp(state);
+    return xp.clampTotalXp(state.totalXp) - before;
+  }
+
+  function recordQuizAnswer(sessionId, questionId, isCorrect) {
+    if (!sessionId || !questionId) return Promise.resolve({ sessionDelta: 0, state: null });
+    var awarded = 0;
+    return withLockedWrite(function (state) {
+      awarded = applyXpForAnswer(state, sessionId, questionId, isCorrect);
+      return state;
+    }, { sessionId: sessionId, questionId: questionId }).then(function (state) {
       if (state) {
         var snap = getSnapshot();
         if (snap.met && !snap.celebrated) {
           maybeCelebrate(snap);
         }
       }
+      notifyUi();
+      return { state: state, sessionDelta: awarded };
+    });
+  }
+
+  function recordAnswer(sessionId, questionId) {
+    if (!sessionId || !questionId) return Promise.resolve(null);
+    return recordQuizAnswer(sessionId, questionId, true).then(function (r) {
+      return r && r.state;
+    });
+  }
+
+  function consecutiveShortOnlyDays(state, today) {
+    var count = 0;
+    var d = today;
+    while (count < 30) {
+      var rec = state.dayRecords[d];
+      if (!rec || !rec.shortOnly || rec.hadFullSession) break;
+      count += 1;
+      d = addDaysStr(d, -1);
+    }
+    return count;
+  }
+
+  function finalizeQuizSession(opts) {
+    opts = opts || {};
+    var sessionId = opts.sessionId;
+    var total = parseInt(opts.totalQuestions, 10) || 0;
+    var answered = parseInt(opts.answeredCount, 10) || 0;
+    var isExam = !!opts.isExam;
+    var allAnswered = answered >= total && total > 0;
+    if (!sessionId) return Promise.resolve(null);
+    return withLockedWrite(function (state) {
+      var xp = xpApi();
+      var today = processCalendar(state, deps.now());
+      var rec = ensureDay(state, today);
+      var isFull = allAnswered && (isExam || total >= FULL_SESSION_QUESTIONS);
+      if (isFull) {
+        rec.hadFullSession = true;
+        rec.shortOnly = false;
+        if (xp && allAnswered) {
+          xp.awardSessionCompleteBonus(state, sessionId);
+          xp.reconcileTotalXp(state);
+        }
+      } else if (allAnswered && !isExam) {
+        if (!rec.hadFullSession) rec.shortOnly = true;
+      }
+      return state;
+    }).then(function (state) {
       notifyUi();
       return state;
     });
@@ -1270,6 +1373,8 @@
     processCalendar(state, deps.now());
     reconcileAnswersFromDedup(state);
     var prog = getTodayProgress(state, deps.now());
+    var xp = xpApi();
+    var progXp = xp ? xp.levelProgress(state.totalXp) : { level: 1, totalXp: 0, inLevel: 0, toNext: 100, pct: 0 };
     return {
       streak: state.streak,
       best: state.best,
@@ -1286,7 +1391,13 @@
       repair: state.repair,
       vacation: state.vacation,
       notices: Object.assign({}, state.notices),
-      migratedFrom: state.migratedFrom
+      migratedFrom: state.migratedFrom,
+      totalXp: progXp.totalXp,
+      level: progXp.level,
+      levelInLevel: progXp.inLevel,
+      levelToNext: progXp.toNext,
+      levelPct: progXp.pct,
+      shortOnlyStreak: consecutiveShortOnlyDays(state, prog.today)
     };
   }
 
@@ -1403,7 +1514,21 @@
       '.settings-block-game { margin-top: 1rem; }',
       '.game-sound-toggle, .game-vacation-row { margin-top: 0.75rem; }',
       '.game-sound-toggle label, .game-vacation-row label { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; cursor: pointer; }',
-      '.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }'
+      '.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }',
+      '.game-level-chip { display: inline-flex; flex-direction: column; gap: 0.35rem; min-height: 44px; min-width: 5.5rem; padding: 0.35rem 0.65rem; border-radius: 999px; background: var(--surface); border: 1px solid rgba(148,163,184,0.25); font-size: 0.75rem; color: var(--text-muted); }',
+      '.game-level-chip strong { font-size: 0.95rem; color: var(--text); }',
+      '.game-level-bar { height: 6px; border-radius: 999px; background: rgba(148,163,184,0.25); overflow: hidden; width: 100%; max-width: 120px; }',
+      '.game-level-bar-fill { height: 100%; background: var(--accent, #64748b); border-radius: 999px; transition: width 0.35s ease; }',
+      '.game-level-chip.no-motion .game-level-bar-fill { transition: none; }',
+      '.game-results-progress { margin: 1.25rem 0; display: flex; flex-direction: column; gap: 0.85rem; max-width: 100%; }',
+      '.game-results-readiness { font-size: 1.65rem; font-weight: 700; line-height: 1.25; color: var(--text); font-variant-numeric: tabular-nums; }',
+      '.game-results-readiness-delta { font-size: 1.65rem; font-weight: 600; color: var(--text-muted); margin-left: 0.35rem; }',
+      '.game-results-goal { font-size: 1rem; color: var(--text); min-height: 44px; display: flex; align-items: center; }',
+      '.game-results-xp { font-size: 1.05rem; color: var(--text-muted); }',
+      '.game-results-level { font-size: 0.95rem; color: var(--text-muted); }',
+      '.game-results-level-up { font-size: 1rem; color: var(--text); font-weight: 600; }',
+      '.quiz-readiness-pct { display: block; font-size: 1.05rem; font-weight: 700; color: var(--text); margin-top: 0.35rem; font-variant-numeric: tabular-nums; }',
+      '.quiz-readiness-estimate { font-size: 0.75rem; color: var(--text-muted); font-weight: 400; }'
     ].join('\n');
     document.head.appendChild(style);
   }
@@ -1446,6 +1571,88 @@
     container.appendChild(wrap);
   }
 
+  function renderLevelChip(container, snap) {
+    if (!container) return;
+    container.textContent = '';
+    var chip = document.createElement('div');
+    chip.className = 'game-level-chip' + (prefersReducedMotion() ? ' no-motion' : '');
+    chip.setAttribute('role', 'status');
+    chip.setAttribute('aria-label', 'Level ' + snap.level + ', ' + snap.levelInLevel + ' of ' + snap.levelToNext + ' XP to next level');
+    var label = document.createElement('span');
+    label.textContent = 'Level';
+    var strong = document.createElement('strong');
+    strong.textContent = String(snap.level);
+    chip.appendChild(label);
+    chip.appendChild(strong);
+    var bar = document.createElement('div');
+    bar.className = 'game-level-bar';
+    bar.setAttribute('role', 'progressbar');
+    bar.setAttribute('aria-valuemin', '0');
+    bar.setAttribute('aria-valuemax', String(snap.levelToNext));
+    bar.setAttribute('aria-valuenow', String(snap.levelInLevel));
+    var fill = document.createElement('div');
+    fill.className = 'game-level-bar-fill';
+    fill.style.width = String(Math.round(Math.min(100, snap.levelPct * 100))) + '%';
+    bar.appendChild(fill);
+    chip.appendChild(bar);
+    container.appendChild(chip);
+  }
+
+  function renderResultsSummary(host, opts) {
+    if (!host) return;
+    opts = opts || {};
+    host.textContent = '';
+    var wrap = document.createElement('div');
+    wrap.className = 'game-results-progress';
+    var readRow = document.createElement('div');
+    readRow.className = 'game-results-readiness';
+    readRow.setAttribute('aria-label', 'Cert readiness');
+    readRow.appendChild(document.createTextNode(String(opts.readinessAfter != null ? opts.readinessAfter : '—') + '% ready'));
+    if (opts.readinessBefore != null && opts.readinessAfter != null && opts.readinessBefore !== opts.readinessAfter) {
+      var delta = document.createElement('span');
+      delta.className = 'game-results-readiness-delta';
+      delta.textContent = ' (' + String(opts.readinessBefore) + '% \u2192 ' + String(opts.readinessAfter) + '%)';
+      readRow.appendChild(delta);
+    }
+    wrap.appendChild(readRow);
+    var goal = document.createElement('div');
+    goal.className = 'game-results-goal';
+    goal.textContent =
+      opts.goalMet
+        ? 'Daily goal complete for today.'
+        : 'Daily goal: ' + String(opts.answers || 0) + ' / ' + String(opts.goal || 0);
+    wrap.appendChild(goal);
+    var xp = document.createElement('div');
+    xp.className = 'game-results-xp';
+    xp.textContent = '+' + String(opts.sessionXp != null ? opts.sessionXp : 0) + ' XP this session';
+    wrap.appendChild(xp);
+    var lv = document.createElement('div');
+    lv.className = 'game-results-level';
+    lv.textContent =
+      'Level ' +
+      String(opts.level || 1) +
+      ' \u2022 ' +
+      String(opts.levelInLevel || 0) +
+      ' / ' +
+      String(opts.levelToNext || 100) +
+      ' XP';
+    wrap.appendChild(lv);
+    if (opts.levelUp && opts.levelUp.to > opts.levelUp.from) {
+      var up = document.createElement('div');
+      up.className = 'game-results-level-up';
+      up.setAttribute('role', 'status');
+      up.textContent = 'Level up! You reached level ' + String(opts.levelUp.to) + '.';
+      wrap.appendChild(up);
+    }
+    if (opts.shortSessionHint) {
+      var hint = document.createElement('p');
+      hint.className = 'game-neutral-banner';
+      hint.textContent = 'Try a full exam run this week.';
+      wrap.appendChild(hint);
+    }
+    host.appendChild(wrap);
+  }
+
   function renderLauncher(stateView) {
     if (typeof document === 'undefined') return;
     var host = document.getElementById('game-launcher');
@@ -1482,9 +1689,12 @@
     chip.addEventListener('click', function () {
       expand.classList.toggle('hidden');
     });
+    var levelHost = document.createElement('div');
+    renderLevelChip(levelHost, snap);
     row.appendChild(ringHost);
     row.appendChild(startBtn);
     row.appendChild(chip);
+    row.appendChild(levelHost);
     host.appendChild(row);
     host.appendChild(expand);
     renderWeekDots(expand, snap, stateView);
@@ -1847,6 +2057,12 @@
     persistState: persistState,
     processCalendar: processCalendar,
     recordAnswer: recordAnswer,
+    recordQuizAnswer: recordQuizAnswer,
+    finalizeQuizSession: finalizeQuizSession,
+    renderResultsSummary: renderResultsSummary,
+    renderLevelChip: renderLevelChip,
+    applyXpForAnswer: applyXpForAnswer,
+    consecutiveShortOnlyDays: consecutiveShortOnlyDays,
     markCelebrated: markCelebrated,
     setDailyGoal: setDailyGoal,
     completeFirstRun: completeFirstRun,
