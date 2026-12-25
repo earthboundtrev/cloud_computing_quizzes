@@ -813,6 +813,39 @@
     }
   }
 
+  function recordCorrectDayMark(opts) {
+    opts = opts || {};
+    var storageKey = opts.storageKey;
+    var quizId = opts.quizId;
+    var qKey = opts.qKey;
+    var dateStr = opts.dateStr;
+    var localStorage = opts.localStorage;
+    var locks = opts.locks;
+    if (!storageKey || !qKey || !dateStr || !localStorage) {
+      return Promise.resolve(null);
+    }
+    function applyMark(profile) {
+      profile.correctDayMarks = profile.correctDayMarks || Object.create(null);
+      var entry = profile.correctDayMarks[qKey] || Object.create(null);
+      entry[dateStr] = true;
+      profile.correctDayMarks[qKey] = entry;
+      return profile;
+    }
+    return runLocked(locks, storageKey, function () {
+      var raw = localStorage.getItem(storageKey);
+      var parsedA = parseProfile(raw, quizId || 'quiz');
+      if (peerRawByKey[storageKey]) {
+        try {
+          var parsedB = parseProfile(peerRawByKey[storageKey], quizId || 'quiz');
+          parsedA = mergeProfiles(parsedA, parsedB);
+        } catch (e) {}
+      }
+      var merged = applyMark(parsedA);
+      localStorage.setItem(storageKey, JSON.stringify(merged));
+      return merged;
+    });
+  }
+
   function installStoragePeerListener(getLocalStorage, getLocks) {
     if (storagePeerListenerInstalled || typeof window === 'undefined') return;
     storagePeerListenerInstalled = true;
@@ -1039,6 +1072,7 @@
     saveProfileAttempt: saveProfileAttempt,
     writeImportMisses: writeImportMisses,
     saveImportMisses: saveImportMisses,
+    recordCorrectDayMark: recordCorrectDayMark,
     mergeImportMisses: mergeImportMisses,
     newAttemptId: newAttemptId,
     runLocked: runLocked,
