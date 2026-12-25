@@ -92,50 +92,43 @@ function loadObjectivesWindow(objectivesFile) {
 
 function loadObjectiveItemsList(objectivesFile) {
   const w = loadObjectivesWindow(objectivesFile);
-  return (
-    objectiveItems(w.OBJECTIVES_CISSP) ||
-    objectiveItems(w.OBJECTIVES) ||
-    objectiveItems(w.OBJECTIVES_AWS_AIF) ||
-    objectiveItems(w.OBJECTIVES_AWS_GENAI) ||
-    objectiveItems(w.OBJECTIVES_TERRAFORM) ||
-    null
-  );
+  const items =
+    w.OBJECTIVES_AWS_AIF ||
+    w.OBJECTIVES_AWS_GENAI ||
+    w.OBJECTIVES_CISSP ||
+    w.OBJECTIVES_RHCSA10 ||
+    w.OBJECTIVES_TERRAFORM ||
+    w.OBJECTIVES ||
+    null;
+  return objectiveItems(items);
 }
 
 function loadDomains(objectivesFile) {
-  loadObjectivesWindow(objectivesFile);
-  const w = global.window;
-  const keys = Object.keys(global.window).filter(function (k) {
-    return k.indexOf('DOMAINS') >= 0 && Array.isArray(global.window[k]);
+  const items = loadObjectiveItemsList(objectivesFile);
+  if (!items || !items.length) {
+    return [{ id: '1', weight: 1 }];
+  }
+  const index = buildObjectiveIndex(items);
+  const ids = [...index.domainIds].sort(function (a, b) {
+    return Number(a) - Number(b);
   });
-  if (keys.length) {
-    const domMap = Object.create(null);
-    global.window[keys[0]].forEach(function (d) {
-      const id = String(d.domain != null ? d.domain : d.id);
-      const w = Number(d.weight);
-      if (!domMap[id]) domMap[id] = 0;
-      domMap[id] += isFinite(w) && w > 0 ? w : 0;
-    });
-    return Object.keys(domMap).map(function (id) {
-      return { id: id, weight: domMap[id] };
+  if (!ids.length) {
+    return [{ id: '1', weight: 1 }];
+  }
+  let sum = 0;
+  ids.forEach(function (d) {
+    const wt = index.domainWeights.get(d) || 0;
+    if (wt > 0) sum += wt;
+  });
+  if (sum <= 0) {
+    const eq = 1 / ids.length;
+    return ids.map(function (id) {
+      return { id: String(id), weight: eq };
     });
   }
-  const items =
-    global.window.OBJECTIVES ||
-    global.window.OBJECTIVES_CISSP ||
-    null;
-  if (Array.isArray(items) && items.length && items[0].domain != null) {
-    const domMap = Object.create(null);
-    items.forEach(function (row) {
-      const id = String(row.domain);
-      const w = Number(row.weight);
-      domMap[id] = (domMap[id] || 0) + (isFinite(w) ? w : 0);
-    });
-    return Object.keys(domMap).map(function (id) {
-      return { id: id, weight: domMap[id] };
-    });
-  }
-  return [{ id: '1', weight: 1 }];
+  return ids.map(function (id) {
+    return { id: String(id), weight: (index.domainWeights.get(id) || 0) / sum };
+  });
 }
 
 function stableId(trackId, q, idx) {

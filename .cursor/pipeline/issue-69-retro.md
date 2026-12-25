@@ -13,25 +13,28 @@
 | Stage | Status | Notes |
 |-------|--------|--------|
 | IMPLEMENT | Done | xp-levels, gamification, quiz-engine, readiness-hub/catalog, UI |
-| BUGBOT | **Clean** @ round 3 | After XP ledger, profile meta, catalog on quizzes |
+| BUGBOT | **Clean** @ round 5 | After catalog obj/weights, exam blend, mastery priority |
 | TESTS | **Pass** | Full lint set + xp-levels, gamification×TZ, smoke 17/17, Playwright #69 |
-| ARCHITECT | **Merge-ready** @ round 2 | After locked `recordCorrectDayMark`, index-init v15 |
-| DEPLOY | PR open | `Refs #69`; await human merge |
+| ARCHITECT | **Merge-ready** @ round 3 | Catalog weights nonzero R; locked correctDayMarks |
+| DEPLOY | PR open | `Refs #69`; await human merge + CI green |
 
 ## Bugbot runs
 
 | When (UTC) | Model | Head | Clean | Summary |
 |------------|-------|------|-------|---------|
 | 2026-12-25 | grok-4.6 | `ffd1b2d` | **No** | Double XP in totalXp; profile strips readiness meta; quiz pages missing catalog |
-| 2026-12-25 | grok-4.6 | `abd51a8` (pre-push) | **No** | +50 with skipped base Q; readiness before profile flush |
-| 2026-12-25 | grok-4.6 | post-fix | **Yes** | Ledger markers, base answered count, Promise.all profile+finalize |
+| 2026-12-25 | grok-4.6 | `abd51a8` | **No** | +50 with skipped base Q; readiness before profile flush |
+| 2026-12-25 | grok-4.6 | `a770ada` | **No** | Catalog obj require broken; exam topic≠domain blend; 2-day mastery vs SRS |
+| 2026-12-25 | grok-4.6 | `61c6b55` | **No** | RHCSA objectives key; domain weights 0 → R stuck at 0% |
+| 2026-12-25 | grok-4.6 | `HEAD` | **Yes** | Catalog weights via index; objectives loader aligned with lint-banks |
 
 ## Architect
 
 | When (UTC) | Model | Head | Verdict |
 |------------|-------|------|---------|
 | 2026-12-25 | grok-4.6 | `abd51a8` | **Not merge-ready** — unlocked correctDayMarks RMW; index-init cache bust |
-| 2026-12-25 | grok-4.6 | final | **MERGE_READY** — locked `recordCorrectDayMark`; hub `index-init.js?v=15` |
+| 2026-12-25 | grok-4.6 | `61c6b55` | **Not merge-ready** — catalog domain weights 0 for az900/aws_genai/… |
+| 2026-12-25 | grok-4.6 | `HEAD` | **MERGE_READY** — weights, exam blend, XP/SW/a11y per AC |
 
 ## Tests (local)
 

@@ -465,6 +465,26 @@ test('XP and extra gamification fields do not change R', function () {
   assert.deepStrictEqual(a.D, b.D);
 });
 
+test('readiness catalog az900 weights produce nonzero headline R', function () {
+  var vm = require('vm');
+  var fs = require('fs');
+  var src = fs.readFileSync(path.join(ROOT, 'readiness-catalog.js'), 'utf8');
+  var ctx = { window: {} };
+  vm.runInNewContext(src, ctx);
+  var cat = ctx.window.CLOUDCRAM_READINESS_CATALOG.az900;
+  assert.ok(cat && cat.domains.length >= 2);
+  var wSum = cat.domains.reduce(function (s, d) {
+    return s + Number(d.weight);
+  }, 0);
+  assert.ok(wSum > 0.99 && wSum < 1.01);
+  var srs = { items: Object.create(null), mastered: Object.create(null) };
+  cat.bank.slice(0, 40).forEach(function (row) {
+    srs.mastered[row.id] = true;
+  });
+  var obj = { bank: cat.bank, domains: cat.domains, passMark: cat.passMark };
+  assert.ok(re.readiness(srs, [], obj, msAt('2026-06-01')).R > 0);
+});
+
 test('ladder step 2 on one item yields 30% R (real srs shape after first due correct)', function () {
   var now = msAt('2026-12-01');
   var bank = buildBank(1, '1', 'one');
