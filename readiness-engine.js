@@ -307,7 +307,7 @@
       var qid = row.id;
       var rec = norm.items[qid];
       var m;
-      if (norm.mastered[qid] && !rec) {
+      if (norm.mastered[qid]) {
         m = itemMastery(null, nowMs, true);
       } else if (rec) {
         m = itemMastery(rec, nowMs, false);

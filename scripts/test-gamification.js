@@ -11,6 +11,9 @@ const fs = require('fs');
 const ROOT = path.join(__dirname, '..');
 const gamePath = path.join(ROOT, 'gamification.js');
 const srsPath = path.join(ROOT, 'srs.js');
+const xpPath = path.join(ROOT, 'xp-levels.js');
+
+require(xpPath);
 
 class LocalStorageMock {
   constructor(initial) {
@@ -1987,6 +1990,46 @@ test('first-run goal picker exposes dialog a11y (#86)', function () {
   assert(/focusAfterFirstRunDismiss/.test(src) && /game-start-btn/.test(src), 'focus returns to Start');
   assert(/goalButtons\[0\]\.focus\(\)/.test(src), 'initial focus on first goal');
   assert(/cloudcram:first-run-closed/.test(src), 'first-run-closed event for update banner deferral (#145)');
+});
+
+test('XP #69: goal +20 once and import merge does not double award', async function () {
+  const env = makeEnv(Date.parse('2026-12-01T10:00:00'));
+  await env.game.recordQuizAnswer('s1', 'q1', true);
+  await env.game.recordQuizAnswer('s1', 'q2', true);
+  await env.game.recordQuizAnswer('s1', 'q3', true);
+  const snap = env.game.getSnapshot();
+  assert(snap.totalXp === 50, '10*3 +20 expected 50 got ' + snap.totalXp);
+  const raw = JSON.parse(env.ls.getItem('cloudcram_game_v1'));
+  const goalEvents = Object.keys(raw.xpEvents || {}).filter(function (k) {
+    return k.indexOf('xp:goal:') === 0;
+  });
+  assert(goalEvents.length === 1, 'one goal bonus event');
+  const imported = env.game.normalizeState(
+    JSON.parse(JSON.stringify(env.game.loadState()))
+  );
+  await env.game.importState(JSON.stringify(imported));
+  const snap3 = env.game.getSnapshot();
+  assert(snap3.totalXp === snap.totalXp, 'import merge idempotent xp');
+});
+
+test('XP #69: session complete +50 once', async function () {
+  const env = makeEnv(Date.parse('2026-12-02T10:00:00'));
+  await env.game.finalizeQuizSession({
+    sessionId: 'full1',
+    totalQuestions: 40,
+    answeredCount: 40,
+    isExam: false,
+  });
+  let snap = env.game.getSnapshot();
+  assert(snap.totalXp === 50, 'completion 50');
+  await env.game.finalizeQuizSession({
+    sessionId: 'full1',
+    totalQuestions: 40,
+    answeredCount: 40,
+    isExam: false,
+  });
+  snap = env.game.getSnapshot();
+  assert(snap.totalXp === 50, 'no repeat completion');
 });
 
 async function runAll() {

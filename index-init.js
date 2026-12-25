@@ -255,6 +255,15 @@
           : '') +
         '</span>' +
         '<span class="desc">' + (q.hubBankVar ? escapeHtml(hubCardDesc(q)) : q.desc) + '</span>' +
+        (function () {
+          if (!window.CloudCramReadinessHub || !window.CloudCramReadinessHub.computeQuizReadiness) {
+            return '';
+          }
+          var out = window.CloudCramReadinessHub.computeQuizReadiness(q.id);
+          var pct = window.CloudCramReadinessHub.formatReadinessPct(out);
+          var est = out && out.estimate ? '<span class="quiz-readiness-estimate"> (estimate)</span>' : '';
+          return '<span class="quiz-readiness-pct">' + pct + '% ready' + est + '</span>';
+        })() +
         (isCompleted ? '<span class="completed-badge">Completed</span>' : '') +
         '</a>' +
         (function () {

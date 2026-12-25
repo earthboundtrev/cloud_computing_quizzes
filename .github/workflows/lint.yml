@@ -217,6 +217,12 @@ jobs:
     - name: Run CISSP smoke tests
       run: node scripts/smoke-test-cissp.js
 
+    - name: XP and levels unit tests (#69)
+      run: node scripts/test-xp-levels.js
+
+    - name: Readiness catalog domain weights (#69)
+      run: node scripts/test-readiness-catalog-tracks.js
+
     - name: Gamification unit tests TZ America/New_York (#68, #75)
       run: TZ=America/New_York node scripts/test-gamification.js
 
@@ -245,6 +251,9 @@ jobs:
 
     - name: Gamification Playwright smoke (#68)
       run: node scripts/playwright-gamification-test.mjs
+
+    - name: XP and readiness Playwright (#69)
+      run: node scripts/playwright-xp-readiness-69.mjs
 
     - name: SRS review card Playwright (#75)
       run: node scripts/playwright-srs-review-card.mjs
