@@ -6,7 +6,7 @@
 | Branch | `cursor/xp-levels-readiness-69-fdd5` |
 | Base | `main` (`cloudcram-v90`) |
 | Cache | **cloudcram-v91** |
-| PR | (see GitHub PR for this branch) |
+| PR | [#222](https://github.com/earthboundtrev/cloud_computing_quizzes/pull/222) |
 
 ## Pointer log
 
@@ -26,7 +26,7 @@
 | 2026-12-25 | grok-4.6 | `abd51a8` | **No** | +50 with skipped base Q; readiness before profile flush |
 | 2026-12-25 | grok-4.6 | `a770ada` | **No** | Catalog obj require broken; exam topic≠domain blend; 2-day mastery vs SRS |
 | 2026-12-25 | grok-4.6 | `61c6b55` | **No** | RHCSA objectives key; domain weights 0 → R stuck at 0% |
-| 2026-12-25 | grok-4.6 | `HEAD` | **Yes** | Catalog weights via index; objectives loader aligned with lint-banks |
+| 2026-12-25 | grok-4.6 | `e8432f4` | **Yes** | Catalog weights via index; objectives loader aligned with lint-banks |
 
 ## Architect
 
@@ -34,7 +34,7 @@
 |------------|-------|------|---------|
 | 2026-12-25 | grok-4.6 | `abd51a8` | **Not merge-ready** — unlocked correctDayMarks RMW; index-init cache bust |
 | 2026-12-25 | grok-4.6 | `61c6b55` | **Not merge-ready** — catalog domain weights 0 for az900/aws_genai/… |
-| 2026-12-25 | grok-4.6 | `HEAD` | **MERGE_READY** — weights, exam blend, XP/SW/a11y per AC |
+| 2026-12-25 | grok-4.6 | `e8432f4` | **MERGE_READY** — weights, exam blend, XP/SW/a11y per AC |
 
 ## Tests (local)
 
@@ -43,7 +43,7 @@ node scripts/test-xp-levels.js                 → pass
 node scripts/test-gamification.js              → 90/90
 TZ=America/New_York node scripts/test-gamification.js → 90/90
 node scripts/test-data-import-export.js        → 41/41
-node scripts/test-readiness-engine.js          → 17/17
+node scripts/test-readiness-engine.js          → 19/19
 node scripts/smoke-test-quiz.js --all          → 17/17
 node scripts/playwright-xp-readiness-69.mjs    → pass
 node scripts/check-sw-precache.js --ci         → pass
