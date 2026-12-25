@@ -252,6 +252,12 @@ jobs:
     - name: Gamification Playwright smoke (#68)
       run: node scripts/playwright-gamification-test.mjs
 
+    - name: Learning badges unit (#73)
+      run: node scripts/test-learning-badges.js
+
+    - name: Learning badges Playwright (#73)
+      run: node scripts/playwright-badges-73.mjs
+
     - name: XP and readiness Playwright (#69)
       run: node scripts/playwright-xp-readiness-69.mjs
 

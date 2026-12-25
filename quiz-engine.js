@@ -948,6 +948,9 @@
     document.getElementById('start-screen').classList.add('hidden');
     document.getElementById('results-screen').classList.add('hidden');
     document.getElementById('quiz-area').classList.remove('hidden');
+    if (window.CloudCramBadges && window.CloudCramBadges.dismissAllToasts) {
+      window.CloudCramBadges.dismissAllToasts();
+    }
     document.getElementById('q-total').textContent = sessionQuestions.length;
     var srsLbl = document.getElementById('srs-session-label');
     if (!isExamSession() && reviewOnlyFromUrl) {
@@ -1577,7 +1580,9 @@
         totalQuestions: baseTotal,
         answeredCount: answeredBase,
         isExam: isExamSession(),
-        examModeQuestions: EXAM_MODE_QUESTIONS
+        examModeQuestions: EXAM_MODE_QUESTIONS,
+        scorePercent: total > 0 ? Math.round((score / total) * 100) : 0,
+        passingPercent: PASSING_PERCENT
       });
     }
     var profilePromise = saveSessionToProfile();
@@ -1643,9 +1648,25 @@
       window.CloudCramReminders.onQuizResults();
     }
     document.getElementById('copy-toast').classList.add('hidden');
+    if (window.CloudCramBadges && window.CloudCramBadges.flushToasts) {
+      window.CloudCramBadges.flushToasts('results');
+    }
     }
     paintResults();
-    Promise.all([finalizePromise, profilePromise]).then(paintResults);
+    Promise.all([finalizePromise, profilePromise]).then(function () {
+      paintResults();
+      Promise.resolve().then(function () {
+        if (window.CloudCramGame && window.CloudCramGame.syncWrite && window.CloudCramBadges) {
+          window.CloudCramGame.syncWrite(function (st) {
+            window.CloudCramBadges.evaluateBadges(st, { silent: true });
+            return st;
+          });
+        }
+        if (window.CloudCramBadges && window.CloudCramBadges.flushToasts) {
+          window.CloudCramBadges.flushToasts('results');
+        }
+      });
+    });
     if (window.CloudCramSrs && window.CloudCramSrs.flushPendingWrites) {
       window.CloudCramSrs.flushPendingWrites().then(updateSrsResultsLine);
     }

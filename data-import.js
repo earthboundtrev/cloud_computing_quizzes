@@ -34,6 +34,17 @@
     }
   }
 
+  function getBadgesApi() {
+    try {
+      return require('./learning-badges.js');
+    } catch (e1) {
+      if (typeof CloudCramBadges !== 'undefined') {
+        return CloudCramBadges;
+      }
+      return null;
+    }
+  }
+
   var reservedKeyApi = getReservedKeyApi();
 
   function isReservedKeyName(key) {
@@ -602,6 +613,7 @@
   var MAX_NOTICE_KEYS = 500;
   /** settingsRevision only reads soundOn and goal; cap blocks junk-key maps. */
   var MAX_SETTINGS_REVISION_KEYS = 10;
+  var MAX_BADGE_EARNED_KEYS = 32;
 
   function countPlainObjectKeysBounded(obj, limit) {
     if (!isPlainObject(obj)) return { invalid: true, over: false };
@@ -643,6 +655,95 @@
         if (!validateValue(obj[k])) {
           return reject('game_type', 'Invalid game state in file.');
         }
+      }
+    }
+    return null;
+  }
+
+  function validateImportedBadgeMaps(badgesRaw) {
+    if (badgesRaw === undefined || badgesRaw === null) return null;
+    if (!isPlainObject(badgesRaw)) {
+      return reject('game_type', 'Invalid game state in file.');
+    }
+    var badgeApi = getBadgesApi();
+    var maxKeyLen = badgeApi && badgeApi.MAX_BADGE_MAP_KEY_LEN ? badgeApi.MAX_BADGE_MAP_KEY_LEN : 128;
+    var maxReview = badgeApi && badgeApi.MAX_REVIEW_EVENTS ? badgeApi.MAX_REVIEW_EVENTS : 500;
+    var maxExam = 200;
+    var allowed = badgeApi && badgeApi.ALLOWED_BADGE_IDS ? badgeApi.ALLOWED_BADGE_IDS : null;
+
+    function keyTooLong(k) {
+      return typeof k !== 'string' || k.length > maxKeyLen || isReservedKeyName(k);
+    }
+
+    if (badgesRaw.earned !== undefined) {
+      if (!isPlainObject(badgesRaw.earned)) {
+        return reject('game_type', 'Invalid game state in file.');
+      }
+      var earnedCount = 0;
+      for (var eid in badgesRaw.earned) {
+        if (!Object.prototype.hasOwnProperty.call(badgesRaw.earned, eid)) continue;
+        if (keyTooLong(eid)) {
+          return reject('game_type', 'Invalid game state in file.');
+        }
+        if (allowed && !allowed[eid]) {
+          return reject('game_type', 'Invalid game state in file.');
+        }
+        earnedCount++;
+        if (earnedCount > MAX_BADGE_EARNED_KEYS) {
+          return reject('game_cap', 'Too many badge records.');
+        }
+      }
+    }
+    if (badgesRaw.reviewEvents !== undefined) {
+      if (!isPlainObject(badgesRaw.reviewEvents)) {
+        return reject('game_type', 'Invalid game state in file.');
+      }
+      for (var rk in badgesRaw.reviewEvents) {
+        if (!Object.prototype.hasOwnProperty.call(badgesRaw.reviewEvents, rk)) continue;
+        if (keyTooLong(rk)) {
+          return reject('game_type', 'Invalid game state in file.');
+        }
+        var rv = badgesRaw.reviewEvents[rk];
+        if (!(rv === true || rv === 1 || rv === '1')) {
+          return reject('game_type', 'Invalid game state in file.');
+        }
+      }
+    }
+    if (badgesRaw.examSessions !== undefined) {
+      if (!isPlainObject(badgesRaw.examSessions)) {
+        return reject('game_type', 'Invalid game state in file.');
+      }
+      if (countPlainObjectKeysBounded(badgesRaw.examSessions, maxExam).over) {
+        return reject('game_cap', 'Too many exam session records.');
+      }
+      for (var sid in badgesRaw.examSessions) {
+        if (!Object.prototype.hasOwnProperty.call(badgesRaw.examSessions, sid)) continue;
+        if (keyTooLong(sid)) {
+          return reject('game_type', 'Invalid game state in file.');
+        }
+        var cell = badgesRaw.examSessions[sid];
+        if (!isPlainObject(cell)) {
+          return reject('game_type', 'Invalid game state in file.');
+        }
+      }
+    }
+    if (badgesRaw.certPassedDate !== undefined && badgesRaw.certPassedDate !== null) {
+      if (typeof badgesRaw.certPassedDate !== 'string') {
+        return reject('game_type', 'Invalid game state in file.');
+      }
+      if (badgeApi && badgeApi.isValidIsoDate) {
+        if (!badgeApi.isValidIsoDate(badgesRaw.certPassedDate)) {
+          return reject('game_type', 'Invalid game state in file.');
+        }
+      }
+    }
+    if (badgesRaw.certPassedRevision !== undefined && badgesRaw.certPassedRevision !== null) {
+      if (
+        typeof badgesRaw.certPassedRevision !== 'number' ||
+        !isFinite(badgesRaw.certPassedRevision) ||
+        badgesRaw.certPassedRevision < 0
+      ) {
+        return reject('game_type', 'Invalid game state in file.');
       }
     }
     return null;
@@ -702,6 +803,8 @@
       isValidSettingsRevisionValue
     );
     if (revErr) return revErr;
+    var badgeErr = validateImportedBadgeMaps(parsed.badges);
+    if (badgeErr) return badgeErr;
     return null;
   }
 
