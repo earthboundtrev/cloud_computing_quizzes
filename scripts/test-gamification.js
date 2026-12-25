@@ -1998,7 +1998,7 @@ test('XP #69: goal +20 once and import merge does not double award', async funct
   await env.game.recordQuizAnswer('s1', 'q2', true);
   await env.game.recordQuizAnswer('s1', 'q3', true);
   const snap = env.game.getSnapshot();
-  assert(snap.totalXp >= 50, '10*3 +20');
+  assert(snap.totalXp === 50, '10*3 +20 expected 50 got ' + snap.totalXp);
   const raw = JSON.parse(env.ls.getItem('cloudcram_game_v1'));
   const goalEvents = Object.keys(raw.xpEvents || {}).filter(function (k) {
     return k.indexOf('xp:goal:') === 0;

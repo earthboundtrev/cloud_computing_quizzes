@@ -221,12 +221,13 @@
     }
     var awarded = 0;
     if (amount > 0) {
-      var rSk = grantXpEvent(state, sk, amount);
-      awarded += rSk.awarded;
+      grantXpEvent(state, sk, 0);
       if (kind === 'full') {
-        grantXpEvent(state, fk, amount);
+        var rFull = grantXpEvent(state, fk, amount);
+        awarded += rFull.awarded;
       } else {
-        bumpXpEvent(state, ek, extraSoFar + amount);
+        var rEx = bumpXpEvent(state, ek, extraSoFar + amount);
+        awarded += rEx.awarded;
       }
     } else {
       grantXpEvent(state, sk, 0);

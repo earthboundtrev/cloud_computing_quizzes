@@ -421,6 +421,56 @@
     return merged;
   }
 
+  function copyCorrectDayMarks(raw) {
+    var out = Object.create(null);
+    if (!raw || typeof raw !== 'object') return out;
+    Object.keys(raw).forEach(function (qKey) {
+      if (isReservedKeyName(qKey)) return;
+      var days = raw[qKey];
+      if (!days || typeof days !== 'object') return;
+      var d = Object.create(null);
+      Object.keys(days).forEach(function (dt) {
+        if (days[dt]) d[dt] = true;
+      });
+      if (Object.keys(d).length) out[qKey] = d;
+    });
+    return out;
+  }
+
+  function mergeCorrectDayMarks(a, b) {
+    var out = copyCorrectDayMarks(a);
+    var ob = copyCorrectDayMarks(b);
+    Object.keys(ob).forEach(function (k) {
+      if (!out[k]) out[k] = Object.create(null);
+      Object.keys(ob[k]).forEach(function (d) {
+        out[k][d] = true;
+      });
+    });
+    return out;
+  }
+
+  function copyExamRunMeta(raw) {
+    var out = Object.create(null);
+    if (!raw || typeof raw !== 'object') return out;
+    Object.keys(raw).forEach(function (id) {
+      if (isReservedKeyName(id)) return;
+      var m = raw[id];
+      if (m && typeof m === 'object' && m.mode) {
+        out[id] = { mode: String(m.mode), at: m.at };
+      }
+    });
+    return out;
+  }
+
+  function mergeExamRunMeta(a, b) {
+    var out = copyExamRunMeta(a);
+    var ob = copyExamRunMeta(b);
+    Object.keys(ob).forEach(function (k) {
+      if (!out[k]) out[k] = ob[k];
+    });
+    return out;
+  }
+
   function defaultProfile(quizId) {
     return {
       quizId: quizId || 'quiz',
@@ -429,7 +479,9 @@
       sessionAttempts: Object.create(null),
       appliedSessionAttempts: Object.create(null),
       importBatches: Object.create(null),
-      appliedImportBatches: Object.create(null)
+      appliedImportBatches: Object.create(null),
+      correctDayMarks: Object.create(null),
+      examRunMeta: Object.create(null)
     };
   }
 
@@ -484,6 +536,8 @@
       profile.appliedImportBatches = copyAllowedIdFlags(p.appliedImportBatches);
       profile.importBatches = copyAllowedImportBatches(p.importBatches);
       if (Array.isArray(p.mergedFrom)) profile.mergedFrom = p.mergedFrom.slice();
+      profile.correctDayMarks = copyCorrectDayMarks(p.correctDayMarks);
+      profile.examRunMeta = copyExamRunMeta(p.examRunMeta);
       profile = ensureLegacySnapshot(profile);
       profile = ensureLegacyImportSnapshot(profile);
       rebuildTopicMissesFromImports(profile);
@@ -512,6 +566,13 @@
     if (profile.appliedSessionAttempts[attempt.id]) return profile;
     profile.appliedSessionAttempts[attempt.id] = true;
     profile.sessionAttempts[attempt.id] = copyAllowedTopicStats(attempt.topicStats);
+    if (attempt.sessionMeta && attempt.sessionMeta.mode) {
+      profile.examRunMeta = profile.examRunMeta || Object.create(null);
+      profile.examRunMeta[attempt.id] = {
+        mode: String(attempt.sessionMeta.mode),
+        at: attempt.sessionMeta.at,
+      };
+    }
     rebuildTopicStatsFromAttempts(profile);
     return profile;
   }
@@ -571,6 +632,8 @@
       (a && a.appliedSessionAttempts) || null,
       (b && b.appliedSessionAttempts) || null
     );
+    out.correctDayMarks = mergeCorrectDayMarks(a && a.correctDayMarks, b && b.correctDayMarks);
+    out.examRunMeta = mergeExamRunMeta(a && a.examRunMeta, b && b.examRunMeta);
     rebuildTopicStatsFromAttempts(out);
     rebuildTopicMissesFromImports(out);
     return out;

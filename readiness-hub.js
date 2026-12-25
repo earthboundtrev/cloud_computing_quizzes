@@ -127,12 +127,17 @@
   }
 
   function recordCorrectDay(quizId, qKey, dateStr) {
-  if (!quizId || !qKey || !dateStr) return;
+    if (!quizId || !qKey || !dateStr) return;
     try {
       if (window.cloudCramStorageWritesBlocked && window.cloudCramStorageWritesBlocked()) return;
       var key = profileKey(quizId);
       var raw = localStorage.getItem(key);
-      var profile = raw ? JSON.parse(raw) : { quizId: quizId };
+      var profile;
+      if (window.CloudCramStorageMerge && window.CloudCramStorageMerge.parseProfile) {
+        profile = window.CloudCramStorageMerge.parseProfile(raw, quizId);
+      } else {
+        profile = raw ? JSON.parse(raw) : { quizId: quizId };
+      }
       profile.correctDayMarks = profile.correctDayMarks || Object.create(null);
       var entry = profile.correctDayMarks[qKey] || Object.create(null);
       entry[dateStr] = true;

@@ -39,6 +39,7 @@ test('correct/wrong/full/extra caps', function () {
     today: '2026-12-01',
   });
   assert.strictEqual(r1.awarded, 10);
+  assert.strictEqual(state.totalXp, 10);
   var r2 = xp.awardAnswerXp(state, {
     sessionId: 's1',
     questionId: 'q1',

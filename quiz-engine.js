@@ -55,6 +55,7 @@
   var readinessPctStart = null;
   var totalXpAtSessionStart = null;
   var finishStrongOffered = false;
+  var sessionBaseQuestionCount = 0;
 
   function newQuizSessionId() {
     return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
@@ -903,6 +904,7 @@
       }
     }
     sessionQuestions.forEach(prepareQuestionShuffle);
+    sessionBaseQuestionCount = sessionQuestions.length;
     if (sessionQuestions.length === 0) {
       console.warn('[QuizEngine] no questions for this mode/filter');
       if (reviewOnlyFromUrl && !isExamSession()) {
@@ -1541,6 +1543,15 @@
     return n;
   }
 
+  function countAnsweredBase() {
+    var limit = sessionBaseQuestionCount || sessionQuestions.length;
+    var n = 0;
+    for (var i = 0; i < limit; i++) {
+      if (answered[i] !== undefined) n++;
+    }
+    return n;
+  }
+
   function saveSessionToProfile() {
     var attempt = {
       id: newSessionAttemptId(),
@@ -1550,28 +1561,25 @@
         at: Date.now()
       }
     };
-    var p = getProfile();
-    p.examRunMeta = p.examRunMeta || Object.create(null);
-    p.examRunMeta[attempt.id] = attempt.sessionMeta;
-    saveProfile(p);
     return queueProfileAttemptWrite(attempt);
   }
 
   function showResults() {
     setQuizSessionActive(false);
     var total = sessionQuestions.length;
-    var answeredCount = countAnswered();
+    var baseTotal = sessionBaseQuestionCount || total;
+    var answeredBase = countAnsweredBase();
     var finalizePromise = Promise.resolve();
     if (window.CloudCramGame && window.CloudCramGame.finalizeQuizSession && quizSessionId) {
       finalizePromise = window.CloudCramGame.finalizeQuizSession({
         sessionId: quizSessionId,
-        totalQuestions: total,
-        answeredCount: answeredCount,
+        totalQuestions: baseTotal,
+        answeredCount: answeredBase,
         isExam: isExamSession(),
         examModeQuestions: EXAM_MODE_QUESTIONS
       });
     }
-    saveSessionToProfile();
+    var profilePromise = saveSessionToProfile();
     function paintResults() {
     document.getElementById('quiz-area').classList.add('hidden');
     var r = document.getElementById('results-screen');
@@ -1610,10 +1618,12 @@
       var levelUp = xp && totalXpAtSessionStart != null
         ? xp.levelUpSpan(totalXpAtSessionStart, gs.totalXp)
         : null;
+      var sessionXpDisplay =
+        totalXpAtSessionStart != null ? Math.max(0, gs.totalXp - totalXpAtSessionStart) : sessionXpTotal;
       window.CloudCramGame.renderResultsSummary(progressHost, {
         readinessBefore: readinessPctStart,
         readinessAfter: readinessAfter,
-        sessionXp: sessionXpTotal,
+        sessionXp: sessionXpDisplay,
         goalMet: gs.met,
         answers: gs.answers,
         goal: gs.goal,
@@ -1634,7 +1644,7 @@
     document.getElementById('copy-toast').classList.add('hidden');
     }
     paintResults();
-    finalizePromise.then(paintResults);
+    Promise.all([finalizePromise, profilePromise]).then(paintResults);
     if (window.CloudCramSrs && window.CloudCramSrs.flushPendingWrites) {
       window.CloudCramSrs.flushPendingWrites().then(updateSrsResultsLine);
     }
