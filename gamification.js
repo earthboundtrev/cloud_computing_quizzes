@@ -30,6 +30,11 @@
     return (g && g.CloudCramXp) || null;
   }
 
+  function badgesApi() {
+    var g = typeof globalThis !== 'undefined' ? globalThis : null;
+    return (g && g.CloudCramBadges) || null;
+  }
+
   function rhcsa10IdApi() {
     var g = typeof globalThis !== 'undefined' ? globalThis : null;
     return (g && g.CloudCramRhcsa10Ids) || null;
@@ -186,7 +191,16 @@
       vacationEndedAt: 0,
       settingsRevision: { soundOn: 0, goal: 0 },
       xpEvents: Object.create(null),
-      totalXp: 0
+      totalXp: 0,
+      badges: {
+        earned: Object.create(null),
+        examSessions: Object.create(null),
+        reviewEvents: Object.create(null),
+        reviewsCleared: 0,
+        certPassedDate: null,
+        backfillDone: false,
+        comebackPending: false
+      }
     };
   }
 
@@ -368,6 +382,12 @@
     } else {
       s.xpEvents = Object.create(null);
       s.totalXp = 0;
+    }
+    var badges = badgesApi();
+    if (badges && badges.normalizeBadges) {
+      s.badges = badges.normalizeBadges(raw.badges);
+    } else if (raw.badges && typeof raw.badges === 'object') {
+      s.badges = defaultState().badges;
     }
     if (s.repair) ensureRepairMissedDays(s.repair);
     return s;
@@ -729,6 +749,10 @@
     }
     out.best = Math.max(out.best, out.streak);
     out.hadStreakBreak = !!out.repair || (outMissed && out.streak === 0);
+    var badges = badgesApi();
+    if (badges && badges.mergeBadges) {
+      out.badges = badges.mergeBadges(base.badges, other.badges);
+    }
     return out;
   }
 
@@ -1116,6 +1140,18 @@
         window.CloudCramReminders.onGoalMet();
       } catch (e) {}
     }
+    var badgeMod = badgesApi();
+    if (badgeMod) {
+      if (badgeMod.onGoalMetHook) {
+        badgeMod.onGoalMetHook(state, dateStr, {
+          addDaysStr: addDaysStr
+        });
+      }
+      if (badgeMod.onGoalMetAfter) {
+        var silentGoal = typeof document !== 'undefined' && badgeMod.isQuizAreaVisible && badgeMod.isQuizAreaVisible();
+        badgeMod.onGoalMetAfter(state, { silent: silentGoal });
+      }
+    }
   }
 
   function migrateFromLegacy(state) {
@@ -1232,6 +1268,21 @@
         if (xp && allAnswered) {
           xp.awardSessionCompleteBonus(state, sessionId);
           xp.reconcileTotalXp(state);
+        }
+      }
+      if (isExam && allAnswered) {
+        var badgeMod = badgesApi();
+        if (badgeMod && badgeMod.recordFullExamSession) {
+          var passed = false;
+          if (opts.scorePercent != null) {
+            passed = Number(opts.scorePercent) >= Number(opts.passingPercent != null ? opts.passingPercent : 70);
+          }
+          badgeMod.recordFullExamSession(state, sessionId, passed);
+        }
+        if (badgeMod && badgeMod.evaluateBadges) {
+          badgeMod.evaluateBadges(state, {
+            silent: typeof document !== 'undefined' && badgeMod.isQuizAreaVisible && badgeMod.isQuizAreaVisible()
+          });
         }
       } else if (allAnswered && !isExam) {
         if (!rec.hadFullSession) rec.shortOnly = true;
@@ -1574,10 +1625,23 @@
   function renderLevelChip(container, snap) {
     if (!container) return;
     container.textContent = '';
-    var chip = document.createElement('div');
-    chip.className = 'game-level-chip' + (prefersReducedMotion() ? ' no-motion' : '');
-    chip.setAttribute('role', 'status');
-    chip.setAttribute('aria-label', 'Level ' + snap.level + ', ' + snap.levelInLevel + ' of ' + snap.levelToNext + ' XP to next level');
+    var badgeMod = badgesApi();
+    var useBtn = badgeMod && badgeMod.openBadgeGrid;
+    var chip = document.createElement(useBtn ? 'button' : 'div');
+    chip.className =
+      'game-level-chip' +
+      (prefersReducedMotion() ? ' no-motion' : '') +
+      (useBtn ? ' game-level-chip-btn' : '');
+    if (useBtn) {
+      chip.type = 'button';
+      chip.setAttribute('aria-label', 'Level ' + snap.level + ', open badges');
+    } else {
+      chip.setAttribute('role', 'status');
+      chip.setAttribute(
+        'aria-label',
+        'Level ' + snap.level + ', ' + snap.levelInLevel + ' of ' + snap.levelToNext + ' XP to next level'
+      );
+    }
     var label = document.createElement('span');
     label.textContent = 'Level';
     var strong = document.createElement('strong');
@@ -1595,6 +1659,13 @@
     fill.style.width = String(Math.round(Math.max(0, Math.min(100, snap.levelPct * 100)))) + '%';
     bar.appendChild(fill);
     chip.appendChild(bar);
+    if (useBtn) {
+      chip.addEventListener('click', function () {
+        badgeMod.openBadgeGrid(function () {
+          return loadState();
+        });
+      });
+    }
     container.appendChild(chip);
   }
 
@@ -1999,6 +2070,59 @@
     });
     vac.appendChild(vacEndBtn);
     block.appendChild(vac);
+    var badgeMod = badgesApi();
+    if (badgeMod) {
+      badgeMod.injectStyles();
+      var certRow = document.createElement('div');
+      certRow.className = 'settings-cert-passed-row';
+      var certLabel = document.createElement('label');
+      certLabel.appendChild(document.createTextNode('I passed the cert (date) '));
+      var certInput = document.createElement('input');
+      certInput.type = 'date';
+      certInput.className = 'settings-cert-date-input';
+      certInput.min = '2000-01-01';
+      certInput.max = '2099-12-31';
+      var snapBadges = normalizeState(loadState()).badges;
+      if (snapBadges && snapBadges.certPassedDate) {
+        certInput.value = snapBadges.certPassedDate;
+      }
+      certLabel.appendChild(certInput);
+      certRow.appendChild(certLabel);
+      var certSave = document.createElement('button');
+      certSave.type = 'button';
+      certSave.className = 'settings-open-badges-btn';
+      certSave.textContent = 'Save cert date';
+      certSave.addEventListener('click', function () {
+        var raw = certInput.value;
+        withLockedWrite(function (state) {
+          var res = badgeMod.setCertPassedDateOnState(state, raw || null);
+          if (!res.ok) return null;
+          badgeMod.evaluateBadges(state, { silent: true });
+          return state;
+        }).then(function (st) {
+          var status = document.getElementById('settings-status');
+          if (!st) {
+            if (status) status.textContent = 'Enter a valid date (YYYY-MM-DD)';
+            return;
+          }
+          badgeMod.evaluateBadges(st, {});
+          badgeMod.flushToasts('home');
+          if (status) status.textContent = raw ? 'Cert date saved' : 'Cert date cleared';
+        });
+      });
+      certRow.appendChild(certSave);
+      var openBadges = document.createElement('button');
+      openBadges.type = 'button';
+      openBadges.className = 'settings-open-badges-btn';
+      openBadges.textContent = 'View badges';
+      openBadges.addEventListener('click', function () {
+        badgeMod.openBadgeGrid(function () {
+          return loadState();
+        });
+      });
+      certRow.appendChild(openBadges);
+      block.appendChild(certRow);
+    }
     panel.insertBefore(block, panel.firstChild.nextSibling);
   }
 
@@ -2030,6 +2154,22 @@
       wireSettingsPanel();
       scheduleMidnightRefresh();
       initStorageListener();
+      var badgeMod = badgesApi();
+      if (badgeMod && badgeMod.initDom) {
+        badgeMod.initDom();
+      }
+      onUiRefresh(function () {
+        if (!badgeMod || !badgeMod.flushToasts || !badgeMod.isQuizAreaVisible) return;
+        if (badgeMod.isQuizAreaVisible()) {
+          if (badgeMod.dismissAllToasts) badgeMod.dismissAllToasts();
+          return;
+        }
+        var onResults =
+          typeof document !== 'undefined' &&
+          document.getElementById('results-screen') &&
+          !document.getElementById('results-screen').classList.contains('hidden');
+        badgeMod.flushToasts(onResults ? 'results' : 'home');
+      });
     });
   }
 
