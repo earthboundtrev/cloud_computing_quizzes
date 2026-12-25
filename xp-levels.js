@@ -17,6 +17,58 @@
   var XP_DAY_EXTRA_MAX = 2;
   /** Reserved for #75 SRS due-review hook — not awarded in #69. */
   var XP_DUE_REVIEW = 12;
+  /** Keep recent day keys for same-day caps; prune older ledger rows. */
+  var XP_DAY_RETENTION_DAYS = 45;
+  var XP_MAX_EVENT_KEYS = 4000;
+
+  function isYmd(s) {
+    return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+  }
+
+  function ymdMs(ymd) {
+    return Date.parse(ymd + 'T12:00:00Z');
+  }
+
+  function dayKeyFromXpEvent(k) {
+    var parts = String(k).split(':');
+    if (parts.length < 3) return null;
+    var prefix = parts[0] + ':' + parts[1];
+    if (prefix === 'xp:dayfull' || prefix === 'xp:dayextra' || prefix === 'xp:goal') {
+      return parts[2];
+    }
+    return null;
+  }
+
+  function pruneXpEvents(events, todayYmd, opts) {
+    opts = opts || {};
+    if (!events || typeof events !== 'object') return events;
+    var today = isYmd(todayYmd) ? todayYmd : new Date().toISOString().slice(0, 10);
+    var cutoffMs = ymdMs(today) - XP_DAY_RETENTION_DAYS * 86400000;
+    var protectSessPrefix = opts.protectSessionId
+      ? 'xp:sess:' + String(opts.protectSessionId) + ':'
+      : null;
+    Object.keys(events).forEach(function (k) {
+      var dk = dayKeyFromXpEvent(k);
+      if (dk && ymdMs(dk) < cutoffMs) {
+        delete events[k];
+      }
+    });
+    var keys = Object.keys(events);
+    if (keys.length <= XP_MAX_EVENT_KEYS) return events;
+    var sess = [];
+    keys.forEach(function (k) {
+      if (isSessMarkerKey(k)) sess.push(k);
+    });
+    sess.sort();
+    var i = 0;
+    while (Object.keys(events).length > XP_MAX_EVENT_KEYS && i < sess.length) {
+      var sk = sess[i];
+      i += 1;
+      if (protectSessPrefix && sk.indexOf(protectSessPrefix) === 0) continue;
+      delete events[sk];
+    }
+    return events;
+  }
 
   function clampInt(n, min, max) {
     if (typeof n !== 'number' || !isFinite(n)) return min;
@@ -103,8 +155,10 @@
     return total;
   }
 
-  function reconcileTotalXp(state) {
+  function reconcileTotalXp(state, opts) {
+    opts = opts || {};
     var events = normalizeXpEvents(state.xpEvents);
+    pruneXpEvents(events, opts.today, opts);
     state.xpEvents = events;
     var sum = sumXpEvents(events);
     var stored = clampTotalXp(state.totalXp);
@@ -197,7 +251,7 @@
     if (!sessionId || !questionId || !today) {
       return { state: state, awarded: 0, breakdown: null };
     }
-    reconcileTotalXp(state);
+    reconcileTotalXp(state, { today: today, protectSessionId: sessionId });
     var sk = sessKey(sessionId, questionId);
     if (state.xpEvents && Object.prototype.hasOwnProperty.call(state.xpEvents, sk)) {
       return { state: state, awarded: 0, breakdown: { kind: 'same_session' } };
@@ -277,7 +331,10 @@
     levelProgress: levelProgress,
     normalizeXpEvents: normalizeXpEvents,
     mergeXpEvents: mergeXpEvents,
+    pruneXpEvents: pruneXpEvents,
     reconcileTotalXp: reconcileTotalXp,
+    XP_DAY_RETENTION_DAYS: XP_DAY_RETENTION_DAYS,
+    XP_MAX_EVENT_KEYS: XP_MAX_EVENT_KEYS,
     sumXpEvents: sumXpEvents,
     grantXpEvent: grantXpEvent,
     bumpXpEvent: bumpXpEvent,

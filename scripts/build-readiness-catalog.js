@@ -13,6 +13,7 @@ const {
   objectiveItems,
   resolveDomainId,
 } = require('./lib/exam-domain.js');
+const { proposeObjective } = require('./topic-to-objective.js');
 
 const ROOT = path.join(__dirname, '..');
 const BANK_FILES = {
@@ -54,8 +55,6 @@ const OBJECTIVES_FILES = {
   rhcsa10: 'data/rhcsa10-objectives.js',
   rhce: 'data/rhce-objectives.js',
 };
-
-const DEFERRED = new Set(['ai901', 'gcp_ace', 'oci']);
 
 function guessVarName(file) {
   const base = path.basename(file, '.js');
@@ -155,11 +154,16 @@ function buildTrack(trackId) {
   const bank = [];
   questions.forEach(function (q, idx) {
     let domainId = '1';
-    if (!DEFERRED.has(trackId) && q.obj && index && index.byId.size) {
-      const d = resolveDomainId(String(q.obj), index);
+  let objRef = q.obj != null && q.obj !== '' ? String(q.obj) : null;
+    if (!objRef && index && index.byId.size) {
+      const proposed = proposeObjective(trackId, q);
+      if (proposed && proposed.obj) {
+        objRef = String(proposed.obj);
+      }
+    }
+    if (objRef && index && index.byId.size) {
+      const d = resolveDomainId(objRef, index);
       if (d != null) domainId = String(d);
-    } else if (q.topic) {
-      domainId = String(q.topic);
     }
     const row = {
       id: stableId(trackId, q, idx),

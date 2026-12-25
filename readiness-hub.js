@@ -147,24 +147,17 @@
       if (window.cloudCramStorageWritesBlocked && window.cloudCramStorageWritesBlocked()) return;
       var key = profileKey(quizId);
       var merge = typeof CloudCramStorageMerge !== 'undefined' ? CloudCramStorageMerge : null;
-      if (merge && merge.recordCorrectDayMark) {
-        merge.recordCorrectDayMark({
-          storageKey: key,
-          quizId: quizId,
-          qKey: qKey,
-          dateStr: dateStr,
-          localStorage: localStorage,
-          locks: typeof navigator !== 'undefined' ? navigator.locks : null,
-        });
+      if (!merge || !merge.recordCorrectDayMark) {
         return;
       }
-      var raw = localStorage.getItem(key);
-      var profile = merge ? merge.parseProfile(raw, quizId) : raw ? JSON.parse(raw) : { quizId: quizId };
-      profile.correctDayMarks = profile.correctDayMarks || Object.create(null);
-      var entry = profile.correctDayMarks[qKey] || Object.create(null);
-      entry[dateStr] = true;
-      profile.correctDayMarks[qKey] = entry;
-      localStorage.setItem(key, JSON.stringify(profile));
+      merge.recordCorrectDayMark({
+        storageKey: key,
+        quizId: quizId,
+        qKey: qKey,
+        dateStr: dateStr,
+        localStorage: localStorage,
+        locks: typeof navigator !== 'undefined' ? navigator.locks : null,
+      });
     } catch (e) {}
   }
 

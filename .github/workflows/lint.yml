@@ -220,6 +220,9 @@ jobs:
     - name: XP and levels unit tests (#69)
       run: node scripts/test-xp-levels.js
 
+    - name: Readiness catalog domain weights (#69)
+      run: node scripts/test-readiness-catalog-tracks.js
+
     - name: Gamification unit tests TZ America/New_York (#68, #75)
       run: TZ=America/New_York node scripts/test-gamification.js
 

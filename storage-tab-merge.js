@@ -421,6 +421,10 @@
     return merged;
   }
 
+  function isYmdDateString(s) {
+    return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+  }
+
   function copyCorrectDayMarks(raw) {
     var out = Object.create(null);
     if (!raw || typeof raw !== 'object') return out;
@@ -430,6 +434,7 @@
       if (!days || typeof days !== 'object') return;
       var d = Object.create(null);
       Object.keys(days).forEach(function (dt) {
+        if (!isYmdDateString(dt)) return;
         if (days[dt]) d[dt] = true;
       });
       if (Object.keys(d).length) out[qKey] = d;
@@ -455,9 +460,12 @@
     Object.keys(raw).forEach(function (id) {
       if (isReservedKeyName(id)) return;
       var m = raw[id];
-      if (m && typeof m === 'object' && m.mode) {
-        out[id] = { mode: String(m.mode), at: m.at };
-      }
+      if (!m || typeof m !== 'object') return;
+      var mode = m.mode != null ? String(m.mode) : '';
+      if (!mode) return;
+      var atNum = typeof m.at === 'number' ? m.at : parseInt(m.at, 10);
+      if (!isFinite(atNum) || atNum <= 0) return;
+      out[id] = { mode: mode, at: atNum };
     });
     return out;
   }
@@ -821,7 +829,7 @@
     var dateStr = opts.dateStr;
     var localStorage = opts.localStorage;
     var locks = opts.locks;
-    if (!storageKey || !qKey || !dateStr || !localStorage) {
+    if (!storageKey || !qKey || !dateStr || !localStorage || !isYmdDateString(dateStr)) {
       return Promise.resolve(null);
     }
     function applyMark(profile) {

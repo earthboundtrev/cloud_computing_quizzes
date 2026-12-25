@@ -13,10 +13,10 @@
 | Stage | Status | Notes |
 |-------|--------|--------|
 | IMPLEMENT | Done | xp-levels, gamification, quiz-engine, readiness-hub/catalog, UI |
-| BUGBOT | **Clean** @ round 5 | After catalog obj/weights, exam blend, mastery priority |
-| TESTS | **Pass** | Full lint set + xp-levels, gamification×TZ, smoke 17/17, Playwright #69 |
-| ARCHITECT | **Merge-ready** @ round 3 | Catalog weights nonzero R; locked correctDayMarks |
-| DEPLOY | PR open | `Refs #69`; await human merge + CI green |
+| BUGBOT | **Clean** @ round 6 | Deferred domain map; XP prune + protectSessionId |
+| TESTS | **Pass** | +test-readiness-catalog-tracks, XP prune tests, Playwright #69 |
+| ARCHITECT | **Merge-ready** @ round 4 | Lead/Security review fixes |
+| DEPLOY | PR #222 open | `Refs #69`; CI green post-push |
 
 ## Bugbot runs
 
@@ -27,6 +27,8 @@
 | 2026-12-25 | grok-4.6 | `a770ada` | **No** | Catalog obj require broken; exam topic≠domain blend; 2-day mastery vs SRS |
 | 2026-12-25 | grok-4.6 | `61c6b55` | **No** | RHCSA objectives key; domain weights 0 → R stuck at 0% |
 | 2026-12-25 | grok-4.6 | `e8432f4` | **Yes** | Catalog weights via index; objectives loader aligned with lint-banks |
+| 2026-12-25 | grok-4.6 | `2a45ec0` | **No** | Prune evicted active sess markers (same-session double XP) |
+| 2026-12-25 | grok-4.6 | post-fix | **Yes** | protectSessionId on prune + gamification reconcile |
 
 ## Architect
 
@@ -35,6 +37,7 @@
 | 2026-12-25 | grok-4.6 | `abd51a8` | **Not merge-ready** — unlocked correctDayMarks RMW; index-init cache bust |
 | 2026-12-25 | grok-4.6 | `61c6b55` | **Not merge-ready** — catalog domain weights 0 for az900/aws_genai/… |
 | 2026-12-25 | grok-4.6 | `e8432f4` | **MERGE_READY** — weights, exam blend, XP/SW/a11y per AC |
+| 2026-12-25 | grok-4.6 | review-fix | **MERGE_READY** — deferred tracks, XP ledger prune, hardening |
 
 ## Tests (local)
 

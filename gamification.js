@@ -1172,7 +1172,7 @@
       isCorrect: isCorrect,
       today: today
     });
-    xp.reconcileTotalXp(state);
+    xp.reconcileTotalXp(state, { today: today, protectSessionId: sessionId });
     return xp.clampTotalXp(state.totalXp) - before;
   }
 
@@ -1592,7 +1592,7 @@
     bar.setAttribute('aria-valuenow', String(snap.levelInLevel));
     var fill = document.createElement('div');
     fill.className = 'game-level-bar-fill';
-    fill.style.width = String(Math.round(Math.min(100, snap.levelPct * 100))) + '%';
+    fill.style.width = String(Math.round(Math.max(0, Math.min(100, snap.levelPct * 100)))) + '%';
     bar.appendChild(fill);
     chip.appendChild(bar);
     container.appendChild(chip);

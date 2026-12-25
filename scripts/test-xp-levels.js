@@ -87,6 +87,79 @@ test('bad totalXp clamps', function () {
   assert.strictEqual(state.totalXp, 0);
 });
 
+test('xp ledger prunes old days and caps keys below import limit', function () {
+  var state = { xpEvents: Object.create(null), totalXp: 0 };
+  var baseDay = Date.parse('2026-01-01T12:00:00Z');
+  var today = '2026-06-01';
+  var totalAwarded = 0;
+  for (var d = 0; d < 80; d++) {
+    var day = new Date(baseDay + d * 86400000).toISOString().slice(0, 10);
+    for (var s = 0; s < 2; s++) {
+      var sid = 's-' + day + '-' + s;
+      for (var q = 0; q < 40; q++) {
+        var r = xp.awardAnswerXp(state, {
+          sessionId: sid,
+          questionId: 'q' + q,
+          isCorrect: true,
+          today: day,
+        });
+        totalAwarded += r.awarded;
+      }
+      xp.awardSessionCompleteBonus(state, sid);
+    }
+  }
+  var xpBeforePrune = state.totalXp;
+  xp.reconcileTotalXp(state, { today: today });
+  assert.ok(xpBeforePrune > 0);
+  assert.strictEqual(state.totalXp, xpBeforePrune, 'totalXp unchanged after prune');
+  var serialized = JSON.stringify(state.xpEvents);
+  assert.ok(
+    serialized.length < 350000,
+    'ledger JSON should stay well under 512KB cap, got ' + serialized.length
+  );
+  var keyCount = Object.keys(state.xpEvents).length;
+  assert.ok(keyCount <= xp.XP_MAX_EVENT_KEYS, 'key count ' + keyCount);
+  var rDup = xp.awardAnswerXp(state, {
+    sessionId: 'fresh-sess',
+    questionId: 'q1',
+    isCorrect: true,
+    today: today,
+  });
+  assert.strictEqual(rDup.awarded, 10, 'after prune, new day full XP for q1');
+  var rCap = xp.awardAnswerXp(state, {
+    sessionId: 'fresh-sess-2',
+    questionId: 'q1',
+    isCorrect: true,
+    today: today,
+  });
+  assert.strictEqual(rCap.awarded, 2, 'same calendar day +2 cap still enforced');
+});
+
+test('prune cap keeps active session markers', function () {
+  var state = { xpEvents: Object.create(null), totalXp: 0 };
+  var sid = 'active-sess';
+  var today = '2026-12-10';
+  for (var i = 0; i < xp.XP_MAX_EVENT_KEYS + 5; i++) {
+    state.xpEvents['xp:dayfull:2020-01-' + String((i % 28) + 1).padStart(2, '0') + ':q' + i] = 10;
+  }
+  state.totalXp = 40000;
+  var first = xp.awardAnswerXp(state, {
+    sessionId: sid,
+    questionId: 'keep-q',
+    isCorrect: true,
+    today: today,
+  });
+  assert.strictEqual(first.awarded, 10);
+  var second = xp.awardAnswerXp(state, {
+    sessionId: sid,
+    questionId: 'keep-q',
+    isCorrect: true,
+    today: today,
+  });
+  assert.strictEqual(second.awarded, 0);
+  assert.ok(Object.prototype.hasOwnProperty.call(state.xpEvents, 'xp:sess:' + sid + ':keep-q'));
+});
+
 test('due review hook awards once', function () {
   var state = { xpEvents: Object.create(null), totalXp: 0 };
   assert.strictEqual(xp.awardDueReviewXp(state, 'rev1').awarded, 12);
