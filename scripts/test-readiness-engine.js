@@ -138,6 +138,30 @@ test('SRS ladder steps from real srs.js map to #99 mastery values', function () 
   })();
 });
 
+test('profile mastered flag wins over SRS ladder item (#69)', function () {
+  var bank = buildBank(20, '1', 'm');
+  var obj = {
+    bank: bank,
+    domains: [{ id: '1', weight: 1 }],
+    passMark: { percent: 70 }
+  };
+  var now = msAt('2026-06-01');
+  var srsLow = { items: Object.create(null), mastered: Object.create(null) };
+  bank.forEach(function (q) {
+    srsLow.items[q.id] = {
+      step: 2,
+      phase: 'ladder',
+      due: '2099-01-01',
+      lastReviewed: '2026-01-01',
+      lastForwardDate: '2026-01-01'
+    };
+  });
+  var rLow = re.readiness(srsLow, [], obj, now);
+  var srsHigh = { items: srsLow.items, mastered: { 'm-q0': true } };
+  var rHigh = re.readiness(srsHigh, [], obj, now);
+  assert.ok(rHigh.R > rLow.R);
+});
+
 test('mastery lookup: real srs steps 2-5 and mastered_check', function () {
   assert.strictEqual(re.masteryForSrsStep(2), 0.3);
   assert.strictEqual(re.masteryForSrsStep(3), 0.5);

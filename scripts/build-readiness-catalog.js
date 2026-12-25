@@ -10,6 +10,7 @@ const path = require('path');
 const {
   GENERAL_OBJ,
   buildObjectiveIndex,
+  objectiveItems,
   resolveDomainId,
 } = require('./lib/exam-domain.js');
 
@@ -81,10 +82,29 @@ function loadBank(file) {
   return Array.isArray(bank) ? bank : [];
 }
 
-function loadDomains(objectivesFile) {
-  delete require.cache[require.resolve(path.join(ROOT, objectivesFile))];
+function loadObjectivesWindow(objectivesFile) {
+  const full = path.join(ROOT, objectivesFile);
+  delete require.cache[require.resolve(full)];
   global.window = {};
-  require(path.join(ROOT, objectivesFile));
+  require(full);
+  return global.window;
+}
+
+function loadObjectiveItemsList(objectivesFile) {
+  const w = loadObjectivesWindow(objectivesFile);
+  return (
+    objectiveItems(w.OBJECTIVES_CISSP) ||
+    objectiveItems(w.OBJECTIVES) ||
+    objectiveItems(w.OBJECTIVES_AWS_AIF) ||
+    objectiveItems(w.OBJECTIVES_AWS_GENAI) ||
+    objectiveItems(w.OBJECTIVES_TERRAFORM) ||
+    null
+  );
+}
+
+function loadDomains(objectivesFile) {
+  loadObjectivesWindow(objectivesFile);
+  const w = global.window;
   const keys = Object.keys(global.window).filter(function (k) {
     return k.indexOf('DOMAINS') >= 0 && Array.isArray(global.window[k]);
   });
@@ -134,18 +154,27 @@ function buildTrack(trackId) {
   const objectivesFile = OBJECTIVES_FILES[trackId];
   let index = null;
   if (objectivesFile && fs.existsSync(path.join(ROOT, objectivesFile))) {
-    index = buildObjectiveIndex(require(path.join(ROOT, objectivesFile)));
+    const items = loadObjectiveItemsList(objectivesFile);
+    if (items && items.length) {
+      index = buildObjectiveIndex(items);
+    }
   }
   const bank = [];
   questions.forEach(function (q, idx) {
     let domainId = '1';
-    if (!DEFERRED.has(trackId) && q.obj && index) {
+    if (!DEFERRED.has(trackId) && q.obj && index && index.byId.size) {
       const d = resolveDomainId(String(q.obj), index);
       if (d != null) domainId = String(d);
     } else if (q.topic) {
       domainId = String(q.topic);
     }
-    bank.push({ id: stableId(trackId, q, idx), domainId: domainId, qKey: trackId + ':' + (q.id || stableId(trackId, q, idx)) });
+    const row = {
+      id: stableId(trackId, q, idx),
+      domainId: domainId,
+      qKey: trackId + ':' + (q.id || stableId(trackId, q, idx)),
+    };
+    if (q.topic) row.topic = String(q.topic);
+    bank.push(row);
   });
   const domains = objectivesFile ? loadDomains(objectivesFile) : [{ id: '1', weight: 1 }];
   return {

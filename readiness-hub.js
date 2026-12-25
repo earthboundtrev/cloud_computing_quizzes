@@ -41,9 +41,21 @@
     }
   }
 
-  function buildExamRuns(profile, quizId) {
+  function topicToDomainMap(catalog) {
+    var map = Object.create(null);
+    if (!catalog || !catalog.bank) return map;
+    catalog.bank.forEach(function (row) {
+      if (row.topic && row.domainId != null) {
+        map[row.topic] = String(row.domainId);
+      }
+    });
+    return map;
+  }
+
+  function buildExamRuns(profile, quizId, catalog) {
     var runs = [];
     if (!profile) return runs;
+    var topicMap = topicToDomainMap(catalog || catalogForQuiz(quizId));
     var attempts = profile.sessionAttempts;
     if (!attempts || typeof attempts !== 'object') return runs;
     var meta = profile.examRunMeta || Object.create(null);
@@ -62,7 +74,10 @@
         var c = Number(cell.correct) || 0;
         if (t <= 0) return;
         if (c > t) c = t;
-        perDomain[topic] = { c: c, t: t };
+        var domKey = topicMap[topic] || topic;
+        if (!perDomain[domKey]) perDomain[domKey] = { c: 0, t: 0 };
+        perDomain[domKey].c += c;
+        perDomain[domKey].t += t;
         totalC += c;
         totalT += t;
       });
@@ -80,10 +95,10 @@
 
   function srsForQuiz(quizId, catalog) {
     var srs = srsApi();
-    if (!srs || !srs.loadState) {
-      return { items: {}, mastered: {} };
+    var state = { items: Object.create(null), mastered: Object.create(null) };
+    if (srs && srs.loadState) {
+      state = srs.loadState();
     }
-    var state = srs.loadState();
     var items = Object.create(null);
     var mastered = Object.create(null);
     var prefix = quizId + ':';

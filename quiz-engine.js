@@ -1487,6 +1487,7 @@
     if (!extra) return;
     finishStrongOffered = true;
     extra._finishStrong = true;
+    prepareQuestionShuffle(extra);
     sessionQuestions.push(extra);
     var totalEl = document.getElementById('q-total');
     if (totalEl) totalEl.textContent = String(sessionQuestions.length);
