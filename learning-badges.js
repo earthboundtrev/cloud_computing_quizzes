@@ -21,6 +21,8 @@
   var TOAST_MS = 4000;
   var MAX_REVIEWS_CLEARED = 99999;
   var MAX_EXAM_SESSIONS = 200;
+  var MAX_REVIEW_EVENTS = 500;
+  var MAX_BADGE_MAP_KEY_LEN = 128;
 
   var BADGE_DEFS = [
     { id: 'first_step', label: 'First Step', criteria: 'Meet your daily goal once.' },
@@ -56,6 +58,33 @@
     return key === '__proto__' || key === 'constructor' || key === 'prototype';
   }
 
+  var ALLOWED_BADGE_IDS = Object.create(null);
+  BADGE_DEFS.forEach(function (d) {
+    ALLOWED_BADGE_IDS[d.id] = true;
+  });
+
+  function isAllowedBadgeMapKey(key) {
+    if (typeof key !== 'string' || !key.length) return false;
+    if (isReservedKeyName(key)) return false;
+    if (key.length > MAX_BADGE_MAP_KEY_LEN) return false;
+    return true;
+  }
+
+  function pruneReviewEventsMap(events) {
+    var out = Object.create(null);
+    if (!events || typeof events !== 'object') return out;
+    var keys = Object.keys(events).filter(function (k) {
+      return isAllowedBadgeMapKey(k) && events[k];
+    });
+    if (keys.length > MAX_REVIEW_EVENTS) {
+      keys = keys.slice(keys.length - MAX_REVIEW_EVENTS);
+    }
+    keys.forEach(function (k) {
+      out[k] = true;
+    });
+    return out;
+  }
+
   function defaultBadges() {
     return {
       earned: Object.create(null),
@@ -63,6 +92,7 @@
       reviewEvents: Object.create(null),
       reviewsCleared: 0,
       certPassedDate: null,
+      certPassedRevision: 0,
       backfillDone: false,
       comebackPending: false,
     };
@@ -74,6 +104,7 @@
     var y = parseInt(p[0], 10);
     var m = parseInt(p[1], 10);
     var d = parseInt(p[2], 10);
+    if (y < 2000 || y > 2099) return false;
     if (m < 1 || m > 12 || d < 1 || d > 31) return false;
     var dt = new Date(y, m - 1, d);
     return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
@@ -84,7 +115,7 @@
     if (!raw || typeof raw !== 'object') return out;
     if (raw.earned && typeof raw.earned === 'object') {
       Object.keys(raw.earned).forEach(function (id) {
-        if (isReservedKeyName(id)) return;
+        if (!isAllowedBadgeMapKey(id) || !ALLOWED_BADGE_IDS[id]) return;
         var ts = parseInt(raw.earned[id], 10);
         if (ts > 0) out.earned[id] = ts;
       });
@@ -92,22 +123,25 @@
     if (raw.examSessions && typeof raw.examSessions === 'object') {
       var n = 0;
       Object.keys(raw.examSessions).forEach(function (sid) {
-        if (isReservedKeyName(sid) || n >= MAX_EXAM_SESSIONS) return;
+        if (!isAllowedBadgeMapKey(sid) || n >= MAX_EXAM_SESSIONS) return;
         var cell = raw.examSessions[sid];
         if (!cell || typeof cell !== 'object') return;
         out.examSessions[String(sid)] = { passed: !!cell.passed, at: parseInt(cell.at, 10) || 0 };
         n += 1;
       });
     }
-    if (raw.reviewEvents && typeof raw.reviewEvents === 'object') {
-      Object.keys(raw.reviewEvents).forEach(function (eid) {
-        if (isReservedKeyName(eid)) return;
-        if (raw.reviewEvents[eid]) out.reviewEvents[String(eid)] = true;
-      });
+    out.reviewEvents = pruneReviewEventsMap(raw.reviewEvents);
+    var revKeyCount = Object.keys(out.reviewEvents).length;
+    out.reviewsCleared = Math.max(
+      0,
+      Math.min(MAX_REVIEWS_CLEARED, Math.max(parseInt(raw.reviewsCleared, 10) || 0, revKeyCount))
+    );
+    if (raw.certPassedDate != null && typeof raw.certPassedDate === 'string' && isValidIsoDate(raw.certPassedDate)) {
+      out.certPassedDate = raw.certPassedDate;
     }
-    out.reviewsCleared = Math.max(0, Math.min(MAX_REVIEWS_CLEARED, parseInt(raw.reviewsCleared, 10) || 0));
-    if (raw.certPassedDate && isValidIsoDate(String(raw.certPassedDate))) {
-      out.certPassedDate = String(raw.certPassedDate);
+    out.certPassedRevision = Math.max(0, parseInt(raw.certPassedRevision, 10) || 0);
+    if (!out.certPassedDate) {
+      delete out.earned.cert_passed;
     }
     out.backfillDone = !!raw.backfillDone;
     out.comebackPending = !!raw.comebackPending;
@@ -136,16 +170,40 @@
     Object.keys(B.reviewEvents).forEach(function (k) {
       out.reviewEvents[k] = true;
     });
+    out.reviewEvents = pruneReviewEventsMap(out.reviewEvents);
     out.reviewsCleared = Math.min(
       MAX_REVIEWS_CLEARED,
       Math.max(A.reviewsCleared, B.reviewsCleared, Object.keys(out.reviewEvents).length)
     );
     out.backfillDone = A.backfillDone || B.backfillDone;
     out.comebackPending = A.comebackPending || B.comebackPending;
-    if (A.certPassedDate && B.certPassedDate) {
+    var revA = A.certPassedRevision || 0;
+    var revB = B.certPassedRevision || 0;
+    if (revA > revB) {
+      out.certPassedDate = A.certPassedDate;
+      out.certPassedRevision = revA;
+    } else if (revB > revA) {
+      out.certPassedDate = B.certPassedDate;
+      out.certPassedRevision = revB;
+    } else if (A.certPassedDate && B.certPassedDate) {
       out.certPassedDate = A.certPassedDate < B.certPassedDate ? A.certPassedDate : B.certPassedDate;
+      out.certPassedRevision = revA;
+    } else if (A.certPassedDate) {
+      out.certPassedDate = A.certPassedDate;
+      out.certPassedRevision = revA;
+    } else if (B.certPassedDate) {
+      out.certPassedDate = B.certPassedDate;
+      out.certPassedRevision = revB;
     } else {
-      out.certPassedDate = A.certPassedDate || B.certPassedDate;
+      out.certPassedDate = null;
+      out.certPassedRevision = Math.max(revA, revB);
+    }
+    if (out.certPassedDate) {
+      if (!out.earned.cert_passed) {
+        out.earned.cert_passed = Math.max(A.earned.cert_passed || 0, B.earned.cert_passed || 0, out.certPassedRevision);
+      }
+    } else {
+      delete out.earned.cert_passed;
     }
     return out;
   }
@@ -326,14 +384,19 @@
 
   function queueToasts(ids, opts) {
     opts = opts || {};
+    toastExtra = 0;
     if (opts.migrationSummary) {
       toastQueue = [{ kind: 'summary', count: ids.length, firstId: ids[0] }];
-      toastExtra = Math.max(0, ids.length - 1);
       return;
     }
     ids.forEach(function (id) {
       toastQueue.push({ kind: 'badge', id: id });
     });
+  }
+
+  function badgeToastRemainingLabel(remainingAfterCurrent) {
+    var n = Math.max(0, parseInt(remainingAfterCurrent, 10) || 0);
+    return n > 0 ? ' (+' + String(n) + ' more)' : '';
   }
 
   function primaryCtaBottomPx() {
@@ -411,10 +474,7 @@
           : 'Badge unlocked: ' + title0;
     } else {
       var def = badgeDefById(item.id);
-      var extra =
-        toastQueue.length > 0 || toastExtra > 0
-          ? ' (+' + String((toastQueue.length || 0) + toastExtra) + ' more)'
-          : '';
+      var extra = badgeToastRemainingLabel(toastQueue.length);
       text.textContent = 'Badge unlocked: ' + (def ? def.label : item.id) + extra;
     }
     wrap.appendChild(text);
@@ -450,9 +510,6 @@
     if (existing) return;
     if (!toastQueue.length) return;
     var item = toastQueue.shift();
-  if (item.kind === 'badge' && toastQueue.length) {
-      toastExtra = toastQueue.length;
-    }
     showOneToast(item);
   }
 
@@ -493,9 +550,10 @@
     var eid = String(payload.eventId);
     if (state.badges.reviewEvents[eid]) return state;
     state.badges.reviewEvents[eid] = true;
+    state.badges.reviewEvents = pruneReviewEventsMap(state.badges.reviewEvents);
     state.badges.reviewsCleared = Math.min(
       MAX_REVIEWS_CLEARED,
-      state.badges.reviewsCleared + 1
+      Math.max(state.badges.reviewsCleared + 1, Object.keys(state.badges.reviewEvents).length)
     );
     return state;
   }
@@ -520,13 +578,22 @@
     return earned;
   }
 
-  function setCertPassedDateOnState(state, dateStr) {
+  function setCertPassedDateOnState(state, dateStr, nowMs) {
     state.badges = normalizeBadges(state.badges);
     if (!dateStr) {
+      var revClear = nowMs != null ? parseInt(nowMs, 10) : Date.now();
+      if (!isFinite(revClear) || revClear < 0) revClear = Date.now();
+      state.badges.certPassedRevision = revClear;
       state.badges.certPassedDate = null;
+      delete state.badges.earned.cert_passed;
       return { ok: true };
     }
-    if (!isValidIsoDate(dateStr)) return { ok: false, error: 'invalid_date' };
+    if (typeof dateStr !== 'string' || !isValidIsoDate(dateStr)) {
+      return { ok: false, error: 'invalid_date' };
+    }
+    var rev = nowMs != null ? parseInt(nowMs, 10) : Date.now();
+    if (!isFinite(rev) || rev < 0) rev = Date.now();
+    state.badges.certPassedRevision = rev;
     state.badges.certPassedDate = dateStr;
     return { ok: true };
   }
@@ -561,6 +628,7 @@
       '.badge-grid-close { min-height: 44px; min-width: 44px; margin-top: 0.75rem; padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid rgba(148,163,184,0.35); background: transparent; color: var(--text); cursor: pointer; font-family: inherit; }',
       '.settings-cert-passed-row { margin-top: 0.75rem; }',
       '.settings-cert-passed-row label { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-height: 44px; }',
+      '.settings-cert-date-input { min-height: 44px; min-width: 44px; box-sizing: border-box; padding: 0.35rem 0.5rem; }',
       '.settings-open-badges-btn { min-height: 44px; margin-top: 0.5rem; padding: 0.5rem 0.85rem; border-radius: 8px; border: 1px solid rgba(148,163,184,0.35); background: transparent; color: var(--text); cursor: pointer; font-family: inherit; }',
     ].join('\n');
     document.head.appendChild(style);
@@ -675,6 +743,9 @@
     READINESS_EXAM_READY_PCT: READINESS_EXAM_READY_PCT,
     READINESS_TOPIC_PCT: READINESS_TOPIC_PCT,
     PASSING_EXAM_RUNS_REQUIRED: PASSING_EXAM_RUNS_REQUIRED,
+    MAX_REVIEW_EVENTS: MAX_REVIEW_EVENTS,
+    MAX_BADGE_MAP_KEY_LEN: MAX_BADGE_MAP_KEY_LEN,
+    ALLOWED_BADGE_IDS: ALLOWED_BADGE_IDS,
     BADGE_DEFS: BADGE_DEFS,
     defaultBadges: defaultBadges,
     normalizeBadges: normalizeBadges,
@@ -691,6 +762,8 @@
     onReviewEvent: onReviewEvent,
     setCertPassedDateOnState: setCertPassedDateOnState,
     queueToasts: queueToasts,
+    badgeToastRemainingLabel: badgeToastRemainingLabel,
+    pruneReviewEventsMap: pruneReviewEventsMap,
     flushToasts: flushToasts,
     flushDeferredToasts: flushDeferredToasts,
     dismissAllToasts: dismissAllToasts,

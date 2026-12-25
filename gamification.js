@@ -198,6 +198,7 @@
         reviewEvents: Object.create(null),
         reviewsCleared: 0,
         certPassedDate: null,
+        certPassedRevision: 0,
         backfillDone: false,
         comebackPending: false
       }
@@ -2095,7 +2096,7 @@
       certSave.addEventListener('click', function () {
         var raw = certInput.value;
         withLockedWrite(function (state) {
-          var res = badgeMod.setCertPassedDateOnState(state, raw || null);
+          var res = badgeMod.setCertPassedDateOnState(state, raw || null, Date.now());
           if (!res.ok) return null;
           badgeMod.evaluateBadges(state, { silent: true });
           return state;

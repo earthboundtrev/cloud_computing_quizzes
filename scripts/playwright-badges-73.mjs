@@ -47,6 +47,10 @@ try {
     }
   });
   const page = await context.newPage();
+  const pageErrors = [];
+  page.on('pageerror', function (err) {
+    pageErrors.push(err && err.message ? err.message : String(err));
+  });
   await page.goto('http://127.0.0.1:' + port + '/index.html', { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => {
     localStorage.setItem(
@@ -75,6 +79,11 @@ try {
   await page.getByRole('button', { name: 'View badges' }).click();
   await page.waitForSelector('.badge-grid-dialog');
   await page.locator('.badge-grid-close').click();
+  const certHeight = await page.evaluate(() => {
+    const el = document.querySelector('.settings-cert-date-input');
+    return el ? el.getBoundingClientRect().height : 0;
+  });
+  if (certHeight < 44) throw new Error('cert date input height ' + certHeight);
   if (await toast.isVisible()) {
     await page.evaluate(() => {
       const el = document.getElementById('badge-quiet-toast');
@@ -110,6 +119,65 @@ try {
   await page.waitForSelector('#quiz-area:not(.hidden)');
   const vis = await page.locator('#badge-quiet-toast').isVisible();
   if (vis) throw new Error('toast visible during quiz');
+
+  await page.evaluate(() => {
+    window.CloudCramBadges.dismissAllToasts();
+    window.CloudCramBadges.queueToasts(['first_step', 'streak_7', 'streak_30']);
+    const len = 2;
+    const label = window.CloudCramBadges.badgeToastRemainingLabel(len);
+    if (label !== ' (+2 more)') throw new Error('toast count 3: ' + label);
+    window.CloudCramBadges.dismissAllToasts();
+    window.CloudCramBadges.queueToasts(['first_step', 'streak_7']);
+    const label2 = window.CloudCramBadges.badgeToastRemainingLabel(1);
+    if (label2 !== ' (+1 more)') throw new Error('toast count 2: ' + label2);
+  });
+
+  await page.goto('http://127.0.0.1:' + port + '/aws_aif_quiz.html', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => {
+    localStorage.setItem(
+      'cloudcram_game_v1',
+      JSON.stringify({
+        v: 1,
+        firstRunDone: true,
+        dailyGoal: 1,
+        streak: 0,
+        badges: { backfillDone: true, earned: {} },
+        dayRecords: { '2026-12-25': { answers: 0, met: false, kind: 'normal' } },
+      })
+    );
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  const quizErrors = [];
+  page.removeAllListeners('pageerror');
+  page.on('pageerror', function (err) {
+    quizErrors.push(err && err.message ? err.message : String(err));
+  });
+  await page.click('#start-btn');
+  await page.waitForSelector('#quiz-area:not(.hidden)');
+  for (let guard = 0; guard < 80; guard++) {
+    if (await page.locator('#results-screen:not(.hidden)').isVisible()) break;
+    const option = page.locator('#options .option:not(.disabled)').first();
+    if (await option.count()) await option.click();
+    const orderBtn = page.locator('.order-check-wrap button');
+    if (await orderBtn.count()) await orderBtn.first().click();
+    const matchBtn = page.locator('.match-check-btn:not([disabled])');
+    if (await matchBtn.count()) await matchBtn.first().click();
+    const multiBtn = page.locator('.multi-check-wrap button');
+    if (await multiBtn.count()) await multiBtn.first().click();
+    const next = page.locator('#next-btn');
+    if (await next.isVisible()) await next.click();
+  }
+  await page.waitForSelector('#results-screen:not(.hidden)', { timeout: 90000 });
+  await page.waitForTimeout(800);
+  if (quizErrors.length) throw new Error('pageerror on results: ' + quizErrors.join(' | '));
+  await page.evaluate(() => {
+    window.CloudCramBadges.queueToasts(['first_step']);
+    window.CloudCramBadges.flushToasts('results');
+  });
+  const resultsToast = page.locator('#badge-quiet-toast');
+  await resultsToast.waitFor({ state: 'visible', timeout: 8000 });
+  if (pageErrors.length) throw new Error('pageerror on hub: ' + pageErrors.join(' | '));
+
   console.log('playwright-badges-73: ok');
 } finally {
   await browser.close();

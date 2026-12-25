@@ -1109,6 +1109,28 @@ function createBrainDumpIdbHarness(seedRecords) {
     assertUnderCapAccepted('answerDedup', build);
   });
 
+  await test('rejects unknown badge id in game import', function () {
+    const err = dataImport.validateGameImportString(
+      JSON.stringify({
+        v: 1,
+        badges: { earned: { not_a_badge: 1 } },
+      })
+    );
+    assert(err && err.code === 'game_type', 'unknown badge');
+  });
+
+  await test('accepts over-cap reviewEvents keys for prune on merge', function () {
+    const events = makeKeyedPlainObject(520, function (i) {
+      return 'rev' + i;
+    }, function () {
+      return true;
+    });
+    const err = dataImport.validateGameImportString(
+      JSON.stringify({ v: 1, badges: { reviewEvents: events } })
+    );
+    assert(err === null, 'pruned later, not rejected at import');
+  });
+
   await test('rejects invalid cloudcram_srs_v1 in import payload', function () {
     const res = dataImport.validatePayloadRoot(
       minimalPayload({

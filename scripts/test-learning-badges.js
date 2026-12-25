@@ -132,8 +132,54 @@ test('cert_passed date only in state', function () {
   var st = loadGame().defaultState();
   var bad = badges.setCertPassedDateOnState(st, 'not-a-date');
   assert(!bad.ok, 'reject');
-  var ok = badges.setCertPassedDateOnState(st, '2026-06-15');
+  assert(!badges.isValidIsoDate('1999-12-31'), 'year before 2000');
+  assert(!badges.isValidIsoDate('2100-01-01'), 'year after 2099');
+  var ok = badges.setCertPassedDateOnState(st, '2026-06-15', 100);
   assert(ok.ok && st.badges.certPassedDate === '2026-06-15', 'stored');
+  var earned = badges.evaluateBadges(st, { silent: false });
+  assert(earned.indexOf('cert_passed') >= 0, 'cert badge awards after date set');
+});
+
+test('clear cert removes earned and wins merge by revision', function () {
+  var st = loadGame().defaultState();
+  badges.setCertPassedDateOnState(st, '2020-06-01', 1);
+  st.badges.earned.cert_passed = 1;
+  badges.setCertPassedDateOnState(st, null, 5000);
+  assert(!st.badges.certPassedDate && !st.badges.earned.cert_passed, 'cleared locally');
+  var oldTab = badges.normalizeBadges({
+    certPassedDate: '2020-06-01',
+    certPassedRevision: 0,
+    earned: { cert_passed: 1 },
+  });
+  var clearedTab = badges.normalizeBadges({
+    certPassedDate: null,
+    certPassedRevision: 5000,
+    earned: {},
+  });
+  var m = badges.mergeBadges(clearedTab, oldTab);
+  assert(m.certPassedDate === null && !m.earned.cert_passed, 'merge respects clear');
+});
+
+test('normalizeBadges allowlists earned keys and caps reviewEvents', function () {
+  var events = Object.create(null);
+  for (var i = 0; i < badges.MAX_REVIEW_EVENTS + 50; i++) {
+    events['e' + i] = true;
+  }
+  var b = badges.normalizeBadges({
+    earned: { first_step: 1, not_a_real_badge: 9 },
+    reviewEvents: events,
+  });
+  assert(!b.earned.not_a_real_badge, 'unknown badge dropped');
+  assert(Object.keys(b.reviewEvents).length === badges.MAX_REVIEW_EVENTS, 'review cap');
+});
+
+test('toast +N more shows remaining after current badge', function () {
+  badges.dismissAllToasts();
+  badges.queueToasts(['first_step', 'streak_7', 'streak_30']);
+  assert(badges.badgeToastRemainingLabel(2) === ' (+2 more)', '3 queued');
+  badges.dismissAllToasts();
+  badges.queueToasts(['first_step', 'streak_7']);
+  assert(badges.badgeToastRemainingLabel(1) === ' (+1 more)', '2 queued');
 });
 
 test('review event idempotent', function () {

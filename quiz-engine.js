@@ -1655,18 +1655,17 @@
     paintResults();
     Promise.all([finalizePromise, profilePromise]).then(function () {
       paintResults();
-      if (window.CloudCramGame && window.CloudCramGame.syncWrite && window.CloudCramBadges) {
-        window.CloudCramGame.syncWrite(function (st) {
-          window.CloudCramBadges.evaluateBadges(st, { silent: true });
-          return st;
-        }).then(function () {
-          if (window.CloudCramBadges && window.CloudCramBadges.flushToasts) {
-            window.CloudCramBadges.flushToasts('results');
-          }
-        });
-      } else if (window.CloudCramBadges && window.CloudCramBadges.flushToasts) {
-        window.CloudCramBadges.flushToasts('results');
-      }
+      Promise.resolve().then(function () {
+        if (window.CloudCramGame && window.CloudCramGame.syncWrite && window.CloudCramBadges) {
+          window.CloudCramGame.syncWrite(function (st) {
+            window.CloudCramBadges.evaluateBadges(st, { silent: true });
+            return st;
+          });
+        }
+        if (window.CloudCramBadges && window.CloudCramBadges.flushToasts) {
+          window.CloudCramBadges.flushToasts('results');
+        }
+      });
     });
     if (window.CloudCramSrs && window.CloudCramSrs.flushPendingWrites) {
       window.CloudCramSrs.flushPendingWrites().then(updateSrsResultsLine);
