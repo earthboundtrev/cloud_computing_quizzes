@@ -1937,6 +1937,7 @@
     var back = start.querySelector('.back-home');
     var hint = document.getElementById('focus-hint');
     var mlConceptsBtn = document.getElementById('start-ml-concepts-btn');
+    var readinessHost = document.getElementById('readiness-card-host');
     if (back) {
       keep.add(back);
     }
@@ -1945,6 +1946,9 @@
     }
     if (mlConceptsBtn) {
       keep.add(mlConceptsBtn);
+    }
+    if (readinessHost) {
+      keep.add(readinessHost);
     }
     keep.add(startBtn);
     return { keep: keep, back: back, hint: hint, startBtn: startBtn };
@@ -2075,6 +2079,9 @@
     }
     if (hint) {
       start.insertBefore(hint, startBtn);
+    }
+    if (window.CloudCramReadinessUi && typeof window.CloudCramReadinessUi.ensureStartCardHost === 'function') {
+      window.CloudCramReadinessUi.ensureStartCardHost();
     }
     start.setAttribute('data-narrow-layout', '1');
     if (hideFocusedControl && typeof summary.focus === 'function') {
