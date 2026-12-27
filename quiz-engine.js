@@ -49,7 +49,6 @@
   var quizSessionId = null;
   var profileWriteQueue = Promise.resolve();
   var pendingProfileFlush = null;
-  var pendingExamRunFlush = null;
   var reviewOnlyFromUrl = false;
   var srsSessionCleared = 0;
   var sessionXpTotal = 0;
@@ -150,8 +149,8 @@
     return newQuizSessionId();
   }
 
-  function queueProfileAttemptWrite(attempt) {
-    pendingProfileFlush = { attempt: attempt, key: PROFILE_KEY };
+  function queueProfileAttemptWrite(attempt, examRun) {
+    pendingProfileFlush = { attempt: attempt, examRun: examRun || null, key: PROFILE_KEY };
     if (!window.CloudCramStorageMerge || !window.CloudCramStorageMerge.saveProfileAttempt) {
       var profile = getProfile();
       if (window.CloudCramStorageMerge && window.CloudCramStorageMerge.applyProfileAttempt) {
@@ -182,6 +181,7 @@
           lockName: PROFILE_KEY,
           quizId: QUIZ_ID,
           attempt: attempt,
+          examRun: examRun,
           localStorage: localStorage,
           locks: locks
         });
@@ -1557,58 +1557,31 @@
     return n;
   }
 
-  function queueExamRunWrite(run) {
-    pendingExamRunFlush = { run: run, key: PROFILE_KEY };
-    if (!window.CloudCramStorageMerge || !window.CloudCramStorageMerge.saveProfileExamRun) {
-      pendingExamRunFlush = null;
-      return Promise.resolve(null);
-    }
-    var locks = typeof navigator !== 'undefined' ? navigator.locks : null;
-    return profileWriteQueue
-      .then(function () {
-        return window.CloudCramStorageMerge.saveProfileExamRun({
-          storageKey: PROFILE_KEY,
-          lockName: PROFILE_KEY,
-          quizId: QUIZ_ID,
-          run: run,
-          localStorage: localStorage,
-          locks: locks
-        });
-      })
-      .then(function (profile) {
-        if (pendingExamRunFlush && pendingExamRunFlush.run === run) {
-          pendingExamRunFlush = null;
-        }
-        return profile;
-      })
-      .catch(function () {
-        profileWriteQueue = Promise.resolve();
-      });
-  }
-
   function saveSessionToProfile() {
+    var attemptId = newSessionAttemptId();
+    var stats = buildSessionTopicStats();
     var attempt = {
-      id: newSessionAttemptId(),
-      topicStats: buildSessionTopicStats(),
+      id: attemptId,
+      topicStats: stats,
       sessionMeta: {
         mode: isExamSession() ? 'exam' : 'practice',
         at: Date.now()
       }
     };
-    var examPromise = Promise.resolve();
+    var examRun = null;
     if (
       isExamSession() &&
       window.CloudCramReadinessHub &&
       window.CloudCramReadinessHub.buildExamRunRecord
     ) {
-      var run = window.CloudCramReadinessHub.buildExamRunRecord(
+      examRun = window.CloudCramReadinessHub.buildExamRunRecord(
         QUIZ_ID,
-        buildSessionTopicStats(),
-        sessionQuestions.length
+        stats,
+        sessionQuestions.length,
+        attemptId
       );
-      if (run) examPromise = queueExamRunWrite(run);
     }
-    return Promise.all([queueProfileAttemptWrite(attempt), examPromise]);
+    return queueProfileAttemptWrite(attempt, examRun);
   }
 
   function showResults() {

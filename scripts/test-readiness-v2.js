@@ -89,6 +89,17 @@ test('byDay prune keeps at most 120 days', function () {
   assert.strictEqual(Object.keys(pruned).length, persist.BY_DAY_MAX_DAYS);
 });
 
+test('applyPatch merge cannot inflate R on overwrite', function () {
+  let s = persist.defaultState();
+  s.byDay.az900 = { '2026-06-01': { R: 80, D: { '1': 80 } } };
+  s = persist.applyPatch(s, {
+    quizId: 'az900',
+    date: '2026-06-01',
+    snap: { R: 50, D: { '1': 40 } }
+  });
+  assert.strictEqual(s.byDay.az900['2026-06-01'].R, 50);
+});
+
 test('merge by day cannot inflate R on conflict', function () {
   const a = { '2026-06-01': { R: 60, D: { '1': 55 } } };
   const b = { '2026-06-01': { R: 72, D: { '1': 70 } } };
@@ -157,8 +168,8 @@ test('profile merge examRuns by id without duplicates', function () {
     perDomain: { '1': { c: 1, t: 2 } }
   };
   const p1 = merge.parseProfile(null, 'az900');
-  const p2 = merge.applyExamRun(p1, run);
-  const p3 = merge.applyExamRun(p2, run);
+  const p2 = merge.applyExamRun(p1, run, 'az900');
+  const p3 = merge.applyExamRun(p2, run, 'az900');
   assert.strictEqual(p3.examRuns.length, 1);
 });
 

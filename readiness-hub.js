@@ -136,27 +136,47 @@
     };
   }
 
-  function buildExamRuns(profile, quizId, catalog) {
-    var runs = [];
-    if (!profile) return runs;
-    var cat = catalog || catalogForQuiz(quizId);
-    if (Array.isArray(profile.examRuns) && profile.examRuns.length) {
-      profile.examRuns.forEach(function (row) {
-        var norm = normalizeExamRunRecord(row, quizId);
-        if (norm && (!norm.quizId || norm.quizId === quizId)) runs.push(norm);
+  function unionExamRuns(lists) {
+    var map = Object.create(null);
+    lists.forEach(function (list) {
+      (list || []).forEach(function (run) {
+        if (!run) return;
+        var key = run.id || String(run.at) + ':' + run.n;
+        if (!map[key]) map[key] = run;
       });
-    }
-    if (runs.length) return runs;
-    return buildExamRunsFromLegacy(profile, quizId, cat);
+    });
+    return Object.keys(map)
+      .map(function (k) {
+        return map[k];
+      })
+      .sort(function (a, b) {
+        return (a.at || 0) - (b.at || 0);
+      });
   }
 
-  function buildExamRunRecord(quizId, topicStats, questionCount) {
+  function buildExamRuns(profile, quizId, catalog) {
+    if (!profile) return [];
+    var cat = catalog || catalogForQuiz(quizId);
+    var fromNew = [];
+    if (Array.isArray(profile.examRuns)) {
+      profile.examRuns.forEach(function (row) {
+        var norm = normalizeExamRunRecord(row, quizId);
+        if (norm && (!norm.quizId || norm.quizId === quizId)) fromNew.push(norm);
+      });
+    }
+    var fromLegacy = buildExamRunsFromLegacy(profile, quizId, cat);
+    return unionExamRuns([fromLegacy, fromNew]);
+  }
+
+  function buildExamRunRecord(quizId, topicStats, questionCount, attemptId) {
     var cat = catalogForQuiz(quizId);
     var topicMap = topicToDomainMap(cat);
     var built = topicStatsToPerDomain(topicStats, topicMap);
     if (!built) return null;
     var merge = typeof CloudCramStorageMerge !== 'undefined' ? CloudCramStorageMerge : null;
-    var id = merge && merge.newAttemptId ? merge.newAttemptId() : 'er-' + Date.now();
+    var id = attemptId;
+    if (!id && merge && merge.newAttemptId) id = merge.newAttemptId();
+    if (!id) id = 'er-' + Date.now().toString(36);
     return {
       id: id,
       mode: 'exam',
@@ -302,6 +322,7 @@
   function maybeRecordDailySnapshot(quizId, nowMs) {
     if (!quizId) return Promise.resolve(null);
     var r = computeQuizReadiness(quizId, nowMs);
+    if (r && r.missing) return Promise.resolve(null);
     var persist =
       typeof CloudCramReadinessPersist !== 'undefined' ? CloudCramReadinessPersist : null;
     if (!persist || !persist.recordDailySnapshot) return Promise.resolve(null);

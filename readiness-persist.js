@@ -192,12 +192,18 @@
     state = normalizeState(state);
     var quizId = String(patch.quizId);
     var date = String(patch.date);
-    var snap = {
+    var incoming = {
+      date: date,
       R: clampPct(Number(patch.snap.R)),
       D: normalizeDomainMap(patch.snap.D)
     };
     if (!state.byDay[quizId]) state.byDay[quizId] = Object.create(null);
-    state.byDay[quizId][date] = snap;
+    var prev = state.byDay[quizId][date];
+    var merged = mergeSnapshot(
+      prev ? { date: date, R: prev.R, D: prev.D } : null,
+      incoming
+    );
+    state.byDay[quizId][date] = { R: merged.R, D: merged.D };
     return state;
   }
 
@@ -237,8 +243,16 @@
     return local;
   }
 
+  function writesBlocked() {
+    return (
+      typeof window !== 'undefined' &&
+      window.cloudCramStorageWritesBlocked &&
+      window.cloudCramStorageWritesBlocked()
+    );
+  }
+
   function persist(ls, state) {
-    if (!ls) return;
+    if (!ls || writesBlocked()) return;
     Object.keys(state.byDay).forEach(function (qid) {
       state.byDay[qid] = pruneByDayQuiz(state.byDay[qid]);
     });
@@ -262,10 +276,14 @@
 
   function withLockedWrite(ls, locks, mutator) {
     return runLocked(locks, function () {
+      var merge = getMerge();
       var current = applyPendingPatches(stateFromRaw(readRawMerged(ls)));
       var next = mutator(current) || current;
       next = normalizeState(next);
       persist(ls, next);
+      if (merge && merge.drainKeyedRecords) {
+        merge.drainKeyedRecords(STORAGE_KEY);
+      }
       return next;
     });
   }
@@ -295,9 +313,15 @@
     };
     var patch = { quizId: quizId, date: dateStr, snap: snap };
     publishPatch(patch);
+    if (writesBlocked()) return Promise.resolve(null);
     return syncWrite(ls, locks, function (state) {
       if (!state.byDay[quizId]) state.byDay[quizId] = Object.create(null);
-      state.byDay[quizId][dateStr] = { R: snap.R, D: snap.D };
+      var prev = state.byDay[quizId][dateStr];
+      var merged = mergeSnapshot(
+        prev ? { date: dateStr, R: prev.R, D: prev.D } : null,
+        { date: dateStr, R: snap.R, D: snap.D }
+      );
+      state.byDay[quizId][dateStr] = { R: merged.R, D: merged.D };
       state.byDay[quizId] = pruneByDayQuiz(state.byDay[quizId]);
       return state;
     });

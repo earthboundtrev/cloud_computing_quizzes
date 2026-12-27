@@ -315,9 +315,11 @@
     }
     if (msg.type === 'profile-exam-run') {
       if (!validateProfileStorageKey(msg.storageKey) || !isPlainObject(msg.run)) return false;
+      if (!isValidBroadcastId(msg.run.id)) return false;
       var hubV = getReadinessHubApi();
       if (!hubV || !hubV.normalizeExamRunRecord) return false;
-      return !!hubV.normalizeExamRunRecord(msg.run, 'quiz');
+      var qid = msg.storageKey.replace(/^study_sessions_profile_/, '');
+      return !!hubV.normalizeExamRunRecord(msg.run, qid);
     }
     return false;
   }
@@ -583,10 +585,12 @@
     return list;
   }
 
-  function applyExamRun(profile, run) {
-    if (!run || !run.id || isReservedKeyName(run.id)) return profile;
+  function applyExamRun(profile, run, quizId) {
+    var hub = getReadinessHubApi();
+    var norm = hub && hub.normalizeExamRunRecord ? hub.normalizeExamRunRecord(run, quizId) : null;
+    if (!norm || !norm.id || isReservedKeyName(norm.id)) return profile;
     profile = profile || defaultProfile();
-    profile.examRuns = mergeExamRuns(profile.examRuns, [run]);
+    profile.examRuns = mergeExamRuns(profile.examRuns, [norm]);
     return profile;
   }
 
@@ -829,6 +833,18 @@
 
   function handleStorageEvent(ev, localStorage, locks) {
     if (!ev || !ev.key) return;
+    if (ev.key === READINESS_STORAGE_KEY) {
+      var rd = getReadinessPersistApi();
+      if (rd && rd.mergeStorageEvent && ev.newValue) {
+        var mergedReady = rd.mergeStorageEvent(ev);
+        if (mergedReady && localStorage) {
+          try {
+            localStorage.setItem(READINESS_STORAGE_KEY, mergedReady);
+          } catch (eRd) {}
+        }
+      }
+      return;
+    }
     if (ev.key.indexOf('study_sessions_profile_') !== 0) return;
     if (!ev.newValue) {
       delete peerRawByKey[ev.key];
@@ -998,11 +1014,13 @@
     opts = opts || {};
     var storageKey = opts.storageKey;
     var attempt = opts.attempt;
+    var examRun = opts.examRun;
     var quizId = opts.quizId;
     var localStorage = opts.localStorage;
     if (!storageKey || !attempt || !localStorage) return null;
 
     if (!opts.skipPublish) publishProfileAttempt(storageKey, attempt);
+    if (examRun && !opts.skipPublish) publishProfileExamRun(storageKey, examRun);
 
     function applyLocalDeltas(base) {
       var current = base;
@@ -1013,9 +1031,11 @@
         current = applyProfileAttempt(current, a);
       });
       peekProfileExamRuns(storageKey).forEach(function (r) {
-        current = applyExamRun(current, r);
+        current = applyExamRun(current, r, quizId);
       });
-      return applyProfileAttempt(current, attempt);
+      current = applyProfileAttempt(current, attempt);
+      if (examRun) current = applyExamRun(current, examRun, quizId);
+      return current;
     }
 
     function clearPendingDeltas() {
@@ -1177,9 +1197,9 @@
         profile = applyImportBatch(profile, b);
       });
       peekProfileExamRuns(storageKey).forEach(function (r) {
-        profile = applyExamRun(profile, r);
+        profile = applyExamRun(profile, r, quizId);
       });
-      profile = applyExamRun(profile, run);
+      profile = applyExamRun(profile, run, quizId);
       return profile;
     }
 
