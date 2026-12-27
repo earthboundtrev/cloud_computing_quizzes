@@ -16,7 +16,7 @@
 | BUGBOT | **Clean** | `grok-4.6` high — no findings |
 | TESTS | **Pass** | Full `lint.yml` node subset + `test-results-markdown-import-roundtrip.js` 4/4 |
 | ARCHITECT | **Merge-ready** | `grok-4.6` high + import security skim |
-| DEPLOY | PR open | `Refs #223`; human merge |
+| DEPLOY | PR open, **CI green** | `Refs #223`; 9 checks pass @ `051ea09`; human merge |
 
 ## Bugbot runs
 
