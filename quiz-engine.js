@@ -49,6 +49,7 @@
   var quizSessionId = null;
   var profileWriteQueue = Promise.resolve();
   var pendingProfileFlush = null;
+  var pendingExamRunFlush = null;
   var reviewOnlyFromUrl = false;
   var srsSessionCleared = 0;
   var sessionXpTotal = 0;
@@ -1556,6 +1557,35 @@
     return n;
   }
 
+  function queueExamRunWrite(run) {
+    pendingExamRunFlush = { run: run, key: PROFILE_KEY };
+    if (!window.CloudCramStorageMerge || !window.CloudCramStorageMerge.saveProfileExamRun) {
+      pendingExamRunFlush = null;
+      return Promise.resolve(null);
+    }
+    var locks = typeof navigator !== 'undefined' ? navigator.locks : null;
+    return profileWriteQueue
+      .then(function () {
+        return window.CloudCramStorageMerge.saveProfileExamRun({
+          storageKey: PROFILE_KEY,
+          lockName: PROFILE_KEY,
+          quizId: QUIZ_ID,
+          run: run,
+          localStorage: localStorage,
+          locks: locks
+        });
+      })
+      .then(function (profile) {
+        if (pendingExamRunFlush && pendingExamRunFlush.run === run) {
+          pendingExamRunFlush = null;
+        }
+        return profile;
+      })
+      .catch(function () {
+        profileWriteQueue = Promise.resolve();
+      });
+  }
+
   function saveSessionToProfile() {
     var attempt = {
       id: newSessionAttemptId(),
@@ -1565,7 +1595,20 @@
         at: Date.now()
       }
     };
-    return queueProfileAttemptWrite(attempt);
+    var examPromise = Promise.resolve();
+    if (
+      isExamSession() &&
+      window.CloudCramReadinessHub &&
+      window.CloudCramReadinessHub.buildExamRunRecord
+    ) {
+      var run = window.CloudCramReadinessHub.buildExamRunRecord(
+        QUIZ_ID,
+        buildSessionTopicStats(),
+        sessionQuestions.length
+      );
+      if (run) examPromise = queueExamRunWrite(run);
+    }
+    return Promise.all([queueProfileAttemptWrite(attempt), examPromise]);
   }
 
   function showResults() {
@@ -1626,9 +1669,13 @@
         : null;
       var sessionXpDisplay =
         totalXpAtSessionStart != null ? Math.max(0, gs.totalXp - totalXpAtSessionStart) : sessionXpTotal;
+      var estAfter =
+        window.CloudCramReadinessHub &&
+        window.CloudCramReadinessHub.computeQuizReadiness(QUIZ_ID).estimate;
       window.CloudCramGame.renderResultsSummary(progressHost, {
         readinessBefore: readinessPctStart,
         readinessAfter: readinessAfter,
+        readinessEstimate: estAfter,
         sessionXp: sessionXpDisplay,
         goalMet: gs.met,
         answers: gs.answers,
@@ -1639,6 +1686,16 @@
         levelUp: levelUp,
         shortSessionHint: gs.shortOnlyStreak >= 3
       });
+      if (window.CloudCramReadinessUi && window.CloudCramReadinessUi.renderResultsExtras) {
+        window.CloudCramReadinessUi.renderResultsExtras(progressHost, {
+          quizId: QUIZ_ID,
+          readinessBefore: readinessPctStart,
+          readinessAfter: readinessAfter
+        });
+      }
+    }
+    if (window.CloudCramReadinessHub && window.CloudCramReadinessHub.maybeRecordDailySnapshot) {
+      window.CloudCramReadinessHub.maybeRecordDailySnapshot(QUIZ_ID);
     }
     updateSrsResultsLine();
     if (
@@ -2136,6 +2193,12 @@
             if (domMode) selectedMode = domMode;
           }
           updateFocusHint();
+          if (window.CloudCramReadinessUi && window.CloudCramReadinessUi.paintStartScreen) {
+            window.CloudCramReadinessUi.paintStartScreen(QUIZ_ID);
+          }
+          if (window.CloudCramReadinessHub && window.CloudCramReadinessHub.maybeRecordDailySnapshot) {
+            window.CloudCramReadinessHub.maybeRecordDailySnapshot(QUIZ_ID);
+          }
         }
         if (typeof document === 'undefined') return;
         if (document.readyState === 'loading') {

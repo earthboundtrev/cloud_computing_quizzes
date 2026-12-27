@@ -52,7 +52,33 @@
     return map;
   }
 
-  function buildExamRuns(profile, quizId, catalog) {
+  function topicStatsToPerDomain(topicStats, topicMap) {
+    var perDomain = Object.create(null);
+    var totalC = 0;
+    var totalT = 0;
+    Object.keys(topicStats || {}).forEach(function (topic) {
+      var cell = topicStats[topic];
+      if (!cell || typeof cell !== 'object') return;
+      var t = Number(cell.total) || 0;
+      var c = Number(cell.correct) || 0;
+      if (t <= 0) return;
+      if (c > t) c = t;
+      var domKey = topicMap[topic] || topic;
+      if (!perDomain[domKey]) perDomain[domKey] = { c: 0, t: 0 };
+      perDomain[domKey].c += c;
+      perDomain[domKey].t += t;
+      totalC += c;
+      totalT += t;
+    });
+    if (totalT <= 0) return null;
+    return {
+      perDomain: perDomain,
+      percent: (totalC / totalT) * 100,
+      n: totalT
+    };
+  }
+
+  function buildExamRunsFromLegacy(profile, quizId, catalog) {
     var runs = [];
     if (!profile) return runs;
     var topicMap = topicToDomainMap(catalog || catalogForQuiz(quizId));
@@ -63,34 +89,132 @@
       var ts = meta[aid];
       var stats = attempts[aid];
       if (!stats || typeof stats !== 'object') return;
-      if (!ts || !ts.mode) return;
-      var perDomain = Object.create(null);
-      var totalC = 0;
-      var totalT = 0;
-      Object.keys(stats).forEach(function (topic) {
-        var cell = stats[topic];
-        if (!cell || typeof cell !== 'object') return;
-        var t = Number(cell.total) || 0;
-        var c = Number(cell.correct) || 0;
-        if (t <= 0) return;
-        if (c > t) c = t;
-        var domKey = topicMap[topic] || topic;
-        if (!perDomain[domKey]) perDomain[domKey] = { c: 0, t: 0 };
-        perDomain[domKey].c += c;
-        perDomain[domKey].t += t;
-        totalC += c;
-        totalT += t;
-      });
-      if (totalT <= 0) return;
-      if (!ts || !ts.mode) return;
+      if (!ts || String(ts.mode) !== 'exam') return;
+      var built = topicStatsToPerDomain(stats, topicMap);
+      if (!built) return;
       runs.push({
-        mode: ts.mode,
+        id: aid,
+        mode: 'exam',
+        quizId: quizId,
         at: ts.at,
-        perDomain: perDomain,
-        percent: (totalC / totalT) * 100,
+        n: built.n,
+        perDomain: built.perDomain,
+        percent: built.percent
       });
     });
     return runs;
+  }
+
+  function normalizeExamRunRecord(raw, quizId) {
+    if (!raw || typeof raw !== 'object' || String(raw.mode) !== 'exam') return null;
+    var atNum = typeof raw.at === 'number' ? raw.at : parseInt(raw.at, 10);
+    if (!isFinite(atNum) || atNum <= 0) return null;
+    var n = Number(raw.n);
+    if (!isFinite(n) || n <= 0) n = 0;
+    var perDomain = Object.create(null);
+    Object.keys(raw.perDomain || {}).forEach(function (d) {
+      if (d === '__proto__' || d === 'constructor') return;
+      var cell = raw.perDomain[d];
+      if (!cell || typeof cell !== 'object') return;
+      var t = Number(cell.t);
+      var c = Number(cell.c);
+      if (!isFinite(t) || t <= 0) return;
+      if (!isFinite(c)) c = 0;
+      if (c < 0) c = 0;
+      if (c > t) c = t;
+      perDomain[String(d)] = { c: Math.floor(c), t: Math.floor(t) };
+    });
+    if (!Object.keys(perDomain).length) return null;
+    return {
+      id: raw.id ? String(raw.id) : '',
+      mode: 'exam',
+      quizId: raw.quizId ? String(raw.quizId) : quizId,
+      at: atNum,
+      n: Math.floor(n) || undefined,
+      perDomain: perDomain,
+      percent: raw.percent != null ? Number(raw.percent) : undefined
+    };
+  }
+
+  function buildExamRuns(profile, quizId, catalog) {
+    var runs = [];
+    if (!profile) return runs;
+    var cat = catalog || catalogForQuiz(quizId);
+    if (Array.isArray(profile.examRuns) && profile.examRuns.length) {
+      profile.examRuns.forEach(function (row) {
+        var norm = normalizeExamRunRecord(row, quizId);
+        if (norm && (!norm.quizId || norm.quizId === quizId)) runs.push(norm);
+      });
+    }
+    if (runs.length) return runs;
+    return buildExamRunsFromLegacy(profile, quizId, cat);
+  }
+
+  function buildExamRunRecord(quizId, topicStats, questionCount) {
+    var cat = catalogForQuiz(quizId);
+    var topicMap = topicToDomainMap(cat);
+    var built = topicStatsToPerDomain(topicStats, topicMap);
+    if (!built) return null;
+    var merge = typeof CloudCramStorageMerge !== 'undefined' ? CloudCramStorageMerge : null;
+    var id = merge && merge.newAttemptId ? merge.newAttemptId() : 'er-' + Date.now();
+    return {
+      id: id,
+      mode: 'exam',
+      quizId: quizId,
+      at: Date.now(),
+      n: questionCount || built.n,
+      perDomain: built.perDomain,
+      percent: built.percent
+    };
+  }
+
+  function domainLabelMap(catalog) {
+    var map = Object.create(null);
+    if (!catalog || !catalog.bank) return map;
+    var counts = Object.create(null);
+    catalog.bank.forEach(function (row) {
+      if (row.domainId == null || !row.topic) return;
+      var d = String(row.domainId);
+      if (!counts[d]) counts[d] = Object.create(null);
+      counts[d][row.topic] = (counts[d][row.topic] || 0) + 1;
+    });
+    Object.keys(counts).forEach(function (d) {
+      var best = '';
+      var bestN = 0;
+      Object.keys(counts[d]).forEach(function (topic) {
+        if (counts[d][topic] > bestN) {
+          bestN = counts[d][topic];
+          best = topic;
+        }
+      });
+      map[d] = best || 'Domain ' + d;
+    });
+    return map;
+  }
+
+  function domainRowsForUi(quizId, readiness) {
+    var cat = catalogForQuiz(quizId);
+    if (!cat || !readiness || !readiness.D) return [];
+    var labels = domainLabelMap(cat);
+    var rows = [];
+    Object.keys(readiness.D).forEach(function (domId) {
+      var pct = Math.round(Number(readiness.D[domId]) || 0);
+      rows.push({
+        id: domId,
+        label: labels[domId] || 'Domain ' + domId,
+        pct: pct
+      });
+    });
+    rows.sort(function (a, b) {
+      return a.pct - b.pct;
+    });
+    return rows;
+  }
+
+  function weakestDomainPresentation(quizId, readiness) {
+    var rows = domainRowsForUi(quizId, readiness);
+    if (!rows.length) return null;
+    return rows[0];
   }
 
   function srsForQuiz(quizId, catalog) {
@@ -167,12 +291,47 @@
     return Math.round(n);
   }
 
+  function todayStr(nowMs) {
+    var d = new Date(nowMs || Date.now());
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  function maybeRecordDailySnapshot(quizId, nowMs) {
+    if (!quizId) return Promise.resolve(null);
+    var r = computeQuizReadiness(quizId, nowMs);
+    var persist =
+      typeof CloudCramReadinessPersist !== 'undefined' ? CloudCramReadinessPersist : null;
+    if (!persist || !persist.recordDailySnapshot) return Promise.resolve(null);
+    try {
+      var ls = typeof localStorage !== 'undefined' ? localStorage : null;
+      var locks = typeof navigator !== 'undefined' ? navigator.locks : null;
+      if (!ls) return Promise.resolve(null);
+      return persist.recordDailySnapshot({
+        quizId: quizId,
+        dateStr: todayStr(nowMs),
+        readiness: r,
+        localStorage: ls,
+        locks: locks
+      });
+    } catch (eSnap) {
+      return Promise.resolve(null);
+    }
+  }
+
   return {
     catalogForQuiz: catalogForQuiz,
     computeQuizReadiness: computeQuizReadiness,
     formatReadinessPct: formatReadinessPct,
     recordCorrectDay: recordCorrectDay,
     buildExamRuns: buildExamRuns,
+    buildExamRunRecord: buildExamRunRecord,
+    normalizeExamRunRecord: normalizeExamRunRecord,
+    domainRowsForUi: domainRowsForUi,
+    weakestDomainPresentation: weakestDomainPresentation,
+    maybeRecordDailySnapshot: maybeRecordDailySnapshot,
     srsForQuiz: srsForQuiz,
     profileKey: profileKey,
   };

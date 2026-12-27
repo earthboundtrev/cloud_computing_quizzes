@@ -1679,12 +1679,15 @@
     var readRow = document.createElement('div');
     readRow.className = 'game-results-readiness';
     readRow.setAttribute('aria-label', 'Cert readiness');
-    readRow.appendChild(document.createTextNode(String(opts.readinessAfter != null ? opts.readinessAfter : '—') + '% ready'));
-    if (opts.readinessBefore != null && opts.readinessAfter != null && opts.readinessBefore !== opts.readinessAfter) {
-      var delta = document.createElement('span');
-      delta.className = 'game-results-readiness-delta';
-      delta.textContent = ' (' + String(opts.readinessBefore) + '% \u2192 ' + String(opts.readinessAfter) + '%)';
-      readRow.appendChild(delta);
+    var ui =
+      typeof CloudCramReadinessUi !== 'undefined' ? CloudCramReadinessUi : null;
+    var afterPct = opts.readinessAfter != null ? opts.readinessAfter : '—';
+    if (ui && ui.formatResultsHeadline && opts.readinessAfter != null) {
+      readRow.appendChild(
+        document.createTextNode(ui.formatResultsHeadline(afterPct, opts.readinessEstimate))
+      );
+    } else {
+      readRow.appendChild(document.createTextNode(String(afterPct) + '% ready'));
     }
     wrap.appendChild(readRow);
     var goal = document.createElement('div');
