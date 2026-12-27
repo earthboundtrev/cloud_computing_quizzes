@@ -126,20 +126,57 @@
     host.appendChild(card);
   }
 
+  function readinessHostInsertBefore(start) {
+    if (!start) return null;
+    var mode = start.querySelector('.mode-selector');
+    /** Wide layout matches fresh load: card after hub links / pool hint, before mode block. */
+    if (mode) {
+      var block = mode;
+      while (block.parentNode && block.parentNode !== start) {
+        block = block.parentNode;
+      }
+      if (block.parentNode === start) {
+        return block;
+      }
+    }
+    var back = start.querySelector('.back-home');
+    return back ? back.nextSibling : start.firstChild;
+  }
+
+  function placeReadinessHostOnStartScreen(start, host) {
+    var before = readinessHostInsertBefore(start);
+    if (before && before.parentNode === start) {
+      start.insertBefore(host, before);
+    } else if (before === null) {
+      start.appendChild(host);
+    } else {
+      start.insertBefore(host, start.firstChild);
+    }
+  }
+
   function ensureStartCardHost() {
     var start = document.getElementById('start-screen');
     if (!start) return null;
     var existing = document.getElementById('readiness-card-host');
-    if (existing) return existing;
+    if (existing) {
+      if (existing.parentNode !== start) {
+        placeReadinessHostOnStartScreen(start, existing);
+      } else {
+        var before = readinessHostInsertBefore(start);
+        if (before && before !== existing && existing.nextSibling !== before) {
+          placeReadinessHostOnStartScreen(start, existing);
+        }
+      }
+      if (window.QuizEngine && typeof window.QuizEngine.noteReadinessHostInNarrowLayout === 'function') {
+        window.QuizEngine.noteReadinessHostInNarrowLayout(start, existing);
+      }
+      return existing;
+    }
     var host = document.createElement('div');
     host.id = 'readiness-card-host';
-    var back = start.querySelector('.back-home');
-    var mode = start.querySelector('.mode-selector');
-    var anchor = mode || back;
-    if (anchor && anchor.parentNode) {
-      anchor.parentNode.insertBefore(host, anchor);
-    } else {
-      start.insertBefore(host, start.firstChild);
+    placeReadinessHostOnStartScreen(start, host);
+    if (window.QuizEngine && typeof window.QuizEngine.noteReadinessHostInNarrowLayout === 'function') {
+      window.QuizEngine.noteReadinessHostInNarrowLayout(start, host);
     }
     return host;
   }
@@ -192,6 +229,7 @@
   return {
     injectStyles: injectStyles,
     renderStartCard: renderStartCard,
+    ensureStartCardHost: ensureStartCardHost,
     paintStartScreen: paintStartScreen,
     renderResultsExtras: renderResultsExtras,
     formatResultsHeadline: formatResultsHeadline

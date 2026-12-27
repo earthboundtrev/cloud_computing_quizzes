@@ -1987,6 +1987,41 @@
     });
   }
 
+  /** Issue #214 / #100: readiness host may be added after order was captured. */
+  function noteReadinessHostInNarrowLayout(start, host) {
+    if (!start || !host) {
+      return;
+    }
+    var order = getNarrowStartOriginalOrder(start);
+    if (!order || !order.length) {
+      return;
+    }
+    for (var i = 0; i < order.length; i++) {
+      if (order[i] === host) {
+        return;
+      }
+    }
+    var mode = start.querySelector('.mode-selector');
+    var insertAt = -1;
+    if (mode) {
+      var block = mode;
+      while (block.parentNode && block.parentNode !== start) {
+        block = block.parentNode;
+      }
+      if (block.parentNode === start) {
+        insertAt = order.indexOf(block);
+      }
+      if (insertAt < 0) {
+        insertAt = order.indexOf(mode);
+      }
+    }
+    if (insertAt < 0) {
+      order.push(host);
+    } else {
+      order.splice(insertAt, 0, host);
+    }
+  }
+
   function activeElementWithin(node) {
     if (!node || typeof document === 'undefined' || !document.activeElement) {
       return false;
@@ -2006,6 +2041,9 @@
     var startBtn = document.getElementById('start-btn');
     if (!startBtn) {
       return;
+    }
+    if (window.CloudCramReadinessUi && typeof window.CloudCramReadinessUi.ensureStartCardHost === 'function') {
+      window.CloudCramReadinessUi.ensureStartCardHost();
     }
     rememberNarrowStartOriginalOrder(start);
     var parts = getNarrowStartKeepNodes(start, startBtn);
@@ -2154,6 +2192,7 @@
   window.QuizEngine = {
     renderRichText: renderRichText,
     isQuizActive: isQuizActive,
+    noteReadinessHostInNarrowLayout: noteReadinessHostInNarrowLayout,
     run: function (config) {
       console.log('[QuizEngine] run called, config.quizId=', config && config.quizId);
       config = config || {};
