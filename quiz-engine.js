@@ -222,6 +222,7 @@
       storageKey: pending.key,
       quizId: QUIZ_ID,
       attempt: pending.attempt,
+      examRun: pending.examRun || null,
       localStorage: localStorage,
       syncFlush: true,
       skipPublish: false,
@@ -1667,9 +1668,6 @@
         });
       }
     }
-    if (window.CloudCramReadinessHub && window.CloudCramReadinessHub.maybeRecordDailySnapshot) {
-      window.CloudCramReadinessHub.maybeRecordDailySnapshot(QUIZ_ID);
-    }
     updateSrsResultsLine();
     if (
       window.CloudCramReminders &&
@@ -1685,6 +1683,9 @@
     paintResults();
     Promise.all([finalizePromise, profilePromise]).then(function () {
       paintResults();
+      if (window.CloudCramReadinessHub && window.CloudCramReadinessHub.maybeRecordDailySnapshot) {
+        window.CloudCramReadinessHub.maybeRecordDailySnapshot(QUIZ_ID);
+      }
       Promise.resolve().then(function () {
         if (window.CloudCramGame && window.CloudCramGame.syncWrite && window.CloudCramBadges) {
           window.CloudCramGame.syncWrite(function (st) {

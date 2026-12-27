@@ -837,7 +837,7 @@
       var rd = getReadinessPersistApi();
       if (rd && rd.mergeStorageEvent && ev.newValue) {
         var mergedReady = rd.mergeStorageEvent(ev);
-        if (mergedReady && localStorage) {
+        if (mergedReady && localStorage && !writesBlocked()) {
           try {
             localStorage.setItem(READINESS_STORAGE_KEY, mergedReady);
           } catch (eRd) {}

@@ -312,8 +312,8 @@
       D: normalizeDomainMap(readiness.D)
     };
     var patch = { quizId: quizId, date: dateStr, snap: snap };
-    publishPatch(patch);
     if (writesBlocked()) return Promise.resolve(null);
+    publishPatch(patch);
     return syncWrite(ls, locks, function (state) {
       if (!state.byDay[quizId]) state.byDay[quizId] = Object.create(null);
       var prev = state.byDay[quizId][dateStr];
