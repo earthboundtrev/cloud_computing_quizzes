@@ -6,7 +6,7 @@
 | Branch | `cursor/markdown-import-topic-colon-223-0111` |
 | Base | `main` @ `82c7d4d0771d0c56aabe913a20a7014f63f131f3` |
 | Cache | **cloudcram-v93** (`quiz-engine.js?v=38` on 17 quiz pages) |
-| PR | _(see DEPLOY row)_ |
+| PR | [#225](https://github.com/earthboundtrev/cloud_computing_quizzes/pull/225) |
 
 ## Pointer log
 
