@@ -1839,7 +1839,9 @@
         continue;
       }
       if (inSection && line.indexOf('## ') === 0) break;
-      var match = line.match(/^\s*-\s*\*\*(.+?)\*\*:\s*(\d+)\s+missed/);
+      /* Export uses colon inside bold (- **Topic:** N); legacy hand-edits use colon outside (**Topic**: N). */
+      var match = line.match(/^\s*-\s*\*\*(.+?):\*\*\s*(\d+)\s+missed/);
+      if (!match) match = line.match(/^\s*-\s*\*\*(.+?)\*\*:\s*(\d+)\s+missed/);
       if (inSection && match) {
         var topic = match[1].trim();
         var n = parseInt(match[2], 10);
