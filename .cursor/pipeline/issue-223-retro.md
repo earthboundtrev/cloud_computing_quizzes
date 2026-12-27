@@ -16,7 +16,7 @@
 | BUGBOT | **Clean** | `grok-4.6` high — no findings |
 | TESTS | **Pass** | Full `lint.yml` node subset + `test-results-markdown-import-roundtrip.js` 4/4 |
 | ARCHITECT | **Merge-ready** | `grok-4.6` high + import security skim |
-| DEPLOY | PR open, **CI green** | `Refs #223`; 9 checks pass @ `051ea09`; human merge |
+| DEPLOY | PR open, CI retry | `Refs #223`; lint flaky `playwright-srs-cross-tab-stress` @ `bf1c31f`; empty commit retrigger |
 
 ## Bugbot runs
 
