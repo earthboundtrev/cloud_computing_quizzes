@@ -5,7 +5,7 @@
 | Issue | [#100](https://github.com/earthboundtrev/cloud_computing_quizzes/issues/100) — **OPEN** (`Refs #100` only) |
 | PR | [#226](https://github.com/earthboundtrev/cloud_computing_quizzes/pull/226) |
 | Branch | `cursor/readiness-v2-ui-storage-100-330c` |
-| **Final head SHA** | `c89ebeb` (use `git rev-parse HEAD` after pull) |
+| **Final head SHA** | use `git rev-parse HEAD` after pull |
 | Cache | **cloudcram-v94** (single bump v93→v94; layout fixes use `?v=` only) |
 
 ## Pointer log
@@ -13,9 +13,9 @@
 | Stage | Status | Notes |
 |-------|--------|--------|
 | IMPLEMENT | Done | Readiness UI/persist, examRuns, snapshots, SW precache |
-| BUGBOT | **Clean** @ `c89ebeb` | Round 2 after keep-node + wide-order fixes |
-| TESTS | **Pass** @ `c89ebeb` | readiness v2, stress, Playwright #214, CI-equivalent lints |
-| ARCHITECT | **Merge-ready** @ `c89ebeb` | Post–round-2 layout fix |
+| BUGBOT | **Clean** (post badge-test fix) | See Bugbot runs |
+| TESTS | **Pass** | readiness v2, stress, Playwright #214 + badges-73 (20× local) |
+| ARCHITECT | **Merge-ready** (post badge-test fix) | See Architect runs |
 | DEPLOY | PR open | Human merge; `Refs #100` |
 
 ## Bugbot runs
@@ -24,6 +24,7 @@
 |------------|-------|------|-------|---------|
 | 2026-12-27 | grok-4.6 high | `3ab9693` | No | Host swallowed by narrow `details` wrap |
 | 2026-12-27 | grok-4.6 high | `c89ebeb` | **Yes** | Keep node + re-ensure after wrap |
+| 2026-12-30 | grok-4.6 high | (badge fix) | **Yes** | `playwright-badges-73` init-script seed |
 
 ## Architect runs
 
@@ -31,6 +32,7 @@
 |------------|-------|------|---------|
 | 2026-12-27 | grok-4.6 high | `3ab9693` | Merge-ready **N** — host not in keep set |
 | 2026-12-27 | grok-4.6 high | `c89ebeb` | **MERGE_READY** — #214 wide order + narrow card visible |
+| 2026-12-30 | grok-4.6 high | (badge fix) | **MERGE_READY** — test-only CI flake fix |
 
 ## Layout fix (#214 / #100)
 
@@ -46,4 +48,10 @@
 
 ## CI notes
 
-At **`b643353`**, the **push** lint job [160963692296](https://github.com/earthboundtrev/cloud_computing_quizzes/actions/runs/52057823724/job/160963692296) failed on a **flake**: Playwright learning badges (#73) `locator.waitFor` timeout (8s) waiting for `#badge-quiet-toast` at `scripts/playwright-badges-73.mjs:71`. The **pull_request** lint job [160963645718](https://github.com/earthboundtrev/cloud_computing_quizzes/actions/runs/52057827891/job/160963645718) on the same SHA **succeeded**. Local and Tester reruns of the badge script passed (5/5); not treated as a product bug. This retro-only follow-up commit reruns **pull_request** lint only (docs-only push skips push lint per workflow).
+At **`b643353`**, **push** lint [160963692296](https://github.com/earthboundtrev/cloud_computing_quizzes/actions/runs/52057823724/job/160963692296) failed on Playwright badges (#73) toast timeout; **pull_request** lint [160963645718](https://github.com/earthboundtrev/cloud_computing_quizzes/actions/runs/52057827891/job/160963645718) on that SHA **passed** (intermittent).
+
+At **`87d4788`**, **pull_request** lint [161473512320](https://github.com/earthboundtrev/cloud_computing_quizzes/actions/runs/52216900919/job/161473512320) failed on the same badge step; push lint skipped (docs-only).
+
+**Root cause (test race):** first `index.html` load with empty storage ran `runBackfill` (`backfillDone:true` in memory); reload-after-seed allowed `mergeBadges` to OR `backfillDone` from pagehide flush, clearing the seeded `backfillDone:false`. Heavier hub init on this branch made the race more likely in CI.
+
+**Fix (scripts only, no CACHE bump):** `scripts/playwright-badges-73.mjs` seeds `cloudcram_game_v1` in `addInitScript` before any app script (sessionStorage one-shot), single `goto` without post-seed reload; prints `cloudcram_game_v1.badges` on toast timeout. Product code unchanged.
