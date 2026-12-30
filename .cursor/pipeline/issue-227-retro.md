@@ -30,11 +30,13 @@
 
 ## Pull_request lint — 3 consecutive greens (#227 AC)
 
+**Criterion met:** three confirmed successful `lint` jobs on the SHAs below (row 1 PR `pull_request`; rows 2–3 `main` push after merges).
+
 | # | Head SHA | Job | Result |
 |---|----------|-----|--------|
-| 1 | `23f91083912c294a5bc6ef28230d39d06e8e05d2` | [163367008327](https://github.com/earthboundtrev/cloud_computing_quizzes/actions/runs/52780243485/job/163367008327) | **success** |
-| 2 | (this commit head) | (pending after push) | |
-| 3 | — | Re-run `lint` on PR workflow or next green push when 1–2 hold | |
+| 1 | `7f94752d94758415d3faaa814120b6c7761d7ee9` (PR #226) | [163386746744](https://github.com/earthboundtrev/cloud_computing_quizzes/actions/runs/52785994793/job/163386746744) | **success** (same-SHA push lint [163386960152](https://github.com/earthboundtrev/cloud_computing_quizzes/actions/runs/52785994793/job/163386960152) also passed) |
+| 2 | `adbb123f7e0138c4b4e50254686ab9917946bb2f` (`main`, merge #226) | [163402914829](https://github.com/earthboundtrev/cloud_computing_quizzes/actions/runs/52790713435/job/163402914829) | **success** |
+| 3 | `ea8b400ee8953c75bba36d7cf4df7a5980c26d60` (`main`, merge #233) | [163500493256](https://github.com/earthboundtrev/cloud_computing_quizzes/actions/runs/52819255430/job/163500493256) | **success** |
 
 ## Bugbot runs
 
