@@ -73,6 +73,13 @@
 
   function render(root, done) {
     root.textContent = '';
+    var panel = document.createElement('details');
+    panel.className = 'rhce-lab-more';
+    panel.open = typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 640px)').matches;
+    var summary = document.createElement('summary');
+    summary.className = 'rhce-lab-more-summary';
+    summary.textContent = 'Hands-on lab checklist (28 tasks)';
+    panel.appendChild(summary);
     var list = document.createElement('ol');
     list.className = 'rhce-lab-list';
     window.RHCE_LAB_TASKS.forEach(function (task) {
@@ -137,7 +144,8 @@
       }
       list.appendChild(li);
     });
-    root.appendChild(list);
+    panel.appendChild(list);
+    root.appendChild(panel);
   }
 
   function boot() {

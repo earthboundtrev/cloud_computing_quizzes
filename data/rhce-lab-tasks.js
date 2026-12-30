@@ -6,7 +6,7 @@ window.RHCE_LAB_TASKS = [
     scenario:
       'Start from a blank node1 container in ~/rhce-lab. Add a loop-backed disk with podman unshare, then use a playbook to create volume group vg_lab and logical volume lv_data, format XFS, and mount /data persistently by UUID in fstab.',
     commands:
-      'cd ~/rhce-lab && podman unshare truncate -s 2G storage/loop0.img && podman exec node1 bash -c \'losetup -fP /dev/loop0 ~/rhce-lab/storage/loop0.img\'\n' +
+      'cd ~/rhce-lab && podman unshare bash -c \'truncate -s 2G storage/loop0.img && losetup -fP storage/loop0.img\'\n' +
       'ansible-navigator run storage.yml -m stdout\n' +
       'ansible-playbook storage.yml',
     verification:

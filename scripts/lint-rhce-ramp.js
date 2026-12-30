@@ -170,7 +170,7 @@ function main() {
 
   const total = questions.length;
   if (total < 225 || total > 242) {
-    fail('Question pool ' + total + ' outside 220 ±5% (209–242); expected ~231');
+    fail('Question pool ' + total + ' outside 225–242 (legacy 168 + ~63 ramp); got ' + total);
   }
 
   const byObj = {};

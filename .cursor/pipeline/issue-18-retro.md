@@ -11,8 +11,8 @@
 | Stage | Status | Notes |
 |-------|--------|--------|
 | IMPLEMENT | **Done (redo)** | Reverted corrupted legacy bank to `main` (`ea8b400`); hand-authored ramp `rhce-0169`–`rhce-0236`; 28 lab specs; curriculum `rhce.md`; removed generator scripts + gap bank |
-| BUGBOT | Pending | Separate pass on rework diff |
-| TESTS | Pending | Full CI after push |
+| BUGBOT | Pending | Separate pass on rework diff (post `50630ee` viewport fix) |
+| TESTS | In progress | `949f233` lint failed RHCE 360px overflow (fixed `50630ee`); CI re-run on push |
 | ARCHITECT | Pending | Post–Bugbot clean + TESTS |
 | DEPLOY | Open | No merge until human sign-off |
 
@@ -34,10 +34,10 @@
 
 | Obj | Count |
 |-----|------:|
-| 1 | 20 |
+| 1 | 19 |
 | 2 | 30 |
 | 3 | 20 |
-| 4 | 18 |
+| 4 | 19 |
 | 5 | 18 |
 | 6 | 10 |
 | 7 | 10 |
