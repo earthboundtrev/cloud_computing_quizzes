@@ -21,6 +21,7 @@
     { id: 'quiz_reorder_hint_dismissed', match: 'exact', key: 'quiz_reorder_hint_dismissed', keepOnUpdate: true, deleteOnDelete: true, note: 'Launcher reorder tip dismiss (#1)' },
     { id: 'study_sessions_brain_dumps', match: 'exact', key: 'study_sessions_brain_dumps', keepOnUpdate: true, deleteOnDelete: true },
     { id: 'study_sessions_profile', match: 'prefix', prefix: 'study_sessions_profile_', keepOnUpdate: true, deleteOnDelete: true },
+    { id: 'study_sessions_rhce_lab_progress', match: 'exact', key: 'study_sessions_rhce_lab_progress', keepOnUpdate: true, deleteOnDelete: true, note: 'RHCE podman lab checklist (#18)' },
     { id: 'cloudcram_study_last_date', match: 'exact', key: 'cloudcram_study_last_date', keepOnUpdate: true, deleteOnDelete: true },
     { id: 'cloudcram_study_streak', match: 'exact', key: 'cloudcram_study_streak', keepOnUpdate: true, deleteOnDelete: true },
     { id: 'cloudcram_game_v1', match: 'exact', key: 'cloudcram_game_v1', keepOnUpdate: true, deleteOnDelete: true },
