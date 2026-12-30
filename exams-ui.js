@@ -22,6 +22,8 @@
     return typeof CloudCramPostExam !== 'undefined' ? CloudCramPostExam : null;
   }
 
+  var SAVE_FAIL_MSG = 'Could not save exam settings. Free storage and try again.';
+
   /** Shared Save / Exam taken target validation (#97). Exported for node tests. */
   function parseTargetPct(raw) {
     if (raw === '' || (typeof raw === 'string' && raw.trim() === '')) {
@@ -31,7 +33,22 @@
     if (!Number.isFinite(tp)) {
       return { ok: false, message: 'Enter a target score.' };
     }
+    if (tp < 0 || tp > 100) {
+      return { ok: false, message: 'Enter a target from 0 to 100.' };
+    }
     return { ok: true, targetPct: tp };
+  }
+
+  function isWriteSuccess(state, quizId, opts) {
+    opts = opts || {};
+    var p = persist();
+    if (!p || state == null) return false;
+    if (opts.taken) {
+      var rec = p.getActiveRecord(state, quizId);
+      return !!(rec && rec.taken === true);
+    }
+    var active = p.getActiveRecord(state, quizId);
+    return active != null;
   }
 
   function injectStyles() {
@@ -246,10 +263,16 @@
 
       clearBtn.addEventListener('click', function () {
         clearBtn.disabled = true;
-        p.clearExamTarget({ quizId: quizId, localStorage: localStorage, locks: getLocks() }).then(function () {
+        p.clearExamTarget({ quizId: quizId, localStorage: localStorage, locks: getLocks() }).then(function (state) {
+          if (state == null) {
+            err.textContent = SAVE_FAIL_MSG;
+            clearBtn.disabled = false;
+            return;
+          }
           close();
           paintAllCards();
         }).catch(function () {
+          err.textContent = SAVE_FAIL_MSG;
           clearBtn.disabled = false;
         });
       });
@@ -277,12 +300,18 @@
           taken: true,
           localStorage: localStorage,
           locks: getLocks()
-        }).then(function () {
+        }).then(function (state) {
+          if (!isWriteSuccess(state, quizId, { taken: true })) {
+            err.textContent = SAVE_FAIL_MSG;
+            takenBtn.disabled = false;
+            return;
+          }
           var hook = postExam();
           if (hook && hook.onExamTaken) hook.onExamTaken(quizId, dateYmd);
           close();
           paintAllCards();
         }).catch(function () {
+          err.textContent = SAVE_FAIL_MSG;
           takenBtn.disabled = false;
         });
       });
@@ -309,10 +338,16 @@
           targetPct: saveTarget.targetPct,
           localStorage: localStorage,
           locks: getLocks()
-        }).then(function () {
+        }).then(function (state) {
+          if (!isWriteSuccess(state, quizId, {})) {
+            err.textContent = SAVE_FAIL_MSG;
+            saveBtn.disabled = false;
+            return;
+          }
           close();
           paintAllCards();
         }).catch(function () {
+          err.textContent = SAVE_FAIL_MSG;
           saveBtn.disabled = false;
         });
       });

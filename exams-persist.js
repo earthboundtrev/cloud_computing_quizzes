@@ -234,11 +234,40 @@
     );
   }
 
+  var WRITE_FAILED = 'exams_write_failed';
+  var WRITE_BLOCKED = 'exams_write_blocked';
+
   function persist(ls, state) {
-    if (!ls || writesBlocked()) return;
+    if (!ls) {
+      var noLs = new Error(WRITE_FAILED);
+      noLs.code = WRITE_FAILED;
+      throw noLs;
+    }
+    if (writesBlocked()) {
+      var blocked = new Error(WRITE_BLOCKED);
+      blocked.code = WRITE_BLOCKED;
+      throw blocked;
+    }
+    var payload = JSON.stringify(state);
     try {
-      ls.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {}
+      ls.setItem(STORAGE_KEY, payload);
+    } catch (e) {
+      var fail = new Error(WRITE_FAILED);
+      fail.code = WRITE_FAILED;
+      throw fail;
+    }
+    try {
+      if (ls.getItem(STORAGE_KEY) !== payload) {
+        var verify = new Error(WRITE_FAILED);
+        verify.code = WRITE_FAILED;
+        throw verify;
+      }
+    } catch (e) {
+      if (e && e.code === WRITE_FAILED) throw e;
+      var readFail = new Error(WRITE_FAILED);
+      readFail.code = WRITE_FAILED;
+      throw readFail;
+    }
   }
 
   function publishPatch(patch) {
@@ -313,7 +342,6 @@
     if (!quizId || !ISO_DATE_RE.test(String(dateYmd || '')) || !ls) {
       return Promise.resolve(null);
     }
-    if (writesBlocked()) return Promise.resolve(null);
     var record = buildSetRecord(quizId, dateYmd, opts.targetPct, {
       setAt: opts.setAt,
       nowMs: opts.nowMs,
@@ -343,7 +371,6 @@
     var ls = opts.localStorage || (typeof localStorage !== 'undefined' ? localStorage : null);
     var locks = opts.locks;
     if (!quizId || !ls) return Promise.resolve(null);
-    if (writesBlocked()) return Promise.resolve(null);
     var record = { cleared: true, setAt: opts.setAt || localTodayYmd(opts.nowMs) };
     var patch = { quizId: quizId, record: record };
     publishPatch(patch);
@@ -404,6 +431,8 @@
     daysUntilLocal: daysUntilLocal,
     compareDateStr: compareDateStr,
     defaultTargetForQuiz: defaultTargetForQuiz,
-    clampPct: clampPct
+    clampPct: clampPct,
+    WRITE_FAILED: WRITE_FAILED,
+    WRITE_BLOCKED: WRITE_BLOCKED
   };
 });

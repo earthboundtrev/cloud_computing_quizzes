@@ -103,6 +103,63 @@ try {
   }
   await contextTz.close();
 
+  const contextFail = await browser.newContext({
+    viewport: { width: 360, height: 800 },
+    timezoneId: 'America/Chicago'
+  });
+  await contextFail.clock.install({ time: new Date('2026-12-10T18:00:00') });
+  await contextFail.addInitScript(() => {
+    if (navigator.serviceWorker && navigator.serviceWorker.register) {
+      navigator.serviceWorker.register = () =>
+        Promise.resolve({ unregister: async () => true, update: async () => {} });
+    }
+    localStorage.setItem(
+      'cloudcram_game_v1',
+      JSON.stringify({ v: 1, firstRunDone: true, dailyGoal: 3, streak: 0, xpEvents: {}, totalXp: 0 })
+    );
+    const orig = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'cloudcram_exams_v1') {
+        throw new DOMException('quota', 'QuotaExceededError');
+      }
+      return orig.call(this, key, value);
+    };
+  });
+  const pageFail = await contextFail.newPage();
+  await pageFail.goto(base + '/index.html', { waitUntil: 'domcontentloaded' });
+  await pageFail.waitForSelector('.quiz-exam-set-link');
+  await pageFail.locator('.quiz-card-item[data-id="az900"] .quiz-exam-set-link').click();
+  await pageFail.waitForSelector('.exam-target-sheet');
+  await pageFail.fill('#exam-target-date-input', '2027-03-01');
+  await pageFail.fill('#exam-target-pct-input', '72');
+  await pageFail.locator('.exam-target-sheet button:has-text("Save")').click();
+  await pageFail.waitForSelector('.exam-target-sheet');
+  const saveFailErr = await pageFail.locator('.exam-target-error').innerText();
+  if (saveFailErr.indexOf('Could not save') === -1) {
+    throw new Error('Save must show write error, got: ' + saveFailErr);
+  }
+  const saveStored = await pageFail.evaluate(() => localStorage.getItem('cloudcram_exams_v1'));
+  if (saveStored) {
+    throw new Error('Save must not persist when setItem throws');
+  }
+  await pageFail.locator('.exam-target-sheet button:has-text("Cancel")').click();
+  await pageFail.waitForSelector('.exam-target-sheet', { state: 'hidden' });
+  await pageFail.locator('.quiz-card-item[data-id="rhcsa10"] .quiz-exam-set-link').click();
+  await pageFail.waitForSelector('.exam-target-sheet');
+  await pageFail.fill('#exam-target-date-input', '2026-11-01');
+  await pageFail.fill('#exam-target-pct-input', '80');
+  await pageFail.locator('.exam-target-sheet button:has-text("Exam taken")').click();
+  await pageFail.waitForSelector('.exam-target-sheet');
+  const takenFailErr = await pageFail.locator('.exam-target-error').innerText();
+  if (takenFailErr.indexOf('Could not save') === -1) {
+    throw new Error('Exam taken must show write error, got: ' + takenFailErr);
+  }
+  const takenComplete = await pageFail.evaluate(() => window.getQuizCompletedIds().indexOf('rhcsa10') !== -1);
+  if (takenComplete) {
+    throw new Error('Exam taken must not mark complete when setItem throws');
+  }
+  await contextFail.close();
+
   const contextTaken = await browser.newContext({
     viewport: { width: 360, height: 800 },
     timezoneId: 'America/Chicago'

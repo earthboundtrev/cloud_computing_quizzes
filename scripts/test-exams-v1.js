@@ -276,9 +276,59 @@ pending.push(
     const ui = loadExamsUi();
     assert.strictEqual(ui.parseTargetPct('').ok, false);
     assert.strictEqual(ui.parseTargetPct('   ').ok, false);
+    assert.strictEqual(ui.parseTargetPct('101').ok, false);
+    assert.strictEqual(ui.parseTargetPct('-1').ok, false);
     const ok = ui.parseTargetPct('72');
     assert.strictEqual(ok.ok, true);
     assert.strictEqual(ok.targetPct, 72);
+  })
+);
+
+pending.push(
+  test('import normalizes out-of-range targetPct on load', function () {
+    const norm = persist.normalizeState({
+      az900: { date: '2027-01-01', targetPct: 150, setAt: '2026-01-01' }
+    });
+    assert.strictEqual(persist.getActiveRecord(norm, 'az900').targetPct, 100);
+    const low = persist.normalizeState({
+      az900: { date: '2027-01-01', targetPct: -5, setAt: '2026-01-01' }
+    });
+    assert.strictEqual(persist.getActiveRecord(low, 'az900').targetPct, 0);
+  })
+);
+
+pending.push(
+  test('setExamTarget rejects when localStorage setItem throws', function () {
+    class ThrowLs extends LocalStorageMock {
+      setItem(k, v) {
+        if (k === persist.STORAGE_KEY) throw new Error('QuotaExceededError');
+        super.setItem(k, v);
+      }
+    }
+    const ls = new ThrowLs();
+    const locks = {
+      request: function (_n, fn) {
+        return Promise.resolve(fn());
+      }
+    };
+    return persist
+      .setExamTarget({
+        quizId: 'az900',
+        dateYmd: '2027-06-01',
+        targetPct: 72,
+        setAt: '2026-06-01',
+        localStorage: ls,
+        locks
+      })
+      .then(
+        function () {
+          throw new Error('expected rejection');
+        },
+        function (err) {
+          assert.ok(err);
+          assert.strictEqual(ls.getItem(persist.STORAGE_KEY), null);
+        }
+      );
   })
 );
 
