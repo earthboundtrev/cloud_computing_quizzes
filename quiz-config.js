@@ -34,7 +34,7 @@ window.QUIZ_CONFIG = [
   { id: 'cissp', navLabel: 'CISSP', name: 'CISSP', href: 'cissp_quiz.html', desc: '8 domains • scenario blocks • CAT-style judgment questions', cardClass: 'cissp', closed: false, examCode: 'CISSP' },
   { id: 'secai', navLabel: 'SecAI+', name: 'CompTIA SecAI+', href: 'secai_quiz.html', desc: 'CY0-001 • scenario mini-exams • securing AI &amp; GRC', cardClass: 'secai', closed: false, examCode: 'CY0-001' },
   { id: 'rhcsa10', navLabel: 'RHCSA (RHEL 10)', name: 'RHCSA (EX200, RHEL 10)', href: 'rhcsa10_quiz.html', desc: 'EX200 • 295 Q • RHEL 10 • GPT, Flatpak, tuned, systemd timers', cardClass: 'redhat', closed: false, examCode: 'EX200' },
-  { id: 'rhce', navLabel: 'RHCE', name: 'RHCE (EX294)', href: 'rhce_quiz.html', desc: 'EX294 • 231 MCQ + 28 podman labs • AU294 course baseline (Navigator)', cardClass: 'redhat', closed: false, examCode: 'EX294' },
+  { id: 'rhce', navLabel: 'RHCE', name: 'RHCE (EX294)', href: 'rhce_quiz.html', desc: 'EX294 • 236 MCQ + 28 podman labs • AU294 course baseline (Navigator)', cardClass: 'redhat', closed: false, examCode: 'EX294' },
 ];
 
 var QUIZ_COMPLETED_KEY = 'quizCompleted';

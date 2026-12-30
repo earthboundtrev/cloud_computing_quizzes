@@ -6,7 +6,7 @@ window.RHCE_LAB_TASKS = [
     scenario:
       'Start from a blank node1 container in ~/rhce-lab. Add a loop-backed disk with podman unshare, then use a playbook to create volume group vg_lab and logical volume lv_data, format XFS, and mount /data persistently by UUID in fstab.',
     commands:
-      'cd ~/rhce-lab && podman unshare truncate -s 2G storage/loop0.img && podman exec node1 bash -c \'losetup -fP /dev/loop0 || true\'\n' +
+      'cd ~/rhce-lab && podman unshare truncate -s 2G storage/loop0.img && podman exec node1 bash -c \'losetup -fP /dev/loop0 ~/rhce-lab/storage/loop0.img\'\n' +
       'ansible-navigator run storage.yml -m stdout\n' +
       'ansible-playbook storage.yml',
     verification:
@@ -39,9 +39,9 @@ window.RHCE_LAB_TASKS = [
     scenario:
       'You are given scripts/check.sh using if/for and $?. For three fixed argument sets, write your predicted stdout and exit codes on paper, then run the script inside node1 and reconcile any mismatch.',
     commands:
-      'cd ~/rhce-lab && podman exec node1 bash /lab/check.sh alpha\n' +
-      'podman exec node1 bash /lab/check.sh beta\n' +
-      'podman exec node1 bash /lab/check.sh gamma',
+      'cd ~/rhce-lab && podman exec node1 bash scripts/check.sh alpha\n' +
+      'podman exec node1 bash scripts/check.sh beta\n' +
+      'podman exec node1 bash scripts/check.sh gamma',
     verification:
       'Compare your three predictions to actual output and echo $? after each run. Re-run any input; output and exit code must match prediction.',
     safety:

@@ -1207,9 +1207,9 @@ window.QUESTION_BANK_RHCE_RAMP = [
     "mode": "exam",
     "type": "single",
     "id": "rhce-0235",
-    "obj": "1",
+    "obj": "4",
     "level": 3,
-    "topic": "RHCSA automation",
+    "topic": "Managed nodes",
     "ref": "https://docs.ansible.com/projects/ansible/latest/collections/ansible/posix/authorized_key_module.html",
     "q": "Given: automation must let user ansible SSH to managed nodes without a password. Which module distributes the public key?",
     "options": [

@@ -124,16 +124,16 @@ window.QUESTION_BANK_RHCE = [
     "topic": "Modules",
     "obj": "10",
     "level": 2,
-    "ref": "https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/unarchive_module.html",
+    "ref": "https://docs.ansible.com/projects/ansible/latest/collections/community/general/archive_module.html",
     "q": "To create an archive (tar, zip):",
     "options": [
       "command: tar",
-      "archive module",
-      "unarchive only",
+      "community.general.archive module",
+      "ansible.builtin.unarchive only",
       "copy only"
     ],
     "correct": 1,
-    "explain": "ansible.builtin.archive - create. unarchive - extract."
+    "explain": "community.general.archive creates archives; ansible.builtin.unarchive extracts them."
   },
   {
     "id": "rhce-0009",

@@ -152,6 +152,7 @@ function validateQuestion(q, idx) {
 
 function main() {
   const objectives = loadObjectives();
+  const objectivesSource = global.window.OBJECTIVES_SOURCE;
   const validObj = new Set(objectives.map(function (o) {
     return String(o.id);
   }));
@@ -263,7 +264,7 @@ function main() {
     if (n < t.min) fail('Theme "' + t.label + '" only ' + n + ' hits (need ≥' + t.min + ')');
   });
 
-  if (global.window.OBJECTIVES_SOURCE && !global.window.OBJECTIVES_SOURCE.includes('red-hat-enterprise-linux')) {
+  if (objectivesSource && !objectivesSource.includes('red-hat-enterprise-linux')) {
     fail('OBJECTIVES_SOURCE must use current EX294 URL (red-hat-enterprise-linux)');
   }
 
