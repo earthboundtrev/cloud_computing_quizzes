@@ -1,27 +1,52 @@
-# Pipeline retro — GitHub [#18](https://github.com/earthboundtrev/cloud_computing_quizzes/issues/18) (RHCE EX294 ramp)
+# Pipeline retro — GitHub [#18](https://github.com/earthboundtrev/cloud_computing_quizzes/issues/18) (RHCE EX294 rework)
 
 | Field | Value |
 |-------|--------|
 | Issue | [#18](https://github.com/earthboundtrev/cloud_computing_quizzes/issues/18) |
 | Branch | `cursor/ex294-ramp-issue-18-2580` |
-| PR | [#235](https://github.com/earthboundtrev/cloud_computing_quizzes/pull/235) |
+| PR | [#235](https://github.com/earthboundtrev/cloud_computing_quizzes/pull/235) — `Refs #18` |
 
 ## Pointer log
 
 | Stage | Status | Notes |
 |-------|--------|--------|
-| IMPLEMENT | Done | 231 MCQs (`rhce-questions` + `ramp` + `gap`), 32 lab tasks, objectives 1–12, `cloudcram-v96` |
-| BUGBOT | Clean (post-fix) | Grok 4.6 — initial FINDINGS on auto-multi/NaN; addressed before push `2631927` |
-| TESTS | **Pass** | Local + GH Actions on `5e00c49` (lint workflow green) |
-| ARCHITECT | Merge-ready | Grok 4.6 — incremental ramp OK; full #18 AC still partial |
-| DEPLOY | Open | PR #235; `Refs #18`; await CI + human review |
+| IMPLEMENT | **Done (redo)** | Reverted corrupted legacy bank to `main` (`ea8b400`); hand-authored ramp `rhce-0169`–`rhce-0236`; 28 lab specs; curriculum `rhce.md`; removed generator scripts + gap bank |
+| BUGBOT | Pending | Separate pass on rework diff |
+| TESTS | Pending | Full CI after push |
+| ARCHITECT | Pending | Post–Bugbot clean + TESTS |
+| DEPLOY | Open | No merge until human sign-off |
 
-## Diff scope
+## PR #235 rework (2026-12-30)
 
-- `data/rhce-objectives.js`, `data/rhce-questions.js`, `data/rhce-ramp-questions.js`, `data/rhce-gap-questions.js`, `data/rhce-lab-tasks.js`
-- `scripts/lint-rhce-ramp.js`, `scripts/lib/rhce-topic-obj.js`, helper scripts
-- `quiz-init-rhce.js`, `rhce-lab-ui.js`, `rhce_quiz.html`, `sw.js`, `build-meta.js`, `readiness-catalog.js`
-- `.github/workflows/lint.yml`
+**Curriculum / QA blockers addressed**
+
+- Legacy `data/rhce-questions.js` restored from `ea8b400`; fixed `rhce-0002` key and `rhce-0004` `systemd_service` explanation; content-based `obj` 1–11 + `level`/`ref` on all 168 IDs.
+- Deleted placeholder gap items `rhce-0313`–`0352` and one-off scripts (`apply-rhce-ramp`, `build-rhce-gap`, etc.).
+- `data/rhce-ramp-questions.js`: 68 new MCQs (including five extra obj‑1 items so objective 1 reaches 20); no template stems; FQCN fixes; cue caps on ramp singles.
+- `data/rhce-objectives.js`: 11 official EX294 objectives, `weight: 1/11` assumption, HTTP‑200 `OBJECTIVES_SOURCE`; obj‑10 overweight logged (#169).
+- `data/rhce-lab-tasks.js`: 28 tasks from `curriculum/rhce.md` (commands, verify, safety).
+- `rhce-lab-ui.js`: label-wrapped checkboxes (44px target), storage guard, `storage` sync, import-safe map.
+- `scripts/test-concurrent-quiz-tabs.mjs`: multi-select submit + strict `dedup === 80` / `120`.
+- `scripts/lint-rhce-ramp.js`: placeholder/truncation/cue/duplicate-option checks; lab 28 gate.
+- Cache remains **`cloudcram-v96`** (precache list updated, no cache name bump per ticket).
+
+**Counts (236 MCQs)**
+
+| Obj | Count |
+|-----|------:|
+| 1 | 20 |
+| 2 | 30 |
+| 3 | 20 |
+| 4 | 18 |
+| 5 | 18 |
+| 6 | 10 |
+| 7 | 10 |
+| 8 | 22 |
+| 9 | 21 |
+| 10 | 44 |
+| 11 | 23 |
+
+Ramp-pack cue caps (singles): sole-longest ≤35%, sole-shortest ≤40% (see `lint-rhce-ramp.js` output).
 
 ## TESTS commands
 
@@ -30,20 +55,6 @@ node scripts/lint-banks.js --ci
 node scripts/lint-rhce-ramp.js --ci
 node scripts/check-sw-precache.js
 node scripts/check-page-banks.js
-node scripts/validate-cissp-questions.js
-node scripts/smoke-test-cissp.js
-node scripts/lint-cissp-questions.js
-node scripts/build-readiness-catalog.js
+node scripts/smoke-test-quiz.js --all
+node scripts/test-concurrent-quiz-tabs.mjs
 ```
-
-## Bugbot runs
-
-| When (UTC) | Model | Clean | Summary |
-|------------|-------|-------|---------|
-| 2026-12-30 | grok-4.6 | N (pre-fix) → fixes → lint clean |
-
-## Architect
-
-| When (UTC) | Model | Verdict |
-|------------|-------|---------|
-| 2026-12-30 | grok-4.6 | **Merge-ready** (incremental) |

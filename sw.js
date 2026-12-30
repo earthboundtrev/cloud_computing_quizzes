@@ -98,7 +98,6 @@ const PRECACHE_PATHS = [
   '/data/rhcsa10-question-id-map.js',
   '/data/rhce-questions.js',
   '/data/rhce-ramp-questions.js',
-  '/data/rhce-gap-questions.js',
   '/data/rhce-lab-tasks.js',
   '/data/rhce-objectives.js',
   '/rhce-lab-ui.js',

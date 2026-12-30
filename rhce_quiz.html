@@ -13,7 +13,13 @@
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <title>RHCE Practice Quiz</title>
   <link rel="stylesheet" href="css/quiz-common.css?v=17">
-  <style>:root { --accent: #ee0000; --accent-dim: #cc0000; --start-btn-fg: #ffffff; }</style>
+  <style>
+    :root { --accent: #ee0000; --accent-dim: #cc0000; --start-btn-fg: #ffffff; }
+    .rhce-lab-check-label { display: flex; align-items: flex-start; gap: 0.5rem; min-height: 44px; padding: 0.35rem 0; cursor: pointer; }
+    .rhce-lab-check-label input[type="checkbox"] { width: 1.25rem; height: 1.25rem; margin: 0.6rem 0.25rem 0 0; flex-shrink: 0; }
+    .rhce-lab-title { flex: 1; line-height: 1.35; }
+    .rhce-lab-error { color: #c62828; font-weight: 600; margin-bottom: 0.5rem; }
+  </style>
   <script src="capacitor-env.js?v=1"></script>
   <script src="storage-write-guard.js?v=1"></script>
   <script src="storage-tab-merge.js?v=14"></script>
@@ -21,7 +27,7 @@
   <script src="reserved-key-names.js?v=1"></script>
   <script src="rhcsa10-question-id-utils.js?v=3"></script>
   <script src="rhcsa10-question-id-migration.js?v=2"></script>
-  <script src="quiz-config.js?v=14"></script>
+  <script src="quiz-config.js?v=15"></script>
   <script src="sw-register.js?v=6"></script>
   <script src="brain-dump.js?v=2"></script>
   <script src="motivation.js?v=5"></script>
@@ -29,7 +35,7 @@
   <script src="gamification.js?v=19"></script>
   <script src="xp-levels.js?v=3"></script>
   <script src="readiness-engine.js?v=2"></script>
-  <script src="readiness-catalog.js?v=1"></script>
+  <script src="readiness-catalog.js?v=2"></script>
   <script src="readiness-persist.js?v=2"></script>
   <script src="readiness-ui.js?v=3"></script>
   <script src="readiness-hub.js?v=5"></script>
@@ -41,15 +47,14 @@
   <script src="session-streak.js?v=3"></script>
   <script src="rich-text.js?v=1"></script>
   <script src="quiz-engine.js?v=41"></script>
-  <script src="data/rhce-objectives.js?v=1"></script>
-  <script src="data/rhce-questions.js?v=3"></script>
-  <script src="data/rhce-ramp-questions.js?v=1"></script>
-  <script src="data/rhce-gap-questions.js?v=1"></script>
-  <script src="data/rhce-lab-tasks.js?v=1"></script>
-  <script src="rhce-lab-ui.js?v=2"></script>
+  <script src="data/rhce-objectives.js?v=2"></script>
+  <script src="data/rhce-questions.js?v=4"></script>
+  <script src="data/rhce-ramp-questions.js?v=2"></script>
+  <script src="data/rhce-lab-tasks.js?v=2"></script>
+  <script src="rhce-lab-ui.js?v=3"></script>
   <script src="quiz-init-rhce.js?v=3"></script>
   <script src="quiz-nav.js?v=2"></script>
-  <script src="storage-keys.js?v=8"></script>
+  <script src="storage-keys.js?v=9"></script>
   <script src="native-app.js?v=1"></script>
   <script src="app-reset.js?v=6"></script>
 </head>
