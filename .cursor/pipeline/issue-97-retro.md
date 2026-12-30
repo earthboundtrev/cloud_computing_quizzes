@@ -5,7 +5,7 @@
 | Issue | [#97](https://github.com/earthboundtrev/cloud_computing_quizzes/issues/97) — **OPEN** (`Refs #97` only) |
 | PR | [#233](https://github.com/earthboundtrev/cloud_computing_quizzes/pull/233) |
 | Branch | `cursor/exam-date-target-97-93d3` |
-| **Head SHA** | `9a90c573062550e34e4242bcffb79aec591f208c` |
+| **Head SHA** | `a0fa4d715430fb5b399f4e12b8aefb919d59c6b8` |
 | Cache | **cloudcram-v95** (`sw.js` + `build-meta.js`) |
 
 ## Pointer log
@@ -41,4 +41,4 @@
 
 ## CI notes
 
-See GitHub Actions on head `9a90c573062550e34e4242bcffb79aec591f208c` (PR #233).
+**Lint green** on `a0fa4d7` — [run #731](https://github.com/earthboundtrev/cloud_computing_quizzes/actions/runs/52803750332) (job [163447607808](https://github.com/earthboundtrev/cloud_computing_quizzes/actions/runs/52803750332/job/163447607808)). Earlier heads `3d5d47c` / `9a90c57` failed update-banner Tab budget; fixed in `a0fa4d7`.
