@@ -654,4 +654,7 @@
       });
     });
   }
+  if (window.CloudCramDailyPlanUi && window.CloudCramDailyPlanUi.install) {
+    window.CloudCramDailyPlanUi.install();
+  }
 })();

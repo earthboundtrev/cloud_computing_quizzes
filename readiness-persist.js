@@ -41,7 +41,26 @@
   }
 
   function defaultState() {
-    return { v: STATE_VERSION, byDay: Object.create(null) };
+    return { v: STATE_VERSION, byDay: Object.create(null), quotaLog: Object.create(null) };
+  }
+
+  function normalizeQuotaCell(raw) {
+    if (!isPlainObject(raw)) return null;
+    var total = parseInt(raw.total, 10);
+    if (!Number.isFinite(total) || total < 0) return null;
+    var met = raw.met === true;
+    return { total: total, met: met };
+  }
+
+  function normalizeQuotaLogForQuiz(raw) {
+    var out = Object.create(null);
+    if (!isPlainObject(raw)) return out;
+    Object.keys(raw).forEach(function (date) {
+      if (!ISO_DATE_RE.test(date)) return;
+      var cell = normalizeQuotaCell(raw[date]);
+      if (cell) out[date] = cell;
+    });
+    return out;
   }
 
   function normalizeDomainMap(raw) {
@@ -90,6 +109,13 @@
         if (!QUIZ_ID_RE.test(quizId)) return;
         var days = normalizeByDayForQuiz(raw.byDay[quizId]);
         if (Object.keys(days).length) s.byDay[quizId] = days;
+      });
+    }
+    if (raw.v === STATE_VERSION && isPlainObject(raw.quotaLog)) {
+      Object.keys(raw.quotaLog).forEach(function (quizId) {
+        if (!QUIZ_ID_RE.test(quizId)) return;
+        var qd = normalizeQuotaLogForQuiz(raw.quotaLog[quizId]);
+        if (Object.keys(qd).length) s.quotaLog[quizId] = qd;
       });
     }
     return s;
@@ -152,6 +178,30 @@
     return out;
   }
 
+  function mergeQuotaCell(a, b) {
+    if (!a) return b;
+    if (!b) return a;
+    var total = Math.min(a.total, b.total);
+    if (!Number.isFinite(total)) total = a.total;
+    return { total: total, met: !!(a.met || b.met) };
+  }
+
+  function mergeQuotaLogQuiz(a, b) {
+    var out = Object.create(null);
+    var keys = Object.create(null);
+    if (a) Object.keys(a).forEach(function (d) {
+      keys[d] = true;
+    });
+    if (b) Object.keys(b).forEach(function (d) {
+      keys[d] = true;
+    });
+    Object.keys(keys).forEach(function (date) {
+      var merged = mergeQuotaCell(a && a[date], b && b[date]);
+      if (merged) out[date] = merged;
+    });
+    return out;
+  }
+
   function mergeStates(a, b) {
     var out = defaultState();
     var ids = Object.create(null);
@@ -164,13 +214,37 @@
     Object.keys(ids).forEach(function (quizId) {
       out.byDay[quizId] = mergeByDayQuiz(a && a.byDay && a.byDay[quizId], b && b.byDay && b.byDay[quizId]);
     });
+    var qids = Object.create(null);
+    Object.keys((a && a.quotaLog) || {}).forEach(function (q) {
+      qids[q] = true;
+    });
+    Object.keys((b && b.quotaLog) || {}).forEach(function (q) {
+      qids[q] = true;
+    });
+    Object.keys(qids).forEach(function (quizId) {
+      out.quotaLog[quizId] = mergeQuotaLogQuiz(
+        a && a.quotaLog && a.quotaLog[quizId],
+        b && b.quotaLog && b.quotaLog[quizId]
+      );
+    });
     return out;
+  }
+
+  function validateQuotaPatchShape(quota) {
+    if (!isPlainObject(quota)) return false;
+    var total = Number(quota.total);
+    if (!Number.isFinite(total) || total < 0 || total > 500) return false;
+    if (quota.met != null && quota.met !== true && quota.met !== false) return false;
+    return true;
   }
 
   function validateBroadcastPatch(patch) {
     if (!isPlainObject(patch)) return false;
     if (!QUIZ_ID_RE.test(String(patch.quizId || ''))) return false;
     if (!ISO_DATE_RE.test(String(patch.date || ''))) return false;
+    if (isPlainObject(patch.quota)) {
+      return validateQuotaPatchShape(patch.quota);
+    }
     if (!isPlainObject(patch.snap)) return false;
     var R = Number(patch.snap.R);
     if (!Number.isFinite(R) || R < 0 || R > 100) return false;
@@ -192,6 +266,15 @@
     state = normalizeState(state);
     var quizId = String(patch.quizId);
     var date = String(patch.date);
+    if (isPlainObject(patch.quota)) {
+      if (!state.quotaLog[quizId]) state.quotaLog[quizId] = Object.create(null);
+      var prevQ = state.quotaLog[quizId][date];
+      var incomingQ = normalizeQuotaCell(patch.quota);
+      if (incomingQ) {
+        state.quotaLog[quizId][date] = mergeQuotaCell(prevQ, incomingQ);
+      }
+      return state;
+    }
     var incoming = {
       date: date,
       R: clampPct(Number(patch.snap.R)),
@@ -251,14 +334,88 @@
     );
   }
 
+  function pruneQuotaLogQuiz(days) {
+    return pruneByDayQuiz(days);
+  }
+
   function persist(ls, state) {
     if (!ls || writesBlocked()) return;
     Object.keys(state.byDay).forEach(function (qid) {
       state.byDay[qid] = pruneByDayQuiz(state.byDay[qid]);
     });
+    Object.keys(state.quotaLog || {}).forEach(function (qid) {
+      state.quotaLog[qid] = pruneQuotaLogQuiz(state.quotaLog[qid]);
+    });
     try {
       ls.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) {}
+  }
+
+  function mergeQuotaTotalFrozen(prevCell, computedTotal) {
+    var engine =
+      typeof CloudCramDailyPlanEngine !== 'undefined'
+        ? CloudCramDailyPlanEngine
+        : null;
+    if (engine && engine.freezePlanTotalForDay) {
+      return engine.freezePlanTotalForDay(computedTotal, prevCell ? prevCell.total : null);
+    }
+    if (!prevCell || prevCell.total == null) return computedTotal;
+    var stored = parseInt(prevCell.total, 10);
+    var computed = parseInt(computedTotal, 10);
+    if (!Number.isFinite(stored)) return computed;
+    if (!Number.isFinite(computed)) return stored;
+    return computed > stored ? stored : computed;
+  }
+
+  function ensureQuotaDay(opts) {
+    opts = opts || {};
+    var quizId = opts.quizId;
+    var dateStr = opts.dateStr;
+    var total = opts.total;
+    var ls = opts.localStorage;
+    var locks = opts.locks;
+    if (!quizId || !dateStr || !ISO_DATE_RE.test(dateStr) || !ls || writesBlocked()) {
+      return Promise.resolve(null);
+    }
+    var patch = null;
+    return syncWrite(ls, locks, function (state) {
+      if (!state.quotaLog[quizId]) state.quotaLog[quizId] = Object.create(null);
+      var prev = state.quotaLog[quizId][dateStr];
+      var frozenTotal = mergeQuotaTotalFrozen(prev, total);
+      var nextCell = { total: frozenTotal, met: prev && prev.met === true };
+      state.quotaLog[quizId][dateStr] = nextCell;
+      state.quotaLog[quizId] = pruneQuotaLogQuiz(state.quotaLog[quizId]);
+      patch = { quizId: quizId, date: dateStr, quota: nextCell };
+      return state;
+    }).then(function (state) {
+      if (patch) publishPatch(patch);
+      return state;
+    });
+  }
+
+  function markQuotaMet(opts) {
+    opts = opts || {};
+    var quizId = opts.quizId;
+    var dateStr = opts.dateStr;
+    var ls = opts.localStorage;
+    var locks = opts.locks;
+    if (!quizId || !dateStr || !ISO_DATE_RE.test(dateStr) || !ls || writesBlocked()) {
+      return Promise.resolve(false);
+    }
+    var changed = false;
+    var patch = null;
+    return syncWrite(ls, locks, function (state) {
+      if (!state.quotaLog[quizId] || !state.quotaLog[quizId][dateStr]) return state;
+      var cell = state.quotaLog[quizId][dateStr];
+      if (cell.met) return state;
+      cell.met = true;
+      changed = true;
+      patch = { quizId: quizId, date: dateStr, quota: { total: cell.total, met: true } };
+      return state;
+    }).then(function (state) {
+      if (patch) publishPatch(patch);
+      return { state: state, met: changed };
+    });
   }
 
   function publishPatch(patch) {
@@ -344,14 +501,21 @@
     defaultState: defaultState,
     normalizeState: normalizeState,
     normalizeDomainMap: normalizeDomainMap,
+    normalizeQuotaCell: normalizeQuotaCell,
     mergeStates: mergeStates,
     mergeSnapshot: mergeSnapshot,
     mergeByDayQuiz: mergeByDayQuiz,
+    mergeQuotaCell: mergeQuotaCell,
     pruneByDayQuiz: pruneByDayQuiz,
+    pruneQuotaLogQuiz: pruneQuotaLogQuiz,
     validateBroadcastPatch: validateBroadcastPatch,
+    validateQuotaPatchShape: validateQuotaPatchShape,
     applyPatch: applyPatch,
     stateFromRaw: stateFromRaw,
     recordDailySnapshot: recordDailySnapshot,
+    ensureQuotaDay: ensureQuotaDay,
+    markQuotaMet: markQuotaMet,
+    mergeQuotaTotalFrozen: mergeQuotaTotalFrozen,
     syncWrite: syncWrite,
     mergeStorageEvent: mergeStorageEvent,
     compareDateStr: compareDateStr

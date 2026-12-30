@@ -1476,6 +1476,11 @@
         fn();
       } catch (e) {}
     });
+    if (typeof window !== 'undefined' && window.CloudCramDailyPlanTrack && window.CloudCramDailyPlanTrack.onProgress) {
+      try {
+        window.CloudCramDailyPlanTrack.onProgress();
+      } catch (ePlan) {}
+    }
   }
 
   function onUiRefresh(fn) {

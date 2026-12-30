@@ -218,6 +218,12 @@ jobs:
         node scripts/test-exams-v1.js
         node scripts/test-exams-concurrent-stress.js
 
+    - name: Phase-scaled daily plan (#101)
+      run: |
+        node scripts/test-daily-plan-engine.js
+        node scripts/test-daily-plan-quota.js
+        node scripts/test-daily-plan-concurrent-stress.js
+
     - name: Quiz engine match type (#65c)
       run: node scripts/test-quiz-engine-match.js
 
@@ -279,6 +285,9 @@ jobs:
 
     - name: Exam target hub Playwright (#97)
       run: node scripts/playwright-exams-97.mjs
+
+    - name: Daily plan Playwright (#101)
+      run: node scripts/playwright-daily-plan-101.mjs
 
     - name: SRS review card Playwright (#75)
       run: node scripts/playwright-srs-review-card.mjs

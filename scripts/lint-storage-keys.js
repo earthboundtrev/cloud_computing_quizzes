@@ -39,7 +39,10 @@ const SCAN_FILES = [
   'exams-persist.js',
   'exams-ui.js',
   'post-exam.js',
-  'native-app.js'
+  'native-app.js',
+  'daily-plan-launch.js',
+  'daily-plan-hub.js',
+  'daily-plan-track.js'
 ];
 
 const IGNORE_KEY_LITERALS = new Set([

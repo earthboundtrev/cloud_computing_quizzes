@@ -893,7 +893,24 @@
       n = (selectedMode === 'exam' && EXAM_MODE_QUESTIONS)
         ? Math.min(EXAM_MODE_QUESTIONS, filtered.length)
         : Math.min(QUESTIONS_PER_QUIZ, filtered.length);
-      if (isExamSession()) {
+      var planPayload = null;
+      if (typeof window !== 'undefined' && window.location && window.CloudCramDailyPlanLaunch) {
+        try {
+          var planParams = new URLSearchParams(window.location.search);
+          if (planParams.get('mode') === 'plan') {
+            planPayload = window.CloudCramDailyPlanLaunch.peek(QUIZ_ID);
+          }
+        } catch (ePlanUrl) {}
+      }
+      if (
+        planPayload &&
+        window.CloudCramDailyPlanSession &&
+        window.CloudCramDailyPlanSession.build
+      ) {
+        var planBuilt = window.CloudCramDailyPlanSession.build(filtered, QUIZ_ID, planPayload);
+        sessionQuestions = planBuilt.questions || [];
+        n = sessionQuestions.length;
+      } else if (isExamSession()) {
         sessionQuestions = shuffle(filtered).slice(0, n);
       } else if (reviewOnlyFromUrl && !isExamSession() && window.CloudCramSrs && window.CloudCramSrs.buildReviewOnlySession) {
         var built = window.CloudCramSrs.buildReviewOnlySession(filtered, QUIZ_ID, {});

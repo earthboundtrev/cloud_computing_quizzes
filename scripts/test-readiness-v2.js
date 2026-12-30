@@ -182,6 +182,15 @@ test('broadcast patch fuzz yields defaults not throws', function () {
   });
 });
 
+test('quotaLog broadcast patch validates and merges met', function () {
+  let s = persist.defaultState();
+  assert.ok(persist.validateBroadcastPatch({ quizId: 'az900', date: '2026-06-01', quota: { total: 15, met: false } }));
+  assert.ok(!persist.validateBroadcastPatch({ quizId: 'az900', date: '2026-06-01', quota: { total: -1, met: false } }));
+  s = persist.applyPatch(s, { quizId: 'az900', date: '2026-06-01', quota: { total: 15, met: false } });
+  s = persist.applyPatch(s, { quizId: 'az900', date: '2026-06-01', quota: { total: 15, met: true } });
+  assert.strictEqual(s.quotaLog.az900['2026-06-01'].met, true);
+});
+
 test('broadcast patch validation rejects bad R', function () {
   assert.ok(
     persist.validateBroadcastPatch({

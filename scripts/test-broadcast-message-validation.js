@@ -89,6 +89,21 @@ function validImportBatch(overrides) {
   );
 }
 
+function validQuotaKeyedRecord(overrides) {
+  return Object.assign(
+    {
+      type: 'keyed-record',
+      storageKey: 'cloudcram_readiness_v1',
+      patch: {
+        quizId: 'az900',
+        date: '2026-09-01',
+        quota: { total: 15, met: false }
+      }
+    },
+    overrides || {}
+  );
+}
+
 function validKeyedRecord(overrides) {
   return Object.assign(
     {
@@ -212,6 +227,17 @@ async function main() {
   merge.ingestMessage(validKeyedRecord());
   assert(merge.peekKeyedRecords('cloudcram_readiness_v1').length === 1, 'valid keyed-record queued');
   merge.resetPendingForTests();
+
+  merge.ingestMessage(validQuotaKeyedRecord());
+  assert(merge.peekKeyedRecords('cloudcram_readiness_v1').length === 1, 'valid quota keyed-record queued');
+  merge.resetPendingForTests();
+  rejectCase(
+    'quota total negative',
+    merge,
+    ls,
+    key,
+    validQuotaKeyedRecord({ patch: { quizId: 'az900', date: '2026-09-01', quota: { total: -1, met: false } } })
+  );
 
   merge.ingestMessage(validProfileExamRun());
   assert(merge.peekProfileExamRuns(key).length === 1, 'valid profile-exam-run queued');
