@@ -34,6 +34,7 @@ const SCAN_FILES = [
   'quiz-nav.js',
   'storage-write-guard.js',
   'storage-tab-merge.js',
+  'readiness-persist.js',
   'native-app.js'
 ];
 

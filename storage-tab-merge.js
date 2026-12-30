@@ -16,6 +16,9 @@
   var pendingGameAnswers = [];
   var pendingProfileAttempts = Object.create(null);
   var pendingImportBatches = Object.create(null);
+  var pendingKeyedRecords = Object.create(null);
+  var pendingProfileExamRuns = Object.create(null);
+  var MAX_EXAM_RUNS = 40;
   var broadcastChannel = null;
   var testBroadcastFn = null;
   var peerRawByKey = Object.create(null);
@@ -27,8 +30,11 @@
   var ALLOWED_BROADCAST_TYPES = {
     'game-answer': true,
     'profile-attempt': true,
-    'import-batch': true
+    'import-batch': true,
+    'keyed-record': true,
+    'profile-exam-run': true
   };
+  var READINESS_STORAGE_KEY = 'cloudcram_readiness_v1';
   var ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
   function getReservedKeyApi() {
@@ -301,6 +307,20 @@
       }
       return isValidBroadcastId(msg.batch.id) && validateTopicMissShape(msg.batch.topicMisses);
     }
+    if (msg.type === 'keyed-record') {
+      if (msg.storageKey !== READINESS_STORAGE_KEY) return false;
+      var rd = getReadinessPersistApi();
+      if (!rd || !rd.validateBroadcastPatch) return false;
+      return rd.validateBroadcastPatch(msg.patch);
+    }
+    if (msg.type === 'profile-exam-run') {
+      if (!validateProfileStorageKey(msg.storageKey) || !isPlainObject(msg.run)) return false;
+      if (!isValidBroadcastId(msg.run.id)) return false;
+      var hubV = getReadinessHubApi();
+      if (!hubV || !hubV.normalizeExamRunRecord) return false;
+      var qid = msg.storageKey.replace(/^study_sessions_profile_/, '');
+      return !!hubV.normalizeExamRunRecord(msg.run, qid);
+    }
     return false;
   }
 
@@ -325,6 +345,16 @@
     if (msg.type === 'import-batch') {
       if (!pendingImportBatches[msg.storageKey]) pendingImportBatches[msg.storageKey] = [];
       pendingImportBatches[msg.storageKey].push(msg.batch);
+      return;
+    }
+    if (msg.type === 'keyed-record') {
+      if (!pendingKeyedRecords[msg.storageKey]) pendingKeyedRecords[msg.storageKey] = [];
+      pendingKeyedRecords[msg.storageKey].push(msg.patch);
+      return;
+    }
+    if (msg.type === 'profile-exam-run') {
+      if (!pendingProfileExamRuns[msg.storageKey]) pendingProfileExamRuns[msg.storageKey] = [];
+      pendingProfileExamRuns[msg.storageKey].push(msg.run);
     }
   }
 
@@ -393,6 +423,35 @@
       storageKey: storageKey,
       batch: batch
     });
+  }
+
+  function publishKeyedRecord(storageKey, patch) {
+    if (!storageKey || !patch) return;
+    emitMessage({
+      type: 'keyed-record',
+      storageKey: storageKey,
+      patch: patch
+    });
+  }
+
+  function peekKeyedRecords(storageKey) {
+    return (pendingKeyedRecords[storageKey] || []).slice();
+  }
+
+  function drainKeyedRecords(storageKey) {
+    var arr = pendingKeyedRecords[storageKey] || [];
+    delete pendingKeyedRecords[storageKey];
+    return arr.slice();
+  }
+
+  function peekProfileExamRuns(storageKey) {
+    return (pendingProfileExamRuns[storageKey] || []).slice();
+  }
+
+  function drainProfileExamRuns(storageKey) {
+    var arr = pendingProfileExamRuns[storageKey] || [];
+    delete pendingProfileExamRuns[storageKey];
+    return arr.slice();
   }
 
   function drainImportBatches(storageKey) {
@@ -479,6 +538,62 @@
     return out;
   }
 
+  function getReadinessPersistApi() {
+    if (typeof CloudCramReadinessPersist !== 'undefined') return CloudCramReadinessPersist;
+    try {
+      return require('./readiness-persist.js');
+    } catch (eRd) {
+      return null;
+    }
+  }
+
+  function getReadinessHubApi() {
+    if (typeof CloudCramReadinessHub !== 'undefined') return CloudCramReadinessHub;
+    try {
+      return require('./readiness-hub.js');
+    } catch (eHub) {
+      return null;
+    }
+  }
+
+  function copyExamRuns(raw, quizId) {
+    var out = [];
+    if (!Array.isArray(raw)) return out;
+    var hub = getReadinessHubApi();
+    raw.forEach(function (row) {
+      var norm = hub && hub.normalizeExamRunRecord ? hub.normalizeExamRunRecord(row, quizId) : null;
+      if (norm) out.push(norm);
+    });
+    return out;
+  }
+
+  function mergeExamRuns(a, b) {
+    var map = Object.create(null);
+    function add(run) {
+      if (!run || !run.id) return;
+      if (!map[run.id]) map[run.id] = run;
+    }
+    (a || []).forEach(add);
+    (b || []).forEach(add);
+    var list = Object.keys(map).map(function (k) {
+      return map[k];
+    });
+    list.sort(function (x, y) {
+      return (x.at || 0) - (y.at || 0);
+    });
+    while (list.length > MAX_EXAM_RUNS) list.shift();
+    return list;
+  }
+
+  function applyExamRun(profile, run, quizId) {
+    var hub = getReadinessHubApi();
+    var norm = hub && hub.normalizeExamRunRecord ? hub.normalizeExamRunRecord(run, quizId) : null;
+    if (!norm || !norm.id || isReservedKeyName(norm.id)) return profile;
+    profile = profile || defaultProfile();
+    profile.examRuns = mergeExamRuns(profile.examRuns, [norm]);
+    return profile;
+  }
+
   function defaultProfile(quizId) {
     return {
       quizId: quizId || 'quiz',
@@ -489,7 +604,8 @@
       importBatches: Object.create(null),
       appliedImportBatches: Object.create(null),
       correctDayMarks: Object.create(null),
-      examRunMeta: Object.create(null)
+      examRunMeta: Object.create(null),
+      examRuns: []
     };
   }
 
@@ -546,6 +662,7 @@
       if (Array.isArray(p.mergedFrom)) profile.mergedFrom = p.mergedFrom.slice();
       profile.correctDayMarks = copyCorrectDayMarks(p.correctDayMarks);
       profile.examRunMeta = copyExamRunMeta(p.examRunMeta);
+      profile.examRuns = copyExamRuns(p.examRuns, profile.quizId || quizId);
       profile = ensureLegacySnapshot(profile);
       profile = ensureLegacyImportSnapshot(profile);
       rebuildTopicMissesFromImports(profile);
@@ -642,6 +759,7 @@
     );
     out.correctDayMarks = mergeCorrectDayMarks(a && a.correctDayMarks, b && b.correctDayMarks);
     out.examRunMeta = mergeExamRunMeta(a && a.examRunMeta, b && b.examRunMeta);
+    out.examRuns = mergeExamRuns(a && a.examRuns, b && b.examRuns);
     rebuildTopicStatsFromAttempts(out);
     rebuildTopicMissesFromImports(out);
     return out;
@@ -687,6 +805,15 @@
 
   var peerHealReschedule = Object.create(null);
 
+  function profileHasExamRun(profile, run) {
+    if (!run || !run.id) return true;
+    if (!profile || !Array.isArray(profile.examRuns)) return false;
+    for (var i = 0; i < profile.examRuns.length; i++) {
+      if (profile.examRuns[i] && profile.examRuns[i].id === run.id) return true;
+    }
+    return false;
+  }
+
   function profileCoversPendingDeltas(profile, storageKey, attempt) {
     if (!profileCoversAttempt(profile, attempt)) return false;
     var batches = peekImportBatches(storageKey);
@@ -697,11 +824,27 @@
     for (var ai = 0; ai < attempts.length; ai++) {
       if (!profileCoversAttempt(profile, attempts[ai])) return false;
     }
+    var examRuns = peekProfileExamRuns(storageKey);
+    for (var ei = 0; ei < examRuns.length; ei++) {
+      if (!profileHasExamRun(profile, examRuns[ei])) return false;
+    }
     return true;
   }
 
   function handleStorageEvent(ev, localStorage, locks) {
     if (!ev || !ev.key) return;
+    if (ev.key === READINESS_STORAGE_KEY) {
+      var rd = getReadinessPersistApi();
+      if (rd && rd.mergeStorageEvent && ev.newValue) {
+        var mergedReady = rd.mergeStorageEvent(ev);
+        if (mergedReady && localStorage && !writesBlocked()) {
+          try {
+            localStorage.setItem(READINESS_STORAGE_KEY, mergedReady);
+          } catch (eRd) {}
+        }
+      }
+      return;
+    }
     if (ev.key.indexOf('study_sessions_profile_') !== 0) return;
     if (!ev.newValue) {
       delete peerRawByKey[ev.key];
@@ -871,11 +1014,13 @@
     opts = opts || {};
     var storageKey = opts.storageKey;
     var attempt = opts.attempt;
+    var examRun = opts.examRun;
     var quizId = opts.quizId;
     var localStorage = opts.localStorage;
     if (!storageKey || !attempt || !localStorage) return null;
 
     if (!opts.skipPublish) publishProfileAttempt(storageKey, attempt);
+    if (examRun && !opts.skipPublish) publishProfileExamRun(storageKey, examRun);
 
     function applyLocalDeltas(base) {
       var current = base;
@@ -885,12 +1030,18 @@
       peekProfileAttempts(storageKey).forEach(function (a) {
         current = applyProfileAttempt(current, a);
       });
-      return applyProfileAttempt(current, attempt);
+      peekProfileExamRuns(storageKey).forEach(function (r) {
+        current = applyExamRun(current, r, quizId);
+      });
+      current = applyProfileAttempt(current, attempt);
+      if (examRun) current = applyExamRun(current, examRun, quizId);
+      return current;
     }
 
     function clearPendingDeltas() {
       drainImportBatches(storageKey);
       drainProfileAttempts(storageKey);
+      drainProfileExamRuns(storageKey);
     }
 
     async function doWriteAsync() {
@@ -1029,10 +1180,60 @@
     testBroadcastFn = fn;
   }
 
+  function writeProfileExamRun(opts) {
+    opts = opts || {};
+    var storageKey = opts.storageKey;
+    var run = opts.run;
+    var quizId = opts.quizId;
+    var localStorage = opts.localStorage;
+    if (!storageKey || !localStorage || !run || !run.id) return null;
+    if (!opts.skipPublish) publishProfileExamRun(storageKey, run);
+
+    function applyLocalDeltas(profile) {
+      peekProfileAttempts(storageKey).forEach(function (a) {
+        profile = applyProfileAttempt(profile, a);
+      });
+      peekImportBatches(storageKey).forEach(function (b) {
+        profile = applyImportBatch(profile, b);
+      });
+      peekProfileExamRuns(storageKey).forEach(function (r) {
+        profile = applyExamRun(profile, r, quizId);
+      });
+      profile = applyExamRun(profile, run, quizId);
+      return profile;
+    }
+
+    var diskBefore = readRawMerged(localStorage, storageKey, quizId);
+    var current = applyLocalDeltas(parseProfile(diskBefore, quizId));
+    persistProfile(localStorage, storageKey, current);
+    return current;
+  }
+
+  function publishProfileExamRun(storageKey, run) {
+    if (!storageKey || !run || !run.id) return;
+    emitMessage({
+      type: 'profile-exam-run',
+      storageKey: storageKey,
+      run: run
+    });
+  }
+
+  function saveProfileExamRun(opts) {
+    opts = opts || {};
+    var lockName = opts.lockName || opts.storageKey;
+    if (!opts.storageKey || !opts.run || !opts.localStorage) return Promise.resolve(null);
+    if (opts.skipLock) return Promise.resolve(writeProfileExamRun(opts));
+    return runLocked(opts.locks, lockName, function () {
+      return writeProfileExamRun(opts);
+    });
+  }
+
   function resetPendingForTests() {
     pendingGameAnswers.length = 0;
     pendingProfileAttempts = Object.create(null);
     pendingImportBatches = Object.create(null);
+    pendingKeyedRecords = Object.create(null);
+    pendingProfileExamRuns = Object.create(null);
     peerRawByKey = Object.create(null);
     peerHealPending = Object.create(null);
     peerHealReschedule = Object.create(null);
@@ -1065,19 +1266,29 @@
     publishGameAnswer: publishGameAnswer,
     publishProfileAttempt: publishProfileAttempt,
     publishImportBatch: publishImportBatch,
+    publishKeyedRecord: publishKeyedRecord,
+    publishProfileExamRun: publishProfileExamRun,
     peekGameAnswers: peekGameAnswers,
     drainGameAnswers: drainGameAnswers,
     peekProfileAttempts: peekProfileAttempts,
     peekImportBatches: peekImportBatches,
     drainProfileAttempts: drainProfileAttempts,
     drainImportBatches: drainImportBatches,
+    peekKeyedRecords: peekKeyedRecords,
+    drainKeyedRecords: drainKeyedRecords,
+    peekProfileExamRuns: peekProfileExamRuns,
+    drainProfileExamRuns: drainProfileExamRuns,
     mergeTopicStats: mergeTopicStats,
     parseProfile: parseProfile,
     applyProfileAttempt: applyProfileAttempt,
     applyImportBatch: applyImportBatch,
+    applyExamRun: applyExamRun,
+    mergeExamRuns: mergeExamRuns,
     mergeProfiles: mergeProfiles,
     writeProfileAttempt: writeProfileAttempt,
     saveProfileAttempt: saveProfileAttempt,
+    writeProfileExamRun: writeProfileExamRun,
+    saveProfileExamRun: saveProfileExamRun,
     writeImportMisses: writeImportMisses,
     saveImportMisses: saveImportMisses,
     recordCorrectDayMark: recordCorrectDayMark,

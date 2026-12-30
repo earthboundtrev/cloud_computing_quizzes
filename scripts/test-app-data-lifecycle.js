@@ -64,6 +64,7 @@ test('registry keeps progress keys on Update app', function () {
     'quizOrder',
     'study_sessions_profile_cissp',
     'cloudcram_game_v1',
+    'cloudcram_readiness_v1',
     'cloudcram_study_streak',
     'rhcsa_migrated_to_v10_3',
     'study_sessions_brain_dumps'

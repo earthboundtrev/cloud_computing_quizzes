@@ -10,6 +10,15 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const mergePath = path.join(ROOT, 'storage-tab-merge.js');
+const vm = require('vm');
+const fs = require('fs');
+
+function bootReadinessForMerge() {
+  global.CloudCramReadiness = require(path.join(ROOT, 'readiness-engine.js'));
+  const hubSrc = fs.readFileSync(path.join(ROOT, 'readiness-hub.js'), 'utf8');
+  vm.runInNewContext(hubSrc, global);
+  global.CloudCramReadinessPersist = require(path.join(ROOT, 'readiness-persist.js'));
+}
 
 function assert(cond, msg) {
   if (!cond) throw new Error(msg || 'Assertion failed');
@@ -32,6 +41,7 @@ class LocalStorageMock {
 }
 
 function loadMerge() {
+  bootReadinessForMerge();
   delete require.cache[require.resolve(mergePath)];
   return require(mergePath);
 }
@@ -78,10 +88,49 @@ function validImportBatch(overrides) {
   );
 }
 
+function validKeyedRecord(overrides) {
+  return Object.assign(
+    {
+      type: 'keyed-record',
+      storageKey: 'cloudcram_readiness_v1',
+      patch: {
+        quizId: 'az900',
+        date: '2026-09-01',
+        snap: { R: 55, D: { '1': 50 } }
+      }
+    },
+    overrides || {}
+  );
+}
+
+function validProfileExamRun(overrides) {
+  return Object.assign(
+    {
+      type: 'profile-exam-run',
+      storageKey: PROFILE_KEY,
+      run: {
+        id: 'exam-run-1',
+        mode: 'exam',
+        quizId: 'az900',
+        at: Date.now(),
+        n: 40,
+        perDomain: { '1': { c: 30, t: 40 } }
+      }
+    },
+    overrides || {}
+  );
+}
+
 function assertQueuesEmpty(merge, key) {
   assert(merge.peekGameAnswers().length === 0, 'game answer queue must stay empty');
   assert(merge.peekProfileAttempts(key).length === 0, 'profile attempt queue must stay empty');
   assert(merge.peekImportBatches(key).length === 0, 'import batch queue must stay empty');
+  if (merge.peekKeyedRecords) {
+    assert(merge.peekKeyedRecords('cloudcram_readiness_v1').length === 0, 'keyed queue empty');
+  }
+  if (merge.peekProfileExamRuns) {
+    assert(merge.peekProfileExamRuns(key).length === 0, 'exam run queue empty');
+  }
 }
 
 function rejectCase(name, merge, ls, key, msg) {
@@ -143,6 +192,9 @@ async function main() {
   });
   oversize._pad = 'z'.repeat(20000);
   rejectCase('payload over 16KB', merge, ls, key, oversize);
+  rejectCase('keyed-record bad date', merge, ls, key, validKeyedRecord({ patch: { quizId: 'az900', date: 'bad', snap: { R: 1, D: {} } } }));
+  rejectCase('keyed-record R 101', merge, ls, key, validKeyedRecord({ patch: { quizId: 'az900', date: '2026-01-01', snap: { R: 101, D: {} } } }));
+  rejectCase('profile-exam-run practice mode', merge, ls, key, validProfileExamRun({ run: { id: 'x', mode: 'practice', at: 1, perDomain: { '1': { c: 1, t: 1 } } } }));
 
   merge.ingestMessage(validGameAnswer());
   assert(merge.peekGameAnswers().length === 1, 'valid game-answer queued');
@@ -154,6 +206,14 @@ async function main() {
 
   merge.ingestMessage(validImportBatch());
   assert(merge.peekImportBatches(key).length === 1, 'valid import-batch queued');
+  merge.resetPendingForTests();
+
+  merge.ingestMessage(validKeyedRecord());
+  assert(merge.peekKeyedRecords('cloudcram_readiness_v1').length === 1, 'valid keyed-record queued');
+  merge.resetPendingForTests();
+
+  merge.ingestMessage(validProfileExamRun());
+  assert(merge.peekProfileExamRuns(key).length === 1, 'valid profile-exam-run queued');
   merge.resetPendingForTests();
 
   assert(typeof merge.validateMessage === 'function', 'validateMessage exported');

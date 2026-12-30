@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const CACHE_NAME = 'cloudcram-v93';
+const CACHE_NAME = 'cloudcram-v94';
 
 const PRECACHE_PATHS = [
   '/index.html',
@@ -130,6 +130,8 @@ const PRECACHE_PATHS = [
   '/gamification.js',
   '/srs.js',
   '/readiness-engine.js',
+  '/readiness-persist.js',
+  '/readiness-ui.js',
   '/readiness-hub.js',
   '/readiness-catalog.js',
   '/push-local-settings.js',

@@ -262,7 +262,7 @@
           var out = window.CloudCramReadinessHub.computeQuizReadiness(q.id);
           var pct = window.CloudCramReadinessHub.formatReadinessPct(out);
           var est = out && out.estimate ? '<span class="quiz-readiness-estimate"> (estimate)</span>' : '';
-          return '<span class="quiz-readiness-pct">' + pct + '% ready' + est + '</span>';
+          return '<span class="quiz-readiness-pct">Readiness ' + pct + '%' + est + '</span>';
         })() +
         (isCompleted ? '<span class="completed-badge">Completed</span>' : '') +
         '</a>' +

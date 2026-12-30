@@ -149,8 +149,8 @@
     return newQuizSessionId();
   }
 
-  function queueProfileAttemptWrite(attempt) {
-    pendingProfileFlush = { attempt: attempt, key: PROFILE_KEY };
+  function queueProfileAttemptWrite(attempt, examRun) {
+    pendingProfileFlush = { attempt: attempt, examRun: examRun || null, key: PROFILE_KEY };
     if (!window.CloudCramStorageMerge || !window.CloudCramStorageMerge.saveProfileAttempt) {
       var profile = getProfile();
       if (window.CloudCramStorageMerge && window.CloudCramStorageMerge.applyProfileAttempt) {
@@ -181,6 +181,7 @@
           lockName: PROFILE_KEY,
           quizId: QUIZ_ID,
           attempt: attempt,
+          examRun: examRun,
           localStorage: localStorage,
           locks: locks
         });
@@ -221,6 +222,7 @@
       storageKey: pending.key,
       quizId: QUIZ_ID,
       attempt: pending.attempt,
+      examRun: pending.examRun || null,
       localStorage: localStorage,
       syncFlush: true,
       skipPublish: false,
@@ -1557,15 +1559,30 @@
   }
 
   function saveSessionToProfile() {
+    var attemptId = newSessionAttemptId();
+    var stats = buildSessionTopicStats();
     var attempt = {
-      id: newSessionAttemptId(),
-      topicStats: buildSessionTopicStats(),
+      id: attemptId,
+      topicStats: stats,
       sessionMeta: {
         mode: isExamSession() ? 'exam' : 'practice',
         at: Date.now()
       }
     };
-    return queueProfileAttemptWrite(attempt);
+    var examRun = null;
+    if (
+      isExamSession() &&
+      window.CloudCramReadinessHub &&
+      window.CloudCramReadinessHub.buildExamRunRecord
+    ) {
+      examRun = window.CloudCramReadinessHub.buildExamRunRecord(
+        QUIZ_ID,
+        stats,
+        sessionQuestions.length,
+        attemptId
+      );
+    }
+    return queueProfileAttemptWrite(attempt, examRun);
   }
 
   function showResults() {
@@ -1626,9 +1643,13 @@
         : null;
       var sessionXpDisplay =
         totalXpAtSessionStart != null ? Math.max(0, gs.totalXp - totalXpAtSessionStart) : sessionXpTotal;
+      var estAfter =
+        window.CloudCramReadinessHub &&
+        window.CloudCramReadinessHub.computeQuizReadiness(QUIZ_ID).estimate;
       window.CloudCramGame.renderResultsSummary(progressHost, {
         readinessBefore: readinessPctStart,
         readinessAfter: readinessAfter,
+        readinessEstimate: estAfter,
         sessionXp: sessionXpDisplay,
         goalMet: gs.met,
         answers: gs.answers,
@@ -1639,6 +1660,13 @@
         levelUp: levelUp,
         shortSessionHint: gs.shortOnlyStreak >= 3
       });
+      if (window.CloudCramReadinessUi && window.CloudCramReadinessUi.renderResultsExtras) {
+        window.CloudCramReadinessUi.renderResultsExtras(progressHost, {
+          quizId: QUIZ_ID,
+          readinessBefore: readinessPctStart,
+          readinessAfter: readinessAfter
+        });
+      }
     }
     updateSrsResultsLine();
     if (
@@ -1655,6 +1683,9 @@
     paintResults();
     Promise.all([finalizePromise, profilePromise]).then(function () {
       paintResults();
+      if (window.CloudCramReadinessHub && window.CloudCramReadinessHub.maybeRecordDailySnapshot) {
+        window.CloudCramReadinessHub.maybeRecordDailySnapshot(QUIZ_ID);
+      }
       Promise.resolve().then(function () {
         if (window.CloudCramGame && window.CloudCramGame.syncWrite && window.CloudCramBadges) {
           window.CloudCramGame.syncWrite(function (st) {
@@ -1906,6 +1937,7 @@
     var back = start.querySelector('.back-home');
     var hint = document.getElementById('focus-hint');
     var mlConceptsBtn = document.getElementById('start-ml-concepts-btn');
+    var readinessHost = document.getElementById('readiness-card-host');
     if (back) {
       keep.add(back);
     }
@@ -1914,6 +1946,9 @@
     }
     if (mlConceptsBtn) {
       keep.add(mlConceptsBtn);
+    }
+    if (readinessHost) {
+      keep.add(readinessHost);
     }
     keep.add(startBtn);
     return { keep: keep, back: back, hint: hint, startBtn: startBtn };
@@ -1956,6 +1991,41 @@
     });
   }
 
+  /** Issue #214 / #100: readiness host may be added after order was captured. */
+  function noteReadinessHostInNarrowLayout(start, host) {
+    if (!start || !host) {
+      return;
+    }
+    var order = getNarrowStartOriginalOrder(start);
+    if (!order || !order.length) {
+      return;
+    }
+    for (var i = 0; i < order.length; i++) {
+      if (order[i] === host) {
+        return;
+      }
+    }
+    var mode = start.querySelector('.mode-selector');
+    var insertAt = -1;
+    if (mode) {
+      var block = mode;
+      while (block.parentNode && block.parentNode !== start) {
+        block = block.parentNode;
+      }
+      if (block.parentNode === start) {
+        insertAt = order.indexOf(block);
+      }
+      if (insertAt < 0) {
+        insertAt = order.indexOf(mode);
+      }
+    }
+    if (insertAt < 0) {
+      order.push(host);
+    } else {
+      order.splice(insertAt, 0, host);
+    }
+  }
+
   function activeElementWithin(node) {
     if (!node || typeof document === 'undefined' || !document.activeElement) {
       return false;
@@ -1975,6 +2045,9 @@
     var startBtn = document.getElementById('start-btn');
     if (!startBtn) {
       return;
+    }
+    if (window.CloudCramReadinessUi && typeof window.CloudCramReadinessUi.ensureStartCardHost === 'function') {
+      window.CloudCramReadinessUi.ensureStartCardHost();
     }
     rememberNarrowStartOriginalOrder(start);
     var parts = getNarrowStartKeepNodes(start, startBtn);
@@ -2006,6 +2079,9 @@
     }
     if (hint) {
       start.insertBefore(hint, startBtn);
+    }
+    if (window.CloudCramReadinessUi && typeof window.CloudCramReadinessUi.ensureStartCardHost === 'function') {
+      window.CloudCramReadinessUi.ensureStartCardHost();
     }
     start.setAttribute('data-narrow-layout', '1');
     if (hideFocusedControl && typeof summary.focus === 'function') {
@@ -2123,6 +2199,7 @@
   window.QuizEngine = {
     renderRichText: renderRichText,
     isQuizActive: isQuizActive,
+    noteReadinessHostInNarrowLayout: noteReadinessHostInNarrowLayout,
     run: function (config) {
       console.log('[QuizEngine] run called, config.quizId=', config && config.quizId);
       config = config || {};
@@ -2136,6 +2213,12 @@
             if (domMode) selectedMode = domMode;
           }
           updateFocusHint();
+          if (window.CloudCramReadinessUi && window.CloudCramReadinessUi.paintStartScreen) {
+            window.CloudCramReadinessUi.paintStartScreen(QUIZ_ID);
+          }
+          if (window.CloudCramReadinessHub && window.CloudCramReadinessHub.maybeRecordDailySnapshot) {
+            window.CloudCramReadinessHub.maybeRecordDailySnapshot(QUIZ_ID);
+          }
         }
         if (typeof document === 'undefined') return;
         if (document.readyState === 'loading') {

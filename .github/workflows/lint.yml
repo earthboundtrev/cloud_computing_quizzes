@@ -205,6 +205,11 @@ jobs:
     - name: Readiness engine v2 (#99)
       run: node scripts/test-readiness-engine.js
 
+    - name: Readiness v2 UI and storage (#100)
+      run: |
+        node scripts/test-readiness-v2.js
+        node scripts/test-readiness-concurrent-stress.js
+
     - name: Quiz engine match type (#65c)
       run: node scripts/test-quiz-engine-match.js
 

@@ -39,7 +39,8 @@
     { id: 'ai901_migration_data_moved', match: 'exact', key: 'ai901_migration_data_moved', keepOnUpdate: true, deleteOnDelete: true },
     { id: 'ai901_notice_seen', match: 'exact', key: 'ai901_notice_seen', keepOnUpdate: true, deleteOnDelete: true },
     { id: 'cloudcram_quiz_ui', match: 'prefix', prefix: 'cloudcram_quiz_ui_', keepOnUpdate: false, deleteOnDelete: true, note: 'Transient in-quiz UI state; cleared on Update app' },
-    { id: 'cloudcram_native_import_card_dismissed', match: 'exact', key: 'cloudcram_native_import_card_dismissed', keepOnUpdate: true, deleteOnDelete: true, note: 'Android native import card dismiss (#111, #116)' }
+    { id: 'cloudcram_native_import_card_dismissed', match: 'exact', key: 'cloudcram_native_import_card_dismissed', keepOnUpdate: true, deleteOnDelete: true, note: 'Android native import card dismiss (#111, #116)' },
+    { id: 'cloudcram_readiness_v1', match: 'exact', key: 'cloudcram_readiness_v1', keepOnUpdate: true, deleteOnDelete: true, note: 'Readiness daily snapshots byDay (#100)' }
   ];
 
   var IDB_DATABASES = [
