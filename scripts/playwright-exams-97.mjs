@@ -101,6 +101,53 @@ try {
   if (daysLine !== 4) {
     throw new Error('expected 4 local days until exam, got ' + daysLine);
   }
+  await contextTz.close();
+
+  const contextTaken = await browser.newContext({
+    viewport: { width: 360, height: 800 },
+    timezoneId: 'America/Chicago'
+  });
+  await contextTaken.clock.install({ time: new Date('2026-12-10T18:00:00') });
+  await contextTaken.addInitScript(() => {
+    if (navigator.serviceWorker && navigator.serviceWorker.register) {
+      navigator.serviceWorker.register = () =>
+        Promise.resolve({ unregister: async () => true, update: async () => {} });
+    }
+    localStorage.setItem(
+      'cloudcram_game_v1',
+      JSON.stringify({ v: 1, firstRunDone: true, dailyGoal: 3, streak: 0, xpEvents: {}, totalXp: 0 })
+    );
+  });
+  const pageTaken = await contextTaken.newPage();
+  await pageTaken.goto(base + '/index.html', { waitUntil: 'domcontentloaded' });
+  await pageTaken.waitForSelector('.quiz-exam-set-link');
+  await pageTaken.locator('.quiz-card-item[data-id="cissp"] .quiz-exam-set-link').click();
+  await pageTaken.waitForSelector('.exam-target-sheet');
+  await pageTaken.fill('#exam-target-date-input', '2026-12-01');
+  await pageTaken.fill('#exam-target-pct-input', '');
+  await pageTaken.locator('.exam-target-sheet button:has-text("Exam taken")').click();
+  const errText = await pageTaken.locator('.exam-target-error').innerText();
+  if (errText.indexOf('Enter a target score') === -1) {
+    throw new Error('expected target validation error, got: ' + errText);
+  }
+  const completedBlank = await pageTaken.evaluate(() => window.getQuizCompletedIds().indexOf('cissp') !== -1);
+  if (completedBlank) {
+    throw new Error('blank target must not mark quiz complete');
+  }
+  await pageTaken.fill('#exam-target-pct-input', '75');
+  await pageTaken.locator('.exam-target-sheet button:has-text("Exam taken")').click();
+  await pageTaken.waitForSelector('.exam-target-sheet', { state: 'hidden' });
+  const took = await pageTaken.evaluate(() => {
+    const raw = localStorage.getItem('cloudcram_exams_v1');
+    const state = raw ? JSON.parse(raw) : {};
+    const rec = state.cissp;
+    const done = window.getQuizCompletedIds().indexOf('cissp') !== -1;
+    return { done: done, taken: rec && rec.taken === true, targetPct: rec && rec.targetPct };
+  });
+  if (!took.done || !took.taken || took.targetPct !== 75) {
+    throw new Error('Exam taken success expected storage+complete, got ' + JSON.stringify(took));
+  }
+  await contextTaken.close();
 
   console.log('OK playwright exams #97');
 } finally {

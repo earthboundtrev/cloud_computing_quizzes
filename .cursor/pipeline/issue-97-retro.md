@@ -5,7 +5,7 @@
 | Issue | [#97](https://github.com/earthboundtrev/cloud_computing_quizzes/issues/97) — **OPEN** (`Refs #97` only) |
 | PR | [#233](https://github.com/earthboundtrev/cloud_computing_quizzes/pull/233) |
 | Branch | `cursor/exam-date-target-97-93d3` |
-| **Head SHA** | `a0fa4d715430fb5b399f4e12b8aefb919d59c6b8` |
+| **Head SHA** | `fdfad09b81032936ff26f027de5f4fb9e1548960` |
 | Cache | **cloudcram-v95** (`sw.js` + `build-meta.js`) |
 
 ## Pointer log
@@ -13,10 +13,10 @@
 | Stage | Status | Notes |
 |-------|--------|--------|
 | IMPLEMENT | Done | `exams-persist.js`, `exams-ui.js`, hub cards, registry, tests |
-| BUGBOT | **Clean** (pass 2) | Tie-break + stress exit fixes in `832f631` / `9a90c57` |
-| TESTS | **Pass** (local) | `test-exams-v1`, stress (exits 0), precache, broadcast #90, lifecycle |
-| ARCHITECT | **Merge-ready** (pass 2) | `9a90c57` |
-| DEPLOY | PR [#233](https://github.com/earthboundtrev/cloud_computing_quizzes/pull/233) open | `Refs #97`; human merge only |
+| BUGBOT | **Clean** (pass 3) | Security F1/F5 fix |
+| TESTS | **Pass** (local) | + `parseTargetPct` unit; Playwright Exam taken blank/success |
+| ARCHITECT | **Merge-ready** (pass 2) | Re-run after F5 if required |
+| DEPLOY | PR [#233](https://github.com/earthboundtrev/cloud_computing_quizzes/pull/233) open | `Refs #97`; security F1/F5 addressed |
 
 ## Scope
 
@@ -39,6 +39,13 @@
 | 2026-12-30 | grok-4.6 high | `832f631` | Merge-ready **N** — stress script hung CI |
 | 2026-12-30 | grok-4.6 high | `9a90c57` | **MERGE_READY** |
 
+## Security review (PR head)
+
+| Finding | Fix |
+|---------|-----|
+| F1 | All 17 `*_quiz.html` pins `storage-keys.js?v=8` (was v=7); `exams-ui.js?v=3` on hub |
+| F5 | `parseTargetPct` shared by Save / Exam taken; `onExamTaken` only after successful `setExamTarget` |
+
 ## CI notes
 
-**Lint green** on `a0fa4d7` — [run #731](https://github.com/earthboundtrev/cloud_computing_quizzes/actions/runs/52803750332) (job [163447607808](https://github.com/earthboundtrev/cloud_computing_quizzes/actions/runs/52803750332/job/163447607808)). Earlier heads `3d5d47c` / `9a90c57` failed update-banner Tab budget; fixed in `a0fa4d7`.
+Await lint on `220989e`. Prior **lint green** on `a0fa4d7` — [run #731](https://github.com/earthboundtrev/cloud_computing_quizzes/actions/runs/52803750332/job/163447607808).

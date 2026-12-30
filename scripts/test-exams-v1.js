@@ -264,6 +264,24 @@ pending.push(
   })
 );
 
+function loadExamsUi() {
+  const sandbox = { globalThis: {} };
+  sandbox.globalThis = sandbox;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'exams-ui.js'), 'utf8'), sandbox);
+  return sandbox.CloudCramExamsUi;
+}
+
+pending.push(
+  test('parseTargetPct rejects blank (Exam taken must not coerce to 0)', function () {
+    const ui = loadExamsUi();
+    assert.strictEqual(ui.parseTargetPct('').ok, false);
+    assert.strictEqual(ui.parseTargetPct('   ').ok, false);
+    const ok = ui.parseTargetPct('72');
+    assert.strictEqual(ok.ok, true);
+    assert.strictEqual(ok.targetPct, 72);
+  })
+);
+
 pending.push(
   test('exams modules avoid innerHTML assignment', function () {
     ['exams-ui.js', 'exams-persist.js', 'post-exam.js'].forEach(function (f) {

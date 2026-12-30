@@ -22,6 +22,18 @@
     return typeof CloudCramPostExam !== 'undefined' ? CloudCramPostExam : null;
   }
 
+  /** Shared Save / Exam taken target validation (#97). Exported for node tests. */
+  function parseTargetPct(raw) {
+    if (raw === '' || (typeof raw === 'string' && raw.trim() === '')) {
+      return { ok: false, message: 'Enter a target score.' };
+    }
+    var tp = Number(raw);
+    if (!Number.isFinite(tp)) {
+      return { ok: false, message: 'Enter a target score.' };
+    }
+    return { ok: true, targetPct: tp };
+  }
+
   function injectStyles() {
     if (stylesInjected || typeof document === 'undefined') return;
     stylesInjected = true;
@@ -244,13 +256,24 @@
 
       takenBtn.addEventListener('click', function () {
         var dateYmd = dateInput.value;
-        if (!p.ISO_DATE_RE.test(dateYmd) || !p.isPastLocalDate(dateYmd)) return;
-        var tp = Number(targetInput.value);
+        if (!p.ISO_DATE_RE.test(dateYmd)) {
+          err.textContent = 'Pick a valid date.';
+          return;
+        }
+        if (!p.isPastLocalDate(dateYmd)) {
+          err.textContent = 'Pick a date in the past for Exam taken.';
+          return;
+        }
+        var takenTarget = parseTargetPct(targetInput.value);
+        if (!takenTarget.ok) {
+          err.textContent = takenTarget.message;
+          return;
+        }
         takenBtn.disabled = true;
         p.setExamTarget({
           quizId: quizId,
           dateYmd: dateYmd,
-          targetPct: tp,
+          targetPct: takenTarget.targetPct,
           taken: true,
           localStorage: localStorage,
           locks: getLocks()
@@ -274,16 +297,16 @@
           err.textContent = 'That date is in the past. Use Exam taken.';
           return;
         }
-        var tp = Number(targetInput.value);
-        if (!Number.isFinite(tp)) {
-          err.textContent = 'Enter a target score.';
+        var saveTarget = parseTargetPct(targetInput.value);
+        if (!saveTarget.ok) {
+          err.textContent = saveTarget.message;
           return;
         }
         saveBtn.disabled = true;
         p.setExamTarget({
           quizId: quizId,
           dateYmd: dateYmd,
-          targetPct: tp,
+          targetPct: saveTarget.targetPct,
           localStorage: localStorage,
           locks: getLocks()
         }).then(function () {
@@ -370,6 +393,7 @@
     paintAllCards: paintAllCards,
     paintCardItem: paintCardItem,
     openSheet: openSheet,
-    lineText: lineText
+    lineText: lineText,
+    parseTargetPct: parseTargetPct
   };
 });
