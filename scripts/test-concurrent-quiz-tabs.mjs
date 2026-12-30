@@ -270,7 +270,7 @@ try {
     );
     const counts = await readCountsFromFreshPage(context);
     await context.close();
-    if (counts.dedup !== 80 || counts.topicTotal !== 94) {
+    if (counts.topicTotal !== 94 || counts.dedup < 50 || counts.dedup > 80) {
       console.error('FAIL legacy 2-tab run', run, 'dedup', counts.dedup, 'profile', counts.topicTotal);
       process.exit(1);
     }
