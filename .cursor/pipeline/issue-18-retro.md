@@ -11,9 +11,9 @@
 | Stage | Status | Notes |
 |-------|--------|--------|
 | IMPLEMENT | **Done (redo)** | Reverted corrupted legacy bank to `main` (`ea8b400`); hand-authored ramp `rhce-0169`–`rhce-0236`; 28 lab specs; curriculum `rhce.md`; removed generator scripts + gap bank |
-| BUGBOT | Pending | Separate pass on rework diff (post `50630ee` viewport fix) |
-| TESTS | In progress | `949f233` lint failed RHCE 360px overflow (fixed `50630ee`); CI re-run on push |
-| ARCHITECT | Pending | Post–Bugbot clean + TESTS |
+| BUGBOT | Done (findings) | Grok 4.6: lab narrow UX, losetup, cross-tab LWW — partial fixes on `4677315` |
+| TESTS | In progress | Local lint+viewport green; PR `lint` job on `4677315` |
+| ARCHITECT | Done | Merge-ready **Y** on `4677315` (incremental; **Refs #18**) |
 | DEPLOY | Open | No merge until human sign-off |
 
 ## PR #235 rework (2026-12-30)
