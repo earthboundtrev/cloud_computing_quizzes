@@ -17,6 +17,7 @@ const SCAN_FILES = [
   'rhcsa-migration.js',
   'ai901-migration.js',
   'rhcsa10-question-id-migration.js',
+  'rhce-lab-ui.js',
   'rhcsa10-question-id-utils.js',
   'quiz-config.js',
   'session-streak.js',

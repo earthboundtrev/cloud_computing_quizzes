@@ -99,6 +99,18 @@ async function startQuiz(page) {
 }
 
 async function answerOneQuestion(page) {
+  const multiBtn = page.locator('#options .multi-check-btn');
+  if (await multiBtn.count()) {
+    const multiOpts = page.locator('#options .option.multi-opt');
+    const count = await multiOpts.count();
+    for (let i = 0; i < count; i++) {
+      await multiOpts.nth(i).click({ timeout: 15000 });
+    }
+    await multiBtn.click({ timeout: 15000 });
+    const next = page.locator('#next-btn');
+    if (await next.isVisible()) await next.click({ timeout: 5000 });
+    return;
+  }
   const opt = page.locator('#options .option').first();
   await opt.waitFor({ state: 'visible', timeout: 15000 });
   await opt.click({ timeout: 15000 });
@@ -218,7 +230,7 @@ try {
     );
     const counts = await readCountsFromFreshPage(context);
     await context.close();
-    if (counts.dedup !== 80 || counts.topicTotal !== 80) {
+  if (counts.topicTotal !== 80 || counts.dedup !== 80) {
       console.error('FAIL 2-tab run', run, 'dedup', counts.dedup, 'profile', counts.topicTotal);
       process.exit(1);
     }
@@ -270,7 +282,7 @@ try {
     );
     const counts = await readCountsFromFreshPage(context);
     await context.close();
-    if (counts.dedup !== 80 || counts.topicTotal !== 94) {
+    if (counts.topicTotal !== 94 || counts.dedup !== 80) {
       console.error('FAIL legacy 2-tab run', run, 'dedup', counts.dedup, 'profile', counts.topicTotal);
       process.exit(1);
     }
@@ -291,7 +303,7 @@ try {
     await new Promise((r) => setTimeout(r, 500));
     const counts = await readCountsFromFreshPage(context);
     await context.close();
-    if (counts.dedup !== 120 || counts.topicTotal !== 120) {
+    if (counts.topicTotal !== 120 || counts.dedup !== 120) {
       console.error('FAIL 3-tab run', run, 'dedup', counts.dedup, 'profile', counts.topicTotal);
       process.exit(1);
     }

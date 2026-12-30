@@ -127,6 +127,9 @@ jobs:
     - name: RHCSA10 content quality lint
       run: node scripts/lint-rhcsa10.js --ci
 
+    - name: RHCE EX294 ramp lint
+      run: node scripts/lint-rhce-ramp.js --ci
+
     - name: CISSP ramp metadata lint
       run: node scripts/lint-cissp-ramp.js --ci
 

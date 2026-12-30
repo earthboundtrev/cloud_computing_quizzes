@@ -17,7 +17,7 @@ const QUIZ_HTML = fs
   .filter((f) => f.endsWith('_quiz.html'));
 
 function parseRootStyle(html) {
-  const m = html.match(/<style>:root\s*\{([^}]+)\}/);
+  const m = html.match(/<style[^>]*>[\s\S]*?:root\s*\{([^}]+)\}/);
   if (!m) return {};
   const vars = {};
   const re = /--([\w-]+):\s*([^;]+)/g;
