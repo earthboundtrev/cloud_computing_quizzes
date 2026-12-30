@@ -4,17 +4,17 @@
 |-------|--------|
 | Issue | [#18](https://github.com/earthboundtrev/cloud_computing_quizzes/issues/18) |
 | Branch | `cursor/ex294-ramp-issue-18-2580` |
-| PR | _(filled after open)_ |
+| PR | [#235](https://github.com/earthboundtrev/cloud_computing_quizzes/pull/235) |
 
 ## Pointer log
 
 | Stage | Status | Notes |
 |-------|--------|--------|
 | IMPLEMENT | Done | 231 MCQs (`rhce-questions` + `ramp` + `gap`), 32 lab tasks, objectives 1–12, `cloudcram-v96` |
-| BUGBOT | Pending | Separate agent on branch diff |
-| TESTS | Pending | Full `lint.yml` set + `lint-rhce-ramp.js` |
-| ARCHITECT | Pending | Grok 4.6 High per `cloud-cram-architect.mdc` |
-| DEPLOY | Open | PR body `Refs #18` only — partial AC (readiness meter design still open on #6) |
+| BUGBOT | Clean (post-fix) | Grok 4.6 — initial FINDINGS on auto-multi/NaN; addressed before push `2631927` |
+| TESTS | Pass (local) | `lint-banks --ci`, `lint-rhce-ramp --ci`, SW/page checks |
+| ARCHITECT | Merge-ready | Grok 4.6 — incremental ramp OK; full #18 AC still partial |
+| DEPLOY | Open | PR #235; `Refs #18`; await CI + human review |
 
 ## Diff scope
 
@@ -40,10 +40,10 @@ node scripts/build-readiness-catalog.js
 
 | When (UTC) | Model | Clean | Summary |
 |------------|-------|-------|---------|
-| _TBD_ | cursor-grok-4.6-high-fast | _TBD_ | |
+| 2026-12-30 | grok-4.6 | N (pre-fix) → fixes → lint clean |
 
 ## Architect
 
 | When (UTC) | Model | Verdict |
 |------------|-------|---------|
-| _TBD_ | cursor-grok-4.6-high-fast | _TBD_ |
+| 2026-12-30 | grok-4.6 | **Merge-ready** (incremental) |
