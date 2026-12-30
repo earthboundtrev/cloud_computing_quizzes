@@ -220,6 +220,7 @@ jobs:
 
     - name: Phase-scaled daily plan (#101)
       run: |
+        node scripts/test-daily-plan-launch.js
         node scripts/test-daily-plan-engine.js
         node scripts/test-daily-plan-quota.js
         node scripts/test-daily-plan-concurrent-stress.js

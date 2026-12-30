@@ -910,6 +910,9 @@
         var planBuilt = window.CloudCramDailyPlanSession.build(filtered, QUIZ_ID, planPayload);
         sessionQuestions = planBuilt.questions || [];
         n = sessionQuestions.length;
+        if (window.CloudCramDailyPlanLaunch && window.CloudCramDailyPlanLaunch.clear) {
+          window.CloudCramDailyPlanLaunch.clear();
+        }
       } else if (isExamSession()) {
         sessionQuestions = shuffle(filtered).slice(0, n);
       } else if (reviewOnlyFromUrl && !isExamSession() && window.CloudCramSrs && window.CloudCramSrs.buildReviewOnlySession) {

@@ -56,6 +56,7 @@ class LocalStorageMock {
 
 let passed = 0;
 let failed = 0;
+const asyncTests = [];
 
 function test(name, fn) {
   try {
@@ -67,6 +68,10 @@ function test(name, fn) {
     console.error('  ' + e.message);
     failed++;
   }
+}
+
+function testAsync(name, fn) {
+  asyncTests.push({ name: name, fn: fn });
 }
 
 const persist = loadPersist();
@@ -191,6 +196,89 @@ test('quotaLog broadcast patch validates and merges met', function () {
   assert.strictEqual(s.quotaLog.az900['2026-06-01'].met, true);
 });
 
+test('mergeStorageEvent prunes revived byDay and quotaLog', function () {
+  function dayKey(i) {
+    var d = new Date(Date.UTC(2020, 0, 1) + i * 86400000);
+    return d.toISOString().slice(0, 10);
+  }
+  const local = persist.defaultState();
+  const remote = persist.defaultState();
+  for (let i = 0; i < 150; i++) {
+    const d = dayKey(i);
+    local.byDay.az900 = local.byDay.az900 || Object.create(null);
+    local.quotaLog.az900 = local.quotaLog.az900 || Object.create(null);
+    remote.byDay.az900 = remote.byDay.az900 || Object.create(null);
+    remote.quotaLog.az900 = remote.quotaLog.az900 || Object.create(null);
+    local.byDay.az900[d] = { R: 50, D: {} };
+    local.quotaLog.az900[d] = { total: 10, met: false };
+    remote.byDay.az900[d] = { R: 40, D: {} };
+    remote.quotaLog.az900[d] = { total: 12, met: true };
+  }
+  const mergedStr = persist.mergeStorageEvent({
+    oldValue: JSON.stringify(local),
+    newValue: JSON.stringify(remote)
+  });
+  const merged = persist.normalizeState(JSON.parse(mergedStr));
+  assert.strictEqual(Object.keys(merged.byDay.az900).length, persist.BY_DAY_MAX_DAYS);
+  assert.strictEqual(Object.keys(merged.quotaLog.az900).length, persist.BY_DAY_MAX_DAYS);
+});
+
+testAsync('ensureQuotaDay does not broadcast when localStorage write fails', function () {
+  let published = 0;
+  const merge = loadMerge();
+  const orig = merge.publishKeyedRecord;
+  merge.publishKeyedRecord = function () {
+    published++;
+  };
+  const ls = {
+    getItem: function () {
+      return null;
+    },
+    setItem: function () {
+      throw new Error('disk full');
+    }
+  };
+  const locks = { request: function (_n, fn) { return Promise.resolve(fn()); } };
+  return persist
+    .ensureQuotaDay({
+      quizId: 'az900',
+      dateStr: '2026-07-01',
+      total: 12,
+      localStorage: ls,
+      locks: locks
+    })
+    .then(function () {
+      merge.publishKeyedRecord = orig;
+      assert.strictEqual(published, 0);
+    })
+    .catch(function (e) {
+      merge.publishKeyedRecord = orig;
+      assert.strictEqual(published, 0);
+      if (e && e.code !== persist.WRITE_FAILED) throw e;
+    });
+});
+
+test('broadcast patch rejects poison domain keys on snap.D', function () {
+  assert.ok(
+    !persist.validateBroadcastPatch({
+      quizId: 'az900',
+      date: '2026-01-01',
+      snap: { R: 50, D: { prototype: 40 } }
+    })
+  );
+  const viaJson = JSON.parse(
+    '{"quizId":"az900","date":"2026-01-01","snap":{"R":50,"D":{"__proto__":40}}}'
+  );
+  assert.ok(!persist.validateBroadcastPatch(viaJson));
+  assert.ok(
+    !persist.validateBroadcastPatch({
+      quizId: 'az900',
+      date: '2026-01-01',
+      snap: { R: 50, D: { constructor: 40 } }
+    })
+  );
+});
+
 test('broadcast patch validation rejects bad R', function () {
   assert.ok(
     persist.validateBroadcastPatch({
@@ -213,8 +301,28 @@ test('results delta threshold is at least +1 point', function () {
   assert.ok(65 - 65 < 1);
 });
 
-if (failed) {
-  console.error('\n' + passed + '/' + (passed + failed) + ' failed');
-  process.exit(1);
+function finish() {
+  if (failed) {
+    console.error('\n' + passed + '/' + (passed + failed) + ' failed');
+    process.exit(1);
+  }
+  console.log('\n' + passed + '/' + passed + ' readiness v2 tests passed');
 }
-console.log('\n' + passed + '/' + passed + ' readiness v2 tests passed');
+
+Promise.all(
+  asyncTests.map(function (t) {
+    return Promise.resolve()
+      .then(function () {
+        return t.fn();
+      })
+      .then(function () {
+        console.log('✓ ' + t.name);
+        passed++;
+      })
+      .catch(function (e) {
+        console.error('✗ ' + t.name);
+        console.error('  ' + e.message);
+        failed++;
+      });
+  })
+).then(finish);

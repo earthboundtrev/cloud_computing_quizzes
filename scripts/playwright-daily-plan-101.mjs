@@ -111,7 +111,7 @@ try {
 
   await context.close();
   const context2 = await browser.newContext({ viewport: { width: 360, height: 700 }, timezoneId: 'Pacific/Auckland' });
-  await context2.clock.install({ time: new Date('2026-08-01T10:00:00') });
+  await context2.clock.install({ time: new Date('2026-08-01T10:00:00+12:00') });
   await context2.addInitScript(() => {
     localStorage.setItem(
       'cloudcram_game_v1',

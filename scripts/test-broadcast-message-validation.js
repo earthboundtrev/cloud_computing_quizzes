@@ -238,6 +238,13 @@ async function main() {
     key,
     validQuotaKeyedRecord({ patch: { quizId: 'az900', date: '2026-09-01', quota: { total: -1, met: false } } })
   );
+  rejectCase(
+    'snap D poison key prototype',
+    merge,
+    ls,
+    'cloudcram_readiness_v1',
+    validKeyedRecord({ patch: { quizId: 'az900', date: '2026-09-01', snap: { R: 50, D: { prototype: 40 } } } })
+  );
 
   merge.ingestMessage(validProfileExamRun());
   assert(merge.peekProfileExamRuns(key).length === 1, 'valid profile-exam-run queued');

@@ -856,7 +856,10 @@
         var mergedReady = rd.mergeStorageEvent(ev);
         if (mergedReady && localStorage && !writesBlocked()) {
           try {
-            localStorage.setItem(READINESS_STORAGE_KEY, mergedReady);
+            var curReady = localStorage.getItem(READINESS_STORAGE_KEY);
+            if (mergedReady !== curReady) {
+              localStorage.setItem(READINESS_STORAGE_KEY, mergedReady);
+            }
           } catch (eRd) {}
         }
       }

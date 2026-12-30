@@ -202,6 +202,17 @@
     return out;
   }
 
+  function pruneState(state) {
+    state = normalizeState(state);
+    Object.keys(state.byDay).forEach(function (qid) {
+      state.byDay[qid] = pruneByDayQuiz(state.byDay[qid]);
+    });
+    Object.keys(state.quotaLog || {}).forEach(function (qid) {
+      state.quotaLog[qid] = pruneQuotaLogQuiz(state.quotaLog[qid]);
+    });
+    return state;
+  }
+
   function mergeStates(a, b) {
     var out = defaultState();
     var ids = Object.create(null);
@@ -252,7 +263,8 @@
     if (isPlainObject(patch.snap.D)) {
       var ok = true;
       Object.keys(patch.snap.D).forEach(function (k) {
-        if (k === '__proto__' || k === 'constructor') ok = false;
+        if (!Object.prototype.hasOwnProperty.call(patch.snap.D, k)) return;
+        if (k === '__proto__' || k === 'constructor' || k === 'prototype') ok = false;
         var n = Number(patch.snap.D[k]);
         if (!Number.isFinite(n) || n < 0 || n > 100) ok = false;
       });
@@ -338,17 +350,41 @@
     return pruneByDayQuiz(days);
   }
 
+  var WRITE_FAILED = 'readiness_write_failed';
+  var WRITE_BLOCKED = 'readiness_write_blocked';
+
   function persist(ls, state) {
-    if (!ls || writesBlocked()) return;
-    Object.keys(state.byDay).forEach(function (qid) {
-      state.byDay[qid] = pruneByDayQuiz(state.byDay[qid]);
-    });
-    Object.keys(state.quotaLog || {}).forEach(function (qid) {
-      state.quotaLog[qid] = pruneQuotaLogQuiz(state.quotaLog[qid]);
-    });
+    if (!ls) {
+      var noLs = new Error(WRITE_FAILED);
+      noLs.code = WRITE_FAILED;
+      throw noLs;
+    }
+    if (writesBlocked()) {
+      var blocked = new Error(WRITE_BLOCKED);
+      blocked.code = WRITE_BLOCKED;
+      throw blocked;
+    }
+    state = pruneState(state);
+    var payload = JSON.stringify(state);
     try {
-      ls.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {}
+      ls.setItem(STORAGE_KEY, payload);
+    } catch (e) {
+      var fail = new Error(WRITE_FAILED);
+      fail.code = WRITE_FAILED;
+      throw fail;
+    }
+    try {
+      if (ls.getItem(STORAGE_KEY) !== payload) {
+        var verify = new Error(WRITE_FAILED);
+        verify.code = WRITE_FAILED;
+        throw verify;
+      }
+    } catch (e) {
+      if (e && e.code === WRITE_FAILED) throw e;
+      var readFail = new Error(WRITE_FAILED);
+      readFail.code = WRITE_FAILED;
+      throw readFail;
+    }
   }
 
   function mergeQuotaTotalFrozen(prevCell, computedTotal) {
@@ -377,20 +413,26 @@
     if (!quizId || !dateStr || !ISO_DATE_RE.test(dateStr) || !ls || writesBlocked()) {
       return Promise.resolve(null);
     }
-    var patch = null;
-    return syncWrite(ls, locks, function (state) {
-      if (!state.quotaLog[quizId]) state.quotaLog[quizId] = Object.create(null);
-      var prev = state.quotaLog[quizId][dateStr];
-      var frozenTotal = mergeQuotaTotalFrozen(prev, total);
-      var nextCell = { total: frozenTotal, met: prev && prev.met === true };
-      state.quotaLog[quizId][dateStr] = nextCell;
-      state.quotaLog[quizId] = pruneQuotaLogQuiz(state.quotaLog[quizId]);
-      patch = { quizId: quizId, date: dateStr, quota: nextCell };
-      return state;
-    }).then(function (state) {
-      if (patch) publishPatch(patch);
-      return state;
-    });
+    var patchAfterWrite = null;
+    return syncWrite(
+      ls,
+      locks,
+      function (state) {
+        patchAfterWrite = null;
+        if (!state.quotaLog[quizId]) state.quotaLog[quizId] = Object.create(null);
+        var prev = state.quotaLog[quizId][dateStr];
+        var frozenTotal = mergeQuotaTotalFrozen(prev, total);
+        var nextMet = !!(prev && prev.met === true);
+        if (prev && prev.total === frozenTotal && prev.met === nextMet) return state;
+        var nextCell = { total: frozenTotal, met: nextMet };
+        state.quotaLog[quizId][dateStr] = nextCell;
+        patchAfterWrite = { quizId: quizId, date: dateStr, quota: nextCell };
+        return state;
+      },
+      function () {
+        return patchAfterWrite;
+      }
+    );
   }
 
   function markQuotaMet(opts) {
@@ -403,17 +445,24 @@
       return Promise.resolve(false);
     }
     var changed = false;
-    var patch = null;
-    return syncWrite(ls, locks, function (state) {
-      if (!state.quotaLog[quizId] || !state.quotaLog[quizId][dateStr]) return state;
-      var cell = state.quotaLog[quizId][dateStr];
-      if (cell.met) return state;
-      cell.met = true;
-      changed = true;
-      patch = { quizId: quizId, date: dateStr, quota: { total: cell.total, met: true } };
-      return state;
-    }).then(function (state) {
-      if (patch) publishPatch(patch);
+    var patchAfterWrite = null;
+    return syncWrite(
+      ls,
+      locks,
+      function (state) {
+        patchAfterWrite = null;
+        if (!state.quotaLog[quizId] || !state.quotaLog[quizId][dateStr]) return state;
+        var cell = state.quotaLog[quizId][dateStr];
+        if (cell.met) return state;
+        cell.met = true;
+        changed = true;
+        patchAfterWrite = { quizId: quizId, date: dateStr, quota: { total: cell.total, met: true } };
+        return state;
+      },
+      function () {
+        return patchAfterWrite;
+      }
+    ).then(function (state) {
       return { state: state, met: changed };
     });
   }
@@ -431,13 +480,15 @@
     return Promise.resolve(fn());
   }
 
-  function withLockedWrite(ls, locks, mutator) {
+  function withLockedWrite(ls, locks, mutator, getPatchAfterWrite) {
     return runLocked(locks, function () {
       var merge = getMerge();
       var current = applyPendingPatches(stateFromRaw(readRawMerged(ls)));
       var next = mutator(current) || current;
       next = normalizeState(next);
       persist(ls, next);
+      var patchAfterWrite = getPatchAfterWrite ? getPatchAfterWrite() : null;
+      if (patchAfterWrite) publishPatch(patchAfterWrite);
       if (merge && merge.drainKeyedRecords) {
         merge.drainKeyedRecords(STORAGE_KEY);
       }
@@ -445,9 +496,9 @@
     });
   }
 
-  function syncWrite(ls, locks, mutator) {
+  function syncWrite(ls, locks, mutator, getPatchAfterWrite) {
     var chained = writeQueue.then(function () {
-      return withLockedWrite(ls, locks, mutator);
+      return withLockedWrite(ls, locks, mutator, getPatchAfterWrite);
     });
     writeQueue = chained.catch(function () {
       writeQueue = Promise.resolve();
@@ -489,6 +540,7 @@
     try {
       var merged = stateFromRaw(ev.newValue);
       if (ev.oldValue) merged = mergeStates(stateFromRaw(ev.oldValue), merged);
+      merged = pruneState(merged);
       return JSON.stringify(merged);
     } catch (e) {
       return ev.newValue;
@@ -506,8 +558,10 @@
     mergeSnapshot: mergeSnapshot,
     mergeByDayQuiz: mergeByDayQuiz,
     mergeQuotaCell: mergeQuotaCell,
+    pruneState: pruneState,
     pruneByDayQuiz: pruneByDayQuiz,
     pruneQuotaLogQuiz: pruneQuotaLogQuiz,
+    WRITE_FAILED: WRITE_FAILED,
     validateBroadcastPatch: validateBroadcastPatch,
     validateQuotaPatchShape: validateQuotaPatchShape,
     applyPatch: applyPatch,
