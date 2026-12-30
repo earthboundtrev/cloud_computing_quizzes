@@ -12,7 +12,7 @@
 |-------|--------|--------|
 | IMPLEMENT | Done | 231 MCQs (`rhce-questions` + `ramp` + `gap`), 32 lab tasks, objectives 1–12, `cloudcram-v96` |
 | BUGBOT | Clean (post-fix) | Grok 4.6 — initial FINDINGS on auto-multi/NaN; addressed before push `2631927` |
-| TESTS | Pass (local) | `lint-banks --ci`, `lint-rhce-ramp --ci`, SW/page checks |
+| TESTS | **Pass** | Local + GH Actions on `5e00c49` (lint workflow green) |
 | ARCHITECT | Merge-ready | Grok 4.6 — incremental ramp OK; full #18 AC still partial |
 | DEPLOY | Open | PR #235; `Refs #18`; await CI + human review |
 
