@@ -289,6 +289,9 @@
     var listEl = document.getElementById('quiz-sortable-list');
     wireQuizListInteractions(container, listEl);
     maybeShowAi901MigrationNotice();
+    if (window.CloudCramExamsUi && typeof window.CloudCramExamsUi.paintAllCards === 'function') {
+      window.CloudCramExamsUi.paintAllCards();
+    }
   }
 
   function maybeShowAi901MigrationNotice() {
@@ -348,6 +351,9 @@
   if (typeof window !== 'undefined' && window.addEventListener) {
     window.addEventListener('storage', function (ev) {
       if (ev && ev.key === 'cloudcram_srs_v1') refreshSrsLauncher();
+      if (ev && ev.key === 'cloudcram_exams_v1' && window.CloudCramExamsUi && window.CloudCramExamsUi.paintAllCards) {
+        window.CloudCramExamsUi.paintAllCards();
+      }
     });
     window.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible') refreshSrsLauncher();
@@ -585,6 +591,9 @@
             window.CloudCramReminders.rescheduleAll('import');
           }
           if (window.refreshQuizNav) window.refreshQuizNav();
+          if (window.CloudCramExamsUi && window.CloudCramExamsUi.paintAllCards) {
+            window.CloudCramExamsUi.paintAllCards();
+          }
           if (typeof window.getQuizCompletedIds === 'function' && document.getElementById('quiz-sortable-list')) {
             var completedIds = window.getQuizCompletedIds();
             document.querySelectorAll('.quiz-complete-checkbox').forEach(function (cb) {

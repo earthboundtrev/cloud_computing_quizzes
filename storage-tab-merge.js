@@ -35,6 +35,7 @@
     'profile-exam-run': true
   };
   var READINESS_STORAGE_KEY = 'cloudcram_readiness_v1';
+  var EXAMS_STORAGE_KEY = 'cloudcram_exams_v1';
   var ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
   function getReservedKeyApi() {
@@ -308,10 +309,17 @@
       return isValidBroadcastId(msg.batch.id) && validateTopicMissShape(msg.batch.topicMisses);
     }
     if (msg.type === 'keyed-record') {
-      if (msg.storageKey !== READINESS_STORAGE_KEY) return false;
-      var rd = getReadinessPersistApi();
-      if (!rd || !rd.validateBroadcastPatch) return false;
-      return rd.validateBroadcastPatch(msg.patch);
+      if (msg.storageKey === READINESS_STORAGE_KEY) {
+        var rd = getReadinessPersistApi();
+        if (!rd || !rd.validateBroadcastPatch) return false;
+        return rd.validateBroadcastPatch(msg.patch);
+      }
+      if (msg.storageKey === EXAMS_STORAGE_KEY) {
+        var ex = getExamsPersistApi();
+        if (!ex || !ex.validateBroadcastPatch) return false;
+        return ex.validateBroadcastPatch(msg.patch);
+      }
+      return false;
     }
     if (msg.type === 'profile-exam-run') {
       if (!validateProfileStorageKey(msg.storageKey) || !isPlainObject(msg.run)) return false;
@@ -543,6 +551,15 @@
     try {
       return require('./readiness-persist.js');
     } catch (eRd) {
+      return null;
+    }
+  }
+
+  function getExamsPersistApi() {
+    if (typeof CloudCramExamsPersist !== 'undefined') return CloudCramExamsPersist;
+    try {
+      return require('./exams-persist.js');
+    } catch (eEx) {
       return null;
     }
   }
@@ -841,6 +858,18 @@
           try {
             localStorage.setItem(READINESS_STORAGE_KEY, mergedReady);
           } catch (eRd) {}
+        }
+      }
+      return;
+    }
+    if (ev.key === EXAMS_STORAGE_KEY) {
+      var ex = getExamsPersistApi();
+      if (ex && ex.mergeStorageEvent && ev.newValue) {
+        var mergedExams = ex.mergeStorageEvent(ev);
+        if (mergedExams && localStorage && !writesBlocked()) {
+          try {
+            localStorage.setItem(EXAMS_STORAGE_KEY, mergedExams);
+          } catch (eEx) {}
         }
       }
       return;

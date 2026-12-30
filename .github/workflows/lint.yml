@@ -210,6 +210,11 @@ jobs:
         node scripts/test-readiness-v2.js
         node scripts/test-readiness-concurrent-stress.js
 
+    - name: Exam date and target per cert (#97)
+      run: |
+        node scripts/test-exams-v1.js
+        node scripts/test-exams-concurrent-stress.js
+
     - name: Quiz engine match type (#65c)
       run: node scripts/test-quiz-engine-match.js
 
@@ -268,6 +273,9 @@ jobs:
 
     - name: XP and readiness Playwright (#69)
       run: node scripts/playwright-xp-readiness-69.mjs
+
+    - name: Exam target hub Playwright (#97)
+      run: node scripts/playwright-exams-97.mjs
 
     - name: SRS review card Playwright (#75)
       run: node scripts/playwright-srs-review-card.mjs
