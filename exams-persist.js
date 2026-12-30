@@ -123,7 +123,8 @@
     if (!a && !b) return null;
     if (!a) return normalizeQuizEntry(b, opts);
     if (!b) return normalizeQuizEntry(a, opts);
-    var pick = compareDateStr(String(a.setAt || ''), String(b.setAt || '')) >= 0 ? a : b;
+    var cmp = compareDateStr(String(a.setAt || ''), String(b.setAt || ''));
+    var pick = cmp > 0 ? a : b;
     return normalizeQuizEntry(pick, opts);
   }
 
@@ -347,7 +348,16 @@
     var patch = { quizId: quizId, record: record };
     publishPatch(patch);
     return syncWrite(ls, locks, function (state) {
-      state[quizId] = { cleared: true, setAt: record.setAt };
+      var merged = mergeQuizEntry(state[quizId], record, { nowMs: opts.nowMs });
+      if (!merged || !merged.cleared) {
+        if (merged && !merged.cleared) state[quizId] = {
+          date: merged.date,
+          targetPct: merged.targetPct,
+          setAt: merged.setAt,
+          taken: merged.taken
+        };
+        else delete state[quizId];
+      } else state[quizId] = { cleared: true, setAt: merged.setAt };
       return state;
     });
   }

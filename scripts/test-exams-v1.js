@@ -85,6 +85,10 @@ const pending = [];
 pending.push(
   test('every quiz config id has a passing default', function () {
     quizList.forEach(function (q) {
+      assert(
+        Object.prototype.hasOwnProperty.call(defaults.BY_QUIZ_ID, q.id),
+        'missing BY_QUIZ_ID entry for ' + q.id
+      );
       assert(Number.isFinite(defaults.defaultTargetPct(q.id)), 'missing default for ' + q.id);
     });
   })
@@ -181,6 +185,29 @@ pending.push(
     const b = { date: '2027-02-01', targetPct: 75, setAt: '2026-01-02' };
     const merged = persist.mergeQuizEntry(a, b);
     assert.strictEqual(merged.date, '2027-02-01');
+  })
+);
+
+pending.push(
+  test('same-day edit incoming wins tie on setAt', function () {
+    const stale = { date: '2027-01-01', targetPct: 70, setAt: '2026-06-01' };
+    const newer = { date: '2027-06-15', targetPct: 80, setAt: '2026-06-01' };
+    const merged = persist.mergeQuizEntry(stale, newer);
+    assert.strictEqual(merged.date, '2027-06-15');
+  })
+);
+
+pending.push(
+  test('same-day storage merge keeps tombstone over stale set', function () {
+    const oldVal = JSON.stringify({
+      az900: { date: '2027-01-01', targetPct: 70, setAt: '2026-06-01' }
+    });
+    const newVal = JSON.stringify({
+      az900: { cleared: true, setAt: '2026-06-01' }
+    });
+    const merged = persist.mergeStorageEvent({ oldValue: oldVal, newValue: newVal });
+    const state = persist.stateFromRaw(merged);
+    assert.strictEqual(persist.getActiveRecord(state, 'az900'), null);
   })
 );
 

@@ -101,6 +101,9 @@
     var title = cfg ? cfg.name : quizId;
     var passHint = p.defaultTargetForQuiz(quizId);
     var statePromise = p.readState(localStorage, getLocks());
+    statePromise.catch(function () {
+      sheetOpen = false;
+    });
     statePromise.then(function (state) {
       var active = p.getActiveRecord(state, quizId);
       var overlay = document.createElement('div');
@@ -234,6 +237,8 @@
         p.clearExamTarget({ quizId: quizId, localStorage: localStorage, locks: getLocks() }).then(function () {
           close();
           paintAllCards();
+        }).catch(function () {
+          clearBtn.disabled = false;
         });
       });
 
@@ -254,6 +259,8 @@
           if (hook && hook.onExamTaken) hook.onExamTaken(quizId, dateYmd);
           close();
           paintAllCards();
+        }).catch(function () {
+          takenBtn.disabled = false;
         });
       });
 
@@ -282,10 +289,14 @@
         }).then(function () {
           close();
           paintAllCards();
+        }).catch(function () {
+          saveBtn.disabled = false;
         });
       });
 
       dateInput.focus();
+    }).catch(function () {
+      sheetOpen = false;
     });
   }
 
