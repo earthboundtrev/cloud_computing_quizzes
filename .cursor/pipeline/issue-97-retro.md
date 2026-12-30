@@ -5,7 +5,7 @@
 | Issue | [#97](https://github.com/earthboundtrev/cloud_computing_quizzes/issues/97) — **OPEN** (`Refs #97` only) |
 | PR | [#233](https://github.com/earthboundtrev/cloud_computing_quizzes/pull/233) |
 | Branch | `cursor/exam-date-target-97-93d3` |
-| **Head SHA** | `441fdf6942decb5c0becdd9eae89c717c48648a5` |
+| **Head SHA** | `8c37f73ea7d0cbf58d6b70df6233b241ca276a04` |
 | Cache | **cloudcram-v95** (`sw.js` + `build-meta.js`) |
 
 ## Pointer log
@@ -13,8 +13,8 @@
 | Stage | Status | Notes |
 |-------|--------|--------|
 | IMPLEMENT | Done | `exams-persist.js`, `exams-ui.js`, hub cards, registry, tests |
-| BUGBOT | **Clean** (pass 4) | F5 write-failure + target range |
-| TESTS | **Pass** (local) | setItem throw unit + Playwright Save/Exam taken errors |
+| BUGBOT | **Clean** (pass 5) | broadcast-after-write + runLocked reject |
+| TESTS | **Pass** (local) | Playwright error wait 10/10; peer patch + no-locks unit |
 | ARCHITECT | **Merge-ready** (pass 2) | Re-run after write-path fix |
 | DEPLOY | PR [#233](https://github.com/earthboundtrev/cloud_computing_quizzes/pull/233) open | `Refs #97`; Tester F5 follow-up |
 
@@ -44,7 +44,7 @@
 | Finding | Fix |
 |---------|-----|
 | F1 | All 17 `*_quiz.html` pins `storage-keys.js?v=8`; hub `exams-persist.js` / `exams-ui.js` version pins |
-| F5 | `parseTargetPct` + confirmed persist write; `persist()` rejects on blocked/throw; UI error keeps sheet open; range 0–100 in UI, clamp on import |
+| F5 | Write confirms before `publishPatch`; `runLocked` sync throw → rejected promise; Playwright waits on error text |
 
 ## CI notes
 

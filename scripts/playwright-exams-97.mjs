@@ -133,11 +133,8 @@ try {
   await pageFail.fill('#exam-target-date-input', '2027-03-01');
   await pageFail.fill('#exam-target-pct-input', '72');
   await pageFail.locator('.exam-target-sheet button:has-text("Save")').click();
-  await pageFail.waitForSelector('.exam-target-sheet');
-  const saveFailErr = await pageFail.locator('.exam-target-error').innerText();
-  if (saveFailErr.indexOf('Could not save') === -1) {
-    throw new Error('Save must show write error, got: ' + saveFailErr);
-  }
+  const saveErrLoc = pageFail.locator('.exam-target-error').filter({ hasText: 'Could not save' });
+  await saveErrLoc.waitFor();
   const saveStored = await pageFail.evaluate(() => localStorage.getItem('cloudcram_exams_v1'));
   if (saveStored) {
     throw new Error('Save must not persist when setItem throws');
@@ -149,11 +146,7 @@ try {
   await pageFail.fill('#exam-target-date-input', '2026-11-01');
   await pageFail.fill('#exam-target-pct-input', '80');
   await pageFail.locator('.exam-target-sheet button:has-text("Exam taken")').click();
-  await pageFail.waitForSelector('.exam-target-sheet');
-  const takenFailErr = await pageFail.locator('.exam-target-error').innerText();
-  if (takenFailErr.indexOf('Could not save') === -1) {
-    throw new Error('Exam taken must show write error, got: ' + takenFailErr);
-  }
+  await pageFail.locator('.exam-target-error').filter({ hasText: 'Could not save' }).waitFor();
   const takenComplete = await pageFail.evaluate(() => window.getQuizCompletedIds().indexOf('rhcsa10') !== -1);
   if (takenComplete) {
     throw new Error('Exam taken must not mark complete when setItem throws');

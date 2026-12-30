@@ -280,16 +280,25 @@
     if (locks && locks.request) {
       return locks.request(LOCK_NAME, fn);
     }
-    return Promise.resolve(fn());
+    return new Promise(function (resolve, reject) {
+      try {
+        resolve(fn());
+      } catch (e) {
+        reject(e);
+      }
+    });
   }
 
-  function withLockedWrite(ls, locks, mutator) {
+  function withLockedWrite(ls, locks, mutator, patchAfterWrite) {
     return runLocked(locks, function () {
       var merge = getMerge();
       var current = applyPendingPatches(stateFromRaw(readRaw(ls)));
       var next = mutator(current) || current;
       next = normalizeState(next);
       persist(ls, next);
+      if (patchAfterWrite) {
+        publishPatch(patchAfterWrite);
+      }
       if (merge && merge.drainKeyedRecords) {
         merge.drainKeyedRecords(STORAGE_KEY);
       }
@@ -297,9 +306,9 @@
     });
   }
 
-  function syncWrite(ls, locks, mutator) {
+  function syncWrite(ls, locks, mutator, patchAfterWrite) {
     var chained = writeQueue.then(function () {
-      return withLockedWrite(ls, locks, mutator);
+      return withLockedWrite(ls, locks, mutator, patchAfterWrite);
     });
     writeQueue = chained.catch(function () {
       writeQueue = Promise.resolve();
@@ -348,21 +357,25 @@
       taken: opts.taken
     });
     var patch = { quizId: quizId, record: record };
-    publishPatch(patch);
-    return syncWrite(ls, locks, function (state) {
-      var merged = mergeQuizEntry(state[quizId], record, { nowMs: opts.nowMs });
-      if (!merged) delete state[quizId];
-      else if (merged.cleared) state[quizId] = { cleared: true, setAt: merged.setAt };
-      else {
-        state[quizId] = {
-          date: merged.date,
-          targetPct: merged.targetPct,
-          setAt: merged.setAt,
-          taken: merged.taken
-        };
-      }
-      return state;
-    });
+    return syncWrite(
+      ls,
+      locks,
+      function (state) {
+        var merged = mergeQuizEntry(state[quizId], record, { nowMs: opts.nowMs });
+        if (!merged) delete state[quizId];
+        else if (merged.cleared) state[quizId] = { cleared: true, setAt: merged.setAt };
+        else {
+          state[quizId] = {
+            date: merged.date,
+            targetPct: merged.targetPct,
+            setAt: merged.setAt,
+            taken: merged.taken
+          };
+        }
+        return state;
+      },
+      patch
+    );
   }
 
   function clearExamTarget(opts) {
@@ -373,20 +386,24 @@
     if (!quizId || !ls) return Promise.resolve(null);
     var record = { cleared: true, setAt: opts.setAt || localTodayYmd(opts.nowMs) };
     var patch = { quizId: quizId, record: record };
-    publishPatch(patch);
-    return syncWrite(ls, locks, function (state) {
-      var merged = mergeQuizEntry(state[quizId], record, { nowMs: opts.nowMs });
-      if (!merged || !merged.cleared) {
-        if (merged && !merged.cleared) state[quizId] = {
-          date: merged.date,
-          targetPct: merged.targetPct,
-          setAt: merged.setAt,
-          taken: merged.taken
-        };
-        else delete state[quizId];
-      } else state[quizId] = { cleared: true, setAt: merged.setAt };
-      return state;
-    });
+    return syncWrite(
+      ls,
+      locks,
+      function (state) {
+        var merged = mergeQuizEntry(state[quizId], record, { nowMs: opts.nowMs });
+        if (!merged || !merged.cleared) {
+          if (merged && !merged.cleared) state[quizId] = {
+            date: merged.date,
+            targetPct: merged.targetPct,
+            setAt: merged.setAt,
+            taken: merged.taken
+          };
+          else delete state[quizId];
+        } else state[quizId] = { cleared: true, setAt: merged.setAt };
+        return state;
+      },
+      patch
+    );
   }
 
   function mergeStorageEvent(ev) {

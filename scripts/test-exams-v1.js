@@ -297,15 +297,19 @@ pending.push(
   })
 );
 
+function throwOnExamsKeyLs() {
+  class ThrowLs extends LocalStorageMock {
+    setItem(k, v) {
+      if (k === persist.STORAGE_KEY) throw new Error('QuotaExceededError');
+      super.setItem(k, v);
+    }
+  }
+  return new ThrowLs();
+}
+
 pending.push(
   test('setExamTarget rejects when localStorage setItem throws', function () {
-    class ThrowLs extends LocalStorageMock {
-      setItem(k, v) {
-        if (k === persist.STORAGE_KEY) throw new Error('QuotaExceededError');
-        super.setItem(k, v);
-      }
-    }
-    const ls = new ThrowLs();
+    const ls = throwOnExamsKeyLs();
     const locks = {
       request: function (_n, fn) {
         return Promise.resolve(fn());
@@ -319,6 +323,31 @@ pending.push(
         setAt: '2026-06-01',
         localStorage: ls,
         locks
+      })
+      .then(
+        function () {
+          throw new Error('expected rejection');
+        },
+        function (err) {
+          assert.ok(err);
+          assert.strictEqual(ls.getItem(persist.STORAGE_KEY), null);
+        }
+      );
+  })
+);
+
+pending.push(
+  test('setExamTarget rejects as promise without navigator locks when setItem throws', function () {
+    const ls = throwOnExamsKeyLs();
+  const p = loadPersist();
+    return p
+      .setExamTarget({
+        quizId: 'az900',
+        dateYmd: '2027-06-01',
+        targetPct: 72,
+        setAt: '2026-06-01',
+        localStorage: ls,
+        locks: null
       })
       .then(
         function () {
@@ -357,11 +386,66 @@ pending.push(
   })
 );
 
-Promise.all(pending.filter(Boolean)).then(function () {
-  if (failed) {
-    console.error('\n' + passed + '/' + (passed + failed) + ' failed');
-    process.exit(1);
-  }
-  console.log('\n' + passed + '/' + passed + ' exams v1 tests passed');
-  process.exit(0);
-});
+function runBroadcastAfterWriteTests() {
+  const merge = loadMerge();
+  merge.closeForTests();
+  merge.resetPendingForTests();
+  const emitted = [];
+  merge.setTestBroadcast(function (msg) {
+    emitted.push(msg);
+  });
+  const p = loadPersist();
+  const locks = {
+    request: function (_n, fn) {
+      return Promise.resolve(fn());
+    }
+  };
+  const lsOk = new LocalStorageMock();
+  return p
+    .setExamTarget({
+      quizId: 'az900',
+      dateYmd: '2027-06-01',
+      targetPct: 72,
+      setAt: '2026-06-01',
+      localStorage: lsOk,
+      locks
+    })
+    .then(function () {
+      assert.strictEqual(emitted.length, 1);
+      assert.strictEqual(emitted[0].type, 'keyed-record');
+      assert.strictEqual(emitted[0].storageKey, p.STORAGE_KEY);
+      emitted.length = 0;
+      const lsFail = throwOnExamsKeyLs();
+      return p
+        .setExamTarget({
+          quizId: 'az900',
+          dateYmd: '2027-08-01',
+          targetPct: 80,
+          setAt: '2026-06-02',
+          localStorage: lsFail,
+          locks
+        })
+        .then(
+          function () {
+            throw new Error('expected rejection');
+          },
+          function () {
+            assert.strictEqual(emitted.length, 0);
+            assert.strictEqual(merge.peekKeyedRecords(p.STORAGE_KEY).length, 0);
+          }
+        );
+    });
+}
+
+Promise.all(pending.filter(Boolean))
+  .then(function () {
+    return test('broadcast keyed-record only after successful persist', runBroadcastAfterWriteTests);
+  })
+  .then(function () {
+    if (failed) {
+      console.error('\n' + passed + '/' + (passed + failed) + ' failed');
+      process.exit(1);
+    }
+    console.log('\n' + passed + '/' + passed + ' exams v1 tests passed');
+    process.exit(0);
+  });
