@@ -12,7 +12,7 @@
 |-------|--------|--------|
 | IMPLEMENT | **Done (redo)** | Reverted corrupted legacy bank to `main` (`ea8b400`); hand-authored ramp `rhce-0169`–`rhce-0236`; 28 lab specs; curriculum `rhce.md`; removed generator scripts + gap bank |
 | BUGBOT | Done (findings) | Grok 4.6: lab narrow UX, losetup, cross-tab LWW — partial fixes on `4677315` |
-| TESTS | In progress | Local lint+viewport green; PR `lint` job on `4677315` |
+| TESTS | Pending | Pass 2 curriculum fixes (lab refs, objectives, 0235, catalog) — push + PR lint |
 | ARCHITECT | Done | Merge-ready **Y** on `4677315` (incremental; **Refs #18**) |
 | DEPLOY | Open | No merge until human sign-off |
 
@@ -47,6 +47,14 @@
 | 11 | 23 |
 
 Ramp-pack cue caps (singles): sole-longest ≤35%, sole-shortest ≤40% (see `lint-rhce-ramp.js` output).
+
+## Curriculum Designer Pass 2 (`7e69ef0` base)
+
+- **B1 lab refs:** seven 404 URLs replaced with verified-200 navigator/RHCSA/RHEL system roles links.
+- **Objectives 1, 7, 10:** titles aligned verbatim with Red Hat EX294 study points.
+- **Subtitle:** AU294 course baseline (not exam version strings).
+- **`readiness-catalog.js`:** regenerated; `rhce-0235` → domain **4**.
+- **`rhce-0235`:** rewritten (copy deploy); **0233** distractor cue fixed; plan doc **68 / 236**.
 
 ## TESTS commands
 

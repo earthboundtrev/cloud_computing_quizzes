@@ -1179,7 +1179,7 @@ window.QUESTION_BANK_RHCE_RAMP = [
     "options": [
       "Add an ansible.posix.mount task before any partition exists",
       "Create a partition and filesystem, then record UUID from blkid",
-      "Edit fstab on the control node only",
+      "Set ansible.cfg remote_tmp before any storage exists on the host",
       "Run ansible-navigator collections before formatting"
     ],
     "correct": 1,
@@ -1210,16 +1210,16 @@ window.QUESTION_BANK_RHCE_RAMP = [
     "obj": "4",
     "level": 3,
     "topic": "Managed nodes",
-    "ref": "https://docs.ansible.com/projects/ansible/latest/collections/ansible/posix/authorized_key_module.html",
-    "q": "Given: automation must let user ansible SSH to managed nodes without a password. Which module distributes the public key?",
+    "ref": "https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/copy_module.html",
+    "q": "Given: files/app.conf on the control node must exist on all managed hosts as owner root, group root, and mode 0644. Which module deploys the file and sets owner, group, and mode in one task?",
     "options": [
-      "ansible.builtin.copy of id_rsa private key",
-      "ansible.posix.authorized_key",
-      "ansible.builtin.get_url on the control node",
-      "ansible.builtin.user without key parameters"
+      "ansible.builtin.fetch to pull remote content to the control node",
+      "ansible.builtin.copy with owner, group, and mode parameters",
+      "ansible.builtin.get_url downloading from an external URL",
+      "ansible.builtin.lineinfile to edit each line manually"
     ],
     "correct": 1,
-    "explain": "authorized_key installs a public key into ~/.ssh/authorized_keys on the managed node. The option \"ansible.builtin.copy of id_rsa private key\" would expose the private key and is not the supported pattern."
+    "explain": "ansible.builtin.copy pushes a local file to managed hosts and accepts owner, group, and mode for the destination. The option \"ansible.builtin.fetch to pull remote content to the control node\" reverses direction and does not publish a control-node file to targets."
   },
   {
     "mode": "exam",

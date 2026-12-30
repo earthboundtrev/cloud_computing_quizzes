@@ -126,11 +126,11 @@ Known legacy defects to fix by hand:
 - It reached 17–22 items per domain by round-robin re-tagging. For example, 0 of the 11 legacy items tagged VS Code mention VS Code.
 - It used `https://docs.ansible.com/ansible/latest/` as the `ref` on every item. That URL returns **301**.
 
-## 4. Targets per objective (about 231 MCQs)
+## 4. Targets per objective (about 236 MCQs)
 
 Rules for the targets:
 - Keep every legacy item. Objective 10 stays at 44 because its items are valid.
-- Add 63 new items, numbered from `rhce-0169` upward.
+- Add 68 new items, numbered from `rhce-0169` upward.
 - Retag legacy items by content, using the mapping in section 3.
 
 | # | Objective (short) | Main (by content) | New | Target | Share vs 9.09% | #169 |
@@ -146,7 +146,7 @@ Rules for the targets:
 | 9 | Roles and Content Collections | 21 | +0 | 21 | 9.1% | ok |
 | 10 | Automate RHCSA tasks | 44 | +0 | 44 | 19.0% | **warn** (+9.9 pts) |
 | 11 | Manage content (templates, Vault) | 23 | +0 | 23 | 10.0% | ok |
-| | **Total** | **168** | **+63** | **231** | | |
+| | **Total** | **168** | **+68** | **236** | | |
 
 - **The objective 10 warning is accepted.** Clearing it would need about 313 items, or deleting valid items. Do not re-tag items to hide it.
 - Every objective has at least 10 items, and none has 0.

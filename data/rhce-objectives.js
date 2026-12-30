@@ -19,7 +19,7 @@ window.OBJECTIVES = [
     id: '1',
     domain: 1,
     title:
-      'Be able to perform all tasks expected of a Red Hat Certified System Administrator (includes analyze simple shell scripts)',
+      'Be able to perform all tasks expected of a Red Hat Certified System Administrator',
     weight: 1 / 11,
   },
   {
@@ -55,7 +55,8 @@ window.OBJECTIVES = [
   {
     id: '7',
     domain: 7,
-    title: 'Visual Studio Code (VS Code) tasks from within the editor',
+    title:
+      'Be familiar with Visual Studio Code (VS Code) and be able to perform the following tasks from within the editor:',
     weight: 1 / 11,
   },
   {
@@ -73,7 +74,8 @@ window.OBJECTIVES = [
   {
     id: '10',
     domain: 10,
-    title: 'Automate standard RHCSA tasks using Ansible modules',
+    title:
+      'Automate standard RHCSA tasks using Ansible modules that work with: software packages and repositories, services, firewall rules, file systems, storage devices, file content, archiving, task scheduling, security, users and groups',
     weight: 1 / 11,
   },
   {

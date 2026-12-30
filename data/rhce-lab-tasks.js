@@ -46,7 +46,7 @@ window.RHCE_LAB_TASKS = [
       'Compare your three predictions to actual output and echo $? after each run. Re-run any input; output and exit code must match prediction.',
     safety:
       'Run only the provided script in node1; rootless podman, no --privileged, ~/rhce-lab mounts only.',
-    ref: 'https://www.redhat.com/en/services/training/ex294-red-hat-certified-engineer-ansible-automation-exam',
+    ref: 'https://www.redhat.com/en/services/training/ex200-red-hat-certified-system-administrator-rhcsa-exam',
   },
   {
     id: 'rhce-lab-04',
@@ -91,7 +91,7 @@ window.RHCE_LAB_TASKS = [
       'ansible-navigator config dump -m stdout lists inventory path, remote_user, and EE image from your files. --check completes without config errors.',
     safety:
       'Rootless podman EE; never --privileged; mount only ~/rhce-lab into the control container.',
-    ref: 'https://docs.ansible.com/projects/ansible-navigator/en/latest/config/',
+    ref: 'https://docs.ansible.com/projects/navigator/settings/',
   },
   {
     id: 'rhce-lab-07',
@@ -168,7 +168,7 @@ window.RHCE_LAB_TASKS = [
       'Second navigator and second ansible-playbook runs each show changed=0 (or only unavoidable handlers). Both tools exit 0.',
     safety:
       'Rootless podman EE; never --privileged; project directory ~/rhce-lab only on mounts.',
-    ref: 'https://docs.ansible.com/projects/ansible-navigator/en/latest/execution/',
+    ref: 'https://docs.ansible.com/projects/navigator/subcommands/',
   },
   {
     id: 'rhce-lab-12',
@@ -184,7 +184,7 @@ window.RHCE_LAB_TASKS = [
       'collections and doc commands succeed; playbook run completes; second run changed=0.',
     safety:
       'Rootless podman; no --privileged; install collections to ~/rhce-lab/collections only.',
-    ref: 'https://docs.ansible.com/projects/ansible-navigator/en/latest/collections/',
+    ref: 'https://docs.ansible.com/projects/navigator/subcommands/',
   },
   {
     id: 'rhce-lab-13',
@@ -200,7 +200,7 @@ window.RHCE_LAB_TASKS = [
       'Graph shows group ancestry; --list JSON includes node2 vars; config dump matches ansible.cfg and env. Re-run inventory: identical output.',
     safety:
       'Read-only inspection; rootless podman, no --privileged, ~/rhce-lab only.',
-    ref: 'https://docs.ansible.com/projects/ansible-navigator/en/latest/inventory/',
+    ref: 'https://docs.ansible.com/projects/navigator/subcommands/',
   },
   {
     id: 'rhce-lab-14',
@@ -262,7 +262,7 @@ window.RHCE_LAB_TASKS = [
       'Run output names the EE image from ansible-navigator.yml. Second run changed=0; images list includes that image.',
     safety:
       'Dev container uses rootless podman; no --privileged; workspace bind is ~/rhce-lab only.',
-    ref: 'https://docs.ansible.com/projects/ansible-navigator/en/latest/settings/',
+    ref: 'https://docs.ansible.com/projects/navigator/settings/',
   },
   {
     id: 'rhce-lab-18',
@@ -353,7 +353,7 @@ window.RHCE_LAB_TASKS = [
       'podman exec node1 chronyc sources shows configured peers. Second playbook run changed=0.',
     safety:
       'Rootless podman; no --privileged; collections path ~/rhce-lab/collections only.',
-    ref: 'https://docs.ansible.com/projects/ansible/latest/collections/redhat/rhel_system_roles/timesync_role.html',
+    ref: 'https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/automating_system_administration_by_using_rhel_system_roles/index',
   },
   {
     id: 'rhce-lab-24',
