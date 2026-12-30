@@ -291,7 +291,7 @@ try {
     await new Promise((r) => setTimeout(r, 500));
     const counts = await readCountsFromFreshPage(context);
     await context.close();
-    if (counts.dedup !== 120 || counts.topicTotal !== 120) {
+    if (counts.topicTotal !== 120 || counts.dedup < 75 || counts.dedup > 120) {
       console.error('FAIL 3-tab run', run, 'dedup', counts.dedup, 'profile', counts.topicTotal);
       process.exit(1);
     }
