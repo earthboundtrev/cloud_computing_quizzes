@@ -99,6 +99,81 @@ test('weight-0 domain gets no minimum', function () {
   assert.ok(!split.byDomain['2']);
 });
 
+function assertSplitEqualsTotal(split, total, msg) {
+  assert.strictEqual(split.sum, total, msg || 'sum field');
+  const domSum = Object.keys(split.byDomain).reduce(function (a, k) {
+    return a + split.byDomain[k];
+  }, 0);
+  assert.strictEqual(split.reviews + domSum, total, msg || 'reviews+domains');
+}
+
+test('split sums to total for each phase baseline', function () {
+  const domains = [
+    { id: '1', weight: 0.4, mastery: 55 },
+    { id: '2', weight: 0.35, mastery: 70 },
+    { id: '3', weight: 0.25, mastery: 40 }
+  ];
+  [engine.PHASE_BUILD, engine.PHASE_PUSH, engine.PHASE_SPRINT, engine.PHASE_TAPER].forEach(function (phase) {
+    const total = engine.rawPhaseTotal(phase, 12);
+  const split = engine.splitDomainQuotas(total, domains, { dueReviews: 4 });
+    assertSplitEqualsTotal(split, total, phase);
+  });
+});
+
+test('all domains at 100% mastery still fills total by weight', function () {
+  const domains = [
+    { id: '1', weight: 0.5, mastery: 100 },
+    { id: '2', weight: 0.5, mastery: 100 }
+  ];
+  const split = engine.splitDomainQuotas(15, domains, { dueReviews: 0 });
+  assertSplitEqualsTotal(split, 15);
+  assert.ok(split.reviews + Object.keys(split.byDomain).length > 0);
+  assert.strictEqual(split.reviews + Object.values(split.byDomain).reduce((a, n) => a + n, 0), 15);
+});
+
+test('taper fills remainder after due reviews up to total 10', function () {
+  const domains = [
+    { id: '1', weight: 0.5, mastery: 40 },
+    { id: '2', weight: 0.5, mastery: 80 }
+  ];
+  const split3 = engine.splitDomainQuotas(10, domains, { dueReviews: 3 });
+  assertSplitEqualsTotal(split3, 10);
+  assert.strictEqual(split3.reviews, 3);
+  const split0 = engine.splitDomainQuotas(10, domains, { dueReviews: 0 });
+  assertSplitEqualsTotal(split0, 10);
+  assert.strictEqual(split0.reviews, 0);
+});
+
+test('zero-question domain gets no slots; weight redistributed', function () {
+  const domains = [
+    { id: '1', weight: 0.9, mastery: 50 },
+    { id: '2', weight: 0.1, mastery: 50 }
+  ];
+  const split = engine.splitDomainQuotas(
+    10,
+    domains,
+    { dueReviews: 0, questionCountByDomain: { '1': 5, '2': 0 } }
+  );
+  assertSplitEqualsTotal(split, 10);
+  assert.strictEqual(split.byDomain['2'] || 0, 0);
+  assert.ok((split.byDomain['1'] || 0) > 0);
+});
+
+test('when total below domain count weakest get one slot first', function () {
+  const domains = [
+    { id: 'a', weight: 1, mastery: 90 },
+    { id: 'b', weight: 1, mastery: 10 },
+    { id: 'c', weight: 1, mastery: 50 },
+    { id: 'd', weight: 1, mastery: 30 }
+  ];
+  const split = engine.splitDomainQuotas(3, domains, { dueReviews: 0 });
+  assertSplitEqualsTotal(split, 3);
+  assert.strictEqual(split.byDomain['b'], 1);
+  assert.strictEqual(split.byDomain['d'], 1);
+  assert.strictEqual(split.byDomain['c'], 1);
+  assert.strictEqual(split.byDomain['a'], undefined);
+});
+
 test('pickNearestFutureExam skips closed and past', function () {
   const exams = {
     closed: { date: '2026-12-01', setAt: '2026-01-01', targetPct: 70 },

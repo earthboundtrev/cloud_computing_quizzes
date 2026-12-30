@@ -152,9 +152,7 @@
     var game = typeof CloudCramGame !== 'undefined' ? CloudCramGame : null;
     if (game && game.onUiRefresh) {
       game.onUiRefresh(function () {
-        window.setTimeout(function () {
-          refresh();
-        }, 0);
+        refresh();
       });
     }
     document.addEventListener('visibilitychange', function () {

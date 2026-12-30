@@ -1779,6 +1779,13 @@
     host.appendChild(expand);
     renderWeekDots(expand, snap, stateView);
     renderBanners(host, snap, stateView);
+    if (
+      typeof window !== 'undefined' &&
+      window.CloudCramDailyPlanUi &&
+      typeof window.CloudCramDailyPlanUi.refresh === 'function'
+    ) {
+      window.CloudCramDailyPlanUi.refresh();
+    }
   }
 
   function renderWeekDots(container, snap, stateView) {
@@ -2242,6 +2249,7 @@
     importState: importState,
     flushPendingGameWrites: flushPendingGameWrites,
     initDom: initDom,
+    onUiRefresh: onUiRefresh,
     renderLauncher: renderLauncher,
     renderQuizBar: renderQuizBar,
     shutdownForTests: function () {

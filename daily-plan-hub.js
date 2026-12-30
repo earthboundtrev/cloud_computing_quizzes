@@ -59,16 +59,32 @@
     }
   }
 
+  function questionCountByDomain(quizId) {
+    var cat = catalogFor(quizId);
+    var counts = Object.create(null);
+    if (!cat || !cat.bank) return counts;
+    cat.bank.forEach(function (row) {
+      if (row.domainId == null || !row.id) return;
+      var d = String(row.domainId);
+      counts[d] = (counts[d] || 0) + 1;
+    });
+    return counts;
+  }
+
   function domainRows(quizId, readiness) {
     var cat = catalogFor(quizId);
     if (!cat || !cat.domains) return [];
+    var hub = readinessHub();
+    var labels =
+      hub && hub.domainLabelMap ? hub.domainLabelMap(cat) : Object.create(null);
     var D = (readiness && readiness.D) || {};
     return cat.domains.map(function (d) {
+      var id = String(d.id);
       return {
-        id: String(d.id),
+        id: id,
         weight: Number(d.weight) || 0,
-        mastery: D[String(d.id)] != null ? Number(D[String(d.id)]) : readiness ? readiness.R : 0,
-        label: d.title || d.id
+        mastery: D[id] != null ? Number(D[id]) : readiness ? readiness.R : 0,
+        label: labels[id] || d.title || id
       };
     });
   }
@@ -128,7 +144,7 @@
     var dueReviews = countDueReviews(target.quizId, today);
     var split = eng.splitDomainQuotas(planTotal, domains, {
       dueReviews: dueReviews,
-      taperWeakReviewsOnly: phase === eng.PHASE_TAPER
+      questionCountByDomain: questionCountByDomain(target.quizId)
     });
 
     var answersOnCert = 0;

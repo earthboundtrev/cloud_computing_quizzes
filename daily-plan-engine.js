@@ -118,28 +118,84 @@
     return best;
   }
 
+  function sumByDomain(byDomain) {
+    var s = 0;
+    Object.keys(byDomain || {}).forEach(function (k) {
+      s += byDomain[k];
+    });
+    return s;
+  }
+
+  function splitResult(reviews, byDomain, total) {
+    var domSum = sumByDomain(byDomain);
+    return { reviews: reviews, byDomain: byDomain, sum: reviews + domSum };
+  }
+
+  /** Distribute `amount` across ids by weightFn; respect optional cap per id. */
+  function distributeByWeights(amount, entries, weightFn, capFn) {
+    var byDomain = Object.create(null);
+    if (amount <= 0 || !entries.length) return byDomain;
+
+    var weights = entries.map(function (e) {
+      var w = weightFn(e);
+      if (!Number.isFinite(w) || w < 0) w = 0;
+      return w;
+    });
+    var totalW = 0;
+    weights.forEach(function (w) {
+      totalW += w;
+    });
+    if (totalW <= 0) {
+      weights = entries.map(function () {
+        return 1;
+      });
+      totalW = entries.length;
+    }
+
+    var rawParts = [];
+    var used = 0;
+    entries.forEach(function (e, i) {
+      var cap = capFn ? capFn(e) : Infinity;
+      if (cap <= 0) return;
+      var raw = (weights[i] / totalW) * amount;
+      var flo = Math.floor(raw);
+      flo = Math.min(flo, cap);
+      byDomain[e.id] = (byDomain[e.id] || 0) + flo;
+      used += flo;
+      rawParts.push({ id: e.id, frac: raw - Math.floor(raw), capLeft: cap - flo });
+    });
+
+    var slack = amount - used;
+    rawParts.sort(function (a, b) {
+      return b.frac - a.frac;
+    });
+    for (var pi = 0; pi < rawParts.length && slack > 0; pi++) {
+      var part = rawParts[pi];
+      if (part.capLeft <= 0) continue;
+      byDomain[part.id] = (byDomain[part.id] || 0) + 1;
+      part.capLeft -= 1;
+      slack -= 1;
+      pi = -1;
+    }
+    return byDomain;
+  }
+
   function splitDomainQuotas(total, domains, opts) {
     opts = opts || {};
     total = Math.max(0, parseInt(total, 10) || 0);
-    var taperOnly = !!opts.taperWeakReviewsOnly;
     var dueTotal = Math.max(0, parseInt(opts.dueReviews, 10) || 0);
+    var qCount = opts.questionCountByDomain || Object.create(null);
+    var hasQMap = !!opts.questionCountByDomain;
+
     if (total === 0) return { reviews: 0, byDomain: Object.create(null), sum: 0 };
 
-    if (taperOnly) {
-      var tRev = Math.min(total, dueTotal);
-      return { reviews: tRev, byDomain: Object.create(null), sum: tRev };
-    }
-
     var reviewCap = Math.floor(total / 2);
-    var reviews = Math.min(dueTotal, reviewCap);
+    var reviews = Math.min(dueTotal, reviewCap, total);
     var remaining = total - reviews;
     var byDomain = Object.create(null);
-    if (remaining <= 0) return { reviews: reviews, byDomain: byDomain, sum: reviews };
 
-    var list = (domains || []).slice();
-    var scored = [];
-    var minDomains = [];
-    list.forEach(function (d) {
+    var list = [];
+    (domains || []).forEach(function (d) {
       if (!d || d.id == null) return;
       var w = Number(d.weight);
       if (!Number.isFinite(w) || w <= 0) return;
@@ -147,57 +203,101 @@
       if (!Number.isFinite(mastery)) mastery = 0;
       if (mastery > 100) mastery = 100;
       if (mastery < 0) mastery = 0;
-      var gap = mastery < 100;
-      var score = w * (1 - mastery / 100);
-      scored.push({ id: String(d.id), weight: w, mastery: mastery, score: score, gap: gap });
-      if (gap) minDomains.push(String(d.id));
+      var available = hasQMap ? Math.max(0, parseInt(qCount[String(d.id)], 10) || 0) : null;
+      if (hasQMap && available === 0) return;
+      list.push({
+        id: String(d.id),
+        weight: w,
+        mastery: mastery,
+        gap: mastery < 100,
+        available: available == null ? null : available
+      });
     });
 
-    if (!scored.length) return { reviews: reviews, byDomain: byDomain, sum: reviews };
-
-    var mins = Math.min(remaining, minDomains.length);
-    var alloc = remaining - mins;
-    minDomains.slice(0, mins).forEach(function (id) {
-      byDomain[id] = 1;
-    });
-
-    var scoreSum = 0;
-    scored.forEach(function (s) {
-      scoreSum += s.score;
-    });
-    if (alloc <= 0 || scoreSum <= 0) {
-      var sumM = reviews + mins;
-      return { reviews: reviews, byDomain: byDomain, sum: sumM };
+    if (remaining <= 0) {
+      return splitResult(reviews, byDomain, total);
     }
 
-    var rawParts = [];
-    var rawSum = 0;
-    scored.forEach(function (s) {
-      var extra = (s.score / scoreSum) * alloc;
-      rawParts.push({ id: s.id, raw: extra });
-      rawSum += extra;
-    });
-    rawParts.forEach(function (p) {
-      var add = Math.floor(p.raw);
-      byDomain[p.id] = (byDomain[p.id] || 0) + add;
-    });
-    var used = reviews;
-    Object.keys(byDomain).forEach(function (k) {
-      used += byDomain[k];
-    });
-    var slack = total - used;
-    rawParts.sort(function (a, b) {
-      return b.raw - Math.floor(b.raw) - (a.raw - Math.floor(a.raw));
-    });
-    for (var i = 0; i < rawParts.length && slack > 0; i++) {
-      byDomain[rawParts[i].id] = (byDomain[rawParts[i].id] || 0) + 1;
-      slack -= 1;
+    if (!list.length) {
+      reviews = Math.min(total, reviews + remaining);
+      return splitResult(reviews, byDomain, total);
     }
-    var sum = reviews;
-    Object.keys(byDomain).forEach(function (k) {
-      sum += byDomain[k];
+
+    var allMastered = list.every(function (x) {
+      return !x.gap;
     });
-    return { reviews: reviews, byDomain: byDomain, sum: sum };
+
+    function capFor(e) {
+      return e.available == null ? Infinity : e.available;
+    }
+
+    var gapList = list
+      .filter(function (x) {
+        return x.gap;
+      })
+      .sort(function (a, b) {
+        if (a.mastery !== b.mastery) return a.mastery - b.mastery;
+        return b.weight - a.weight;
+      });
+
+    if (!allMastered && gapList.length && remaining > 0) {
+      var mins = Math.min(remaining, gapList.length);
+      for (var mi = 0; mi < mins; mi++) {
+        var g = gapList[mi];
+        if (capFor(g) < 1) continue;
+        byDomain[g.id] = 1;
+      }
+      remaining -= sumByDomain(byDomain);
+    }
+
+    if (remaining <= 0) {
+      return splitResult(reviews, byDomain, total);
+    }
+
+    var allocEntries = list.map(function (e) {
+      return {
+        id: e.id,
+        weight: e.weight,
+        mastery: e.mastery,
+        available: e.available,
+        used: byDomain[e.id] || 0
+      };
+    });
+
+    var weightFor = allMastered
+      ? function (e) {
+          return e.weight;
+        }
+      : function (e) {
+          return e.weight * (1 - e.mastery / 100);
+        };
+
+    var eligible = allocEntries.filter(function (e) {
+      var cap = capFor(e);
+      return cap > (byDomain[e.id] || 0);
+    });
+
+    var extra = distributeByWeights(
+      remaining,
+      eligible,
+      weightFor,
+      function (e) {
+        var cap = capFor(e);
+        return cap - (byDomain[e.id] || 0);
+      }
+    );
+
+    Object.keys(extra).forEach(function (k) {
+      byDomain[k] = (byDomain[k] || 0) + extra[k];
+    });
+
+    var sum = reviews + sumByDomain(byDomain);
+    if (sum < total) {
+      var slack2 = total - sum;
+      reviews = Math.min(total, reviews + slack2);
+    }
+
+    return splitResult(reviews, byDomain, total);
   }
 
   function sprintExamRunDue(daysUntil, lastExamRunYmd, todayYmd) {

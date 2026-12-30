@@ -81,25 +81,23 @@ try {
   await page.goto(base + '/index.html', { waitUntil: 'load', timeout: 60000 });
   await page.waitForTimeout(1500);
   await page.waitForSelector('#game-launcher .game-start-btn', { timeout: 15000 });
-  const debug = await page.evaluate(function () {
-    return {
-      hasHub: !!window.CloudCramDailyPlanHub,
-      hasUi: !!window.CloudCramDailyPlanUi,
-      plan: window.CloudCramDailyPlanHub ? window.CloudCramDailyPlanHub.computePlan() : null,
-      cap: !!document.querySelector('.daily-plan-caption')
-    };
-  });
-  if (!debug.plan || !debug.plan.active) {
-    throw new Error('plan not active: ' + JSON.stringify(debug));
-  }
-  await page.evaluate(function () {
-    if (window.CloudCramDailyPlanUi && window.CloudCramDailyPlanUi.refresh) {
-      window.CloudCramDailyPlanUi.refresh();
-    }
-  });
+  await page.waitForSelector('.daily-plan-caption', { timeout: 15000 });
   const caption = await page.locator('.daily-plan-caption').innerText({ timeout: 5000 });
   if (!/Push phase/.test(caption) || !/\/day/.test(caption)) {
     throw new Error('expected Push phase caption, got: ' + caption);
+  }
+  const chipCount = await page.locator('.daily-plan-chip').count();
+  if (chipCount < 1) throw new Error('expected at least one daily-plan chip without manual refresh');
+  await page.evaluate(function () {
+    window.CloudCramGame.renderLauncher(
+      window.CloudCramGame.loadState ? window.CloudCramGame.loadState() : null
+    );
+  });
+  await page.waitForSelector('.daily-plan-caption', { timeout: 10000 });
+  const caption2 = await page.locator('.daily-plan-caption').innerText();
+  if (!/Push phase/.test(caption2)) throw new Error('caption lost after launcher re-render');
+  if ((await page.locator('.daily-plan-chip').count()) < 1) {
+    throw new Error('chips lost after launcher re-render');
   }
   await page.click('#game-launcher .game-start-btn');
   await page.waitForURL(/az900.*mode=plan/);
@@ -127,12 +125,7 @@ try {
   const page2 = await context2.newPage();
   await page2.goto(base + '/index.html', { waitUntil: 'load', timeout: 60000 });
   await page2.waitForTimeout(1500);
-  await page2.evaluate(function () {
-    if (window.CloudCramDailyPlanUi && window.CloudCramDailyPlanUi.refresh) {
-      window.CloudCramDailyPlanUi.refresh();
-    }
-  });
-  await page2.waitForSelector('.daily-plan-exam-day', { timeout: 10000 });
+  await page2.waitForSelector('.daily-plan-exam-day', { timeout: 15000 });
   const luck = await page2.locator('.daily-plan-exam-day').innerText();
   if (luck.indexOf('Good luck') < 0) throw new Error('exam day message missing');
   await context2.close();

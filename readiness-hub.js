@@ -350,6 +350,7 @@
     buildExamRuns: buildExamRuns,
     buildExamRunRecord: buildExamRunRecord,
     normalizeExamRunRecord: normalizeExamRunRecord,
+    domainLabelMap: domainLabelMap,
     domainRowsForUi: domainRowsForUi,
     weakestDomainPresentation: weakestDomainPresentation,
     maybeRecordDailySnapshot: maybeRecordDailySnapshot,

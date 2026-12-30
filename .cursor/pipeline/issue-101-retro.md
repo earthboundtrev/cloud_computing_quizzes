@@ -12,7 +12,7 @@
 
 | Stage | Status | Notes |
 |-------|--------|--------|
-| IMPLEMENT | Done | R1 review: TZ Playwright, merge prune, quota broadcast-after-write, poison keys, plan session validate |
+| IMPLEMENT | Done | R1 Tester: onUiRefresh export, split sum invariants, domain labels, q-count allocate |
 | BUGBOT | Clean (parent skim R1) | Post-review security/storage fixes |
 | TESTS | Pass (local R1) | Playwright TZ=UTC + America/New_York; new unit tests |
 | ARCHITECT | Merge-ready (parent R1) | No CACHE bump; ?v= pins on shared scripts |
