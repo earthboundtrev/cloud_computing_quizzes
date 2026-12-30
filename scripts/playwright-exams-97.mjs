@@ -1,0 +1,101 @@
+#!/usr/bin/env node
+/**
+ * Playwright: exam date hub UI, local TZ + clock (#97).
+ */
+import { chromium } from 'playwright';
+import { createServer } from 'http';
+import { readFileSync } from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+
+function staticHandler(req, res) {
+  let url = req.url.split('?')[0];
+  if (url === '/') url = '/index.html';
+  const file = path.join(ROOT, url);
+  try {
+    const body = readFileSync(file);
+    const ext = path.extname(file);
+    const types = {
+      '.html': 'text/html',
+      '.js': 'application/javascript',
+      '.css': 'text/css',
+      '.json': 'application/json'
+    };
+    res.writeHead(200, { 'Content-Type': types[ext] || 'application/octet-stream' });
+    res.end(body);
+  } catch (e) {
+    res.writeHead(404);
+    res.end('not found');
+  }
+}
+
+function listen(handler) {
+  return new Promise(function (resolve) {
+    const server = createServer(handler);
+    server.listen(0, '127.0.0.1', function () {
+      resolve({ port: server.address().port, server });
+    });
+  });
+}
+
+const { port, server } = await listen(staticHandler);
+const base = 'http://127.0.0.1:' + port;
+const browser = await chromium.launch();
+
+try {
+  const context = await browser.newContext({
+    viewport: { width: 360, height: 800 },
+    timezoneId: 'America/Chicago'
+  });
+  await context.clock.install({ time: new Date('2026-12-10T18:00:00') });
+  await context.addInitScript(() => {
+    if (navigator.serviceWorker && navigator.serviceWorker.register) {
+      navigator.serviceWorker.register = () =>
+        Promise.resolve({ unregister: async () => true, update: async () => {} });
+    }
+  });
+  const page = await context.newPage();
+  await page.goto(base + '/index.html', { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.quiz-exam-set-link');
+
+  const setBtn = page.locator('.quiz-card-item[data-id="az900"] .quiz-exam-set-link');
+  await setBtn.click();
+  await page.waitForSelector('.exam-target-sheet');
+  await page.fill('#exam-target-date-input', '2027-01-15');
+  await page.fill('#exam-target-pct-input', '72');
+  await page.locator('.exam-target-sheet button:has-text("Save")').click();
+  await page.waitForSelector('.quiz-card-item[data-id="az900"] .quiz-exam-line-btn');
+  const line = await page.locator('.quiz-card-item[data-id="az900"] .quiz-exam-line-btn').innerText();
+  if (!/AZ-900/.test(line) || !/Jan/.test(line)) {
+    throw new Error('expected exam line on card, got: ' + line);
+  }
+
+  await context.close();
+
+  const contextTz = await browser.newContext({
+    viewport: { width: 360, height: 800 },
+    timezoneId: 'Pacific/Kiritimati'
+  });
+  await contextTz.clock.install({ time: new Date('2026-06-01T10:00:00') });
+  await contextTz.addInitScript(() => {
+    if (navigator.serviceWorker && navigator.serviceWorker.register) {
+      navigator.serviceWorker.register = () =>
+        Promise.resolve({ unregister: async () => true, update: async () => {} });
+    }
+  });
+  const pageTz = await contextTz.newPage();
+  await pageTz.goto(base + '/index.html', { waitUntil: 'domcontentloaded' });
+  const daysLine = await pageTz.evaluate(() => {
+    return window.CloudCramExamsPersist.daysUntilLocal('2026-06-05', Date.now());
+  });
+  if (daysLine !== 4) {
+    throw new Error('expected 4 days in Kiritimati TZ, got ' + daysLine);
+  }
+
+  console.log('OK playwright exams #97');
+} finally {
+  await browser.close();
+  server.close();
+}

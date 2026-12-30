@@ -35,6 +35,9 @@ const SCAN_FILES = [
   'storage-write-guard.js',
   'storage-tab-merge.js',
   'readiness-persist.js',
+  'exams-persist.js',
+  'exams-ui.js',
+  'post-exam.js',
   'native-app.js'
 ];
 

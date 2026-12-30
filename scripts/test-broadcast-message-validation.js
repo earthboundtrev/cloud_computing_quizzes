@@ -18,6 +18,7 @@ function bootReadinessForMerge() {
   const hubSrc = fs.readFileSync(path.join(ROOT, 'readiness-hub.js'), 'utf8');
   vm.runInNewContext(hubSrc, global);
   global.CloudCramReadinessPersist = require(path.join(ROOT, 'readiness-persist.js'));
+  global.CloudCramExamsPersist = require(path.join(ROOT, 'exams-persist.js'));
 }
 
 function assert(cond, msg) {

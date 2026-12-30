@@ -1,0 +1,272 @@
+#!/usr/bin/env node
+'use strict';
+
+/**
+ * Exam date + target score storage and merge (#97).
+ */
+
+const path = require('path');
+const assert = require('assert');
+const fs = require('fs');
+const vm = require('vm');
+
+const ROOT = path.join(__dirname, '..');
+
+function loadPersist() {
+  delete require.cache[require.resolve(path.join(ROOT, 'exams-persist.js'))];
+  return require(path.join(ROOT, 'exams-persist.js'));
+}
+
+function loadMerge() {
+  delete require.cache[require.resolve(path.join(ROOT, 'storage-tab-merge.js'))];
+  return require(path.join(ROOT, 'storage-tab-merge.js'));
+}
+
+class LocalStorageMock {
+  constructor(initial) {
+    this.store = Object.assign(Object.create(null), initial || {});
+  }
+  get length() {
+    return Object.keys(this.store).length;
+  }
+  key(i) {
+    return Object.keys(this.store)[i] || null;
+  }
+  getItem(k) {
+    return Object.prototype.hasOwnProperty.call(this.store, k) ? this.store[k] : null;
+  }
+  setItem(k, v) {
+    this.store[k] = String(v);
+  }
+  removeItem(k) {
+    delete this.store[k];
+  }
+}
+
+let passed = 0;
+let failed = 0;
+
+function test(name, fn) {
+  try {
+    const r = fn();
+    if (r && typeof r.then === 'function') {
+      return r
+        .then(function () {
+          console.log('✓ ' + name);
+          passed++;
+        })
+        .catch(function (e) {
+          console.error('✗ ' + name);
+          console.error('  ' + e.message);
+          failed++;
+        });
+    }
+    console.log('✓ ' + name);
+    passed++;
+  } catch (e) {
+    console.error('✗ ' + name);
+    console.error('  ' + e.message);
+    failed++;
+  }
+}
+
+const persist = loadPersist();
+const registry = require(path.join(ROOT, 'storage-keys.js'));
+const defaults = require(path.join(ROOT, 'exams-pass-defaults.js'));
+
+const quizList = (function () {
+  const ctx = { window: {}, console };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'quiz-config.js'), 'utf8'), ctx);
+  return ctx.window.QUIZ_CONFIG;
+})();
+
+const pending = [];
+
+pending.push(
+  test('every quiz config id has a passing default', function () {
+    quizList.forEach(function (q) {
+      assert(Number.isFinite(defaults.defaultTargetPct(q.id)), 'missing default for ' + q.id);
+    });
+  })
+);
+
+pending.push(
+  test('set edit and clear round-trip', function () {
+    const ls = new LocalStorageMock();
+    const locks = {
+      request: function (_n, fn) {
+        return Promise.resolve(fn());
+      }
+    };
+    return persist
+      .setExamTarget({
+        quizId: 'az900',
+        dateYmd: '2027-06-01',
+        targetPct: 72,
+        setAt: '2026-06-01',
+        localStorage: ls,
+        locks
+      })
+      .then(function () {
+        let state = persist.stateFromRaw(ls.getItem(persist.STORAGE_KEY));
+        assert.strictEqual(persist.getActiveRecord(state, 'az900').date, '2027-06-01');
+        return persist.setExamTarget({
+          quizId: 'az900',
+          dateYmd: '2027-07-04',
+          targetPct: 80,
+          setAt: '2026-06-02',
+          localStorage: ls,
+          locks
+        });
+      })
+      .then(function () {
+        const state = persist.stateFromRaw(ls.getItem(persist.STORAGE_KEY));
+        assert.strictEqual(persist.getActiveRecord(state, 'az900').targetPct, 80);
+        return persist.clearExamTarget({
+          quizId: 'az900',
+          setAt: '2026-06-03',
+          localStorage: ls,
+          locks
+        });
+      })
+      .then(function () {
+        const state = persist.stateFromRaw(ls.getItem(persist.STORAGE_KEY));
+        assert.strictEqual(persist.getActiveRecord(state, 'az900'), null);
+        assert.ok(state.az900 && state.az900.cleared);
+      });
+  })
+);
+
+pending.push(
+  test('invalid stored values clamp to unset', function () {
+    const now = Date.parse('2026-06-15T15:00:00');
+    const raw = {
+      az900: { date: '2020-01-01', targetPct: 70, setAt: '2026-01-01' },
+      bad1: { date: '2027-01-01', targetPct: 'nope', setAt: '2026-01-01' },
+      bad2: { date: 'not-a-date', targetPct: 70, setAt: '2026-01-01' }
+    };
+    const norm = persist.normalizeState(raw, { nowMs: now });
+    assert.strictEqual(persist.getActiveRecord(norm, 'az900'), null);
+    assert.strictEqual(persist.getActiveRecord(norm, 'bad1'), null);
+    assert.strictEqual(persist.getActiveRecord(norm, 'bad2'), null);
+  })
+);
+
+pending.push(
+  test('past date kept when exam taken flag set', function () {
+    const now = Date.parse('2026-06-15T12:00:00');
+    const norm = persist.normalizeState(
+      {
+        cissp: { date: '2026-06-01', targetPct: 70, setAt: '2026-06-10', taken: true }
+      },
+      { nowMs: now }
+    );
+    assert.ok(persist.getActiveRecord(norm, 'cissp'));
+  })
+);
+
+pending.push(
+  test('local calendar day rolls at local midnight', function () {
+    const late = new Date(2026, 2, 9, 23, 50, 0);
+    const early = new Date(2026, 2, 10, 0, 10, 0);
+    assert.strictEqual(persist.localTodayYmd(late.getTime()), '2026-03-09');
+    assert.strictEqual(persist.localTodayYmd(early.getTime()), '2026-03-10');
+    assert.strictEqual(persist.isPastLocalDate('2026-03-09', early.getTime()), true);
+  })
+);
+
+pending.push(
+  test('merge later setAt wins per quiz', function () {
+    const a = { date: '2027-01-01', targetPct: 70, setAt: '2026-01-01' };
+    const b = { date: '2027-02-01', targetPct: 75, setAt: '2026-01-02' };
+    const merged = persist.mergeQuizEntry(a, b);
+    assert.strictEqual(merged.date, '2027-02-01');
+  })
+);
+
+pending.push(
+  test('tombstone beats stale set', function () {
+    const stale = { date: '2027-01-01', targetPct: 70, setAt: '2026-01-01' };
+    const tomb = { cleared: true, setAt: '2026-01-02' };
+    const merged = persist.mergeQuizEntry(stale, tomb);
+    assert.strictEqual(merged.cleared, true);
+    let state = persist.applyPatch(persist.defaultState(), {
+      quizId: 'az900',
+      record: stale
+    });
+    state = persist.applyPatch(state, { quizId: 'az900', record: tomb });
+    assert.strictEqual(persist.getActiveRecord(state, 'az900'), null);
+  })
+);
+
+pending.push(
+  test('downgrade-safe legacy JSON does not throw', function () {
+    const legacy = { az900: { date: '2027-01-01', targetPct: 70, setAt: '2026-01-01' } };
+    assert.doesNotThrow(function () {
+      persist.stateFromRaw(JSON.stringify(legacy));
+    });
+  })
+);
+
+pending.push(
+  test('cloudcram_exams_v1 registry export delete', function () {
+    const key = persist.STORAGE_KEY;
+    assert.ok(registry.isRegisteredKey(key));
+    assert.ok(registry.shouldKeepOnUpdate(key));
+    assert.ok(registry.shouldDeleteOnDelete(key));
+    const ls = new LocalStorageMock();
+    ls.setItem(key, JSON.stringify({ az900: { date: '2027-01-01', targetPct: 70, setAt: '2026-01-01' } }));
+    const exp = registry.collectExportableLocalStorage(ls);
+    assert.ok(Object.prototype.hasOwnProperty.call(exp, key));
+    registry.clearLocalStorageForDelete(ls);
+    assert.strictEqual(ls.getItem(key), null);
+  })
+);
+
+pending.push(
+  test('broadcast patch fuzz rejects bad input', function () {
+    const junk = [
+      null,
+      { quizId: 'az900', record: { cleared: true, setAt: 'x' } },
+      { quizId: 'bad id', record: { date: '2027-01-01', targetPct: 70, setAt: '2026-01-01' } },
+      { quizId: 'az900', record: { date: '2027-01-01', targetPct: 500, setAt: '2026-01-01' } }
+    ];
+    junk.forEach(function (p) {
+      assert.strictEqual(persist.validateBroadcastPatch(p), false);
+    });
+  })
+);
+
+pending.push(
+  test('exams modules avoid innerHTML assignment', function () {
+    ['exams-ui.js', 'exams-persist.js', 'post-exam.js'].forEach(function (f) {
+      const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
+      assert.ok(!/innerHTML\s*=/.test(src), f + ' must not assign innerHTML');
+    });
+  })
+);
+
+pending.push(
+  test('keyed-record validation accepts exams storage key', function () {
+    const merge = loadMerge();
+    merge.resetPendingForTests();
+    merge.ingestMessage({
+      type: 'keyed-record',
+      storageKey: persist.STORAGE_KEY,
+      patch: {
+        quizId: 'az900',
+        record: { date: '2027-01-01', targetPct: 70, setAt: '2026-01-01' }
+      }
+    });
+    assert.strictEqual(merge.peekKeyedRecords(persist.STORAGE_KEY).length, 1);
+  })
+);
+
+Promise.all(pending.filter(Boolean)).then(function () {
+  if (failed) {
+    console.error('\n' + passed + '/' + (passed + failed) + ' failed');
+    process.exit(1);
+  }
+  console.log('\n' + passed + '/' + passed + ' exams v1 tests passed');
+  process.exit(0);
+});
