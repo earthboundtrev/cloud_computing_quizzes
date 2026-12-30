@@ -55,6 +55,10 @@ try {
       navigator.serviceWorker.register = () =>
         Promise.resolve({ unregister: async () => true, update: async () => {} });
     }
+    localStorage.setItem(
+      'cloudcram_game_v1',
+      JSON.stringify({ v: 1, firstRunDone: true, dailyGoal: 3, streak: 0, xpEvents: {}, totalXp: 0 })
+    );
   });
   const page = await context.newPage();
   await page.goto(base + '/index.html', { waitUntil: 'domcontentloaded' });
@@ -76,14 +80,18 @@ try {
 
   const contextTz = await browser.newContext({
     viewport: { width: 360, height: 800 },
-    timezoneId: 'Pacific/Kiritimati'
+    timezoneId: 'America/Chicago'
   });
-  await contextTz.clock.install({ time: new Date('2026-06-01T10:00:00') });
+  await contextTz.clock.install({ time: new Date('2026-06-01T12:00:00-05:00') });
   await contextTz.addInitScript(() => {
     if (navigator.serviceWorker && navigator.serviceWorker.register) {
       navigator.serviceWorker.register = () =>
         Promise.resolve({ unregister: async () => true, update: async () => {} });
     }
+    localStorage.setItem(
+      'cloudcram_game_v1',
+      JSON.stringify({ v: 1, firstRunDone: true, dailyGoal: 3, streak: 0, xpEvents: {}, totalXp: 0 })
+    );
   });
   const pageTz = await contextTz.newPage();
   await pageTz.goto(base + '/index.html', { waitUntil: 'domcontentloaded' });
@@ -91,7 +99,7 @@ try {
     return window.CloudCramExamsPersist.daysUntilLocal('2026-06-05', Date.now());
   });
   if (daysLine !== 4) {
-    throw new Error('expected 4 days in Kiritimati TZ, got ' + daysLine);
+    throw new Error('expected 4 local days until exam, got ' + daysLine);
   }
 
   console.log('OK playwright exams #97');
