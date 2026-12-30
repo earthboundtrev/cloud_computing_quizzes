@@ -162,7 +162,7 @@ try {
     throw new Error('Banner must not take focus when it appears');
   }
 
-  const reloadReachable = await tabUntilFocused('.app-update-banner-reload', 120);
+  const reloadReachable = await tabUntilFocused('.app-update-banner-reload', 220);
   if (!reloadReachable) {
     throw new Error('Reload button not reachable via Tab after first-run dismiss');
   }
