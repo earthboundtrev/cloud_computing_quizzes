@@ -8,6 +8,7 @@
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
+const mergePath = path.join(ROOT, 'storage-tab-merge.js');
 const STRESS_RUNS = Math.max(20, parseInt(process.env.STRESS_RUNS || '20', 10) || 20);
 
 function assert(cond, msg) {
@@ -31,6 +32,11 @@ function loadPersist() {
   return require(path.join(ROOT, 'exams-persist.js'));
 }
 
+function loadMerge() {
+  delete require.cache[require.resolve(mergePath)];
+  return require(mergePath);
+}
+
 function makeSharedLocksMock() {
   let chain = Promise.resolve();
   return {
@@ -46,11 +52,18 @@ function makeSharedLocksMock() {
   };
 }
 
+function silenceBroadcast() {
+  const merge = loadMerge();
+  merge.resetPendingForTests();
+  merge.setTestBroadcast(function () {});
+}
+
 async function stressParallelThreeWrites() {
   const persist = loadPersist();
   const key = persist.STORAGE_KEY;
   let pass = 0;
   for (let run = 0; run < STRESS_RUNS; run++) {
+    silenceBroadcast();
     const ls = new LocalStorageMock();
     const locks = makeSharedLocksMock();
     const dates = ['2027-01-01', '2027-02-02', '2027-03-03'];
@@ -79,6 +92,7 @@ async function stressTombstoneBeatsStale() {
   const key = persist.STORAGE_KEY;
   let pass = 0;
   for (let run = 0; run < STRESS_RUNS; run++) {
+    silenceBroadcast();
     const ls = new LocalStorageMock();
     const locks = makeSharedLocksMock();
     await persist.setExamTarget({
@@ -115,6 +129,7 @@ async function stressTombstoneBeatsStale() {
   console.log('OK stress 3-way parallel exam targets ' + a + '/' + STRESS_RUNS);
   const b = await stressTombstoneBeatsStale();
   console.log('OK stress tombstone beats stale ' + b + '/' + STRESS_RUNS);
+  if (typeof process !== 'undefined' && process.exit) process.exit(0);
 })().catch(function (e) {
   console.error(e);
   process.exit(1);
