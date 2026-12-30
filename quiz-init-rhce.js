@@ -1,7 +1,6 @@
 (function () {
   var bank = (window.QUESTION_BANK_RHCE || []).concat(
-    window.QUESTION_BANK_RHCE_RAMP || [],
-    window.QUESTION_BANK_RHCE_GAP || []
+    window.QUESTION_BANK_RHCE_RAMP || []
   );
   QuizEngine.run({
     quizId: 'rhce',
