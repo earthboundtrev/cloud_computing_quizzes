@@ -4187,8 +4187,8 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Select the model that meets WER and audio-length needs while staying inside the cost cap, and store the benchmark table",
       "Pick the model with the best public demo video even if audio-length limits fail the captioning product requirement on customer uploads",
-      "Choose randomly each morning so no model vendor can claim preferential treatment in marketing",
-      "Ignore cost and WER and standardize on the newest model ID announced in the console this week"
+      "Select the lowest cost-per-minute model even when its maximum audio length is below the captioning product requirement",
+      "Standardize on the model with the best WER even when its cost per minute exceeds the documented cost cap"
     ],
     "correct": 0,
     "explain": "Model selection should follow measured capability, limits, and cost, with the benchmark retained. Strongest distractor: \"Pick the model with the best public demo video even if audio-length limits fail the captioning product requirement on customer uploads\" — a demo does not prove the audio-length or cost constraints."
