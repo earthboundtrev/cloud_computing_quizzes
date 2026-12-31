@@ -2402,7 +2402,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "topic": "Monitoring systems",
     "obj": "4.3",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/knn.html",
+    "ref": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/MonitoringAurora.html",
     "q": "A product catalog Knowledge Base on Aurora PostgreSQL with pgvector shows rising retrieve latency and connection timeouts after the index passed twelve million rows. Nightly sync jobs still report SUCCESS. Which monitoring action should operators take FIRST?",
     "options": [
       "Alert on vector-query latency, connection errors, and index health instead of treating sync SUCCESS as store health",
