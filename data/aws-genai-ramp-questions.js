@@ -3803,7 +3803,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       2
     ],
-    "explain": "Audio, images, and tables need specialized extraction plus a DLQ for failed objects. Strongest distractor: \"Embed the spreadsheet binary with a text model and omit parsers so column headers never need spreadsheet parsers\" — binary spreadsheet bytes do not yield reliable figure retrieval."
+    "explain": "Audio, images, and tables need specialized extraction plus a DLQ for failed objects. Strongest distractor: \"Embed the spreadsheet binary with a text model and omit parsers so column headers never need explicit mapping\" — binary spreadsheet bytes do not yield reliable figure retrieval."
   },
   {
     "id": "genai-ramp-174",
@@ -4345,7 +4345,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Build three unrelated prototypes and ship whichever demo looks fluent in a stakeholder meeting"
     ],
     "correct": 0,
-    "explain": "Hourly inventory needs a live tool, while policies fit RAG; fine-tuning cannot track hourly stock. Strongest distractor: \"Fine-tune nightly on inventory CSVs and omit APIs so answers never depend on live inventory APIs\" — nightly fine-tunes still serve stale stock during the day."
+    "explain": "Hourly inventory needs a live tool, while policies fit RAG; fine-tuning cannot track hourly stock. Strongest distractor: \"Fine-tune nightly on inventory CSVs and omit APIs so answers never call external inventory services\" — nightly fine-tunes still serve stale stock during the day."
   },
   {
     "id": "genai-ramp-197",
@@ -4364,7 +4364,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Ignore cost and WER and standardize on the newest model ID announced in the console this week"
     ],
     "correct": 0,
-    "explain": "Model selection should follow measured capability, limits, and cost, with the benchmark retained. Strongest distractor: \"Pick the model with the best public demo video even if audio-length limits fail the product requirement\" — a demo does not prove the audio-length or cost constraints."
+    "explain": "Model selection should follow measured capability, limits, and cost, with the benchmark retained. Strongest distractor: \"Pick the model with the best public demo video even if audio-length limits fail the captioning product requirement on customer uploads\" — a demo does not prove the audio-length or cost constraints."
   },
   {
     "id": "genai-ramp-198",
@@ -4407,7 +4407,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Move unlabeled rows into the validation split so training metrics ignore the quality problem"
     ],
     "correct": 0,
-    "explain": "A quality gate before training prevents wasted customization jobs on unlabeled rows. Strongest distractor: \"Start the customization job anyway and drop empty-label rows after the model has already trained\" — dropping rows after training does not recover the wasted job or the biased fit."
+    "explain": "A quality gate before training prevents wasted customization jobs on unlabeled rows. Strongest distractor: \"Start the Bedrock customization job anyway and drop empty-label rows after the model has already trained on the corrupted prefix\" — dropping rows after training does not recover the wasted job or the biased fit."
   },
   {
     "id": "genai-ramp-200",
@@ -4445,7 +4445,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Mix dimensions in one index so some chunks use 256 and others use 1024 lacking re-embedding queries"
     ],
     "correct": 0,
-    "explain": "Embedding dimension is a measured tradeoff; labeled recall tests decide whether a smaller index is safe. Strongest distractor: \"Switch to 256 dimensions in production immediately and measure recall after customers report retrieval gaps\" — production misses are a late and costly way to discover a recall regression."
+    "explain": "Embedding dimension is a measured tradeoff; labeled recall tests decide whether a smaller index is safe. Strongest distractor: \"Switch to 256 dimensions in production immediately and measure recall only after catalog customers report retrieval gaps in technical queries\" — production misses are a late and costly way to discover a recall regression."
   },
   {
     "id": "genai-ramp-202",
@@ -4507,7 +4507,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Hard-coded prompts in mobile apps so store releases become the version history auditors requested"
     ],
     "correct": 0,
-    "explain": "Prompt Management versions, IAM deploy gates, and CloudTrail give the missing history and approval trail. Strongest distractor: \"A shared spreadsheet of prompt text that developers paste into Lambda during each release window\" — spreadsheets do not provide IAM-gated versions or CloudTrail on prompt APIs."
+    "explain": "Prompt Management versions, IAM deploy gates, and CloudTrail give the missing history and approval trail. Strongest distractor: \"Maintain a shared spreadsheet of prompt text that developers paste into Lambda environment variables during each release window\" — spreadsheets do not provide IAM-gated versions or CloudTrail on prompt APIs."
   },
   {
     "id": "genai-ramp-205",
@@ -4526,7 +4526,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Send one InvokeModel call per header line and concatenate the partial summaries afterward"
     ],
     "correct": 0,
-    "explain": "Removing transport headers and using a Converse user message keeps the model focused on the email body. Strongest distractor: \"Leave headers in place and ask the model to guess which lines are the customer question\" — guessing is why headers were treated as the question."
+    "explain": "Removing transport headers and using a Converse user message keeps the model focused on the email body. Strongest distractor: \"Leave SMTP Received headers in the Converse payload and ask the model to guess which lines contain the customer question text\" — guessing is why headers were treated as the question."
   },
   {
     "id": "genai-ramp-206",
@@ -4583,7 +4583,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Disable the classifier and let adjusters paste the intent into the large-model prompt by hand"
     ],
     "correct": 0,
-    "explain": "Specialized models should handle the task they are sized for, coordinated by claim ID. Strongest distractor: \"Send each claim to the large model twice and average the letters to hide classification mistakes\" — doubling large-model calls worsens the cost overrun."
+    "explain": "Specialized models should handle the task they are sized for, coordinated by claim ID. Strongest distractor: \"Send each insurance claim to the large Bedrock model twice and average the two draft letters to hide classification mistakes\" — doubling large-model calls worsens the cost overrun."
   },
   {
     "id": "genai-ramp-209",
@@ -4626,7 +4626,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Ask the English model to answer Japanese tickets after translating with a public website"
     ],
     "correct": 0,
-    "explain": "Language detection on the ticket is a better router than a mutable browser locale. Strongest distractor: \"Keep browser locale as the router because travelers rarely change language settings\" — travelers changing locale is the mis-route cause already observed."
+    "explain": "Language detection on the ticket is a better router than a mutable browser locale. Strongest distractor: \"Keep browser locale as the help-desk router because travelers rarely change language settings on shared kiosk machines\" — travelers changing locale is the mis-route cause already observed."
   },
   {
     "id": "genai-ramp-211",
@@ -4645,7 +4645,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Store drafts in a public bucket and wait for customers to comment before underwriters look"
     ],
     "correct": 0,
-    "explain": "Regulated letters need a workflow pause for human approval before send. Strongest distractor: \"Let the agent email the letter immediately and ask underwriters to retract mistakes the next day\" — post-send retraction does not meet the pre-send approval rule."
+    "explain": "Regulated letters need a workflow pause for human approval before send. Strongest distractor: \"Let the lending agent email the adverse-action letter immediately and ask underwriters to retract mistaken letters the next business day\" — post-send retraction does not meet the pre-send approval rule."
   },
   {
     "id": "genai-ramp-212",
@@ -4688,7 +4688,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Auto-approve redlines when the model cites a playbook paragraph, even for indemnity language"
     ],
     "correct": 0,
-    "explain": "Indemnity changes need an explicit counsel gate before CLM write-back. Strongest distractor: \"Allow overnight write-back and rely on counsel to notice indemnity edits during weekly sampling\" — sampling already missed three unapproved edits."
+    "explain": "Indemnity changes need an explicit counsel gate before CLM write-back. Strongest distractor: \"Allow overnight CLM write-back for contract redlines and rely on counsel to notice indemnity edits during weekly document sampling\" — sampling already missed three unapproved edits."
   },
   {
     "id": "genai-ramp-214",
@@ -4750,7 +4750,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Disable tool authentication in nonprod and copy that setting to production for parity"
     ],
     "correct": 0,
-    "explain": "A gateway with IAM and an allow-list replaces shared prompt keys. Strongest distractor: \"Rotate the shared API key yearly and continue embedding it in each agent prompt\" — a yearly shared key still leaves a long-lived secret in prompts."
+    "explain": "A gateway with IAM and an allow-list replaces shared prompt keys. Strongest distractor: \"Rotate the shared MCP API key yearly and continue embedding that key inside each AgentCore agent system prompt\" — a yearly shared key still leaves a long-lived secret in prompts."
   },
   {
     "id": "genai-ramp-217",
@@ -4769,7 +4769,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Disable context and send each token as a separate process to avoid GPU allocation"
     ],
     "correct": 0,
-    "explain": "Self-hosted LLMs need GPU memory sized for weights plus context, with token limits that match. Strongest distractor: \"Move the model to the smallest Fargate CPU task and page weights from S3 on each token\" — CPU paging cannot meet LLM memory and latency needs."
+    "explain": "Self-hosted LLMs need GPU memory sized for weights plus context, with token limits that match. Strongest distractor: \"Move the open-weight model to the smallest Fargate CPU task and page full weights from S3 on each generated token\" — CPU paging cannot meet LLM memory and latency needs."
   },
   {
     "id": "genai-ramp-218",
@@ -4788,7 +4788,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Ask users to choose the model in a dropdown and bill them extra when they pick the large one"
     ],
     "correct": 0,
-    "explain": "Model cascading uses a smaller model for routine FAQs and reserves the large model for hard cases. Strongest distractor: \"Keep each question on the large model so routing logic never has to inspect the user intent\" — that preserves the cost and latency problem."
+    "explain": "Model cascading uses a smaller model for routine FAQs and reserves the large model for hard cases. Strongest distractor: \"Keep each FAQ and troubleshooting question on the large Bedrock model so routing logic never has to inspect user intent labels\" — that preserves the cost and latency problem."
   },
   {
     "id": "genai-ramp-219",
@@ -4831,7 +4831,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Disable title cleanup until a custom training job can replace both models"
     ],
     "correct": 0,
-    "explain": "A smaller model that matches quality on a high-volume task is the cost-effective deployment choice. Strongest distractor: \"Keep title cleanup on the large model and shorten product titles so fewer tokens are billed\" — shortening titles changes the catalog rather than right-sizing the model."
+    "explain": "A smaller model that matches quality on a high-volume task is the cost-effective deployment choice. Strongest distractor: \"Keep product title cleanup on the large Bedrock model and shorten SKU titles so fewer tokens are billed per catalog row\" — shortening titles changes the catalog rather than right-sizing the model."
   },
   {
     "id": "genai-ramp-221",
@@ -4893,7 +4893,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Upload chat text to a public queue and poll a spreadsheet for the model reply"
     ],
     "correct": 0,
-    "explain": "Mobile apps should call an authorized backend microservice that holds Bedrock permissions. Strongest distractor: \"Embed a Bedrock API key in the mobile binary and invoke the model from the device\" — keys in the binary can be extracted and abused."
+    "explain": "Mobile apps should call an authorized backend microservice that holds Bedrock permissions. Strongest distractor: \"Embed a long-lived Bedrock API key in the mobile app binary and invoke foundation models directly from each phone\" — keys in the binary can be extracted and abused."
   },
   {
     "id": "genai-ramp-224",
@@ -4938,7 +4938,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Move the assistant to a single-threaded worker so concurrent InvokeModel calls cannot occur"
     ],
     "correct": 0,
-    "explain": "Backoff, gateway throttles, and traces are the standard resilience controls for Bedrock 429s. Strongest distractor: \"Retry 429s in a tight loop from the browser so shoppers never see a checkout delay message\" — tight retries amplify throttling during the flash sale."
+    "explain": "Backoff, gateway throttles, and traces are the standard resilience controls for Bedrock 429s. Strongest distractor: \"Retry InvokeModel 429 responses in a tight loop from the shopper browser so checkout never displays a delay message\" — tight retries amplify throttling during the flash sale."
   },
   {
     "id": "genai-ramp-226",
@@ -4981,7 +4981,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Cache POST chat requests at CloudFront so retries never reach Gateway or Bedrock"
     ],
     "correct": 0,
-    "explain": "Chat routes need Gateway limits sized for session traffic, plus client backoff. Strongest distractor: \"Remove Gateway throttling entirely so mobile clients can stampede Bedrock during launches\" — removing the throttle shifts the stampede onto Bedrock quotas."
+    "explain": "Chat routes need Gateway limits sized for session traffic, plus client backoff. Strongest distractor: \"Remove API Gateway throttling entirely on the chat route so mobile clients can stampede Bedrock during product launches\" — removing the throttle shifts the stampede onto Bedrock quotas."
   },
   {
     "id": "genai-ramp-228",
@@ -5043,7 +5043,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Store both model IDs in the user profile and let each shopper pick a model at login"
     ],
     "correct": 0,
-    "explain": "Server-side routing by content type keeps mobile clients unchanged. Strongest distractor: \"Require the mobile app to ship a new model ID field and reject requests from older app versions\" — that forces a client change the product ruled out."
+    "explain": "Server-side routing by content type keeps mobile clients unchanged. Strongest distractor: \"Require the mobile app to ship a new Bedrock model ID field and reject image questions from older app store builds\" — that forces a client change the product ruled out."
   },
   {
     "id": "genai-ramp-231",
@@ -5105,7 +5105,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Disable code review for Q Developer output to save the hours the license was meant to recover"
     ],
     "correct": 0,
-    "explain": "Q Developer can speed client and test authoring while pull-request review stays in place. Strongest distractor: \"Let Q Developer push generated Bedrock code straight to production because the assistant already tested it\" — generated code still needs the existing review gate."
+    "explain": "Q Developer can speed client and test authoring while pull-request review stays in place. Strongest distractor: \"Let Amazon Q Developer push generated Converse client code straight to production because the assistant already ran tests\" — generated code still needs the existing review gate."
   },
   {
     "id": "genai-ramp-234",
@@ -5148,7 +5148,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Have Q Developer disable Guardrails in samples so local demos run with fewer IAM permissions"
     ],
     "correct": 0,
-    "explain": "Assistant suggestions plus a CI Guardrail check catch missing production controls. Strongest distractor: \"Rely on Q Developer alone and remove CI because generated code already includes Guardrails\" — generated samples can omit Guardrail IDs, which is the current failure."
+    "explain": "Assistant suggestions plus a CI Guardrail check catch missing production controls. Strongest distractor: \"Rely on Amazon Q Developer suggestions alone and remove CI lint because generated Bedrock code already includes Guardrails\" — generated samples can omit Guardrail IDs, which is the current failure."
   },
   {
     "id": "genai-ramp-236",
@@ -5167,7 +5167,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Store supervisor state in a text file on the container disk and ignore restarts"
     ],
     "correct": 0,
-    "explain": "Strands or Agent Squad on AgentCore provides multi-agent delegation with durable sessions. Strongest distractor: \"Run three unrelated chat windows and ask the traveler to copy answers between them\" — manual copying is not orchestrated multi-agent design."
+    "explain": "Strands or Agent Squad on AgentCore provides multi-agent delegation with durable sessions. Strongest distractor: \"Run three unrelated chat windows for flights, hotels, and policy and ask the traveler to copy answers between them\" — manual copying is not orchestrated multi-agent design."
   },
   {
     "id": "genai-ramp-237",
@@ -5210,7 +5210,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Asking users to resubmit the same question until a better answer appears"
     ],
     "correct": 0,
-    "explain": "Logs Insights on invocation records shortens diagnosis of prompt versus retrieval failures. Strongest distractor: \"A weekly meeting where engineers guess root cause from user screenshots in chat\" — screenshots lack request IDs and do not scale to a two-day diagnose time."
+    "explain": "Logs Insights on invocation records shortens diagnosis of prompt versus retrieval failures. Strongest distractor: \"Hold a weekly war room where engineers guess Bedrock root cause from user screenshots pasted into the team chat channel\" — screenshots lack request IDs and do not scale to a two-day diagnose time."
   },
   {
     "id": "genai-ramp-239",
@@ -5253,7 +5253,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Make the models public in B and rely on network controls in A to limit who can call them"
     ],
     "correct": 0,
-    "explain": "Cross-account foundation-model invoke uses an assumable role in the model account, not a resource policy on the base model. Strongest distractor: \"Attach a foundation-model resource policy in B that lists account A, because invoke works like S3 bucket policies\" — foundation-model invocation is not granted by a Bedrock resource policy the way S3 objects are."
+    "explain": "Cross-account foundation-model invoke uses an assumable role in the model account, not a resource policy on the base model. Strongest distractor: \"Attach a foundation-model resource policy in account B that lists account A principals for InvokeModel, treating Bedrock invoke like an S3 bucket policy\" — foundation-model invocation is not granted by a Bedrock resource policy the way S3 objects are."
   },
   {
     "id": "genai-ramp-240",
@@ -5291,7 +5291,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Ask the model to forget PII after generation and omit masking on the inbound prompt"
     ],
     "correct": 0,
-    "explain": "Targeted masking removes contact PII while preserving order IDs the assistant needs. Strongest distractor: \"Delete the entire transcript whenever any PII is found so the model never sees order context\" — dropping the transcript destroys the utility the research chatbot still needs."
+    "explain": "Targeted masking removes contact PII while preserving order IDs the assistant needs. Strongest distractor: \"Delete the entire research transcript whenever Comprehend finds any PII so the model never sees order numbers in context\" — dropping the transcript destroys the utility the research chatbot still needs."
   },
   {
     "id": "genai-ramp-243",
@@ -5334,7 +5334,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Store unmasked replies in a public dashboard and rely on network ACLs to hide the page"
     ],
     "correct": 0,
-    "explain": "Audience-specific masking keeps peer views private while HR retains authorized access. Strongest distractor: \"Mask IDs for each audience so HR partners cannot complete investigations that need the identifier\" — blanket masking blocks the authorized HR workflow."
+    "explain": "Audience-specific masking keeps peer views private while HR retains authorized access. Strongest distractor: \"Mask employee IDs on the HR partner console as well so investigators cannot complete cases that need the raw identifier\" — blanket masking blocks the authorized HR workflow."
   },
   {
     "id": "genai-ramp-245",
@@ -5353,7 +5353,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "A prompt that asks the model to invent its own limitations whenever auditors request them"
     ],
     "correct": 0,
-    "explain": "SageMaker model cards capture intended use, lineage, and limits for the deployed version. Strongest distractor: \"A wiki page that marketing can edit lacking linking the card to the production model version\" — an unlinked wiki page does not prove which model auditors are reviewing."
+    "explain": "SageMaker model cards capture intended use, lineage, and limits for the deployed version. Strongest distractor: \"Publish a wiki page that marketing can edit without linking the narrative to the deployed Bedrock credit-explanation model version\" — an unlinked wiki page does not prove which model auditors are reviewing."
   },
   {
     "id": "genai-ramp-246",
@@ -5396,7 +5396,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Ask clinicians to email screenshots when refusals feel wrong, with no metric baseline"
     ],
     "correct": 0,
-    "explain": "Continuous refusal and citation-drift metrics catch post-launch safety regressions. Strongest distractor: \"Run one evaluation job at launch and assume refusal behavior stays constant afterward\" — a one-time eval cannot see later drift."
+    "explain": "Continuous refusal and citation-drift metrics catch post-launch safety regressions. Strongest distractor: \"Run one Bedrock automatic evaluation job at launch and assume refusal and citation behavior stays constant afterward\" — a one-time eval cannot see later drift."
   },
   {
     "id": "genai-ramp-248",
@@ -5415,7 +5415,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Ask officers to trust the model because Professional exams do not require explanations"
     ],
     "correct": 0,
-    "explain": "Citations plus a grounding or confidence signal make the recommendation reviewable. Strongest distractor: \"Hide sources so officers are not distracted and treat each answer as equally certain\" — hiding sources violates the transparency requirement."
+    "explain": "Citations plus a grounding or confidence signal make the recommendation reviewable. Strongest distractor: \"Hide retrieval sources in the loan-officer UI so officers are not distracted and treat each checklist as equally certain\" — hiding sources violates the transparency requirement."
   },
   {
     "id": "genai-ramp-249",
@@ -5458,7 +5458,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Wait for a complaint before admitting that retrieval scores were weak"
     ],
     "correct": 0,
-    "explain": "A threshold banner communicates uncertainty without exposing raw vectors. Strongest distractor: \"Hide scores and write each answer in a confident tone so citizens are not alarmed\" — a confident tone conceals weak retrieval, which policy forbids."
+    "explain": "A threshold banner communicates uncertainty without exposing raw vectors. Strongest distractor: \"Hide retrieve scores and write each citizen FAQ answer in a confident tone so residents are not alarmed by weak matches\" — a confident tone conceals weak retrieval, which policy forbids."
   },
   {
     "id": "genai-ramp-251",
@@ -5477,7 +5477,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Ask sellers to self-moderate listings and omit automated filters during peak traffic"
     ],
     "correct": 0,
-    "explain": "Defense in depth stacks pre-filters, Guardrails, post-validation, and Gateway enforcement. Strongest distractor: \"Remove Guardrails after adding Lambda checks because one layer is cheaper to operate\" — dropping Guardrails removes the model-level safety layer."
+    "explain": "Defense in depth stacks pre-filters, Guardrails, post-validation, and Gateway enforcement. Strongest distractor: \"Remove Guardrails after adding Lambda JSON validation because one marketplace safety layer is cheaper for sellers to operate\" — dropping Guardrails removes the model-level safety layer."
   },
   {
     "id": "genai-ramp-252",
@@ -5496,7 +5496,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "A single shared IAM user for all six accounts to simplify ownership records"
     ],
     "correct": 0,
-    "explain": "An organization standard with owners and logging rules creates consistent oversight. Strongest distractor: \"A suggestion that each account invent local rules and share them if an auditor asks\" — optional local rules recreate the inconsistent governance risk already found."
+    "explain": "An organization standard with owners and logging rules creates consistent oversight. Strongest distractor: \"Suggest each Bedrock account invent its own GenAI rules and email them to risk only if an auditor asks during review\" — optional local rules recreate the inconsistent governance risk already found."
   },
   {
     "id": "genai-ramp-253",
@@ -5515,7 +5515,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Ask authors to remember source systems and add them to answers after publication"
     ],
     "correct": 0,
-    "explain": "Source tags from the catalog make citations traceable to a system of record. Strongest distractor: \"Drop citations and tell users the model knows which system the paragraph came from\" — users cannot verify an unstated source."
+    "explain": "Source tags from the catalog make citations traceable to a system of record. Strongest distractor: \"Drop citation source names and tell compliance reviewers the model internally knows which catalog system each chunk came from\" — users cannot verify an unstated source."
   },
   {
     "id": "genai-ramp-254",
@@ -5534,7 +5534,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "omit slice tests because the training vendor already published a general safety card"
     ],
     "correct": 0,
-    "explain": "Fairness needs stratified metrics and human review of judge disagreements. Strongest distractor: \"Report overall accuracy and treat any slice gap under 20 points as acceptable lacking review\" — a single accuracy number hides slice-level refusal gaps."
+    "explain": "Fairness needs stratified metrics and human review of judge disagreements. Strongest distractor: \"Report overall hiring-assistant accuracy and treat any demographic refusal gap under twenty points as acceptable without review\" — a single accuracy number hides slice-level refusal gaps."
   },
   {
     "id": "genai-ramp-255",
@@ -5553,7 +5553,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Scan marketing pages for the word Guardrail and treat that as evidence of enforcement"
     ],
     "correct": 0,
-    "explain": "CI should block deploys that omit the required Guardrail and model card. Strongest distractor: \"Warn in chat after launch and allow traffic to continue until the next quarterly review\" — post-launch warnings leave the noncompliant apps serving customers."
+    "explain": "CI should block deploys that omit the required Guardrail and model card. Strongest distractor: \"Warn in the customer chat UI after launch and allow Bedrock traffic to continue until the next quarterly Guardrail review\" — post-launch warnings leave the noncompliant apps serving customers."
   },
   {
     "id": "genai-ramp-256",
@@ -5572,7 +5572,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Ask clinicians to delete SSNs by hand after the summary is written to the chart"
     ],
     "correct": 0,
-    "explain": "Guardrails sensitive-information filters mask SSN patterns at inference time. Strongest distractor: \"Rely on Macie bucket findings and send unfiltered notes to the summarizer\" — Macie findings do not stop the model from echoing SSNs in summaries."
+    "explain": "Guardrails sensitive-information filters mask SSN patterns at inference time. Strongest distractor: \"Rely on Macie bucket findings alone and send visit notes with SSNs straight to the Bedrock summarizer without Guardrails masking\" — Macie findings do not stop the model from echoing SSNs in summaries."
   },
   {
     "id": "genai-ramp-257",
@@ -5591,7 +5591,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "CloudWatch metrics for token counts and no payload fields at all"
     ],
     "correct": 0,
-    "explain": "Reconstructable decisions need prompt, Guardrail, and citation identifiers beside the completion. Strongest distractor: \"Completion text with those identifiers stripped so logs stay small for examiners\" — stripped logs cannot reconstruct which controls ran."
+    "explain": "Reconstructable decisions need prompt, Guardrail, and citation identifiers beside the completion. Strongest distractor: \"Store only completion text in decision logs with prompt version, Guardrail ID, and citation IDs stripped to save examiner storage\" — stripped logs cannot reconstruct which controls ran."
   },
   {
     "id": "genai-ramp-258",
@@ -5634,7 +5634,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Remove retrieval so the model cannot cite IRS text that might contradict the schema"
     ],
     "correct": 0,
-    "explain": "Schema validation plus grounding checks reduce invented form numbers. Strongest distractor: \"Ask the model to double-check itself in a second sentence and omit schema validation\" — self-checks do not enforce the required JSON schema."
+    "explain": "Schema validation plus grounding checks reduce invented form numbers. Strongest distractor: \"Ask the tax assistant model to double-check JSON field names in a second chat sentence and omit schema validation entirely\" — self-checks do not enforce the required JSON schema."
   },
   {
     "id": "genai-ramp-260",
@@ -5679,7 +5679,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Hide the model card from customers so the mismatch cannot be observed"
     ],
     "correct": 0,
-    "explain": "Guardrails should enforce the limits documented on the model card. Strongest distractor: \"Edit the model card to remove the legal-advice limit so it matches the weaker Guardrail\" — weakening the card hides a policy limit rather than enforcing it."
+    "explain": "Guardrails should enforce the limits documented on the model card. Strongest distractor: \"Edit the SageMaker model card to remove the legal-advice limit so its wording matches the weaker production Guardrail policy\" — weakening the card hides a policy limit rather than enforcing it."
   },
   {
     "id": "genai-ramp-262",
@@ -5717,7 +5717,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Double chunk overlap so each request carries more tokens for the same documents"
     ],
     "correct": 0,
-    "explain": "Smaller top-k with rerank and a tighter max_tokens cuts input and output tokens. Strongest distractor: \"Keep 20 chunks and raise max_tokens so longer answers hide the extra context cost\" — that increases token spend rather than reducing it."
+    "explain": "Smaller top-k with rerank and a tighter max_tokens cuts input and output tokens. Strongest distractor: \"Keep twenty retrieved chunks per ticket and raise max_tokens so longer answers hide the extra context cost on the support bill\" — that increases token spend rather than reducing it."
   },
   {
     "id": "genai-ramp-264",
@@ -5755,7 +5755,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Cache each retrieve result for a week even when catalog prices change hourly"
     ],
     "correct": 0,
-    "explain": "Query preprocessing, rerank, and hybrid tuning address retrieve latency and relevance. Strongest distractor: \"Move generation to a larger model so retrieve latency is hidden behind slower answers\" — a slower generator does not fix the retrieve SLO miss."
+    "explain": "Query preprocessing, rerank, and hybrid tuning address retrieve latency and relevance. Strongest distractor: \"Move generation to a larger Bedrock model so retrieve latency is hidden behind slower answers to catalog shopper questions\" — a slower generator does not fix the retrieve SLO miss."
   },
   {
     "id": "genai-ramp-266",
@@ -5774,7 +5774,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Raise top-p to 1.0 for tests so the model samples more tokens on each completion"
     ],
     "correct": 0,
-    "explain": "Factual code generation wants lower temperature and top-p; creative slogans can stay higher, verified by A/B. Strongest distractor: \"Use temperature 1.0 everywhere and ask reviewers to ignore flaky tests until the model improves\" — that leaves the flaky-test problem unaddressed."
+    "explain": "Factual code generation wants lower temperature and top-p; creative slogans can stay higher, verified by A/B. Strongest distractor: \"Use temperature 1.0 for both unit-test generation and marketing slogans and ask reviewers to ignore flaky tests until the model improves\" — that leaves the flaky-test problem unaddressed."
   },
   {
     "id": "genai-ramp-267",
@@ -5793,7 +5793,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Move the vector store to another Region to add network delay and remeasure generation"
     ],
     "correct": 0,
-    "explain": "The slow hop is retrieve, so profiling and vector-query tuning come before generator changes. Strongest distractor: \"Swap the generator for a larger model and leave the 400 ms vector search unmeasured\" — generation is not the bottleneck the traces already showed."
+    "explain": "The slow hop is retrieve, so profiling and vector-query tuning come before generator changes. Strongest distractor: \"Swap the RAG generator for a larger foundation model and leave the four-hundred-millisecond vector search stage completely unmeasured\" — generation is not the bottleneck the traces already showed."
   },
   {
     "id": "genai-ramp-268",
@@ -5812,7 +5812,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Disable hotel-tool traces so the loop is harder for customers to notice in support tickets"
     ],
     "correct": 0,
-    "explain": "Tool-level metrics and baselines make multi-agent loops visible. Strongest distractor: \"Watch the single end-to-end latency metric and ignore which tool caused the loop\" — aggregate latency does not identify the hotel-tool loop."
+    "explain": "Tool-level metrics and baselines make multi-agent loops visible. Strongest distractor: \"Watch the single end-to-end travel-planner latency metric and ignore which hotel tool call caused the retry loop during booking\" — aggregate latency does not identify the hotel-tool loop."
   },
   {
     "id": "genai-ramp-269",
@@ -5855,7 +5855,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Hide hop counts from dashboards so supervisors stop asking about coordination cost"
     ],
     "correct": 0,
-    "explain": "Joined traces and hop-count alarms catch multi-agent loops before the token bill spikes. Strongest distractor: \"Increase token quotas so the loop can continue until a human notices the invoice\" — higher quotas let the loop burn more tokens."
+    "explain": "Joined traces and hop-count alarms catch multi-agent loops before the token bill spikes. Strongest distractor: \"Increase Bedrock token quotas so the supervisor-to-agent loop can continue until finance notices the monthly invoice spike\" — higher quotas let the loop burn more tokens."
   },
   {
     "id": "genai-ramp-271",
@@ -5893,7 +5893,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Ask the model to grade itself and store that grade as the official metric"
     ],
     "correct": 0,
-    "explain": "Editorial quality needs relevance, factual accuracy, consistency, and fluency, not ROUGE alone. Strongest distractor: \"Keep ROUGE as the metric because n-gram overlap already measures legal obligations\" — overlap does not prove obligations are present or facts are supported."
+    "explain": "Editorial quality needs relevance, factual accuracy, consistency, and fluency, not ROUGE alone. Strongest distractor: \"Keep ROUGE as the sole legal summarizer metric because n-gram overlap already measures missing contractual obligations\" — overlap does not prove obligations are present or facts are supported."
   },
   {
     "id": "genai-ramp-273",
@@ -5912,7 +5912,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Choose the cheaper model and measure quality after customers file complaints"
     ],
     "correct": 0,
-    "explain": "A shared evaluation job makes model comparison fair across quality, latency, and cost. Strongest distractor: \"Let each team keep its informal test and pick the model whose demo felt more fluent\" — informal demos are not comparable across teams."
+    "explain": "A shared evaluation job makes model comparison fair across quality, latency, and cost. Strongest distractor: \"Let each claims team keep informal playground tests and pick the Bedrock model whose Friday demo felt more fluent\" — informal demos are not comparable across teams."
   },
   {
     "id": "genai-ramp-274",
@@ -5931,7 +5931,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Hide the rating widget so confusing explanations no longer appear in the metrics"
     ],
     "correct": 0,
-    "explain": "Student ratings and annotation of low scores close the user-centered evaluation loop. Strongest distractor: \"Ignore student ratings because automated scores already look stable week to week\" — stable automated scores already missed the confusion students reported."
+    "explain": "Student ratings and annotation of low scores close the user-centered evaluation loop. Strongest distractor: \"Ignore student tutor ratings because the automated Bedrock evaluation scores already look stable week over week\" — stable automated scores already missed the confusion students reported."
   },
   {
     "id": "genai-ramp-275",
@@ -5974,7 +5974,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "A count of indexed documents as a substitute for golden-question evaluation"
     ],
     "correct": 0,
-    "explain": "RAG evaluation plus human review covers retrieval and faithfulness, which latency cannot. Strongest distractor: \"Retrieve latency charts and omit faithfulness because latency already proves answer quality\" — fast retrieve can still return unfaithful answers."
+    "explain": "RAG evaluation plus human review covers retrieval and faithfulness, which latency cannot. Strongest distractor: \"Present retrieve latency charts from CloudWatch and omit faithfulness metrics because latency already proves answer quality\" — fast retrieve can still return unfaithful answers."
   },
   {
     "id": "genai-ramp-277",
@@ -5993,7 +5993,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "A survey that asks users if the agent seemed confident, lacking checking tool traces"
     ],
     "correct": 0,
-    "explain": "Agent evaluation must include tool choice and reasoning, not just eventual completion. Strongest distractor: \"Chat completion rate and ignore tool choice because users eventually get a booking\" — rephrasing hides wrong tool calls that still need to be measured."
+    "explain": "Agent evaluation must include tool choice and reasoning, not just eventual completion. Strongest distractor: \"Track chat completion rate for the booking agent and ignore tool choice because users eventually receive a reservation\" — rephrasing hides wrong tool calls that still need to be measured."
   },
   {
     "id": "genai-ramp-278",
@@ -6036,7 +6036,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Disable the inventory tool so the agent cannot omit a tool that no longer exists"
     ],
     "correct": 0,
-    "explain": "Eval sets must include the zero-stock path that production already failed. Strongest distractor: \"Remove tool traces from production so skipped inventory calls no longer appear\" — hiding traces conceals the failure instead of evaluating it."
+    "explain": "Eval sets must include the zero-stock path that production already failed. Strongest distractor: \"Remove inventory-tool traces from production CloudWatch so skipped zero-stock tool calls no longer appear in dashboards\" — hiding traces conceals the failure instead of evaluating it."
   },
   {
     "id": "genai-ramp-280",
@@ -6055,7 +6055,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Report token counts and omit faithfulness because charts are harder to explain"
     ],
     "correct": 0,
-    "explain": "Automated side-by-side reports keep executive metrics consistent. Strongest distractor: \"Keep screenshot slides and update them when someone remembers after a launch\" — ad-hoc screenshots are how the current report drifted."
+    "explain": "Automated side-by-side reports keep executive metrics consistent. Strongest distractor: \"Keep screenshot slides in the executive deck and update Bedrock quality charts only when someone remembers after a launch\" — ad-hoc screenshots are how the current report drifted."
   },
   {
     "id": "genai-ramp-281",
@@ -6074,7 +6074,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "omit synthetic journeys because unit tests already cover Lambda syntax"
     ],
     "correct": 0,
-    "explain": "Synthetic journeys, including known hallucination paths, should gate deploy. Strongest distractor: \"Deploy first and replay synthetic journeys after customers report the same refund hallucination\" — that repeats last month of failure mode."
+    "explain": "Synthetic journeys, including known hallucination paths, should gate deploy. Strongest distractor: \"Deploy the new refund prompt first and replay synthetic user journeys after customers report the same hallucination in prod\" — that repeats last month of failure mode."
   },
   {
     "id": "genai-ramp-282",
@@ -6117,7 +6117,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Promote the sync automatically whenever the job status is SUCCESS"
     ],
     "correct": 0,
-    "explain": "Sync can change answers even when prompts stay fixed, so probe sets must re-run. Strongest distractor: \"Ignore post-sync answer changes because the prompt version did not change\" — the incident already showed answers changed after sync."
+    "explain": "Sync can change answers even when prompts stay fixed, so probe sets must re-run. Strongest distractor: \"Ignore post-sync probe-set answer changes because the Bedrock prompt version string did not change during the Knowledge Base sync\" — the incident already showed answers changed after sync."
   },
   {
     "id": "genai-ramp-284",
@@ -6136,7 +6136,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Hide citation gaps in the UI so attorneys do not notice missing last pages"
     ],
     "correct": 0,
-    "explain": "Context overflow needs detection and better chunking, not silent truncation. Strongest distractor: \"Raise temperature so the model invents the missing indemnity clauses from memory\" — inventing clauses is the hallucination risk truncation already created."
+    "explain": "Context overflow needs detection and better chunking, not silent truncation. Strongest distractor: \"Raise generation temperature so the model invents missing indemnity clauses from memory when long contracts overflow context\" — inventing clauses is the hallucination risk truncation already created."
   },
   {
     "id": "genai-ramp-285",
@@ -6155,7 +6155,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Delete the prior prompt version so engineers cannot compare the regression"
     ],
     "correct": 0,
-    "explain": "Version diff plus golden-set replay isolates a prompt regression. Strongest distractor: \"Retrain the foundation model because prompt diffs cannot explain mixed product names\" — the prior prompt version already produced correct names, so the template edit is the suspect."
+    "explain": "Version diff plus golden-set replay isolates a prompt regression. Strongest distractor: \"Retrain the foundation model on mixed product names because prompt diffs cannot explain the template regression engineers saw\" — the prior prompt version already produced correct names, so the template edit is the suspect."
   },
   {
     "id": "genai-ramp-286",
@@ -6198,6 +6198,6 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Increase max_tokens so markdown tables become long enough to parse as JSON"
     ],
     "correct": 0,
-    "explain": "Template tests and schema validation catch prompt-maintenance format breaks. Strongest distractor: \"Relax the JSON schema so markdown tables count as valid model output\" — relaxing the schema hides the format regression downstream systems still cannot parse."
+    "explain": "Template tests and schema validation catch prompt-maintenance format breaks. Strongest distractor: \"Relax the downstream JSON schema so markdown tables returned by Prompt Management count as valid structured assistant output\" — relaxing the schema hides the format regression downstream systems still cannot parse."
   }
 ];
