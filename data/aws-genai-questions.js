@@ -56,7 +56,7 @@ window.QUESTION_BANK_AWS_GENAI = [
   {
     "mode": "exam",
     "topic": "Agentic AI integrations",
-    "q": "When a Bedrock Agents (Agents Classic) uses a Knowledge Base, it:",
+    "q": "When a Bedrock Agent uses a Knowledge Base, it:",
     "options": [
       "Call action groups and ignore Knowledge Base retrieve results on each turn",
       "Can retrieve from the Knowledge Base and optionally call action groups",
@@ -231,7 +231,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
     "id": "genai-main-0041",
-    "sub": "1.4.5"
+    "sub": "1.4.4"
   },
   {
     "mode": "exam",
@@ -308,7 +308,7 @@ window.QUESTION_BANK_AWS_GENAI = [
   {
     "mode": "exam",
     "topic": "Agentic AI integrations",
-    "q": "Orchestration in a Bedrock Agents (Agents Classic) refers to:",
+    "q": "Orchestration in a Bedrock Agent refers to:",
     "options": [
       "Streaming tokens from a single InvokeModel call with no tools",
       "Coordinating model calls, retrieval, and tool use in a loop",
@@ -519,7 +519,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
     "id": "genai-main-0066",
-    "sub": "1.4.4"
+    "sub": "1.4.5"
   },
   {
     "mode": "exam",
@@ -722,7 +722,7 @@ window.QUESTION_BANK_AWS_GENAI = [
   {
     "mode": "comparison",
     "topic": "Agentic AI integrations",
-    "q": "Bedrock Agents (Agents Classic) vs. single InvokeModel call:",
+    "q": "Bedrock Agent vs. single InvokeModel call:",
     "options": [
       "No functional difference beyond the API operation name",
       "Agent can do multi-step reasoning, retrieval, and tool use",
@@ -753,7 +753,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-main-0079",
-    "sub": "2.1.1"
+    "sub": "2.1.3"
   },
   {
     "mode": "exam",
@@ -794,18 +794,18 @@ window.QUESTION_BANK_AWS_GENAI = [
   {
     "mode": "exam",
     "topic": "Agentic AI integrations",
-    "q": "For a multi-turn Bedrock Agents Classic support bot, session context and prior user answers should persist across turns without re-sending the entire transcript from the client each time. What Bedrock feature stores that conversational state?",
+    "q": "Prepared data sources for an agent refer to:",
     "options": [
-      "Agent session state and memory configuration tied to the agent session identifier",
-      "Knowledge Base ingestion schedules that chunk PDFs overnight",
-      "CloudFront cache behaviors in front of the agent alias URL",
-      "S3 bucket lifecycle rules that expire chat log objects after seven days"
+      "Lambda layers that store prompt templates for the agent runtime",
+      "Knowledge Bases (or other data sources) the agent can query",
+      "S3 access logs collected after each completed agent session",
+      "API Gateway usage plans that throttle Bedrock InvokeModel calls"
     ],
-    "correct": 0,
-    "explain": "Agents Classic session state and memory settings retain conversational context across turns within a session.",
+    "correct": 1,
+    "explain": "Prepared data sources = Knowledge Bases (or similar) attached to the agent for retrieval.",
     "obj": "2.1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents-session-state.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
     "id": "genai-main-0082",
     "sub": "2.1.1"
   },
