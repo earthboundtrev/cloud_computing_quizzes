@@ -7,11 +7,11 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "options": [
       "One shared OpenSearch index with no tenant ACLs or IAM scoping on retrieve calls",
       "Separate Bedrock Knowledge Bases (or collections) per tenant with IAM-scoped access and KMS encryption",
-      "One shared IAM role with bedrock:InvokeModel on every model and every Knowledge Base, reused by all tenant microservices from a common Secrets Manager secret",
-      "On-device models on employee laptops that call Bedrock with keys stored in browser JavaScript and no tenant isolation"
+      "One shared S3 prefix for all tenants with no bucket policy scoping and no per-tenant KMS keys",
+      "InvokeModel from each tenant microservice using the account root user's access keys stored in a shared Secrets Manager secret"
     ],
     "correct": 1,
-    "explain": "Per-tenant KB/index boundaries + IAM/KMS enforce isolation at scale. Strongest distractor: \"One shared IAM role with bedrock:InvokeModel on every model and every Knowledge Base, reused by all tenant microservices from a common Secrets Manager secret\" — a shared role and secret collapses tenant boundaries at scale.",
+    "explain": "Per-tenant KB/index boundaries + IAM/KMS enforce isolation at scale.",
     "obj": "1.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
@@ -27,7 +27,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
       "Rebuild the entire Knowledge Base platform nightly even when few PDFs changed in S3",
       "Incremental sync jobs into the Knowledge Base / vector store for changed objects",
       "Delete tenant indexes after each upload and wait for a manual full re-ingest job",
-      "Turn off S3 versioning so overwritten PDFs do not trigger a new embedding ingest"
+      "Turn off S3 versioning so overwritten PDFs never trigger a new embedding ingest"
     ],
     "correct": 1,
     "explain": "Incremental ingestion keeps embeddings current without full rebuilds.",
@@ -45,7 +45,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "options": [
       "Ship the chatbot with no content filters, denied topics, or PII controls",
       "Amazon Bedrock Guardrails (content filters, denied topics, PII filters)",
-      "Hard-code Bedrock API keys in browser JavaScript and drop Guardrails on outbound text",
+      "Hard-code Bedrock API keys in browser JavaScript and skip Guardrails",
       "Expose a public InvokeModel endpoint with no authentication or topic policy"
     ],
     "correct": 1,
@@ -103,7 +103,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
       "Pin every tenant to the largest foundation model regardless of the tenant SLA target",
       "Bedrock model IDs / inference profiles selected by tenant SLA and routing logic",
       "Copy model weights onto EC2 hosts that each tenant team patches by hand weekly",
-      "Pin every tenant to the largest foundation model instead of tier-based routing"
+      "Email source PDFs to users instead of routing chat requests to a Bedrock model"
     ],
     "correct": 1,
     "explain": "Route requests to appropriate FMs/inference profiles per tier.",
@@ -139,12 +139,12 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "q": "PII must be blocked in prompts and responses. Which combination applies?",
     "options": [
       "Macie/Comprehend PII detection on ingest + Bedrock Guardrails at inference",
-      "Publish filing PDFs to a public website so reviewers can spot PII by hand each week",
-      "Disable invocation logging and skip Guardrails PII filters on model responses",
-      "Enable Bedrock Guardrails input filters on prompts but skip output PII masking so responses stream faster to reviewers"
+      "Export filing PDFs to a shared S3 bucket whose bucket policy allows authenticated-read from any AWS account",
+      "Disable invocation logging and route responses through a playground model with no Guardrails PII filters",
+      "Create an IAM user for the vendor with AdministratorAccess and embed those keys in the chatbot container image"
     ],
     "correct": 0,
-    "explain": "Macie/Comprehend on ingest plus Guardrails at inference block PII in both directions. Strongest distractor: \"Enable Bedrock Guardrails input filters on prompts but skip output PII masking so responses stream faster to reviewers\" — output masking is required to block PII in model responses, not just prompts.",
+    "explain": "Detect PII in data pipeline; guardrails block sensitive content at generation.",
     "obj": "3.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
@@ -157,10 +157,10 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "Data validation pipelines",
     "q": "Complex PDF diagrams fail ingestion. Resilient processing uses:",
     "options": [
-      "Continue scheduled sync when PDF ingest jobs fail and exclude diagrams from the index",
+      "Ignore failed PDF ingest jobs and leave diagrams out of the Knowledge Base index",
       "Bedrock Knowledge Bases with OCR/layout parsing, DLQ/retry on failed documents",
       "Delete the source S3 bucket when a diagram PDF fails to parse during ingestion",
-      "Skip failed PDF ingest jobs and keep diagrams out of the Knowledge Base index"
+      "Accept plain-text uploads and reject PDFs that contain diagrams or scanned pages"
     ],
     "correct": 1,
     "explain": "Managed KB ingestion with retries handles difficult PDFs; monitor failures.",
