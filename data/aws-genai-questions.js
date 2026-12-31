@@ -186,7 +186,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "options": [
       "Invocation logging with no reusable prompt variables",
       "Consistent reusable prompt structure with named template variables",
-      "Response streaming with a different prompt body on every call",
+      "Response streaming with a different prompt body on every client call",
       "Action groups that embed a new instruction string per request"
     ],
     "correct": 1,
@@ -400,7 +400,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "FM API integrations",
     "q": "What is the main benefit of using the Converse API instead of raw InvokeModel for chat?",
     "options": [
-      "Lower per-token prices because Converse bypasses Bedrock usage billing entirely",
+      "Lower per-token prices because Converse bypasses Bedrock usage billing entirely for chat",
       "Simpler message format and built-in support for multi-turn, tools, and streaming",
       "Faster embeddings because Converse skips the InvokeModel control plane APIs",
       "Mandatory batch inference for every multi-turn chat session in production"
@@ -959,7 +959,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "Using multiple guardrails (e.g., one for PII, one for content):",
     "options": [
       "Use one guardrail per invocation; combine PII, content, word, and topic policies in that resource",
-      "Chain separate guardrail IDs on each InvokeModel call for every policy type in the account stack",
+      "Chain separate guardrail IDs on each InvokeModel call for every policy type in the account stack today",
       "Keep one guardrail per AWS account and share it across apps without versioning",
       "Attach Guardrails to agents and skip them on Converse and InvokeModel chat calls"
     ],
@@ -1012,7 +1012,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Data security privacy",
     "q": "Least privilege for Bedrock usually means:",
     "options": [
-      "Grant bedrock:* on * to every developer role in the production account for speed",
+      "Grant bedrock:* on * to every developer role in the production account for faster demos",
       "IAM policies that allow only needed actions (e.g., InvokeModel for specific models)",
       "Rely on VPC security groups and omit Bedrock IAM invoke actions entirely",
       "Use Guardrails as a substitute for IAM InvokeModel permissions on models"
@@ -1424,15 +1424,15 @@ window.QUESTION_BANK_AWS_GENAI = [
   {
     "mode": "comparison",
     "topic": "Monitoring systems",
-    "q": "Bedrock throttling (rate limits) means:",
+    "q": "A grounded assistant starts citing sources that were not retrieved. Which check is specific to this GenAI failure mode?",
     "options": [
-      "Throttling is a billing alert and does not limit Bedrock request rate in the Region",
-      "Requests may be limited per second; use exponential backoff or Provisioned Throughput",
-      "Throttling applies to Bedrock batch jobs and not to on-demand chat APIs",
-      "Throttling applies to streaming APIs and not to synchronous InvokeModel"
+      "Compare answers with a golden set and flag claims missing from retrieved passages",
+      "Raise temperature so unsupported citations appear less often in sampled production chats",
+      "Treat stable InvokeModel latency as proof that citations still match sources",
+      "Disable retrieval and ask the model to cite sources from parametric memory"
     ],
-    "correct": 1,
-    "explain": "Bedrock has TPS limits; handle throttling with backoff or reserve capacity with Provisioned Throughput.",
+    "correct": 0,
+    "explain": "Unsupported citations are found by diffing answers against retrieved passages on a golden set, not by latency alone.",
     "obj": "4.3",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",

@@ -97,8 +97,8 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
   {
     "id": "genai-ramp-006",
     "mode": "exam",
-    "topic": "Prompt engineering governance",
-    "obj": "1.6",
+    "topic": "Foundation model selection",
+    "obj": "1.2",
     "level": 5,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/custom-models.html",
     "q": "A legal team needs consistent tone and domain terminology on a supported FM; few-shot prompts are insufficient. BEST approach?",
@@ -121,7 +121,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
     "q": "An agent must call an internal REST API to create tickets, then summarize results to the user. Which component defines the OpenAPI tool schema?",
     "options": [
-      "A Knowledge Base association with no action group for the booking API",
+      "A Knowledge Base association with no action group for the hotel booking API",
       "Action group with API schema attached to the Bedrock Agents Classic agent",
       "An S3 bucket policy that lets the agent read booking JSON files",
       "IAM user access keys pasted into the agent instruction prompt"
@@ -534,7 +534,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters.html",
     "q": "Creative marketing copy needs variety; compliance summaries need determinism. How should you configure?",
     "options": [
-      "Use the same temperature for factual and creative tasks with no evaluation gates in CI",
+      "Use the same temperature for factual and creative tasks with no evaluation gates in CI runs",
       "Lower temperature/top-p for factual tasks; higher for creative tasks with evaluation gates",
       "Set max_tokens to 1 for every use case to keep generated answers artificially short",
       "Disable Guardrails globally so temperature experiments run unconstrained in production"
@@ -821,20 +821,21 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
   {
     "id": "genai-ramp-052",
     "mode": "exam",
-    "topic": "Troubleshoot GenAI apps",
-    "obj": "5.2",
-    "level": 5,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html",
-    "q": "InvokeModel returns AccessDeniedException though IAM policy looks broad. NEXT check?",
+    "topic": "Monitoring systems",
+    "obj": "4.3",
+    "level": 4,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "q": "A policy assistant started inventing clause numbers that are absent from retrieved passages. Latency and throttle dashboards are unchanged. Which GenAI-specific check should operators run FIRST?",
     "options": [
-      "Verify Regional model availability, SCP invoke permission, and that the IAM policy ARN matches the model or KB",
-      "Increase temperature on each retry until AccessDeniedException errors stop appearing in InvokeModel client logs",
-      "Delete the VPC so Bedrock calls leave the private network and use public Bedrock endpoints instead",
-      "Disable CloudWatch logging so AccessDenied metrics are not recorded for production chat API traffic"
+      "Replay a golden question set and diff answers against the retrieved passages for unsupported clauses",
+      "Raise the model temperature so invented clause numbers appear less often in sampled production chats",
+      "Treat a stable InvokeModel request rate as proof that answers still stay grounded in the sources",
+      "Disable retrieval and ask the model to recall clause numbers from parametric memory during the incident"
     ],
     "correct": 0,
-    "explain": "AccessDenied often comes from Regional model support, SCP denies, or resource scope. Many models are enabled by default, so a missing manual access toggle is no longer the first assumption. Strongest distractor: \"Disable CloudWatch logging so AccessDenied metrics are not recorded for production chat API traffic\" — turning off logging hides symptoms but does not fix IAM, SCP, or Regional model support for InvokeModel.",
-    "sub": "5.2.2"
+    "explain": "Hallucinated clause numbers are a GenAI failure mode that latency dashboards miss; a golden-set diff against retrieved passages finds unsupported claims. Strongest distractor: \"Treat a stable InvokeModel request rate as proof that answers still stay grounded in the sources\" — request volume does not show whether answers invent clauses.",
+    "sub": "4.3.6",
+    "reviewed13": true
   },
   {
     "id": "genai-ramp-053",
@@ -1443,7 +1444,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     ],
     "correct": 0,
     "explain": "Bedrock publishes CloudWatch metrics for invocation, tokens, and errors; dashboards support capacity planning.",
-    "sub": "4.3.6"
+    "sub": "4.3.3"
   },
   {
     "id": "genai-ramp-086",
@@ -1975,20 +1976,21 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
   {
     "id": "genai-ramp-141",
     "mode": "exam",
-    "topic": "Vector store solutions",
-    "obj": "1.4",
+    "topic": "Troubleshoot GenAI apps",
+    "obj": "5.2",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-data-source-sync-ingest.html",
-    "q": "Customer-tagged S3 objects must leave the vector index within twenty-four hours after erasure requests. What should engineers implement to meet the erasure SLA?",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/troubleshooting-api-error-codes.html",
+    "q": "InvokeModel returns AccessDeniedException after a model rename, even though the IAM policy still lists broad Bedrock actions. Latency is normal and the failure is consistent. What should engineers check NEXT?",
     "options": [
-      "Tag objects with customer IDs; delete or exclude tagged keys and run targeted sync jobs",
-      "Disable the Knowledge Base for every tenant until a quarterly manual review completes in the account",
-      "Wait for the next full re-embed of all buckets regardless of tenant scope or deadline",
-      "Remove Guardrails so the model answers deletion questions from parametric memory"
+      "Confirm the policy resource ARN matches the renamed model and that the Region still offers that model",
+      "Raise temperature so AccessDeniedException responses are replaced by longer generated answers",
+      "Delete CloudWatch logs so the AccessDeniedException failures are no longer visible to operators",
+      "Move the client to another Region on every retry without checking model availability or IAM scope"
     ],
     "correct": 0,
-    "explain": "Per-customer tagging plus targeted sync/removal supports erasure without wiping unrelated data.",
-    "sub": "1.4.5"
+    "explain": "A rename can leave the IAM resource ARN pointing at the old model ID, and Regional availability still has to match. Strongest distractor: \"Move the client to another Region on every retry without checking model availability or IAM scope\" — hopping Regions does not fix a policy ARN that still names the previous model.",
+    "sub": "5.2.2",
+    "reviewed13": true
   },
   {
     "id": "genai-ramp-144",
@@ -2221,8 +2223,8 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
   {
     "id": "genai-gap66-14-011",
     "mode": "exam",
-    "topic": "Monitoring systems",
-    "obj": "4.3",
+    "topic": "Vector store solutions",
+    "obj": "1.4",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-setup.html",
     "q": "Support engineers report slow retrieve-and-generate responses after the knowledge base grew to twelve million chunks on OpenSearch Serverless. P95 retrieval latency doubled though generation time is flat. What should you tune FIRST on the vector tier?",
@@ -4146,12 +4148,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A warranty flow must classify the claim, retrieve the matching manual, then either draft a repair or escalate to a human. Today those steps are copied into three Lambdas. Product wants a visual chain with a confidence branch. Which Bedrock feature fits?",
     "options": [
       "A Prompt Flow with classifier, Knowledge Base retrieve, and condition nodes that branch on confidence",
-      "A single InvokeModel call that is asked to classify, retrieve, and escalate in one unstructured turn",
+      "A single InvokeModel call that is asked to classify, retrieve, and escalate in one unstructured model turn",
       "Three independent chat widgets that agents paste between by hand during each warranty claim",
       "An S3 event that emails the PDF to a supervisor and skips retrieval plus model drafting"
     ],
     "correct": 0,
-    "explain": "Prompt Flows express sequential prompts, retrieval, and confidence branches without copied Lambda glue. Strongest distractor: \"A single InvokeModel call that is asked to classify, retrieve, and escalate in one unstructured turn\" — one call cannot retrieve manuals or route low-confidence claims to humans."
+    "explain": "Prompt Flows express sequential prompts, retrieval, and confidence branches without copied Lambda glue. Strongest distractor: \"A single InvokeModel call that is asked to classify, retrieve, and escalate in one unstructured model turn\" — one call cannot retrieve manuals or route low-confidence claims to humans."
   },
   {
     "id": "genai-ramp-196",
@@ -4179,7 +4181,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "1.2",
     "sub": "1.2.1",
     "level": 2,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "reviewed13": true,
     "q": "A captioning product compared three Bedrock models on WER, cost per minute, and maximum audio length. One model wins quality but exceeds the cost cap. Leadership wants the choice documented against those benchmarks. What should architects record?",
     "options": [
@@ -5894,12 +5896,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A prompt version is ready to deploy. Staging can replay synthetic user journeys, including a refund path that hallucinated last month. Production deploy currently skips that replay. What deployment validation should gate the release?",
     "options": [
       "Replay synthetic refund journeys before deploy and block promotion if hallucination checks fail on the set",
-      "Deploy the new refund prompt first and replay synthetic journeys only after customers report bad answers",
+      "Deploy the new refund prompt first and replay synthetic journeys only after customers report bad refund answers",
       "Validate the refund prompt once in the Bedrock console playground with one happy-path shopper question",
       "Rely on existing Lambda unit tests instead of synthetic journey replay before the prompt version deploy"
     ],
     "correct": 0,
-    "explain": "Synthetic journeys, including known hallucination paths, should gate deploy. Strongest distractor: \"Deploy the new refund prompt first and replay synthetic journeys only after customers report bad answers\" — that repeats last month of failure mode."
+    "explain": "Synthetic journeys, including known hallucination paths, should gate deploy. Strongest distractor: \"Deploy the new refund prompt first and replay synthetic journeys only after customers report bad refund answers\" — that repeats last month of failure mode."
   },
   {
     "id": "genai-ramp-282",
@@ -6074,7 +6076,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "2.3",
     "sub": "2.3.4",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/wavelength/latest/developerguide/wavelength.html",
+    "ref": "https://docs.aws.amazon.com/wavelength/latest/developerguide/what-is-wavelength.html",
     "reviewed13": true,
     "q": "A stadium operator needs sub-10 ms InvokeModel round trips from kiosks on the venue LAN while keeping model inference inside AWS. The workloads are bursty during events. Which placement pattern fits?",
     "options": [
@@ -6113,7 +6115,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "sub": "2.3.5",
     "level": 3,
     "type": "multi",
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/provision-throughput.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
     "reviewed13": true,
     "q": "Marketing pushes can triple concurrent InvokeModel traffic in minutes. On-demand quotas already alarm at eighty percent use. Which TWO scaling controls should platform engineering combine? (Pick 2)",
     "options": [
