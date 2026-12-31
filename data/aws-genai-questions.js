@@ -4,7 +4,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "To keep agent behavior consistent and controllable, you should:",
     "options": [
-      "Rely on the default foundation-model temperature and leave out agent instructions",
+      "Rely on the default foundation-model temperature and skip agent instructions",
       "Configure agent instructions through the system prompt and Guardrails",
       "Attach one action group and omit Guardrails on the agent alias",
       "Enable response streaming and leave the agent system prompt empty"
@@ -60,7 +60,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "options": [
       "Call action groups and ignore Knowledge Base retrieve results on each turn",
       "Can retrieve from the Knowledge Base and optionally call action groups",
-      "Stream tokens and leave out both retrieval and tool invocation for the session",
+      "Stream tokens and skip both retrieval and tool invocation for the session",
       "Bind the agent to a single embedding model with no tool schema attached"
     ],
     "correct": 1,
@@ -96,7 +96,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "options": [
       "CloudWatch Logs alone with no distributed traces across the API path",
       "AWS X-Ray traces plus CloudWatch metrics for the Bedrock API path",
-      "Guardrails intervention counts as the sole production debug signal",
+      "Guardrails intervention counts as the only production debug signal",
       "Knowledge Base sync job history without invocation traces"
     ],
     "correct": 1,
@@ -169,7 +169,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Filter retrieve results by document byte size after ranking completes on the index",
       "Restrict retrieval to documents matching metadata (e.g., department, locale)",
       "Filter chunks by the generation model ID stored on each vector record in OpenSearch",
-      "Filter by S3 storage class rather than document metadata field values"
+      "Filter by S3 storage class instead of document metadata field values"
     ],
     "correct": 1,
     "explain": "Metadata filters = narrow retrieval to chunks that match key-value filters; improves relevance.",
@@ -240,7 +240,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "options": [
       "Estimate monthly Bedrock spend before any functional test cases",
       "Test the agent with documented test cases before deployment",
-      "Confirm streaming works and leave out tool and Knowledge Base tests",
+      "Confirm streaming works and skip tool and Knowledge Base tests",
       "Attach action groups in production without a validation run"
     ],
     "correct": 1,
@@ -276,7 +276,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "options": [
       "Single-turn InvokeModel bodies with a vendor-specific JSON schema per model",
       "Unified chat interface (messages, tool use, streaming) for supported models",
-      "Embedding-solely requests with no chat message history",
+      "Embedding-only requests with no chat message history",
       "Asynchronous batch jobs as the required path for multi-turn chat"
     ],
     "correct": 1,
@@ -438,8 +438,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "options": [
       "Wait until the full completion arrives before rendering any tokens",
       "Process response chunks as they arrive for lower perceived latency",
-      "Buffer stream events and replay them solely for batch jobs",
-      "Disable Guardrails so stream chunks bypass policy evaluation"
+      "Buffer stream events and replay them only for batch jobs",
+      "Disable Guardrails so stream chunks skip policy evaluation"
     ],
     "correct": 1,
     "explain": "Streaming = process chunks as they arrive; improves perceived latency and UX for long answers.",
@@ -454,13 +454,13 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Foundation model selection",
     "q": "Which Bedrock capability lets you pin a foundation model version and shift traffic without changing client application code?",
     "options": [
-      "Changing solely the Region in each InvokeModel request with no inference profile.",
+      "Changing only the Region in each InvokeModel request with no inference profile.",
       "An application inference profile that routes to a chosen foundation model or version.",
-      "A hard-coded model ID string embedded solely in custom model containers on ECS.",
+      "A hard-coded model ID string embedded only in custom model containers on ECS.",
       "Embedding selection limited to third-party models hosted outside Bedrock."
     ],
     "correct": 1,
-    "explain": "Application inference profiles point callers at a model or version; Bedrock does not offer a separate “model alias” resource like some other services. Strongest distractor: \"Changing solely the Region in each InvokeModel request with no inference profile.\" — interactive Bedrock callers should use inference profiles or Regional model IDs, not hard-coded container-only strings that bypass profile routing.",
+    "explain": "Application inference profiles point callers at a model or version; Bedrock does not offer a separate “model alias” resource like some other services. Strongest distractor: \"A hard-coded model ID string embedded only in custom model containers on ECS\" — interactive Bedrock callers should use inference profiles or Regional model IDs, not hard-coded container-only strings that bypass profile routing.",
     "obj": "1.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
@@ -727,7 +727,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "No functional difference beyond the API operation name",
       "Agent can do multi-step reasoning, retrieval, and tool use",
       "Agents stream tokens while InvokeModel cannot return text",
-      "InvokeModel is the supported path for tool use and agents are chat-solely"
+      "InvokeModel is the supported path for tool use and agents are chat-only"
     ],
     "correct": 1,
     "explain": "Agents orchestrate multiple steps (reason, retrieve, call tools); single invoke is one call.",
@@ -870,7 +870,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "options": [
       "Write denied-topic matches to CloudWatch and still return the answer",
       "Cause the guardrail to block or filter content about those topics",
-      "Evaluate denied topics on input and leave out output evaluation",
+      "Evaluate denied topics on input and skip output evaluation",
       "Redact PII and leave denied-topic text unchanged"
     ],
     "correct": 1,
@@ -924,8 +924,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "options": [
       "Write matching phrases to logs and return the original text",
       "Block input or output that contains those configured phrases",
-      "Apply word lists as denied topics and leave out exact phrase matches",
-      "Scan S3 objects at ingest and leave out runtime input/output checks"
+      "Apply word lists as denied topics and skip exact phrase matches",
+      "Scan S3 objects at ingest and skip runtime input/output checks"
     ],
     "correct": 1,
     "explain": "Word filters = block (or replace) specific words/phrases in content.",
@@ -943,7 +943,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Log off-topic turns and still return unrestricted model output text",
       "Restrict conversation to only those topics; other content can be blocked",
       "Treat allowed topics as PII detectors with no conversational topic scope",
-      "Evaluate allowed topics on model output and leave out user input checks"
+      "Evaluate allowed topics on model output and skip user input checks"
     ],
     "correct": 1,
     "explain": "Allowed topics = allowlist; content outside can be blocked to keep the model on-topic.",
@@ -961,7 +961,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Use one guardrail per invocation; combine PII, content, word, and topic policies in that resource",
       "Chain separate guardrail IDs on each InvokeModel call for every policy type in the account stack today",
       "Keep one guardrail per AWS account and share it across apps without versioning",
-      "Attach Guardrails to agents and leave out them on Converse and InvokeModel chat calls"
+      "Attach Guardrails to agents and skip them on Converse and InvokeModel chat calls"
     ],
     "correct": 0,
     "explain": "Each InvokeModel, Converse, or Agent call applies at most one guardrail identifier/version. Combine policies in that guardrail instead of chaining multiple guardrail resources.",
@@ -979,7 +979,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Keep a single immutable guardrail with no draft or numbered versions",
       "Test changes (e.g., new version) before promoting to production",
       "Version word filters and leave topic policies on an unversioned draft",
-      "Version denied topics and leave out content-filter updates until launch"
+      "Version denied topics and skip content-filter updates until launch"
     ],
     "correct": 1,
     "explain": "Create new versions of a guardrail, test, then point invocations to the new version.",
@@ -1104,7 +1104,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "options": [
       "Bedrock is out of scope for PCI workloads in every commercial Region worldwide",
       "Use encryption, VPC, IAM, Guardrails; validate with AWS compliance docs",
-      "Enable encryption at rest and leave out IAM, VPC endpoints, and Guardrails",
+      "Enable encryption at rest and skip IAM, VPC endpoints, and Guardrails",
       "Attach Guardrails and treat PCI evidence and IAM reviews as optional"
     ],
     "correct": 1,
@@ -1177,7 +1177,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Deploy one model and compare playground screenshots by hand after launch",
       "Route a percentage of traffic to each model (e.g., Lambda or API Gateway)",
       "Send both model variants through Bedrock batch inference overnight jobs",
-      "Buy Provisioned Throughput for one model and leave out production traffic splitting"
+      "Buy Provisioned Throughput for one model and skip production traffic splitting"
     ],
     "correct": 1,
     "explain": "Route by % traffic (e.g., 90% model A, 10% model B) to compare quality or latency.",
@@ -1249,7 +1249,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Ship one version to 100% of traffic as soon as unit tests pass in CI",
       "Route a small % of traffic to new version, then increase if healthy",
       "Send canary traffic through Bedrock batch jobs overnight with no live split",
-      "Use asynchronous InvokeModel for the canary release and leave out health checks"
+      "Use asynchronous InvokeModel for the canary release and skip health checks"
     ],
     "correct": 1,
     "explain": "Canary = send a fraction of traffic to new version; monitor; then roll out fully.",
@@ -1297,17 +1297,17 @@ window.QUESTION_BANK_AWS_GENAI = [
   },
   {
     "mode": "exam",
-    "topic": "Retrieval mechanisms",
+    "topic": "Monitoring systems",
     "q": "To detect when a model response is off-topic or low quality, you can:",
     "options": [
       "Raise max_tokens so longer answers hide quality and grounding issues",
       "Log inputs/outputs (redacted) and use evaluation or Guardrails metrics",
-      "Pin production to one model and leave out quality sampling on live traffic",
+      "Pin production to one model and skip quality sampling on live traffic",
       "Move evaluation traffic onto Bedrock batch jobs and ignore chat quality"
     ],
     "correct": 1,
     "explain": "Evaluate outputs (relevance, safety) and use Guardrails; log for analysis (with PII redaction).",
-    "obj": "1.5",
+    "obj": "4.3",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-main-0122",
@@ -1354,7 +1354,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Monitoring systems",
     "q": "Which CloudWatch metric should anchor an alarm when client-side Bedrock API calls are failing?",
     "options": [
-      "X-Ray trace count solely, with no Amazon Bedrock namespace metrics.",
+      "X-Ray trace count only, with no Amazon Bedrock namespace metrics.",
       "InvocationClientErrors in the Amazon Bedrock CloudWatch namespace.",
       "Guardrail intervention count alone, ignoring transport and throttle failures.",
       "CloudTrail event volume without a linked Bedrock CloudWatch metric filter."
@@ -1392,7 +1392,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "options": [
       "Token price per model with no quality or latency comparison",
       "Quality metrics such as relevance, together with latency and cost",
-      "P95 latency and leave out relevance or cost on the golden set",
+      "P95 latency and skip relevance or cost on the golden set",
       "Output token counts as the A/B winner criterion"
     ],
     "correct": 1,
