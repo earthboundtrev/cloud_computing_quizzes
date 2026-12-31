@@ -1669,20 +1669,21 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "5.1",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation-kb.html",
-    "q": "Which TWO metrics belong in a Bedrock RAG release scorecard? (Pick 2)",
+    "q": "A support Knowledge Base is ready for a production release. Reviewers want a RAG scorecard that measures retrieval and answer quality on labeled questions before traffic shifts. Which TWO metrics belong on that scorecard? (Pick 2)",
     "options": [
-      "Retrieval precision/recall on labeled questions",
-      "Helpfulness or correctness scores from model evaluation jobs",
-      "Number of S3 buckets in the account regardless of KB use",
-      "Provisioned Throughput utilization for a model that is not on the RAG release path",
-      "Count of marketing page views for the product brand during the release week"
+      "Retrieval precision and recall on the labeled question set",
+      "Helpfulness or correctness scores from Bedrock model evaluation jobs",
+      "Average InvokeModel latency alone, with no retrieval or answer-quality score",
+      "Guardrail intervention count alone, treated as the release quality score",
+      "Token cost per request alone, with no labeled retrieval or correctness check"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "RAG quality combines retrieval metrics and generation evaluation on curated prompts.",
-    "sub": "5.1.8"
+    "explain": "A RAG release scorecard needs retrieval metrics on labeled questions and generation evaluation of helpfulness or correctness. Strongest distractor: \"Average InvokeModel latency alone, with no retrieval or answer-quality score\" — latency can pass while retrieval misses and unfaithful answers still ship.",
+    "sub": "5.1.8",
+    "reviewed13": true
   },
   {
     "id": "genai-ramp-094",
@@ -1901,15 +1902,15 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "2.4",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html",
-    "q": "An existing search UI already ranks internal documents, and the team wants Bedrock only for generation while keeping that retriever. The chat API must stay synchronous for the current request path. Which API pattern fits?",
+    "q": "A claims API on Lambda must send multi-turn Bedrock requests and return the model reply in the same HTTP response. The team wants one SDK call pattern rather than a separate request schema per model. Which integration fits that synchronous path?",
     "options": [
-      "Call Retrieve with the custom search results, then send the passages to Converse or InvokeModel",
-      "Switch the UI to RetrieveAndGenerate immediately and retire the existing search tier with no golden-question comparison",
-      "Run Bedrock batch inference on the whole corpus each night instead of answering the live chat request",
-      "Disable retrieval and raise temperature so factual answers sound more creative to end users"
+      "Call the Converse API from the Lambda handler and map the model reply into the HTTP response",
+      "Submit each chat turn as a Bedrock batch inference job and poll the output bucket before responding",
+      "Write the user turn to S3 and start a Step Functions workflow that replies only after the next nightly run",
+      "Invoke the model from the browser with long-lived access keys so Lambda never calls Bedrock"
     ],
     "correct": 0,
-    "explain": "Retrieve keeps the existing ranker, and Converse or InvokeModel generates from those passages on the synchronous request path. Strongest distractor: \"Switch the UI to RetrieveAndGenerate immediately and retire the existing search tier with no golden-question comparison\" — replacing a working retriever without a quality comparison risks a silent ranking regression.",
+    "explain": "Converse is the synchronous multi-turn Bedrock API, so the Lambda handler can return the model reply in the same HTTP response. Strongest distractor: \"Submit each chat turn as a Bedrock batch inference job and poll the output bucket before responding\" — batch inference is asynchronous and does not fit a same-request claims API.",
     "sub": "2.4.1",
     "reviewed13": true
   },
