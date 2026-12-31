@@ -162,20 +162,31 @@
       flo = Math.min(flo, cap);
       byDomain[e.id] = (byDomain[e.id] || 0) + flo;
       used += flo;
-      rawParts.push({ id: e.id, frac: raw - Math.floor(raw), capLeft: cap - flo });
+      rawParts.push({
+        id: e.id,
+        frac: raw - Math.floor(raw),
+        capLeft: cap - flo,
+        extraGiven: false
+      });
     });
 
     var slack = amount - used;
-    rawParts.sort(function (a, b) {
-      return b.frac - a.frac;
-    });
-    for (var pi = 0; pi < rawParts.length && slack > 0; pi++) {
-      var part = rawParts[pi];
-      if (part.capLeft <= 0) continue;
-      byDomain[part.id] = (byDomain[part.id] || 0) + 1;
-      part.capLeft -= 1;
-      slack -= 1;
-      pi = -1;
+    while (slack > 0) {
+      rawParts.sort(function (a, b) {
+        if (b.frac !== a.frac) return b.frac - a.frac;
+        return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+      });
+      var progressed = false;
+      for (var pi = 0; pi < rawParts.length && slack > 0; pi++) {
+        var part = rawParts[pi];
+        if (part.capLeft <= 0 || part.extraGiven) continue;
+        byDomain[part.id] = (byDomain[part.id] || 0) + 1;
+        part.capLeft -= 1;
+        slack -= 1;
+        part.extraGiven = true;
+        progressed = true;
+      }
+      if (!progressed) break;
     }
     return byDomain;
   }
@@ -240,8 +251,8 @@
         return b.weight - a.weight;
       });
 
-    if (!allMastered && gapList.length && remaining > 0) {
-      var mins = Math.min(remaining, gapList.length);
+    if (!allMastered && gapList.length && remaining > 0 && remaining < gapList.length) {
+      var mins = remaining;
       for (var mi = 0; mi < mins; mi++) {
         var g = gapList[mi];
         if (capFor(g) < 1) continue;

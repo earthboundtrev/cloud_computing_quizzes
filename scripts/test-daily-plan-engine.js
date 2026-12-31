@@ -174,6 +174,71 @@ test('when total below domain count weakest get one slot first', function () {
   assert.strictEqual(split.byDomain['a'], undefined);
 });
 
+test('ten equal domains largest-remainder not piled on one', function () {
+  const domains = [];
+  for (let i = 1; i <= 10; i++) {
+    domains.push({ id: String(i), weight: 0.1, mastery: 50 });
+  }
+  const split15 = engine.splitDomainQuotas(15, domains, { dueReviews: 0 });
+  assertSplitEqualsTotal(split15, 15);
+  const counts15 = domains.map(function (d) {
+    return split15.byDomain[d.id] || 0;
+  });
+  assert.deepStrictEqual(
+    counts15.sort(function (a, b) {
+      return a - b;
+    }),
+    [1, 1, 1, 1, 1, 2, 2, 2, 2, 2]
+  );
+  const split25 = engine.splitDomainQuotas(25, domains, { dueReviews: 0 });
+  assertSplitEqualsTotal(split25, 25);
+  const counts25 = domains.map(function (d) {
+    return split25.byDomain[d.id] || 0;
+  });
+  assert.deepStrictEqual(
+    counts25.sort(function (a, b) {
+      return a - b;
+    }),
+    [2, 2, 2, 2, 2, 3, 3, 3, 3, 3]
+  );
+});
+
+test('AWS AIF sprint 25 deficit-weight split', function () {
+  const domains = [
+    { id: '1', weight: 0.2, mastery: 0 },
+    { id: '2', weight: 0.24, mastery: 0 },
+    { id: '3', weight: 0.28, mastery: 10 },
+    { id: '4', weight: 0.14, mastery: 0 },
+    { id: '5', weight: 0.14, mastery: 0 }
+  ];
+  const split = engine.splitDomainQuotas(25, domains, { dueReviews: 0 });
+  assertSplitEqualsTotal(split, 25);
+  assert.deepStrictEqual(
+    domains.map(function (d) {
+      return split.byDomain[d.id];
+    }),
+    [5, 6, 6, 4, 4]
+  );
+});
+
+test('AWS AIF push 15 deficit-weight split', function () {
+  const domains = [
+    { id: '1', weight: 0.2, mastery: 0 },
+    { id: '2', weight: 0.24, mastery: 16 },
+    { id: '3', weight: 0.28, mastery: 6 },
+    { id: '4', weight: 0.14, mastery: 0 },
+    { id: '5', weight: 0.14, mastery: 0 }
+  ];
+  const split = engine.splitDomainQuotas(15, domains, { dueReviews: 0 });
+  assertSplitEqualsTotal(split, 15);
+  assert.deepStrictEqual(
+    domains.map(function (d) {
+      return split.byDomain[d.id];
+    }),
+    [3, 3, 4, 3, 2]
+  );
+});
+
 test('pickNearestFutureExam skips closed and past', function () {
   const exams = {
     closed: { date: '2026-12-01', setAt: '2026-01-01', targetPct: 70 },

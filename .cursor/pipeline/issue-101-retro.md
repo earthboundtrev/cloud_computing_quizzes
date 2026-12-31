@@ -5,14 +5,14 @@
 | Issue | [#101](https://github.com/earthboundtrev/cloud_computing_quizzes/issues/101) — **OPEN** (`Refs #101` only) |
 | PR | [#237](https://github.com/earthboundtrev/cloud_computing_quizzes/pull/237) |
 | Branch | `cursor/daily-plan-phase-101-053d` |
-| **Head SHA** | `20e7699deb0bd2276dd89cd15bf9627634eee43c` |
+| **Head SHA** | `db61f9a6b1db3a4a98cc6f9752dd24a27029e43a` |
 | Cache | **cloudcram-v97** (`sw.js` + `build-meta.js`) |
 
 ## Pointer log
 
 | Stage | Status | Notes |
 |-------|--------|--------|
-| IMPLEMENT | Done | R1 Tester: onUiRefresh export, split sum invariants, domain labels, q-count allocate |
+| IMPLEMENT | Done | R2: largest-remainder split, 3-tab idle storm fix, rejections caught |
 | BUGBOT | Clean (parent skim R1) | Post-review security/storage fixes |
 | TESTS | Pass (local R1) | Playwright TZ=UTC + America/New_York; new unit tests |
 | ARCHITECT | Merge-ready (parent R1) | No CACHE bump; ?v= pins on shared scripts |

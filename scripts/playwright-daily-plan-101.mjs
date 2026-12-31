@@ -130,6 +130,110 @@ try {
   if (luck.indexOf('Good luck') < 0) throw new Error('exam day message missing');
   await context2.close();
 
+  const tabCtx = await browser.newContext({
+    viewport: { width: 360, height: 800 },
+    timezoneId: 'America/Chicago'
+  });
+  await tabCtx.clock.install({ time: new Date('2026-06-01T14:00:00-05:00') });
+  await tabCtx.addInitScript(() => {
+    if (navigator.serviceWorker && navigator.serviceWorker.register) {
+      navigator.serviceWorker.register = () =>
+        Promise.resolve({ unregister: async () => true, update: async () => {} });
+    }
+    window.__cloudCramLsWrites = 0;
+    window.__cloudCramLsWritesAfterSettle = 0;
+    window.__cloudCramTabSettled = false;
+    const orig = Storage.prototype.setItem;
+    const trackKeys = { cloudcram_readiness_v1: 1, cloudcram_game_v1: 1 };
+    Storage.prototype.setItem = function (key, val) {
+      if (!trackKeys[key]) return orig.call(this, key, val);
+      window.__cloudCramLsWrites += 1;
+      if (window.__cloudCramTabSettled) window.__cloudCramLsWritesAfterSettle += 1;
+      return orig.call(this, key, val);
+    };
+    localStorage.setItem(
+      'cloudcram_game_v1',
+      JSON.stringify({
+        v: 1,
+        firstRunDone: true,
+        dailyGoal: 3,
+        streak: 2,
+        xpEvents: {},
+        totalXp: 0,
+        answerDedup: {}
+      })
+    );
+    localStorage.setItem(
+      'cloudcram_exams_v1',
+      JSON.stringify({
+        az900: { date: '2026-06-20', targetPct: 70, setAt: '2026-06-01', taken: false }
+      })
+    );
+    localStorage.setItem(
+      'cloudcram_readiness_v1',
+      JSON.stringify({
+        v: 1,
+        byDay: {},
+        quotaLog: { az900: { '2026-06-01': { total: 15, met: false } } }
+      })
+    );
+  });
+  const pages = await Promise.all([tabCtx.newPage(), tabCtx.newPage(), tabCtx.newPage()]);
+  for (const p of pages) {
+    await p.goto(base + '/index.html', { waitUntil: 'load', timeout: 60000 });
+    await p.waitForSelector('.daily-plan-caption', { timeout: 20000 });
+  }
+  await tabCtx.pages()[0].waitForTimeout(6000);
+  const settleSnap = [];
+  for (const p of pages) {
+    settleSnap.push(
+      await p.evaluate(function () {
+        window.__cloudCramTabSettled = true;
+        return {
+          renders: window.__cloudCramRenderLauncherCount || 0,
+          lsWrites: window.__cloudCramLsWrites || 0
+        };
+      })
+    );
+  }
+  await tabCtx.pages()[0].waitForTimeout(3000);
+  const afterSnap = [];
+  for (const p of pages) {
+    afterSnap.push(
+      await p.evaluate(function () {
+        return {
+          renders: window.__cloudCramRenderLauncherCount || 0,
+          lsAfter: window.__cloudCramLsWritesAfterSettle || 0
+        };
+      })
+    );
+  }
+  const maxRenderDelta = Math.max(
+    ...afterSnap.map(function (a, i) {
+      return a.renders - settleSnap[i].renders;
+    })
+  );
+  const maxLsAfter = Math.max(...afterSnap.map((a) => a.lsAfter));
+  if (maxLsAfter > 0) {
+    throw new Error('expected 0 localStorage writes after settle; max was ' + maxLsAfter);
+  }
+  if (maxRenderDelta > 2) {
+    throw new Error('expected at most 2 launcher renders after settle; delta was ' + maxRenderDelta);
+  }
+  for (const p of pages) {
+    await p.click('#game-launcher .game-start-btn');
+    await p.waitForURL(/az900.*mode=plan/, { timeout: 15000 });
+  }
+  console.log(
+    '✓ 3-tab idle: maxLsAfterSettle=' +
+      maxLsAfter +
+      ' maxRenderDelta=' +
+      maxRenderDelta +
+      ' lsWritesAtSettle=' +
+      settleSnap.map((s) => s.lsWrites).join(',')
+  );
+  await tabCtx.close();
+
   console.log('✓ playwright daily plan #101');
 } finally {
   await browser.close();

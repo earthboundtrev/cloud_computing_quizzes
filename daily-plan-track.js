@@ -22,11 +22,17 @@
       dateStr: plan.today,
       localStorage: ls,
       locks: locks
-    }).then(function () {
-      if (typeof CloudCramDailyPlanUi !== 'undefined' && CloudCramDailyPlanUi.refresh) {
-        CloudCramDailyPlanUi.refresh();
-      }
-    });
+    })
+      .then(function () {
+        if (typeof CloudCramDailyPlanUi !== 'undefined' && CloudCramDailyPlanUi.refresh) {
+          CloudCramDailyPlanUi.refresh();
+        }
+      })
+      .catch(function (err) {
+        if (typeof console !== 'undefined' && console.warn) {
+          console.warn('[CloudCramDailyPlanTrack] markQuotaMet failed', err);
+        }
+      });
   }
 
   return {

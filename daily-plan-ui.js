@@ -42,18 +42,35 @@
     return null;
   }
 
+  function logPersistRejection(context, err) {
+    if (typeof console !== 'undefined' && console.warn) {
+      console.warn('[CloudCramDailyPlanUi] ' + context, err);
+    }
+  }
+
   function ensureQuotaRow(plan) {
     var rp = persist();
     if (!rp || !plan || !plan.active) return;
     var ls = typeof localStorage !== 'undefined' ? localStorage : null;
     var locks = typeof navigator !== 'undefined' ? navigator.locks : null;
     if (!ls || window.cloudCramStorageWritesBlocked && window.cloudCramStorageWritesBlocked()) return;
+    var dayRow = null;
+    try {
+      var raw = ls.getItem(rp.STORAGE_KEY);
+      var st = rp.stateFromRaw(raw);
+      if (st && st.quotaLog && st.quotaLog[plan.quizId]) {
+        dayRow = st.quotaLog[plan.quizId][plan.today];
+      }
+    } catch (eRead) {}
+    if (dayRow && dayRow.total != null) return;
     rp.ensureQuotaDay({
       quizId: plan.quizId,
       dateStr: plan.today,
       total: plan.planTotal,
       localStorage: ls,
       locks: locks
+    }).catch(function (err) {
+      logPersistRejection('ensureQuotaDay failed', err);
     });
   }
 
@@ -112,6 +129,7 @@
         startBtn.addEventListener('click', function (ev) {
           var live = hub() && hub().computePlan();
           if (!live || !live.active || live.examDay) return;
+          ensureQuotaRow(live);
           var ln = launch();
           if (ln) ln.stash(live);
           var targetHref = quizHref(live.quizId);
@@ -138,7 +156,6 @@
       if (old) old.remove();
       return;
     }
-    ensureQuotaRow(plan);
     if (plan.examDay) {
       renderExamDay(host);
       return;
@@ -149,12 +166,6 @@
   function install() {
     if (typeof document === 'undefined') return;
     injectStyles();
-    var game = typeof CloudCramGame !== 'undefined' ? CloudCramGame : null;
-    if (game && game.onUiRefresh) {
-      game.onUiRefresh(function () {
-        refresh();
-      });
-    }
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible') refresh();
     });

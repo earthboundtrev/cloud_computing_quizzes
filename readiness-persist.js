@@ -480,12 +480,23 @@
     return Promise.resolve(fn());
   }
 
+  function stateJsonEqual(a, b) {
+    try {
+      return JSON.stringify(a) === JSON.stringify(b);
+    } catch (eEq) {
+      return false;
+    }
+  }
+
   function withLockedWrite(ls, locks, mutator, getPatchAfterWrite) {
     return runLocked(locks, function () {
       var merge = getMerge();
       var current = applyPendingPatches(stateFromRaw(readRawMerged(ls)));
-      var next = mutator(current) || current;
-      next = normalizeState(next);
+      var beforeJson = JSON.stringify(normalizeState(current));
+      var next = normalizeState(mutator(current) || current);
+      if (beforeJson === JSON.stringify(next)) {
+        return next;
+      }
       persist(ls, next);
       var patchAfterWrite = getPatchAfterWrite ? getPatchAfterWrite() : null;
       if (patchAfterWrite) publishPatch(patchAfterWrite);

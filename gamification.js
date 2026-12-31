@@ -843,6 +843,14 @@
     return next;
   }
 
+  function gameStateJsonEqual(a, b) {
+    try {
+      return JSON.stringify(a) === JSON.stringify(b);
+    } catch (eGameEq) {
+      return false;
+    }
+  }
+
   function runWriteSync(mutator, answerDelta) {
     var lastNext = null;
     for (var attempt = 0; attempt < MAX_RMW_ATTEMPTS; attempt++) {
@@ -850,6 +858,7 @@
       var next = buildNextState(current, mutator, answerDelta);
       if (!next) return null;
       lastNext = next;
+      if (gameStateJsonEqual(current, next)) return next;
       persistState(next);
       var diskAfter = readRaw();
       if (diskCoversPendingAnswers(diskAfter, next)) {
@@ -867,7 +876,9 @@
       var next = buildNextState(current, mutator, answerDelta);
       if (!next) return null;
       lastNext = next;
-      persistState(next);
+      if (!gameStateJsonEqual(current, next)) {
+        persistState(next);
+      }
       var diskAfter = readRaw();
       if (diskCoversPendingAnswers(diskAfter, next)) {
         clearPendingRemoteAnswers();
@@ -1470,17 +1481,33 @@
     return effectiveNow - opened <= REPAIR_OFFER_MS;
   }
 
-  function notifyUi() {
+  var storageNotifyTimer = null;
+
+  function notifyUi(opts) {
+    opts = opts || {};
     uiListeners.forEach(function (fn) {
       try {
         fn();
       } catch (e) {}
     });
-    if (typeof window !== 'undefined' && window.CloudCramDailyPlanTrack && window.CloudCramDailyPlanTrack.onProgress) {
+    if (
+      !opts.fromStorage &&
+      typeof window !== 'undefined' &&
+      window.CloudCramDailyPlanTrack &&
+      window.CloudCramDailyPlanTrack.onProgress
+    ) {
       try {
         window.CloudCramDailyPlanTrack.onProgress();
       } catch (ePlan) {}
     }
+  }
+
+  function scheduleNotifyUiFromStorage() {
+    if (storageNotifyTimer) return;
+    storageNotifyTimer = setTimeout(function () {
+      storageNotifyTimer = null;
+      notifyUi({ fromStorage: true });
+    }, 80);
   }
 
   function onUiRefresh(fn) {
@@ -1507,17 +1534,22 @@
     if (storageHealTimer) return;
     storageHealTimer = setTimeout(function () {
       storageHealTimer = null;
+      if (!peerGameRaw) return;
       withLockedWrite(function (state) {
         if (!peerGameRaw) return state;
-        return mergeStates(state, stateFromRaw(peerGameRaw));
+        var peerState = stateFromRaw(peerGameRaw);
+        var merged = mergeStates(state, peerState);
+        if (gameStateJsonEqual(state, merged)) return state;
+        return merged;
       }, null);
-    }, 0);
+    }, 80);
   }
 
   function initStorageListener() {
     if (!deps.storageEventTarget) return;
     deps.storageEventTarget.addEventListener('storage', function (ev) {
       if (ev.key !== STORAGE_KEY) return;
+      if (ev.newValue === ev.oldValue) return;
       if (ev.newValue) {
         var merged = mergeGameStorageEvent(ev);
         if (merged) peerGameRaw = merged;
@@ -1525,7 +1557,7 @@
       } else {
         peerGameRaw = null;
       }
-      notifyUi();
+      scheduleNotifyUiFromStorage();
     });
   }
 
@@ -1735,6 +1767,9 @@
 
   function renderLauncher(stateView) {
     if (typeof document === 'undefined') return;
+    if (typeof window !== 'undefined') {
+      window.__cloudCramRenderLauncherCount = (window.__cloudCramRenderLauncherCount || 0) + 1;
+    }
     var host = document.getElementById('game-launcher');
     if (!host) return;
     var snap = getSnapshot();
@@ -2250,6 +2285,7 @@
     flushPendingGameWrites: flushPendingGameWrites,
     initDom: initDom,
     onUiRefresh: onUiRefresh,
+    notifyUiFromStorage: scheduleNotifyUiFromStorage,
     renderLauncher: renderLauncher,
     renderQuizBar: renderQuizBar,
     shutdownForTests: function () {

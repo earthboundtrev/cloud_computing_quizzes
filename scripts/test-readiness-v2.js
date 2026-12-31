@@ -223,6 +223,49 @@ test('mergeStorageEvent prunes revived byDay and quotaLog', function () {
   assert.strictEqual(Object.keys(merged.quotaLog.az900).length, persist.BY_DAY_MAX_DAYS);
 });
 
+testAsync('ensureQuotaDay skips persist when quota row unchanged', function () {
+  var persist = require('../readiness-persist.js');
+  var writes = 0;
+  var store = JSON.stringify({
+    v: 1,
+    byDay: {},
+    quotaLog: { az900: { '2026-06-10': { total: 15, met: false } } }
+  });
+  var ls = new LocalStorageMock({ cloudcram_readiness_v1: store });
+  var origSet = ls.setItem.bind(ls);
+  ls.setItem = function (key, val) {
+    writes += 1;
+    return origSet(key, val);
+  };
+  return persist
+    .ensureQuotaDay({ quizId: 'az900', dateStr: '2026-06-10', total: 20, localStorage: ls, locks: null })
+    .then(function () {
+      assert.strictEqual(writes, 0);
+    });
+});
+
+testAsync('ensureQuotaDay no write when cell already matches frozen total', function () {
+  var persist = require('../readiness-persist.js');
+  var writes = 0;
+  var ls = new LocalStorageMock({
+    cloudcram_readiness_v1: JSON.stringify({
+      v: 1,
+      byDay: {},
+      quotaLog: { az900: { '2026-06-11': { total: 10, met: false } } }
+    })
+  });
+  var origSet = ls.setItem.bind(ls);
+  ls.setItem = function (key, val) {
+    writes += 1;
+    return origSet(key, val);
+  };
+  return persist
+    .ensureQuotaDay({ quizId: 'az900', dateStr: '2026-06-11', total: 10, localStorage: ls, locks: null })
+    .then(function () {
+      assert.strictEqual(writes, 0);
+    });
+});
+
 testAsync('ensureQuotaDay does not broadcast when localStorage write fails', function () {
   let published = 0;
   const merge = loadMerge();
