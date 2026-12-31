@@ -855,11 +855,13 @@
     var lastNext = null;
     for (var attempt = 0; attempt < MAX_RMW_ATTEMPTS; attempt++) {
       var current = stateFromRaw(readRawMerged());
+      var beforeJson = JSON.stringify(current);
       var next = buildNextState(current, mutator, answerDelta);
       if (!next) return null;
       lastNext = next;
-      if (gameStateJsonEqual(current, next)) return next;
-      persistState(next);
+      if (beforeJson !== JSON.stringify(next)) {
+        persistState(next);
+      }
       var diskAfter = readRaw();
       if (diskCoversPendingAnswers(diskAfter, next)) {
         clearPendingRemoteAnswers();
@@ -873,10 +875,11 @@
     var lastNext = null;
     for (var attempt = 0; attempt < MAX_RMW_ATTEMPTS; attempt++) {
       var current = stateFromRaw(readRawMerged());
+      var beforeJson = JSON.stringify(current);
       var next = buildNextState(current, mutator, answerDelta);
       if (!next) return null;
       lastNext = next;
-      if (!gameStateJsonEqual(current, next)) {
+      if (beforeJson !== JSON.stringify(next)) {
         persistState(next);
       }
       var diskAfter = readRaw();
@@ -1536,10 +1539,10 @@
       storageHealTimer = null;
       if (!peerGameRaw) return;
       withLockedWrite(function (state) {
-        if (!peerGameRaw) return state;
+        if (!peerGameRaw) return null;
         var peerState = stateFromRaw(peerGameRaw);
         var merged = mergeStates(state, peerState);
-        if (gameStateJsonEqual(state, merged)) return state;
+        if (gameStateJsonEqual(state, merged)) return null;
         return merged;
       }, null);
     }, 80);
@@ -1551,13 +1554,25 @@
       if (ev.key !== STORAGE_KEY) return;
       if (ev.newValue === ev.oldValue) return;
       if (ev.newValue) {
-        var merged = mergeGameStorageEvent(ev);
-        if (merged) peerGameRaw = merged;
-        scheduleStorageHeal();
+        var localRaw = readRaw();
+        var gameDiffers = true;
+        if (localRaw) {
+          try {
+            gameDiffers =
+              JSON.stringify(stateFromRaw(ev.newValue)) !== JSON.stringify(stateFromRaw(localRaw));
+          } catch (eStorageEq) {
+            gameDiffers = ev.newValue !== localRaw;
+          }
+        }
+        if (gameDiffers) {
+          peerGameRaw = ev.newValue;
+          scheduleStorageHeal();
+          scheduleNotifyUiFromStorage();
+        }
       } else {
         peerGameRaw = null;
+        scheduleNotifyUiFromStorage();
       }
-      scheduleNotifyUiFromStorage();
     });
   }
 

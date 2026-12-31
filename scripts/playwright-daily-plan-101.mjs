@@ -178,12 +178,15 @@ try {
       })
     );
   });
-  const pages = await Promise.all([tabCtx.newPage(), tabCtx.newPage(), tabCtx.newPage()]);
-  for (const p of pages) {
+  const pages = [];
+  for (let ti = 0; ti < 3; ti++) {
+    const p = await tabCtx.newPage();
+    pages.push(p);
     await p.goto(base + '/index.html', { waitUntil: 'load', timeout: 60000 });
     await p.waitForSelector('.daily-plan-caption', { timeout: 20000 });
+    await p.waitForTimeout(2000);
   }
-  await tabCtx.pages()[0].waitForTimeout(6000);
+  await tabCtx.pages()[0].waitForTimeout(8000);
   const settleSnap = [];
   for (const p of pages) {
     settleSnap.push(
@@ -196,7 +199,7 @@ try {
       })
     );
   }
-  await tabCtx.pages()[0].waitForTimeout(3000);
+  await tabCtx.pages()[0].waitForTimeout(6000);
   const afterSnap = [];
   for (const p of pages) {
     afterSnap.push(
