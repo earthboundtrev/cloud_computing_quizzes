@@ -45,7 +45,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "options": [
       "Ship the chatbot with no content filters, denied topics, or PII controls",
       "Amazon Bedrock Guardrails (content filters, denied topics, PII filters)",
-      "Hard-code Bedrock API keys in browser JavaScript and leave out Guardrails",
+      "Hard-code Bedrock API keys in browser JavaScript and skip Guardrails",
       "Expose a public InvokeModel endpoint with no authentication or topic policy"
     ],
     "correct": 1,
@@ -103,7 +103,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
       "Pin every tenant to the largest foundation model regardless of the tenant SLA target",
       "Bedrock model IDs / inference profiles selected by tenant SLA and routing logic",
       "Copy model weights onto EC2 hosts that each tenant team patches by hand weekly",
-      "Email source PDFs to users rather than routing chat requests to a Bedrock model"
+      "Email source PDFs to users instead of routing chat requests to a Bedrock model"
     ],
     "correct": 1,
     "explain": "Route requests to appropriate FMs/inference profiles per tier.",
@@ -197,7 +197,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "options": [
       "Long-lived IAM user access keys committed in application source code",
       "IAM roles with least privilege; no keys in repositories",
-      "Public-read S3 bucket policies so the app can bypass IAM roles",
+      "Public-read S3 bucket policies so the app can skip IAM roles",
       "The account root user keys on the Lambda execution environment"
     ],
     "correct": 1,
@@ -216,8 +216,8 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "options": [
       "Promote prompt edits after an informal hallway review with no evaluation metrics recorded",
       "Human review sets + RAG evaluation metrics (faithfulness/relevance) on sample filings",
-      "Bypass evaluation jobs and disable Guardrails during the production prompt cutover",
-      "Measure P95 latency and leave out faithfulness or relevance scores on sample filings"
+      "Skip evaluation jobs and disable Guardrails during the production prompt cutover",
+      "Measure P95 latency and skip faithfulness or relevance scores on sample filings"
     ],
     "correct": 1,
     "explain": "Structured eval on representative 10-K samples validates prompt/retrieval changes.",
