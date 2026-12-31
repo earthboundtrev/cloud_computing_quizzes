@@ -17,10 +17,10 @@
 | Stage | Status | Notes |
 |-------|--------|--------|
 | IMPLEMENT (#237) | Done | Merged `b243969` @ `2cd1778` (R1–R4 + quiz-page track wiring) |
-| BUGBOT | **Clean** (pass 1 @ `2cd1778`) | `grok-4.6` high — retro pass on merged diff |
+| BUGBOT | **Clean** (pass 1 @ `2cd1778`) | `cursor-grok-4.6-high-fast` — retro pass on merged diff |
 | TESTS | **Pass** | CI green @ `2cd1778`; daily-plan Node suite + Playwright in `lint.yml` |
 | ARCHITECT | **Merge-ready** (pass 1 @ `2cd1778`) | Storage / SW / cross-tab; no blockers |
-| DEPLOY (#237) | **Merged** | Human merge; CI 9/9 @ `2cd1778` |
+| DEPLOY (#237) | **Merged** | Lead Developer bot merge via GitHub API under Trevor's standing merge rule, after Tester PASS, Security CLEAN, and green CI @ `2cd1778` |
 | DEPLOY (retro) | **Open PR** | This file only; `Refs #101` |
 
 ## Scope
@@ -54,13 +54,13 @@ Deferred (documented, not blockers): F2 integer bounds, F6 queue caps, F7 upgrad
 
 | When (UTC) | Model | Head | Clean | Summary |
 |------------|-------|------|-------|---------|
-| 2025-12-31 | `grok-4.6` (high effort, local) | `2cd1778` | **Yes** | No blocker bugs on `824d71a..2cd1778`: quota freeze/met paths, split invariants, plan-session validation, and precache keys hold. **Low (out-of-scope / follow-up):** (1) hub `daily-plan-ui.refresh()` has no in-flight serialization — rapid `onUiRefresh` could paint plan chrome out of order briefly; (2) background hub tabs defer game disk heal until `visibilitychange` — UI reads merged peer/pending answers but `localStorage` may lag until focus (intentional R3 tradeoff). |
+| 2026-12-30 (ET) | `cursor-grok-4.6-high-fast` (local) | `2cd1778` | **Yes** | No blocker bugs on `824d71a..2cd1778`: quota freeze/met paths, split invariants, plan-session validation, and precache keys hold. **Low (out-of-scope / follow-up):** (1) hub `daily-plan-ui.refresh()` has no in-flight serialization — rapid `onUiRefresh` could paint plan chrome out of order briefly; (2) background hub tabs defer game disk heal until `visibilitychange` — UI reads merged peer/pending answers but `localStorage` may lag until focus (intentional R3 tradeoff). |
 
 ## Architect runs
 
 | When (UTC) | Model | Head | Verdict | Notes |
 |------------|-------|------|---------|-------|
-| 2025-12-31 | `grok-4.6` (high effort, local) | `2cd1778` | **Merge-ready** | AC met for #101 daily plan, `?mode=plan`, quotaLog freeze, hub + cert wiring, `cloudcram-v97` precache, Node/Playwright coverage. **Non-blockers:** deferred F2/F6/F7 from R1; visibility-deferred game heal (see Bugbot low #2). PR #237 security review reported **CLEAN** during implementation rounds — not re-run in this retro pass. |
+| 2026-12-30 (ET) | `cursor-grok-4.6-high-fast` (local) | `2cd1778` | **Merge-ready** | AC met for #101 daily plan, `?mode=plan`, quotaLog freeze, hub + cert wiring, `cloudcram-v97` precache, Node/Playwright coverage. **Non-blockers:** deferred F2/F6/F7 from R1; visibility-deferred game heal (see Bugbot low #2). PR #237 security review reported **CLEAN** during implementation rounds — not re-run in this retro pass. |
 
 ## Tests (verified @ merge)
 
