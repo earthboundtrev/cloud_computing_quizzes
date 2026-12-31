@@ -223,6 +223,7 @@ jobs:
         node scripts/test-daily-plan-launch.js
         node scripts/test-daily-plan-engine.js
         node scripts/test-daily-plan-quota.js
+        node scripts/test-daily-plan-quota-hub-lock.js
         node scripts/test-daily-plan-concurrent-stress.js
 
     - name: Quiz engine match type (#65c)

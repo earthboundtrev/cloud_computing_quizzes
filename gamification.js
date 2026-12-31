@@ -1434,8 +1434,19 @@
     }).then(notifyUi);
   }
 
+  function loadStateMergedPeer() {
+    var base = normalizeState(JSON.parse(JSON.stringify(loadState())));
+    applyPendingRemoteAnswers(base);
+    if (!peerGameRaw) return base;
+    try {
+      return mergeStates(base, stateFromRaw(peerGameRaw));
+    } catch (ePeer) {
+      return base;
+    }
+  }
+
   function getSnapshot() {
-    var state = normalizeState(JSON.parse(JSON.stringify(loadState())));
+    var state = normalizeState(JSON.parse(JSON.stringify(loadStateMergedPeer())));
     processCalendar(state, deps.now());
     reconcileAnswersFromDedup(state);
     var prog = getTodayProgress(state, deps.now());
@@ -1566,7 +1577,6 @@
         }
         if (gameDiffers) {
           peerGameRaw = ev.newValue;
-          scheduleStorageHeal();
           scheduleNotifyUiFromStorage();
         }
       } else {
@@ -1574,6 +1584,13 @@
         scheduleNotifyUiFromStorage();
       }
     });
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible' && peerGameRaw) {
+          scheduleStorageHeal();
+        }
+      });
+    }
   }
 
   /* --- DOM UI (text nodes only) --- */
@@ -2075,7 +2092,7 @@
           if (status && res && res.ok && loadState().pendingGoal) {
             status.textContent = 'Your new goal starts tomorrow';
           }
-          renderLauncher(loadState());
+          renderLauncher(loadStateMergedPeer());
         });
       });
       goalRow.appendChild(b);
@@ -2131,7 +2148,7 @@
       endVacationEarly().then(function () {
         var status = document.getElementById('settings-status');
         if (status) status.textContent = 'Vacation ended';
-        renderLauncher(loadState());
+        renderLauncher(loadStateMergedPeer());
       });
     });
     vac.appendChild(vacEndBtn);
@@ -2211,10 +2228,10 @@
       return state;
     }).then(function () {
       onUiRefresh(function () {
-        renderLauncher(loadState());
+        renderLauncher(loadStateMergedPeer());
         renderQuizBar();
       });
-      renderLauncher(loadState());
+      renderLauncher(loadStateMergedPeer());
       renderQuizBar();
       showFirstRunIfNeeded();
       wireSettingsPanel();
@@ -2260,6 +2277,7 @@
     normalizeState: normalizeState,
     mergeStates: mergeStates,
     loadState: loadState,
+    loadStateMergedPeer: loadStateMergedPeer,
     persistState: persistState,
     processCalendar: processCalendar,
     recordAnswer: recordAnswer,

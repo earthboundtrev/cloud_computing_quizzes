@@ -223,10 +223,61 @@ try {
   if (maxRenderDelta > 2) {
     throw new Error('expected at most 2 launcher renders after settle; delta was ' + maxRenderDelta);
   }
+
+  const quizPage = await tabCtx.newPage();
+  await quizPage.goto(base + '/az900_azure_fundamentals_quiz.html', {
+    waitUntil: 'load',
+    timeout: 60000
+  });
+  await quizPage.waitForTimeout(1500);
+  for (let qi = 0; qi < 3; qi++) {
+    await quizPage.evaluate(function (n) {
+      return window.CloudCramGame.recordAnswer('playwright-cert', 'az900:pw-' + n);
+    }, qi);
+  }
+  for (const hp of pages) {
+    await hp
+      .locator('#game-launcher .game-start-btn', { hasText: 'Start 12 questions' })
+      .waitFor({ timeout: 2000 });
+  }
+
+  for (const p of pages) {
+    await p.evaluate(function () {
+      window.__cloudCramLsWritesAfterSettle = 0;
+    });
+  }
+  await tabCtx.pages()[0].waitForTimeout(6000);
+  const crossAfter = [];
+  for (const p of pages) {
+    crossAfter.push(
+      await p.evaluate(function () {
+        return {
+          renders: window.__cloudCramRenderLauncherCount || 0,
+          lsAfter: window.__cloudCramLsWritesAfterSettle || 0
+        };
+      })
+    );
+  }
+  const crossMaxLs = Math.max(...crossAfter.map((a) => a.lsAfter));
+  const crossMaxRender = Math.max(...crossAfter.map((a, i) => a.renders - settleSnap[i].renders));
+  if (crossMaxLs > 0) {
+    throw new Error('cross-tab answers: expected 0 ls writes after settle; max ' + crossMaxLs);
+  }
+  if (crossMaxRender > 4) {
+    throw new Error('cross-tab answers: too many renders delta ' + crossMaxRender);
+  }
+
   for (const p of pages) {
     await p.click('#game-launcher .game-start-btn');
     await p.waitForURL(/az900.*mode=plan/, { timeout: 15000 });
   }
+
+  console.log(
+    '✓ 3-tab cross-update: crossMaxLs=' +
+      crossMaxLs +
+      ' crossMaxRender=' +
+      crossMaxRender
+  );
   console.log(
     '✓ 3-tab idle: maxLsAfterSettle=' +
       maxLsAfter +

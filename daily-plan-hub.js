@@ -38,12 +38,12 @@
     return null;
   }
 
-  function readExamsState(ls) {
+  function readExamsState(ls, nowMs) {
     var ex = examsApi();
     if (!ex || !ls) return null;
     try {
       var raw = ls.getItem(ex.STORAGE_KEY);
-      return ex.stateFromRaw(raw);
+      return ex.stateFromRaw(raw, { nowMs: nowMs });
     } catch (e0) {
       return ex.defaultState();
     }
@@ -117,7 +117,7 @@
     var nowMs = opts.nowMs != null ? opts.nowMs : Date.now();
     var today = eng.localTodayYmd(nowMs);
     var configs = typeof window !== 'undefined' && window.QUIZ_CONFIG ? window.QUIZ_CONFIG : [];
-    var exams = readExamsState(ls);
+    var exams = readExamsState(ls, nowMs);
     var target = eng.pickNearestFutureExam(exams, configs, nowMs);
     if (!target) return null;
 
@@ -149,7 +149,11 @@
 
     var answersOnCert = 0;
     if (game && game.loadState) {
-      answersOnCert = countQuizAnswersOnDay(game.loadState(), target.quizId, today);
+      var gameState =
+        game.loadStateMergedPeer && typeof game.loadStateMergedPeer === 'function'
+          ? game.loadStateMergedPeer()
+          : game.loadState();
+      answersOnCert = countQuizAnswersOnDay(gameState, target.quizId, today);
     }
 
     return {

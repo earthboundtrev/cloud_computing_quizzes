@@ -343,6 +343,7 @@
     }
     if (msg.type === 'game-answer') {
       pendingGameAnswers.push(msg);
+      markStorageMergeSideEffect('cloudcram_game_v1');
       return;
     }
     if (msg.type === 'profile-attempt') {

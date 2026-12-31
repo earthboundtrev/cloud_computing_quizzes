@@ -50,10 +50,12 @@
 
   function ensureQuotaRow(plan) {
     var rp = persist();
-    if (!rp || !plan || !plan.active) return;
+    if (!rp || !plan || !plan.active) return Promise.resolve(false);
     var ls = typeof localStorage !== 'undefined' ? localStorage : null;
     var locks = typeof navigator !== 'undefined' ? navigator.locks : null;
-    if (!ls || window.cloudCramStorageWritesBlocked && window.cloudCramStorageWritesBlocked()) return;
+    if (!ls || (window.cloudCramStorageWritesBlocked && window.cloudCramStorageWritesBlocked())) {
+      return Promise.resolve(false);
+    }
     var dayRow = null;
     try {
       var raw = ls.getItem(rp.STORAGE_KEY);
@@ -62,16 +64,19 @@
         dayRow = st.quotaLog[plan.quizId][plan.today];
       }
     } catch (eRead) {}
-    if (dayRow && dayRow.total != null) return;
-    rp.ensureQuotaDay({
-      quizId: plan.quizId,
-      dateStr: plan.today,
-      total: plan.planTotal,
-      localStorage: ls,
-      locks: locks
-    }).catch(function (err) {
-      logPersistRejection('ensureQuotaDay failed', err);
-    });
+    if (dayRow && dayRow.total != null) return Promise.resolve(false);
+    return rp
+      .ensureQuotaDay({
+        quizId: plan.quizId,
+        dateStr: plan.today,
+        total: plan.planTotal,
+        localStorage: ls,
+        locks: locks
+      })
+      .catch(function (err) {
+        logPersistRejection('ensureQuotaDay failed', err);
+        return null;
+      });
   }
 
   function renderExamDay(host) {
@@ -143,7 +148,8 @@
     }
   }
 
-  function refresh() {
+  function refresh(opts) {
+    opts = opts || {};
     if (typeof document === 'undefined') return;
     var h = hub();
     if (!h) return;
@@ -151,6 +157,9 @@
     var host = document.getElementById('game-launcher');
     if (!host) return;
     injectStyles();
+    if (opts.lockQuota && plan && plan.active && !plan.examDay) {
+      ensureQuotaRow(plan);
+    }
     if (!plan || !plan.active) {
       var old = host.querySelector('.daily-plan-exam-day');
       if (old) old.remove();
@@ -166,14 +175,21 @@
   function install() {
     if (typeof document === 'undefined') return;
     injectStyles();
+    var game = typeof CloudCramGame !== 'undefined' ? CloudCramGame : null;
+    if (game && game.onUiRefresh) {
+      game.onUiRefresh(function () {
+        refresh();
+      });
+    }
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible') refresh();
+      if (document.visibilityState === 'visible') refresh({ lockQuota: true });
     });
-    refresh();
+    refresh({ lockQuota: true });
   }
 
   return {
     refresh: refresh,
+    lockQuotaForPlan: ensureQuotaRow,
     install: install
   };
 });

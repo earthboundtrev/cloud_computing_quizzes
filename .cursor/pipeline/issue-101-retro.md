@@ -5,18 +5,18 @@
 | Issue | [#101](https://github.com/earthboundtrev/cloud_computing_quizzes/issues/101) — **OPEN** (`Refs #101` only) |
 | PR | [#237](https://github.com/earthboundtrev/cloud_computing_quizzes/pull/237) |
 | Branch | `cursor/daily-plan-phase-101-053d` |
-| **Head SHA** | `201f93276de4feafbdfa79bf3a814faa7d97c804` |
+| **Head SHA** | _(see latest push on branch; R3 below)_ |
 | Cache | **cloudcram-v97** (`sw.js` + `build-meta.js`) |
 
 ## Pointer log
 
 | Stage | Status | Notes |
 |-------|--------|--------|
-| IMPLEMENT | Done | R2: largest-remainder split, 3-tab idle storm fix, rejections caught |
-| BUGBOT | Clean (parent skim R1) | Post-review security/storage fixes |
-| TESTS | Pass (local R1) | Playwright TZ=UTC + America/New_York; new unit tests |
-| ARCHITECT | Merge-ready (parent R1) | No CACHE bump; ?v= pins on shared scripts |
-| DEPLOY | PR [#237](https://github.com/earthboundtrev/cloud_computing_quizzes/pull/237) open | `Refs #101`; await CI on R1 head |
+| IMPLEMENT | Done (R3) | Quota lock any entry; cross-tab hub UI; min-1 split restored |
+| BUGBOT | Pending R3 | After push on R3 head |
+| TESTS | Pass (local R3) | `test-daily-plan-quota-hub-lock`, engine, Playwright UTC+NY |
+| ARCHITECT | Pending R3 | No CACHE bump; ?v=24 / engine+hub+ui+track+merge |
+| DEPLOY | PR [#237](https://github.com/earthboundtrev/cloud_computing_quizzes/pull/237) open | `Refs #101`; do not merge until human sign-off |
 
 ## Scope
 
@@ -36,6 +36,18 @@
 | F4 plan session | Validate shape + 16KB cap; clear after quiz start + delete broadcast |
 
 Deferred: F2 integer bounds, F6 queue caps, F7 upgrade window (follow-up issue).
+
+## PR #237 review round 3 (Tester regressions vs `db61f9a`)
+
+| Regression | Fix |
+|------------|-----|
+| Quota row only on plan Start | `lockQuotaForPlan` on hub `refresh({ lockQuota })` + async `onProgress` chain; hub `readExamsState(..., nowMs)` |
+| Hub tabs stale after cert answers | `loadStateMergedPeer` + broadcast `game-answer` → `notifyUiFromStorage`; plan UI on `onUiRefresh`; defer game **heal** persist to `visibilitychange` (render stays write-free) |
+| Min-1 only when `total < domains` | Give 1 to each gap domain first (weak-first when tight), then deficit largest-remainder |
+
+**Split assertions (mastery 0):** AIF Push 15 → `3,3,4,3,2`; Sprint 25 → `5,6,6,4,4`; OCI total 4 → four domains `1,1,1,1` or weakest four when >4 gaps; equal 10-domain sorted → 15: five `2`s + five `1`s; 25: five `3`s + five `2`s.
+
+**Playwright 3-tab (UTC + NY):** idle `maxLsAfterSettle=0`, `maxRenderDelta=0`, `lsWritesAtSettle=4,4,4`; after 3 cert answers in another tab, hubs show `Start 12 questions` within 2s, post-cross `crossMaxLs=0`, `crossMaxRender=1`.
 
 ## Bugbot runs
 

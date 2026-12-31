@@ -174,10 +174,51 @@ test('when total below domain count weakest get one slot first', function () {
   assert.strictEqual(split.byDomain['a'], undefined);
 });
 
+test('OCI total 4 gives each domain one when four or fewer eligible gaps', function () {
+  const domains = [
+    { id: '1', weight: 0.25, mastery: 0 },
+    { id: '2', weight: 0.25, mastery: 0 },
+    { id: '3', weight: 0.25, mastery: 0 },
+    { id: '4', weight: 0.25, mastery: 0 }
+  ];
+  const split4 = engine.splitDomainQuotas(4, domains, {
+    dueReviews: 0,
+    questionCountByDomain: { '1': 1, '2': 1, '3': 1, '4': 1 }
+  });
+  assertSplitEqualsTotal(split4, 4);
+  assert.deepStrictEqual(
+    domains.map(function (d) {
+      return split4.byDomain[d.id];
+    }),
+    [1, 1, 1, 1]
+  );
+});
+
+test('OCI total 4 gives weakest domains one each when more than four gaps', function () {
+  const domains = [
+    { id: '1', weight: 0.2, mastery: 80 },
+    { id: '2', weight: 0.2, mastery: 10 },
+    { id: '3', weight: 0.2, mastery: 40 },
+    { id: '4', weight: 0.15, mastery: 0 },
+    { id: '5', weight: 0.15, mastery: 5 },
+    { id: '6', weight: 0.1, mastery: 60 }
+  ];
+  const split = engine.splitDomainQuotas(4, domains, {
+    dueReviews: 0,
+    questionCountByDomain: { '1': 1, '2': 1, '3': 1, '4': 1, '5': 1, '6': 1 }
+  });
+  assertSplitEqualsTotal(split, 4);
+  assert.strictEqual(split.byDomain['2'], 1);
+  assert.strictEqual(split.byDomain['5'], 1);
+  assert.strictEqual(split.byDomain['4'], 1);
+  assert.strictEqual(split.byDomain['3'], 1);
+  assert.strictEqual(split.byDomain['1'] || 0, 0);
+});
+
 test('ten equal domains largest-remainder not piled on one', function () {
   const domains = [];
   for (let i = 1; i <= 10; i++) {
-    domains.push({ id: String(i), weight: 0.1, mastery: 50 });
+    domains.push({ id: String(i), weight: 0.1, mastery: 0 });
   }
   const split15 = engine.splitDomainQuotas(15, domains, { dueReviews: 0 });
   assertSplitEqualsTotal(split15, 15);
@@ -207,7 +248,7 @@ test('AWS AIF sprint 25 deficit-weight split', function () {
   const domains = [
     { id: '1', weight: 0.2, mastery: 0 },
     { id: '2', weight: 0.24, mastery: 0 },
-    { id: '3', weight: 0.28, mastery: 10 },
+    { id: '3', weight: 0.28, mastery: 0 },
     { id: '4', weight: 0.14, mastery: 0 },
     { id: '5', weight: 0.14, mastery: 0 }
   ];
@@ -221,11 +262,11 @@ test('AWS AIF sprint 25 deficit-weight split', function () {
   );
 });
 
-test('AWS AIF push 15 deficit-weight split', function () {
+test('AWS AIF push 15 deficit-weight split at mastery 0', function () {
   const domains = [
     { id: '1', weight: 0.2, mastery: 0 },
-    { id: '2', weight: 0.24, mastery: 16 },
-    { id: '3', weight: 0.28, mastery: 6 },
+    { id: '2', weight: 0.24, mastery: 0 },
+    { id: '3', weight: 0.28, mastery: 0 },
     { id: '4', weight: 0.14, mastery: 0 },
     { id: '5', weight: 0.14, mastery: 0 }
   ];

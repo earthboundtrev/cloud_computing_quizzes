@@ -251,12 +251,20 @@
         return b.weight - a.weight;
       });
 
-    if (!allMastered && gapList.length && remaining > 0 && remaining < gapList.length) {
-      var mins = remaining;
-      for (var mi = 0; mi < mins; mi++) {
-        var g = gapList[mi];
-        if (capFor(g) < 1) continue;
-        byDomain[g.id] = 1;
+    if (!allMastered && gapList.length && remaining > 0) {
+      var minSlots = Math.min(remaining, gapList.length);
+      if (remaining < gapList.length) {
+        for (var mi = 0; mi < minSlots; mi++) {
+          var gWeak = gapList[mi];
+          if (capFor(gWeak) < 1) continue;
+          byDomain[gWeak.id] = 1;
+        }
+      } else {
+        for (var mj = 0; mj < gapList.length; mj++) {
+          var gAll = gapList[mj];
+          if (capFor(gAll) < 1) continue;
+          byDomain[gAll.id] = 1;
+        }
       }
       remaining -= sumByDomain(byDomain);
     }
