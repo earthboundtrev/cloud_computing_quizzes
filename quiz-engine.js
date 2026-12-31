@@ -1640,7 +1640,7 @@
     var msgEl = document.getElementById('result-msg');
     msgEl.textContent = passed
       ? 'Passing is ' + PASSING_PERCENT + '%. You\'re on track!'
-      : 'Aim for ' + PASSING_PERCENT + '%+ on this practice run (internal threshold; the scored AIP-C01 exam uses scaled 750/1000). Review the pattern guide and try again.';
+      : 'Aim for ' + PASSING_PERCENT + '%+ on the real exam. Review the pattern guide and try again.';
     var progressHost = document.getElementById('game-results-progress');
     if (!progressHost) {
       progressHost = document.createElement('div');
