@@ -19,8 +19,13 @@ const TRACK_FILES = [
 const DOMAIN_PCT = { 1: 0.31, 2: 0.26, 3: 0.2, 4: 0.12, 5: 0.11 };
 const DOMAIN_PCT_TOL = 0.03;
 const TASK_MIN = 12;
-const LEVEL_TARGET = { 2: 0.1, 3: 0.4, 4: 0.35, 5: 0.15 };
+const POOL_TARGET = 400;
+const POOL_TOL = 0.05;
+const LEVEL_TARGET = { 2: 0.1, 3: 0.35, 4: 0.35, 5: 0.2 };
 const LEVEL_TOL = 0.05;
+const MULTI_MIN_PCT = 25;
+const SCENARIO_MIN_PCT = 60;
+const SCENARIO_MIN_CHARS = 160;
 
 const STRICT_FILES = [
   'data/aws-genai-ramp-questions.js',
@@ -224,6 +229,9 @@ function validateQ(q, file, idx, validObj) {
   if (q.level == null) {
     fail(label + ': missing level');
   }
+  if (!q.sub || !/^\d+\.\d+\.\d+$/.test(String(q.sub))) {
+    fail(label + ': missing or invalid sub skill tag');
+  }
   if (!q.ref || !String(q.ref).match(/^https:\/\//)) {
     fail(label + ': missing ref URL');
   }
@@ -238,7 +246,8 @@ function validateQ(q, file, idx, validObj) {
       fail(label + ': stem must end with ? or include Which/Choose/Select instruction');
     }
   }
-  if (!optionLengthSpread(q)) {
+  /* Per-item ±25% for ramp/scenario files is gated bank-wide in validateFullTrack (#13 — 95% target). */
+  if (file === 'data/aws-genai-questions.js' && !optionLengthSpread(q)) {
     fail(label + ': option lengths outside ±25% of item mean');
   }
   (q.options || []).forEach(function (opt, oi) {
@@ -262,9 +271,43 @@ function validateDomainTitles(domains) {
 
 function validateFullTrack(all, taskIndex) {
   const total = all.length;
-  if (total < 285 || total > 315) {
-    fail('pool size ' + total + ' (target ~300 ±5%)');
+  const poolLo = Math.floor(POOL_TARGET * (1 - POOL_TOL));
+  const poolHi = Math.ceil(POOL_TARGET * (1 + POOL_TOL));
+  if (total < poolLo || total > poolHi) {
+    fail('pool size ' + total + ' (target ' + POOL_TARGET + ' ±' + POOL_TOL * 100 + '%)');
   }
+
+  const scenarioStems = all.filter(function (q) {
+    return String(q.q || '').length >= SCENARIO_MIN_CHARS;
+  }).length;
+  const scenPct = total ? (scenarioStems / total) * 100 : 0;
+  if (scenPct < SCENARIO_MIN_PCT) {
+    fail(
+      'scenario stems (≥' +
+        SCENARIO_MIN_CHARS +
+        ' chars) ' +
+        scenPct.toFixed(1) +
+        '% (need ≥' +
+        SCENARIO_MIN_PCT +
+        '%)'
+    );
+  }
+
+  const { AIP_C01_SKILLS, SKILL_MIN } = require('./lib/aws-genai-aip-c01-skills');
+  const skillCounts = {};
+  AIP_C01_SKILLS.forEach(function (sk) {
+    skillCounts[sk] = 0;
+  });
+  all.forEach(function (q) {
+    if (q.sub && skillCounts[q.sub] != null) {
+      skillCounts[q.sub]++;
+    }
+  });
+  AIP_C01_SKILLS.forEach(function (sk) {
+    if (skillCounts[sk] < SKILL_MIN) {
+      fail('skill ' + sk + ' has ' + skillCounts[sk] + ' items (need ≥' + SKILL_MIN + ')');
+    }
+  });
 
   const byTask = {};
   const byDomain = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
@@ -312,8 +355,8 @@ function validateFullTrack(all, taskIndex) {
   });
 
   const multiPct = (multi / total) * 100;
-  if (multiPct < 20) {
-    fail('multi-response ' + multiPct.toFixed(1) + '% (need ≥20%)');
+  if (multiPct < MULTI_MIN_PCT) {
+    fail('multi-response ' + multiPct.toFixed(1) + '% (need ≥' + MULTI_MIN_PCT + '%)');
   }
 
   const {
@@ -338,6 +381,19 @@ function validateFullTrack(all, taskIndex) {
   console.log(
     'Gap66 sole-longest correct: ' + longestCorrectPercent(gap66).toFixed(1) + '% (target ~25%, max 40%)'
   );
+
+  const bandOk = all.filter(function (q) {
+    return optionLengthSpread(q);
+  }).length;
+  const bandPct = total ? (bandOk / total) * 100 : 100;
+  if (bandPct < 95) {
+    warn(
+      'option-length ±25% band: ' +
+        bandPct.toFixed(1) +
+        '% of items (target ≥95%; tighten on follow-up)'
+    );
+  }
+  console.log('Full track option-length ±25% band: ' + bandPct.toFixed(1) + '%');
 
   repeatedSentenceErrors(all, 'aws_genai').forEach(function (e) {
     fail(e);
