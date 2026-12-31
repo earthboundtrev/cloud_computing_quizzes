@@ -362,38 +362,40 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
   {
     "id": "genai-ramp-021",
     "mode": "exam",
-    "topic": "Monitoring systems",
-    "obj": "4.3",
+    "topic": "Vector store solutions",
+    "obj": "1.4",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/monitoring.html",
-    "q": "Operations needs dashboards for Bedrock model latency, token usage, and throttling across a production chat API. The team already uses CloudWatch for the rest of the stack. Which service is PRIMARY?",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-setup.html",
+    "q": "A catalog team must store 40 million product embeddings and keep filtered k-NN latency under 80 ms at peak. The index cannot be rebuilt from scratch each night. Which vector-store design fits that scale and latency target?",
     "options": [
-      "Amazon CloudWatch metrics and logs for Bedrock",
-      "Route 53 health checks on the public website with no Bedrock metrics",
-      "S3 server access logs on the static asset bucket",
-      "AWS Budgets alerts with no invocation latency or throttle series"
+      "Use OpenSearch Serverless vector search with tuned k-NN settings and metadata filters sized for peak query load",
+      "Store embeddings in one CSV on EBS and scan every row for each catalog query, including unused product attributes",
+      "Keep vectors only in the browser cache and skip a shared vector index for catalog search",
+      "Write embeddings to CloudWatch Logs and search them with Logs Insights filters"
     ],
     "correct": 0,
-    "explain": "CloudWatch captures Bedrock invocation metrics; combine with X-Ray for traces.",
-    "sub": "4.3.3"
+    "explain": "A managed vector index with k-NN and metadata filters can meet catalog scale and latency without nightly full rebuilds. Strongest distractor: \"Store embeddings in one CSV on EBS and scan every row for each catalog query, including unused product attributes\" — a linear file scan cannot hold 80 ms filtered search at 40 million vectors.",
+    "sub": "1.4.3",
+    "reviewed13": true
   },
   {
     "id": "genai-ramp-023",
     "mode": "exam",
     "topic": "Troubleshoot GenAI apps",
     "obj": "5.2",
-    "level": 5,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/quotas.html",
-    "q": "A marketing launch caused sudden ThrottlingException spikes on InvokeModel. Quality must stay the same, and clients currently retry with no backoff. What is the FIRST mitigation?",
+    "level": 4,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html",
+    "q": "After a weekly Prompt Management edit, the assistant started mixing SKU formats and CloudWatch logs show the new template version. Template tests were skipped, and the release window allows one prompt-test pass. What maintenance step should engineers take FIRST?",
     "options": [
-      "Remove Guardrails so throttled requests skip policy evaluation during the launch window",
-      "Request quota increase and add exponential backoff/retry; consider provisioned capacity",
-      "Delete the Knowledge Base to reduce retrieve calls during the marketing launch window",
-      "Switch to the smallest model even when the production task needs the current model"
+      "Run template tests against the new prompt version and compare outputs with the prior approved version",
+      "Raise temperature so the mixed SKU formats look more varied to downstream parsers",
+      "Delete CloudWatch logs so the malformed SKU responses are no longer visible to operators",
+      "Retrain the foundation model because any prompt wording change requires a full custom-model training job"
     ],
-    "correct": 1,
-    "explain": "Throttling indicates quota/capacity limits; backoff plus quota or provisioned throughput addresses sustained spikes.",
-    "sub": "5.2.2"
+    "correct": 0,
+    "explain": "Prompt-maintenance failures need template tests and version comparison before broader model changes. Strongest distractor: \"Retrain the foundation model because any prompt wording change requires a full custom-model training job\" — a template regression is diagnosed with prompt tests, not custom-model retraining.",
+    "sub": "5.2.5",
+    "reviewed13": true
   },
   {
     "id": "genai-ramp-024",
@@ -955,18 +957,19 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "mode": "exam",
     "topic": "Troubleshoot GenAI apps",
     "obj": "5.2",
-    "level": 5,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
-    "q": "Agent returns hallucinated API parameters though OpenAPI schema is attached. FIRST fix?",
+    "level": 4,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html",
+    "q": "A production Prompt Management template started dropping the required citation field after a wording edit. CloudWatch shows the new version ARN, and template tests were not rerun. What maintenance step should engineers take FIRST?",
     "options": [
-      "Validate action group schema, Prepare agent, and tighten instructions to use schema fields only",
-      "Remove Guardrails so malformed tool calls skip policy checks during the agent loop in production",
-      "Delete the Knowledge Base so the agent stops retrieving documents during tool loops",
-      "Switch the agent to a random Region after each failed action-group Lambda call"
+      "Rerun template tests on the new prompt version and compare citation output with the prior approved version",
+      "Raise temperature so missing citation fields appear less often in sampled production answers",
+      "Delete the prior prompt version before checking which template the runtime invoked",
+      "Retrain the foundation model because any prompt wording change requires a full custom-model training job before release"
     ],
     "correct": 0,
-    "explain": "Schema mismatches and stale agent state often cause bad tool arguments; Prepare refreshes compiled config.",
-    "sub": "5.2.5"
+    "explain": "Prompt-maintenance regressions are isolated by rerunning template tests and comparing the new version with the last approved output. Strongest distractor: \"Retrain the foundation model because any prompt wording change requires a full custom-model training job before release\" — a template field regression is diagnosed with prompt tests, not custom-model retraining.",
+    "sub": "5.2.5",
+    "reviewed13": true
   },
   {
     "id": "genai-ramp-057",
@@ -1999,7 +2002,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     ],
     "explain": "Prompt Management versions and IAM-controlled promotion provide versioned, auditable prompt releases without hard-coded client bundles.",
     "type": "multi",
-    "sub": "5.2.5"
+    "sub": "1.6.3"
   },
   {
     "id": "genai-ramp-115",
@@ -2396,19 +2399,19 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
   {
     "id": "genai-gap66-14-013",
     "mode": "exam",
-    "topic": "Vector store solutions",
-    "obj": "1.4",
+    "topic": "Monitoring systems",
+    "obj": "4.3",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-data-source-sync-ingest.html",
-    "q": "At peak scale, a product catalog Knowledge Base on Aurora PostgreSQL with pgvector must serve Black Friday traffic ten times normal query volume. DBAs worry about connection exhaustion during embedding refresh jobs. What should you plan BEFORE the event?",
+    "ref": "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/knn.html",
+    "q": "A product catalog Knowledge Base on Aurora PostgreSQL with pgvector shows rising retrieve latency and connection timeouts after the index passed twelve million rows. Nightly sync jobs still report SUCCESS. Which monitoring action should operators take FIRST?",
     "options": [
-      "Schedule staggered sync jobs, right-size Aurora capacity, and load-test retrieve paths at planned peak before Black Friday",
-      "Freeze data-source sync jobs until January so vectors stay stale through the holiday season and pools idle before Black Friday",
-      "Raise Aurora max ACU after Black Friday with no load-testing of Retrieve paths at ten times normal volume",
-      "Serve catalog answers with InvokeModel while pausing RetrieveAndGenerate until traffic returns to normal"
+      "Alert on vector-query latency, connection errors, and index health instead of treating sync SUCCESS as store health",
+      "Raise the generation model temperature so slower catalog answers still read fluently to shoppers",
+      "Ignore connection timeouts because the nightly data-source sync job continues to report SUCCESS",
+      "Disable retrieve metrics and review vector-store health only during the next quarterly capacity meeting after the peak window"
     ],
     "correct": 0,
-    "explain": "Scale events need staged ingestion, database capacity aligned to query load, and retrieval load tests—not freezing updates or skipping retrieval under load. Strongest distractor: \"Raise Aurora max ACU after Black Friday with no load-testing of Retrieve paths at ten times normal volume\" — reactive scaling after the event does not validate connection exhaustion or retrieval latency at planned peak.",
+    "explain": "Vector-store reliability needs query latency, connection, and index-health alarms; a successful sync does not prove the query path is healthy. Strongest distractor: \"Ignore connection timeouts because the nightly data-source sync job continues to report SUCCESS\" — sync success does not measure retrieve latency or connection failures.",
     "sub": "4.3.5"
   },
   {
