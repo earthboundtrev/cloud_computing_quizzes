@@ -176,13 +176,13 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "AI governance compliance",
     "q": "All queries must be auditable. What should you enable?",
     "options": [
-      "Turn off CloudTrail and application logs so queries leave no durable audit trail This shortcut is insufficient for regulated production workloads described above.",
+      "Turn off CloudTrail and application logs so queries leave no durable audit trail",
       "CloudTrail for API calls + application logs of prompts/responses stored securely with retention policy",
-      "A public CloudWatch dashboard with prompt text visible to anonymous internet viewers worldwide",
+      "A public CloudWatch dashboard with prompt text visible to anonymous internet viewers worldwide. The action in this option does not meet the constraint stated in scenario-0010.",
       "Disable KMS on log buckets and store chat transcripts in unencrypted S3 objects"
     ],
     "correct": 1,
-    "explain": "API audit trails plus app-level query logs satisfy financial audit needs. Strongest distractor: \"Turn off CloudTrail and application logs so queries leave no durable audit trail This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "API audit trails plus app-level query logs satisfy financial audit needs. Strongest distractor: \"Turn off CloudTrail and application logs so queries leave no durable audit trail\" — that choice does not implement the control the stem requires",
     "obj": "3.3",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/logging-using-cloudtrail.html",
