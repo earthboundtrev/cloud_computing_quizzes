@@ -15,7 +15,8 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "obj": "1.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-scenario-0001"
+    "id": "genai-scenario-0001",
+    "sub": "1.1.1"
   },
   {
     "mode": "scenario",
@@ -52,7 +53,8 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "obj": "3.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-scenario-0003"
+    "id": "genai-scenario-0003",
+    "sub": "3.1.2"
   },
   {
     "mode": "scenario",
@@ -70,7 +72,8 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "obj": "3.2",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools.html",
-    "id": "genai-scenario-0004"
+    "id": "genai-scenario-0004",
+    "sub": "3.2.1"
   },
   {
     "mode": "scenario",
@@ -107,7 +110,8 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "obj": "1.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-scenario-0006"
+    "id": "genai-scenario-0006",
+    "sub": "1.1.1"
   },
   {
     "mode": "scenario",
@@ -144,7 +148,8 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "obj": "3.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-scenario-0008"
+    "id": "genai-scenario-0008",
+    "sub": "3.2.2"
   },
   {
     "mode": "scenario",
@@ -162,7 +167,8 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "obj": "1.3",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
-    "id": "genai-scenario-0009"
+    "id": "genai-scenario-0009",
+    "sub": "1.3.2"
   },
   {
     "mode": "scenario",
@@ -180,7 +186,8 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "obj": "3.3",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/logging-using-cloudtrail.html",
-    "id": "genai-scenario-0010"
+    "id": "genai-scenario-0010",
+    "sub": "3.3.2"
   },
   {
     "mode": "scenario",
@@ -198,7 +205,8 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "obj": "3.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/security-iam.html",
-    "id": "genai-scenario-0011"
+    "id": "genai-scenario-0011",
+    "sub": "3.2.1"
   },
   {
     "mode": "scenario",
@@ -216,6 +224,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "obj": "5.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
-    "id": "genai-scenario-0012"
+    "id": "genai-scenario-0012",
+    "sub": "5.1.3"
   }
 ];

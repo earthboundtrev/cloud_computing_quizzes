@@ -14,7 +14,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.1",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0012"
+    "id": "genai-main-0012",
+    "sub": "2.1.3"
   },
   {
     "mode": "exam",
@@ -31,7 +32,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
-    "id": "genai-main-0017"
+    "id": "genai-main-0017",
+    "sub": "2.2.1"
   },
   {
     "mode": "exam",
@@ -48,7 +50,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0018"
+    "id": "genai-main-0018",
+    "sub": "2.2.1"
   },
   {
     "mode": "exam",
@@ -65,7 +68,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0023"
+    "id": "genai-main-0023",
+    "sub": "2.1.6"
   },
   {
     "mode": "exam",
@@ -82,7 +86,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
-    "id": "genai-main-0026"
+    "id": "genai-main-0026",
+    "sub": "2.2.1"
   },
   {
     "mode": "exam",
@@ -99,7 +104,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "4.3",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
-    "id": "genai-main-0027"
+    "id": "genai-main-0027",
+    "sub": "4.3.1"
   },
   {
     "mode": "exam",
@@ -116,7 +122,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-main-0029"
+    "id": "genai-main-0029",
+    "sub": "1.5.4"
   },
   {
     "mode": "exam",
@@ -133,7 +140,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0030"
+    "id": "genai-main-0030",
+    "sub": "2.1.1"
   },
   {
     "mode": "exam",
@@ -150,7 +158,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0034"
+    "id": "genai-main-0034",
+    "sub": "2.2.1"
   },
   {
     "mode": "exam",
@@ -185,7 +194,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0037"
+    "id": "genai-main-0037",
+    "sub": "2.1.2"
   },
   {
     "mode": "exam",
@@ -202,7 +212,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "4.3",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
-    "id": "genai-main-0039"
+    "id": "genai-main-0039",
+    "sub": "4.3.2"
   },
   {
     "mode": "exam",
@@ -237,7 +248,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
-    "id": "genai-main-0042"
+    "id": "genai-main-0042",
+    "sub": "2.1.3"
   },
   {
     "mode": "exam",
@@ -254,7 +266,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
-    "id": "genai-main-0044"
+    "id": "genai-main-0044",
+    "sub": "2.2.1"
   },
   {
     "mode": "exam",
@@ -289,7 +302,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0047"
+    "id": "genai-main-0047",
+    "sub": "1.5.4"
   },
   {
     "mode": "exam",
@@ -306,7 +320,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.1",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0048"
+    "id": "genai-main-0048",
+    "sub": "2.1.2"
   },
   {
     "mode": "exam",
@@ -328,7 +343,7 @@ window.QUESTION_BANK_AWS_GENAI = [
   },
   {
     "mode": "exam",
-    "topic": "Cost optimization",
+    "topic": "Application performance",
     "q": "Batch inference in Bedrock is suited for:",
     "options": [
       "Interactive chat sessions that need sub-second first-token latency",
@@ -338,11 +353,11 @@ window.QUESTION_BANK_AWS_GENAI = [
     ],
     "correct": 1,
     "explain": "Batch = process many inputs asynchronously; lower priority, cost-effective for bulk workloads.",
-    "obj": "4.1",
+    "obj": "4.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
     "id": "genai-main-0051",
-    "sub": "4.1.2"
+    "sub": "4.2.3"
   },
   {
     "mode": "exam",
@@ -359,7 +374,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-main-0052"
+    "id": "genai-main-0052",
+    "sub": "1.5.3"
   },
   {
     "mode": "exam",
@@ -376,7 +392,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0054"
+    "id": "genai-main-0054",
+    "sub": "2.2.2"
   },
   {
     "mode": "exam",
@@ -411,7 +428,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "1.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
-    "id": "genai-main-0059"
+    "id": "genai-main-0059",
+    "sub": "1.2.1"
   },
   {
     "mode": "exam",
@@ -446,7 +464,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "1.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0061"
+    "id": "genai-main-0061",
+    "sub": "1.2.2"
   },
   {
     "mode": "exam",
@@ -463,7 +482,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "1.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-main-0063"
+    "id": "genai-main-0063",
+    "sub": "1.2.1"
   },
   {
     "mode": "exam",
@@ -481,7 +501,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-main-0065",
-    "sub": "4.1.2"
+    "sub": "4.1.4"
   },
   {
     "mode": "exam",
@@ -516,7 +536,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-main-0067"
+    "id": "genai-main-0067",
+    "sub": "1.5.3"
   },
   {
     "mode": "comparison",
@@ -533,7 +554,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
-    "id": "genai-main-0068"
+    "id": "genai-main-0068",
+    "sub": "1.5.1"
   },
   {
     "mode": "exam",
@@ -550,7 +572,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "1.5",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-main-0069"
+    "id": "genai-main-0069",
+    "sub": "1.5.4"
   },
   {
     "mode": "exam",
@@ -585,7 +608,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-main-0071"
+    "id": "genai-main-0071",
+    "sub": "1.5.3"
   },
   {
     "mode": "exam",
@@ -602,7 +626,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-main-0072"
+    "id": "genai-main-0072",
+    "sub": "1.5.2"
   },
   {
     "mode": "exam",
@@ -619,7 +644,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0073"
+    "id": "genai-main-0073",
+    "sub": "1.5.3"
   },
   {
     "mode": "comparison",
@@ -636,7 +662,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "1.4",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-main-0074"
+    "id": "genai-main-0074",
+    "sub": "1.4.1"
   },
   {
     "mode": "exam",
@@ -653,7 +680,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0075"
+    "id": "genai-main-0075",
+    "sub": "1.5.6"
   },
   {
     "mode": "exam",
@@ -670,7 +698,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0076"
+    "id": "genai-main-0076",
+    "sub": "2.1.6"
   },
   {
     "mode": "exam",
@@ -687,7 +716,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0077"
+    "id": "genai-main-0077",
+    "sub": "2.1.6"
   },
   {
     "mode": "comparison",
@@ -704,7 +734,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.1",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0078"
+    "id": "genai-main-0078",
+    "sub": "2.1.2"
   },
   {
     "mode": "exam",
@@ -721,7 +752,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
-    "id": "genai-main-0079"
+    "id": "genai-main-0079",
+    "sub": "2.1.3"
   },
   {
     "mode": "exam",
@@ -738,7 +770,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0080"
+    "id": "genai-main-0080",
+    "sub": "2.1.6"
   },
   {
     "mode": "exam",
@@ -755,7 +788,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0081"
+    "id": "genai-main-0081",
+    "sub": "2.1.3"
   },
   {
     "mode": "exam",
@@ -772,7 +806,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0082"
+    "id": "genai-main-0082",
+    "sub": "2.1.1"
   },
   {
     "mode": "exam",
@@ -789,7 +824,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0083"
+    "id": "genai-main-0083",
+    "sub": "2.1.3"
   },
   {
     "mode": "comparison",
@@ -806,7 +842,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0084"
+    "id": "genai-main-0084",
+    "sub": "2.1.2"
   },
   {
     "mode": "exam",
@@ -823,7 +860,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0086"
+    "id": "genai-main-0086",
+    "sub": "3.1.2"
   },
   {
     "mode": "comparison",
@@ -840,7 +878,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0087"
+    "id": "genai-main-0087",
+    "sub": "3.1.1"
   },
   {
     "mode": "exam",
@@ -857,7 +896,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.1",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0088"
+    "id": "genai-main-0088",
+    "sub": "3.1.2"
   },
   {
     "mode": "exam",
@@ -874,7 +914,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0089"
+    "id": "genai-main-0089",
+    "sub": "3.1.4"
   },
   {
     "mode": "exam",
@@ -891,7 +932,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0090"
+    "id": "genai-main-0090",
+    "sub": "3.1.2"
   },
   {
     "mode": "exam",
@@ -908,7 +950,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0091"
+    "id": "genai-main-0091",
+    "sub": "3.1.1"
   },
   {
     "mode": "comparison",
@@ -925,7 +968,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-use.html",
-    "id": "genai-main-0092"
+    "id": "genai-main-0092",
+    "sub": "3.1.4"
   },
   {
     "mode": "exam",
@@ -942,7 +986,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
-    "id": "genai-main-0093"
+    "id": "genai-main-0093",
+    "sub": "3.1.2"
   },
   {
     "mode": "exam",
@@ -959,7 +1004,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0095"
+    "id": "genai-main-0095",
+    "sub": "3.2.1"
   },
   {
     "mode": "exam",
@@ -976,7 +1022,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0096"
+    "id": "genai-main-0096",
+    "sub": "3.2.1"
   },
   {
     "mode": "comparison",
@@ -993,7 +1040,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0097"
+    "id": "genai-main-0097",
+    "sub": "3.2.1"
   },
   {
     "mode": "exam",
@@ -1010,7 +1058,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.2",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0098"
+    "id": "genai-main-0098",
+    "sub": "3.2.1"
   },
   {
     "mode": "exam",
@@ -1027,7 +1076,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0099"
+    "id": "genai-main-0099",
+    "sub": "3.2.1"
   },
   {
     "mode": "exam",
@@ -1044,7 +1094,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0100"
+    "id": "genai-main-0100",
+    "sub": "3.2.1"
   },
   {
     "mode": "comparison",
@@ -1061,7 +1112,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0102"
+    "id": "genai-main-0102",
+    "sub": "3.2.1"
   },
   {
     "mode": "exam",
@@ -1078,7 +1130,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0103"
+    "id": "genai-main-0103",
+    "sub": "2.2.1"
   },
   {
     "mode": "exam",
@@ -1095,7 +1148,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0104"
+    "id": "genai-main-0104",
+    "sub": "2.2.1"
   },
   {
     "mode": "comparison",
@@ -1112,7 +1166,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0105"
+    "id": "genai-main-0105",
+    "sub": "2.2.1"
   },
   {
     "mode": "exam",
@@ -1129,7 +1184,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
-    "id": "genai-main-0106"
+    "id": "genai-main-0106",
+    "sub": "2.2.1"
   },
   {
     "mode": "exam",
@@ -1146,7 +1202,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.2",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0107"
+    "id": "genai-main-0107",
+    "sub": "2.2.1"
   },
   {
     "mode": "exam",
@@ -1163,7 +1220,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
-    "id": "genai-main-0108"
+    "id": "genai-main-0108",
+    "sub": "2.2.1"
   },
   {
     "mode": "exam",
@@ -1180,7 +1238,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0109"
+    "id": "genai-main-0109",
+    "sub": "2.2.1"
   },
   {
     "mode": "exam",
@@ -1197,7 +1256,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
-    "id": "genai-main-0110"
+    "id": "genai-main-0110",
+    "sub": "2.2.1"
   },
   {
     "mode": "comparison",
@@ -1214,7 +1274,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0111"
+    "id": "genai-main-0111",
+    "sub": "2.2.2"
   },
   {
     "mode": "exam",
@@ -1231,7 +1292,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "4.3",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
-    "id": "genai-main-0121"
+    "id": "genai-main-0121",
+    "sub": "4.3.2"
   },
   {
     "mode": "exam",
@@ -1248,7 +1310,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "4.3",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
-    "id": "genai-main-0122"
+    "id": "genai-main-0122",
+    "sub": "4.3.6"
   },
   {
     "mode": "comparison",
@@ -1265,7 +1328,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "4.3",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
-    "id": "genai-main-0123"
+    "id": "genai-main-0123",
+    "sub": "4.3.1"
   },
   {
     "mode": "exam",
@@ -1282,7 +1346,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "4.3",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
-    "id": "genai-main-0124"
+    "id": "genai-main-0124",
+    "sub": "4.3.3"
   },
   {
     "mode": "exam",
@@ -1299,7 +1364,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "4.3",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/monitoring.html",
-    "id": "genai-main-0125"
+    "id": "genai-main-0125",
+    "sub": "4.3.6"
   },
   {
     "mode": "exam",
@@ -1352,7 +1418,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "4.3",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
-    "id": "genai-main-0128"
+    "id": "genai-main-0128",
+    "sub": "4.3.3"
   },
   {
     "mode": "comparison",
@@ -1369,6 +1436,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "4.3",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
-    "id": "genai-main-0129"
+    "id": "genai-main-0129",
+    "sub": "4.3.6"
   }
 ];
