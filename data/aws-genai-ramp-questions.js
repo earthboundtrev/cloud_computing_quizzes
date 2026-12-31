@@ -52,7 +52,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html",
     "q": "A platform team must share versioned Bedrock prompts across dev, stage, and prod with IAM-controlled updates and an audit trail for compliance reviews. What should you use?",
     "options": [
-      "Hard-code prompt strings in Lambda environment variables with no versions",
+      "Hard-code prompt strings in Lambda environment variables with no versions, IAM review workflow, or cross-environment audit trail for compliance",
       "Amazon Bedrock Prompt Management with draft and numbered versions plus IAM-controlled production deploys",
       "Store production prompts in a shared SSM parameter with no version history or deploy audit trail",
       "Paste prompt text into each client build and rely on app-store releases for every wording change"
@@ -697,8 +697,8 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html",
     "q": "Production users see the prior product name after operators promoted a new Prompt Management version. CloudWatch shows the runtime still passes the old version ARN. What troubleshooting step should engineers take FIRST?",
     "options": [
-      "Verify the application references the promoted Prompt Management version ARN and redeploy config if it still points to the old version",
-      "Fine-tune the foundation model because prompt edits always require custom model retraining",
+      "Verify the runtime uses the promoted Prompt Management version ARN and redeploy if config still points to the old version",
+      "Fine-tune the foundation model because every prompt wording change always requires full custom model retraining before you check version pointers",
       "Delete the prior prompt version before checking which ARN the runtime references",
       "Disable Prompt Management and hard-code strings in git with no version history"
     ],
@@ -906,7 +906,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "InvokeModel returns AccessDeniedException though IAM policy looks broad. NEXT check?",
     "options": [
       "Confirm the model is supported in the Region, SCPs allow invoke, and the policy resource ARN matches the model or KB",
-      "Increase temperature until AccessDeniedException errors stop appearing in client logs",
+      "Increase foundation model temperature on every InvokeModel retry until AccessDeniedException errors stop appearing in client logs without checking Region support or SCPs",
       "Delete the VPC so Bedrock calls leave the private network and use public endpoints",
       "Disable CloudWatch so AccessDenied metrics are not recorded for the chat API"
     ],
@@ -1819,7 +1819,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Auditors need who invoked which model and when for a regulated workload. Which logging approach satisfies traceability?",
     "options": [
       "Enable CloudTrail management events for Bedrock InvokeModel and Converse calls and retain the trail",
-      "Turn off account logging to minimize CloudTrail storage cost in the compliance OU",
+      "Turn off account logging across the compliance OU to minimize CloudTrail storage cost even when auditors require invoke traceability",
       "Log failed Bedrock requests to application stdout on developer laptops with no central store",
       "Ask users to self-report model usage in a shared spreadsheet each week for auditors"
     ],
