@@ -1,28 +1,33 @@
 # Issue #101 retro — phase-scaled daily plan split per domain
 
+**Purpose:** PR [#237](https://github.com/earthboundtrev/cloud_computing_quizzes/pull/237) merged implementation for phase-scaled daily plan (#101). This retro records verified **BUGBOT → TESTS → ARCHITECT** pipeline review on code head [`2cd1778`](https://github.com/earthboundtrev/cloud_computing_quizzes/commit/2cd1778f18f7b2a489e9bcca0fb17c0d56a5e002) after merge (post-merge docs follow-up, same pattern as [#198](https://github.com/earthboundtrev/cloud_computing_quizzes/issues/198) / PR #211).
+
 | Field | Value |
 |-------|--------|
-| Issue | [#101](https://github.com/earthboundtrev/cloud_computing_quizzes/issues/101) — **OPEN** (`Refs #101` only) |
-| PR | [#237](https://github.com/earthboundtrev/cloud_computing_quizzes/pull/237) |
+| Issue | [#101](https://github.com/earthboundtrev/cloud_computing_quizzes/issues/101) — **OPEN** (`Refs #101` only; merge did not auto-close) |
+| PR | [#237](https://github.com/earthboundtrev/cloud_computing_quizzes/pull/237) — **merged** |
 | Branch | `cursor/daily-plan-phase-101-053d` |
-| **Head SHA** | `5d3f5a1c2cad29c0768a99dbbc280cad620a086e` |
+| Merge commit | [`b243969`](https://github.com/earthboundtrev/cloud_computing_quizzes/commit/b2439695ef07a69bf5528546724b9a9e3ab18708) |
+| **Code head (Bugbot / Architect / CI / Tester)** | [`2cd1778`](https://github.com/earthboundtrev/cloud_computing_quizzes/commit/2cd1778f18f7b2a489e9bcca0fb17c0d56a5e002) |
+| Diff range | `824d71a..2cd1778` |
 | Cache | **cloudcram-v97** (`sw.js` + `build-meta.js`) |
 
 ## Pointer log
 
 | Stage | Status | Notes |
 |-------|--------|--------|
-| IMPLEMENT | Done (R4) | Daily-plan track on all quiz pages; quota met on cert answers |
-| BUGBOT | Pending R4 | After push on R4 head |
-| TESTS | Pass (local R4) | Playwright quiz-only + push→sprint (UTC & NY); prior suites green |
-| ARCHITECT | Pending R4 | No CACHE bump; `daily-plan-track.js?v=4` on 17 quizzes + index |
-| DEPLOY | PR [#237](https://github.com/earthboundtrev/cloud_computing_quizzes/pull/237) open | `Refs #101`; do not merge until human sign-off |
+| IMPLEMENT (#237) | Done | Merged `b243969` @ `2cd1778` (R1–R4 + quiz-page track wiring) |
+| BUGBOT | **Clean** (pass 1 @ `2cd1778`) | `grok-4.6` high — retro pass on merged diff |
+| TESTS | **Pass** | CI green @ `2cd1778`; daily-plan Node suite + Playwright in `lint.yml` |
+| ARCHITECT | **Merge-ready** (pass 1 @ `2cd1778`) | Storage / SW / cross-tab; no blockers |
+| DEPLOY (#237) | **Merged** | Human merge; CI 9/9 @ `2cd1778` |
+| DEPLOY (retro) | **Open PR** | This file only; `Refs #101` |
 
 ## Scope
 
 - Phase-scaled daily plan per domain (Build/Push/Sprint/Taper/exam day)
-- Streak uses picker floor; plan bar uses phase total (#86 tomorrow rule for total bumps)
-- `quotaLog` in `cloudcram_readiness_v1`, 120-day prune
+- Streak uses picker floor; plan bar uses phase total (#86 frozen-today via `quotaLog`)
+- `quotaLog` in `cloudcram_readiness_v1`, 120-day prune; cert quiz pages load engine/hub/track
 - Hub UI: caption + domain chips; `?mode=plan` launch
 
 ## PR #237 review round 1 (addressed)
@@ -35,36 +40,40 @@
 | F3 poison keys | Reject `__proto__` / `prototype` / `constructor` on snap.D |
 | F4 plan session | Validate shape + 16KB cap; clear after quiz start + delete broadcast |
 
-Deferred: F2 integer bounds, F6 queue caps, F7 upgrade window (follow-up issue).
+Deferred (documented, not blockers): F2 integer bounds, F6 queue caps, F7 upgrade window (follow-up issue).
 
-## PR #237 review round 3 (Tester regressions vs `db61f9a`)
+## PR #237 review rounds 3–4 (summary)
 
-| Regression | Fix |
-|------------|-----|
-| Quota row only on plan Start | `lockQuotaForPlan` on hub `refresh({ lockQuota })` + async `onProgress` chain; hub `readExamsState(..., nowMs)` |
-| Hub tabs stale after cert answers | `loadStateMergedPeer` + broadcast `game-answer` → `notifyUiFromStorage`; plan UI on `onUiRefresh`; defer game **heal** persist to `visibilitychange` (render stays write-free) |
-| Min-1 only when `total < domains` | Give 1 to each gap domain first (weak-first when tight), then deficit largest-remainder |
-
-**Split assertions (mastery 0):** AIF Push 15 → `3,3,4,3,2`; Sprint 25 → `5,6,6,4,4`; OCI total 4 → four domains `1,1,1,1` or weakest four when >4 gaps; equal 10-domain sorted → 15: five `2`s + five `1`s; 25: five `3`s + five `2`s.
-
-**Playwright 3-tab (UTC + NY):** idle `maxLsAfterSettle=0`, `maxRenderDelta=0`, `lsWritesAtSettle=4,4,4`; after 3 cert answers in another tab, hubs show `Start 12 questions` within 2s, post-cross `crossMaxLs=0`, `crossMaxRender=1`.
-
-## PR #237 review round 4 (quiz pages missing plan track)
-
-| Root cause | Fix |
-|------------|-----|
-| Only `index.html` loaded `daily-plan-engine` / `hub` / `track` | All 17 `*_quiz.html` load `exams-persist` + engine + hub + `daily-plan-track.js` before `gamification.js` |
-| `lockQuota` / `met` lived in UI-only path | `lockQuotaForPlan` + `maybeMarkQuotaMet` in `daily-plan-track.js`; hub UI delegates; `onProgress` after every answer |
-| Hub missed met after quiz-only day | Hub `refresh` runs `maybeMarkQuotaMet` (met flip only); `lockQuota` only on open / visibility |
-
-**Playwright (UTC + America/New_York):** quiz-only 15 cert answers → fresh hub `{total:15, met:true}`; push hub lock → sprint exam → 26 quiz answers → `{total:15, met:true}`.
+| Area | Fix |
+|------|-----|
+| Quota lock / met | `lockQuotaForPlan` + `maybeMarkQuotaMet` in `daily-plan-track.js`; hub + all 17 quiz shells |
+| Multi-tab hub UI | `loadStateMergedPeer`, broadcast `game-answer` → `notifyUiFromStorage`; heal persist on `visibilitychange` only |
+| Domain split | Min-1 per gap domain, then deficit largest-remainder (`sum === total` tests) |
 
 ## Bugbot runs
 
 | When (UTC) | Model | Head | Clean | Summary |
 |------------|-------|------|-------|---------|
+| 2025-12-31 | `grok-4.6` (high effort, local) | `2cd1778` | **Yes** | No blocker bugs on `824d71a..2cd1778`: quota freeze/met paths, split invariants, plan-session validation, and precache keys hold. **Low (out-of-scope / follow-up):** (1) hub `daily-plan-ui.refresh()` has no in-flight serialization — rapid `onUiRefresh` could paint plan chrome out of order briefly; (2) background hub tabs defer game disk heal until `visibilitychange` — UI reads merged peer/pending answers but `localStorage` may lag until focus (intentional R3 tradeoff). |
 
 ## Architect runs
 
-| When (UTC) | Model | Head | Verdict |
-|------------|-------|------|---------|
+| When (UTC) | Model | Head | Verdict | Notes |
+|------------|-------|------|---------|-------|
+| 2025-12-31 | `grok-4.6` (high effort, local) | `2cd1778` | **Merge-ready** | AC met for #101 daily plan, `?mode=plan`, quotaLog freeze, hub + cert wiring, `cloudcram-v97` precache, Node/Playwright coverage. **Non-blockers:** deferred F2/F6/F7 from R1; visibility-deferred game heal (see Bugbot low #2). PR #237 security review reported **CLEAN** during implementation rounds — not re-run in this retro pass. |
+
+## Tests (verified @ merge)
+
+| Check | Result |
+|-------|--------|
+| `node scripts/test-daily-plan-engine.js` | Pass |
+| `node scripts/test-daily-plan-quota.js` | Pass |
+| `node scripts/test-daily-plan-quota-hub-lock.js` | Pass |
+| `node scripts/test-daily-plan-launch.js` | Pass |
+| `node scripts/test-readiness-v2.js` (quota paths) | Pass (in CI suite) |
+| `node scripts/playwright-daily-plan-101.mjs` | Pass (`TZ=UTC`, `TZ=America/New_York`) |
+| GitHub Actions `lint.yml` @ `2cd1778` | **9/9 success** |
+
+## Follow-up PRs
+
+- **This retro PR** — pipeline evidence only (`Refs #101`); no runtime asset changes.
