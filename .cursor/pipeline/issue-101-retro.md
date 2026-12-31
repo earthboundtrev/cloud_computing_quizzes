@@ -12,10 +12,10 @@
 
 | Stage | Status | Notes |
 |-------|--------|--------|
-| IMPLEMENT | Done (R3) | Quota lock any entry; cross-tab hub UI; min-1 split restored |
-| BUGBOT | Pending R3 | After push on R3 head |
-| TESTS | Pass (local R3) | `test-daily-plan-quota-hub-lock`, engine, Playwright UTC+NY |
-| ARCHITECT | Pending R3 | No CACHE bump; ?v=24 / engine+hub+ui+track+merge |
+| IMPLEMENT | Done (R4) | Daily-plan track on all quiz pages; quota met on cert answers |
+| BUGBOT | Pending R4 | After push on R4 head |
+| TESTS | Pass (local R4) | Playwright quiz-only + push→sprint (UTC & NY); prior suites green |
+| ARCHITECT | Pending R4 | No CACHE bump; `daily-plan-track.js?v=4` on 17 quizzes + index |
 | DEPLOY | PR [#237](https://github.com/earthboundtrev/cloud_computing_quizzes/pull/237) open | `Refs #101`; do not merge until human sign-off |
 
 ## Scope

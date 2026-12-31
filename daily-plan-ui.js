@@ -49,34 +49,19 @@
   }
 
   function ensureQuotaRow(plan) {
-    var rp = persist();
-    if (!rp || !plan || !plan.active) return Promise.resolve(false);
-    var ls = typeof localStorage !== 'undefined' ? localStorage : null;
-    var locks = typeof navigator !== 'undefined' ? navigator.locks : null;
-    if (!ls || (window.cloudCramStorageWritesBlocked && window.cloudCramStorageWritesBlocked())) {
-      return Promise.resolve(false);
+    var track =
+      typeof CloudCramDailyPlanTrack !== 'undefined' ? CloudCramDailyPlanTrack : null;
+    if (track && track.lockQuotaForPlan) {
+      return track.lockQuotaForPlan(plan);
     }
-    var dayRow = null;
-    try {
-      var raw = ls.getItem(rp.STORAGE_KEY);
-      var st = rp.stateFromRaw(raw);
-      if (st && st.quotaLog && st.quotaLog[plan.quizId]) {
-        dayRow = st.quotaLog[plan.quizId][plan.today];
-      }
-    } catch (eRead) {}
-    if (dayRow && dayRow.total != null) return Promise.resolve(false);
-    return rp
-      .ensureQuotaDay({
-        quizId: plan.quizId,
-        dateStr: plan.today,
-        total: plan.planTotal,
-        localStorage: ls,
-        locks: locks
-      })
-      .catch(function (err) {
-        logPersistRejection('ensureQuotaDay failed', err);
-        return null;
-      });
+    return Promise.resolve(false);
+  }
+
+  function syncMetIfDue(plan) {
+    var track =
+      typeof CloudCramDailyPlanTrack !== 'undefined' ? CloudCramDailyPlanTrack : null;
+    if (!track || !track.maybeMarkQuotaMet || !plan) return Promise.resolve();
+    return track.maybeMarkQuotaMet(plan, { skipUiRefresh: true });
   }
 
   function renderExamDay(host) {
@@ -148,18 +133,7 @@
     }
   }
 
-  function refresh(opts) {
-    opts = opts || {};
-    if (typeof document === 'undefined') return;
-    var h = hub();
-    if (!h) return;
-    var plan = h.computePlan();
-    var host = document.getElementById('game-launcher');
-    if (!host) return;
-    injectStyles();
-    if (opts.lockQuota && plan && plan.active && !plan.examDay) {
-      ensureQuotaRow(plan);
-    }
+  function paintPlan(host, plan) {
     if (!plan || !plan.active) {
       var old = host.querySelector('.daily-plan-exam-day');
       if (old) old.remove();
@@ -170,6 +144,35 @@
       return;
     }
     renderPlanChrome(host, plan);
+  }
+
+  function refresh(opts) {
+    opts = opts || {};
+    if (typeof document === 'undefined') return;
+    var h = hub();
+    if (!h) return;
+    var host = document.getElementById('game-launcher');
+    if (!host) return;
+    injectStyles();
+    var plan = h.computePlan();
+    var chain = Promise.resolve();
+    if (opts.lockQuota && plan && plan.active && !plan.examDay) {
+      chain = ensureQuotaRow(plan);
+    }
+    chain
+      .then(function () {
+        var live = h.computePlan();
+        return syncMetIfDue(live).then(function () {
+          return h.computePlan();
+        });
+      })
+      .then(function (livePlan) {
+        paintPlan(host, livePlan);
+      })
+      .catch(function (err) {
+        logPersistRejection('refresh failed', err);
+        paintPlan(host, h.computePlan());
+      });
   }
 
   function install() {

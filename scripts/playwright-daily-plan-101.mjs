@@ -288,6 +288,165 @@ try {
   );
   await tabCtx.close();
 
+  async function readAz900QuotaRow(page, dayYmd) {
+    return page.evaluate(function (day) {
+      var raw = localStorage.getItem('cloudcram_readiness_v1');
+      if (!raw) return null;
+      var st = JSON.parse(raw);
+      if (!st.quotaLog || !st.quotaLog.az900 || !st.quotaLog.az900[day]) return null;
+      return st.quotaLog.az900[day];
+    }, dayYmd);
+  }
+
+  async function runQuizQuotaSuites(timezoneId, clockIso, dayYmd, label) {
+    const qCtx = await browser.newContext({
+      viewport: { width: 360, height: 800 },
+      timezoneId: timezoneId
+    });
+    await qCtx.clock.install({ time: new Date(clockIso) });
+    await qCtx.addInitScript(function (day) {
+      if (navigator.serviceWorker && navigator.serviceWorker.register) {
+        navigator.serviceWorker.register = () =>
+          Promise.resolve({ unregister: async () => true, update: async () => {} });
+      }
+      localStorage.setItem(
+        'cloudcram_game_v1',
+        JSON.stringify({
+          v: 1,
+          firstRunDone: true,
+          dailyGoal: 3,
+          streak: 0,
+          xpEvents: {},
+          totalXp: 0,
+          answerDedup: {},
+          dayRecords: {}
+        })
+      );
+      localStorage.setItem(
+        'cloudcram_exams_v1',
+        JSON.stringify({
+          az900: { date: '2026-06-20', targetPct: 70, setAt: day, taken: false }
+        })
+      );
+    }, dayYmd);
+
+    const quizOnly = await qCtx.newPage();
+    await quizOnly.goto(base + '/az900_azure_fundamentals_quiz.html', {
+      waitUntil: 'load',
+      timeout: 60000
+    });
+    await quizOnly.waitForTimeout(2000);
+    for (let ai = 0; ai < 15; ai++) {
+      await quizOnly.evaluate(function (n) {
+        return window.CloudCramGame.recordAnswer('quiz-only-met', 'az900:only-' + n);
+      }, ai);
+    }
+    if (await quizOnly.evaluate(() => typeof window.CloudCramDailyPlanTrack !== 'undefined')) {
+      await quizOnly.evaluate(function () {
+        return window.CloudCramDailyPlanTrack.onProgress();
+      });
+    }
+    await quizOnly.waitForTimeout(400);
+    const hubAfterQuiz = await qCtx.newPage();
+    await hubAfterQuiz.goto(base + '/index.html', { waitUntil: 'load', timeout: 60000 });
+    await hubAfterQuiz.waitForTimeout(2500);
+    const row1 = await readAz900QuotaRow(hubAfterQuiz, dayYmd);
+    if (!row1 || row1.total !== 15 || row1.met !== true) {
+      throw new Error(
+        label + ' quiz-only met: expected {total:15,met:true}, got ' + JSON.stringify(row1)
+      );
+    }
+    await qCtx.close();
+
+    const sprintCtx = await browser.newContext({
+      viewport: { width: 360, height: 800 },
+      timezoneId: timezoneId
+    });
+    await sprintCtx.clock.install({ time: new Date(clockIso) });
+    await sprintCtx.addInitScript(function (day) {
+      if (navigator.serviceWorker && navigator.serviceWorker.register) {
+        navigator.serviceWorker.register = () =>
+          Promise.resolve({ unregister: async () => true, update: async () => {} });
+      }
+      localStorage.setItem(
+        'cloudcram_game_v1',
+        JSON.stringify({
+          v: 1,
+          firstRunDone: true,
+          dailyGoal: 3,
+          streak: 0,
+          xpEvents: {},
+          totalXp: 0,
+          answerDedup: {},
+          dayRecords: {}
+        })
+      );
+      localStorage.setItem(
+        'cloudcram_exams_v1',
+        JSON.stringify({
+          az900: { date: '2026-06-20', targetPct: 70, setAt: day, taken: false }
+        })
+      );
+    }, dayYmd);
+    const hubLock = await sprintCtx.newPage();
+    await hubLock.goto(base + '/index.html', { waitUntil: 'load', timeout: 60000 });
+    await hubLock.waitForFunction(
+      function () {
+        var p = window.CloudCramDailyPlanHub && window.CloudCramDailyPlanHub.computePlan();
+        return p && p.active && p.planTotal === 15;
+      },
+      null,
+      { timeout: 30000 }
+    );
+    await hubLock.evaluate(function () {
+      var p = window.CloudCramDailyPlanHub.computePlan();
+      return window.CloudCramDailyPlanTrack.lockQuotaForPlan(p);
+    });
+    await hubLock.waitForTimeout(800);
+    await hubLock.evaluate(function (day) {
+      localStorage.setItem(
+        'cloudcram_exams_v1',
+        JSON.stringify({
+          az900: { date: '2026-06-12', targetPct: 70, setAt: day, taken: false }
+        })
+      );
+    }, dayYmd);
+    const sprintQuiz = await sprintCtx.newPage();
+    await sprintQuiz.goto(base + '/az900_azure_fundamentals_quiz.html', {
+      waitUntil: 'load',
+      timeout: 60000
+    });
+    await sprintQuiz.waitForTimeout(2000);
+    for (let bi = 0; bi < 26; bi++) {
+      await sprintQuiz.evaluate(function (n) {
+        return window.CloudCramGame.recordAnswer('push-sprint', 'az900:sprint-' + n);
+      }, bi);
+    }
+    await sprintQuiz.evaluate(function () {
+      if (window.CloudCramGame.flushPendingGameWrites) {
+        return window.CloudCramGame.flushPendingGameWrites();
+      }
+    });
+    await sprintQuiz.evaluate(function () {
+      return window.CloudCramDailyPlanTrack.onProgress();
+    });
+    await sprintQuiz.waitForTimeout(400);
+    const hubCheck = await sprintCtx.newPage();
+    await hubCheck.goto(base + '/index.html', { waitUntil: 'load', timeout: 60000 });
+    await hubCheck.waitForTimeout(2500);
+    const row2 = await readAz900QuotaRow(hubCheck, dayYmd);
+    if (!row2 || row2.total !== 15 || row2.met !== true) {
+      throw new Error(
+        label + ' push-sprint met: expected {total:15,met:true}, got ' + JSON.stringify(row2)
+      );
+    }
+    await sprintCtx.close();
+    console.log('✓ quiz quota (' + label + '): quiz-only + push→sprint');
+  }
+
+  await runQuizQuotaSuites('UTC', '2026-06-01T12:00:00Z', '2026-06-01', 'TZ=UTC');
+  await runQuizQuotaSuites('America/New_York', '2026-06-01T08:00:00-04:00', '2026-06-01', 'TZ=NY');
+
   console.log('✓ playwright daily plan #101');
 } finally {
   await browser.close();

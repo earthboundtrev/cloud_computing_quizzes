@@ -147,7 +147,7 @@ async function main() {
   assert.strictEqual(plan.planTotal, 15);
   assert.strictEqual(eng.phaseForDaysLeft(plan.daysUntil), eng.PHASE_PUSH);
 
-  await ui.lockQuotaForPlan(plan);
+  await track.lockQuotaForPlan(plan);
 
   ls.setItem(
     CloudCramExamsPersist.STORAGE_KEY,
