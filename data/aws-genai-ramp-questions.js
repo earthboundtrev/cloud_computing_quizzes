@@ -640,16 +640,16 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "topic": "Foundation model selection",
     "obj": "1.2",
     "level": 5,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/custom-models.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/deploy-custom-model-on-demand.html",
     "q": "After a Bedrock custom model training job completes, application teams need to invoke that model from us-west-2 with IAM controls. What is the correct invocation path?",
     "options": [
-      "Use the custom model ARN with InvokeModel in the training Region",
+      "Deploy the custom model in us-west-2 and call InvokeModel with the deployment ARN",
       "Copy weight files to EBS volumes and serve them with a custom HTTP wrapper",
       "Invoke the custom model through SageMaker even though it was trained in Bedrock",
       "Publish the custom model artifacts to a public S3 bucket"
     ],
     "correct": 0,
-    "explain": "Custom models appear as Bedrock model IDs/ARNs in the Region where training was provisioned.",
+    "explain": "On-demand custom model inference uses the custom model deployment ARN after the trained model is deployed in the invocation Region. Strongest distractor: \"Invoke the custom model through SageMaker even though it was trained in Bedrock\" — a Bedrock custom model is invoked through a Bedrock deployment ARN, not by moving the job to SageMaker.",
     "sub": "1.2.4"
   },
   {
@@ -1988,7 +1988,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A game studio centralizes NPC dialogue prompts in Amazon Bedrock Prompt Management. Release managers must promote tested prompt versions from DRAFT to production after security signs off, with auditors able to trace who deployed each version. Which TWO actions should the team take? (Pick 2)",
     "options": [
       "Promote tested prompt versions through Bedrock Prompt Management versions with IAM change-control",
-      "Require approval tickets linked to prompt version deploys before production pointers move",
+      "Require approval tickets linked to prompt version deploys before a numbered version is promoted",
       "Edit production prompt strings in the mobile app bundle on each store release cycle",
       "Share DRAFT prompt text in public chat channels for faster informal reviews",
       "Disable prompt versioning so each deploy overwrites the prior production prompt"
@@ -2010,8 +2010,8 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference.html",
     "q": "An airline runs overnight crew-schedule summarization with Bedrock batch inference while passengers use the same account for interactive chat assistants. Finance cannot attribute spend to either workload in Cost Explorer today. Which TWO actions should the team take? (Pick 2)",
     "options": [
-      "Tag batch and interactive workloads with distinct cost allocation tags for Cost Explorer",
-      "Route overnight summarization through Bedrock batch inference while chat stays on-demand",
+      "Tag batch jobs and interactive chat with distinct cost allocation tags for Cost Explorer",
+      "Activate those cost allocation tags and filter Cost Explorer so finance can attribute Bedrock spend by workload",
       "Merge workloads onto one untagged IAM role to simplify monthly reports",
       "Disable CloudWatch metrics for Bedrock to hide overnight batch spend",
       "Run interactive chat through batch jobs to reduce API call counts"
@@ -2020,7 +2020,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Finance needs dimensioned usage: allocation tags plus separating batch versus on-demand inference paths—not hiding telemetry or forcing chat through batch.",
+    "explain": "Finance needs distinct cost allocation tags on batch and chat, then Cost Explorer filters on those activated tags.",
     "type": "multi",
     "sub": "4.1.2"
   },
@@ -3303,12 +3303,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Engineering debates fixed-size chunks versus semantic splits for API reference docs where code blocks must stay intact. Broken samples in retrieved context caused wrong SDK answers last sprint. What ingestion approach best protects code fidelity?",
     "options": [
       "Configure chunking that respects structure—such as markdown or hierarchical boundaries—so code blocks stay whole",
-      "Disable overlap and split each document at exactly five hundred characters regardless of syntax while keeping overlap small enough for the retrieve latency budget while keeping overlap small enough for the retrieve latency budget",
+      "Disable overlap and split each document at exactly five hundred characters regardless of syntax while keeping overlap small enough for the retrieve latency budget",
       "Store code samples in S3 tags while ingesting narrative text so vectors skip executable lines",
       "Ingest the repository as one chunk per file so retrieve returns the full source file"
     ],
     "correct": 0,
-    "explain": "Structure-aware chunking keeps logical units like code fences intact, improving retrieval quality for technical references. Strongest distractor: \"Disable overlap and split each document at exactly five hundred characters regardless of syntax while keeping overlap small enough for the retrieve latency budget while keeping overlap small enough for the retrieve latency budget\" — blind five-hundred-character splits cut through code blocks and break SDK samples that must stay intact.",
+    "explain": "Structure-aware chunking keeps logical units like code fences intact, improving retrieval quality for technical references. Strongest distractor: \"Disable overlap and split each document at exactly five hundred characters regardless of syntax while keeping overlap small enough for the retrieve latency budget\" — blind five-hundred-character splits cut through code blocks and break SDK samples that must stay intact.",
     "sub": "1.5.1"
   },
   {
@@ -3321,7 +3321,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A mortgage assistant must quote retrieved disclosure paragraphs verbatim in answers when regulations demand exact wording. The team already uses RetrieveAndGenerate. Which response handling practice supports auditability?",
     "options": [
       "Surface citation content and retrieved text alongside generated answers so auditors can match sources",
-      "Strip citation payloads in the API response to reduce payload size sent to the mobile client and store the citation payload with the generated answer for auditors and store the citation payload with the generated answer for auditors",
+      "Strip citation payloads in the API response to reduce payload size sent to the mobile client and store the citation payload with the generated answer for auditors",
       "Ask the model to summarize citations in freer language so customers see shorter paragraphs",
       "Turn off retrieval when users request regulated disclosures so answers come from model memory"
     ],
@@ -3363,12 +3363,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Nightly sync ingests updated runbooks into a Knowledge Base. Operators still see stale troubleshooting steps in RAG answers eight hours after editors publish fixes. Ingestion jobs show SUCCESS. What retrieval-side gap is MOST likely?",
     "options": [
       "The application caches retrieve results or prompts and does not issue fresh queries after sync completes",
-      "The embedding model rolls back vectors on document change so stale chunks stay in the index until an operator manually clears the application retrieve cache until an operator manually clears the application retrieve cache",
+      "The embedding model rolls back vectors on document change so stale chunks stay in the index until an operator manually clears the application retrieve cache",
       "Hybrid search refuses to index documents updated within twenty-four hours of a prior sync job",
       "RetrieveAndGenerate ignores incremental syncs unless operators delete the knowledge base manually"
     ],
     "correct": 0,
-    "explain": "Successful ingestion updates vectors, but client-side caching of retrieve output can serve stale passages until caches invalidate. Strongest distractor: \"The embedding model rolls back vectors on document change so stale chunks stay in the index until an operator manually clears the application retrieve cache until an operator manually clears the application retrieve cache\" — incremental sync updates chunks; the API does not require rebuilding the knowledge base for fresh content.",
+    "explain": "Successful ingestion updates vectors, but client-side caching of retrieve output can serve stale passages until caches invalidate. Strongest distractor: \"The embedding model rolls back vectors on document change so stale chunks stay in the index until an operator manually clears the application retrieve cache\" — incremental sync updates chunks; the API does not require rebuilding the knowledge base for fresh content.",
     "sub": "1.5.3"
   },
   {
@@ -3399,12 +3399,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Peak traffic will hit three thousand concurrent retrieve-and-generate sessions on a shared Knowledge Base while finance caps additional OpenSearch Serverless OCUs. Architects must keep P95 retrieve under three hundred milliseconds. Which design tradeoff is MOST sound before launch?",
     "options": [
       "Load-test retrieve with production-like filters, tune top-k and reranking, and validate OCU headroom against peak queries",
-      "Remove hybrid search at launch so keyword indices shrink and latency stays flat with no retrieve load measurement before finance approves any additional OpenSearch Serverless OCU spend before finance approves any additional OpenSearch Serverless OCU spend",
+      "Remove hybrid search at launch so keyword indices shrink and latency stays flat with no retrieve load measurement before finance approves any additional OpenSearch Serverless OCU spend",
       "Move chunk text into the user prompt and skip the knowledge base to eliminate vector query time",
       "Schedule retrieve-and-generate during off-peak hours so OpenSearch avoids concurrent load spikes"
     ],
     "correct": 0,
-    "explain": "Latency caps under fixed OCU budgets need empirical retrieve load tests with real top-k, rerank, and filter settings—not unmeasured shortcuts. Strongest distractor: \"Remove hybrid search at launch so keyword indices shrink and latency stays flat with no retrieve load measurement before finance approves any additional OpenSearch Serverless OCU spend before finance approves any additional OpenSearch Serverless OCU spend\" — dropping hybrid without load data ignores recall regressions and does not prove sub-three-hundred-millisecond P95 at peak concurrency.",
+    "explain": "Latency caps under fixed OCU budgets need empirical retrieve load tests with real top-k, rerank, and filter settings—not unmeasured shortcuts. Strongest distractor: \"Remove hybrid search at launch so keyword indices shrink and latency stays flat with no retrieve load measurement before finance approves any additional OpenSearch Serverless OCU spend\" — dropping hybrid without load data ignores recall regressions and does not prove sub-three-hundred-millisecond P95 at peak concurrency.",
     "sub": "1.5.3"
   },
   {
@@ -3936,17 +3936,17 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "reviewed13": true,
     "q": "Contact-center transcripts include speaker labels, filler words, and account numbers. The Bedrock coach model scores agents poorly when fillers dominate the prompt. Supervisors still need account numbers replaced with tokens. Which TWO preprocessing steps should run? (Pick 2)",
     "options": [
-      "Strip filler tokens, keep speaker labels, and replace account numbers with stable placeholders before InvokeModel",
+      "Strip filler tokens and keep speaker labels before the coach model scores the transcript",
       "Send raw transcripts and instruct the coach model to overlook fillers whenever the score would drop",
       "Delete speaker labels so the model cannot tell agent speech from customer speech during scoring",
       "Hash the entire transcript into one token so account numbers never appear as readable text",
-      "Run Comprehend PII detection to verify account tokens are masked before the coach model scores the transcript"
+      "Replace account numbers with stable placeholders and verify masking with Comprehend PII detection"
     ],
     "correct": [
       0,
       4
     ],
-    "explain": "Cleaning fillers and tokenizing account numbers improves scoring while preserving speaker turns. Strongest distractor: \"Delete speaker labels so the model cannot tell agent speech from customer speech during scoring\" — removing speakers makes coaching scores less accurate.",
+    "explain": "Strip fillers while keeping speaker labels, and replace account numbers with tokens that Comprehend can verify before scoring. Strongest distractor: \"Delete speaker labels so the model cannot tell agent speech from customer speech during scoring\" — removing speakers makes coaching scores less accurate.",
     "type": "multi"
   },
   {
@@ -4012,13 +4012,13 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Raise numberOfResults to 200 so both the table and memo appear somewhere in an oversized prompt",
       "Disable retrieval and ask the model to recall last year of churn from parametric memory",
       "Rewrite each analyst question to a single keyword so compound requests never reach the retriever",
-      "Keep the latency budget by issuing the extra retrieve call for the missing churn table"
+      "Spend the extra Bedrock call on a query rewrite that splits churn metrics from the pricing memo"
     ],
     "correct": [
       0,
       4
     ],
-    "explain": "Query decomposition retrieves evidence for each part of a compound question. Strongest distractor: \"Raise numberOfResults to 200 so both the table and memo appear somewhere in an oversized prompt\" — huge top-k floods context and still may miss the right table.",
+    "explain": "Decompose the compound question, then use the extra call to rewrite it into churn and memo subqueries before retrieve. Strongest distractor: \"Raise numberOfResults to 200 so both the table and memo appear somewhere in an oversized prompt\" — huge top-k floods context and still may miss the right table.",
     "type": "multi"
   },
   {
@@ -5412,7 +5412,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Show retrieved citations, a confidence or grounding score, and a short rationale next to the checklist",
       "Hide retrieval sources in the loan-officer UI so officers are not distracted and treat each checklist as equally certain",
       "Display a random confidence percentage that is not tied to retrieval or grounding scores",
-      "Ask officers to trust the model because Professional exams do not require explanations"
+      "Show the checklist paragraph only and tell officers the model score is confidential"
     ],
     "correct": 0,
     "explain": "Citations plus a grounding or confidence signal make the recommendation reviewable. Strongest distractor: \"Hide retrieval sources in the loan-officer UI so officers are not distracted and treat each checklist as equally certain\" — hiding sources violates the transparency requirement."
@@ -5653,7 +5653,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Retain invocation logs with prompt version so the toxic slice can be replayed",
       "Disable logging on informal tickets because those users complain less often",
       "Treat a flat formal-ticket score as proof that informal toxicity did not change",
-      "Wait for social media posts before investigating the prompt change"
+      "Leave informal-ticket toxicity unmonitored until a quarterly model evaluation finishes"
     ],
     "correct": [
       0,
