@@ -1370,23 +1370,5 @@ window.QUESTION_BANK_AWS_GENAI = [
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-main-0129"
-  },
-  {
-    "mode": "exam",
-    "topic": "Data security privacy",
-    "q": "A Lambda function in AWS account A must call Amazon Bedrock InvokeModel in account B for a shared internal tool. Security requires least privilege, no public model ARNs, and auditable cross-account access. What should you implement?",
-    "options": [
-      "Attach a resource-based policy on the foundation model in B that allows account A with no IAM changes in A",
-      "In account B, grant account A permission to invoke via IAM (including cross-account role assumption) and in A use an execution role allowed to assume that role and call bedrock:InvokeModel",
-      "Open a VPC peering link between A and B and invoke Bedrock over private IP with no cross-account IAM trust",
-      "Publish the Bedrock model ID in a public Parameter Store parameter and invoke it from A using the default service role"
-    ],
-    "correct": 1,
-    "explain": "Cross-account Bedrock access uses IAM permissions and role assumption in both accounts; foundation models are not authorized with a standalone resource policy like S3. Strongest distractor: \"Attach a resource-based policy on the foundation model\" — that pattern does not apply to base model invocation across accounts.",
-    "obj": "3.2",
-    "sub": "3.2.3",
-    "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/security_iam.html",
-    "id": "genai-main-0130"
   }
 ];

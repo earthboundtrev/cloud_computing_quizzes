@@ -44,7 +44,7 @@ module.exports.ISSUE13_RETIRE_MAP = {
   'genai-ramp-145': 'genai-ramp-002',
   'genai-ramp-151': 'genai-ramp-115',
   'genai-ramp-149': 'genai-ramp-113',
-  'genai-main-0101': 'genai-main-0130'
+  'genai-main-0101': 'genai-ramp-241'
 };
 
 /** Section 5.3 retag: id → { obj, sub? } */
