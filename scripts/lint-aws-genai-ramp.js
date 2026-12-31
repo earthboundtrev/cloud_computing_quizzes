@@ -372,6 +372,7 @@ function validateFullTrack(all, taskIndex) {
     longestCorrectPercent,
     shortestCorrectPercent
   } = require('./lib/aws-genai-answer-cue-lint');
+  const { wrongOnlyCueBaselineErrors } = require('./lib/aws-genai-wrong-only-cue-baseline-lint');
   const { duplicateOptionSetErrors } = require('./lib/aws-genai-stem-quality');
   const {
     repeatedExplainSentenceErrors,
@@ -468,6 +469,8 @@ function validateFullTrack(all, taskIndex) {
   repeatedSentenceErrors(all, 'aws_genai').forEach(function (e) {
     fail(e);
   });
+
+  wrongOnlyCueBaselineErrors(all).forEach(fail);
 
   console.log(
     'Full track: ' +
