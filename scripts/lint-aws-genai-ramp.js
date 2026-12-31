@@ -20,7 +20,10 @@ const DOMAIN_PCT = { 1: 0.31, 2: 0.26, 3: 0.2, 4: 0.12, 5: 0.11 };
 const DOMAIN_PCT_TOL = 0.03;
 const TASK_MIN = 12;
 const POOL_TARGET = 400;
-const POOL_TOL = 0.05;
+const POOL_TOL = 0;
+const DOMAIN_EXACT = { 1: 130, 2: 102, 3: 78, 4: 47, 5: 43 };
+const SOLE_LONGEST_MAX = 35;
+const SOLE_SHORTEST_MAX = 40;
 const LEVEL_TARGET = { 2: 0.1, 3: 0.35, 4: 0.35, 5: 0.2 };
 const LEVEL_TOL = 0.05;
 const MULTI_MIN_PCT = 25;
@@ -329,8 +332,12 @@ function validateFullTrack(all, taskIndex) {
     }
   });
 
-  Object.keys(DOMAIN_PCT).forEach(function (k) {
+  Object.keys(DOMAIN_EXACT).forEach(function (k) {
     const domain = parseInt(k, 10);
+    const need = DOMAIN_EXACT[k];
+    if (byDomain[domain] !== need) {
+      fail('domain ' + k + ' count ' + byDomain[domain] + ' (need exactly ' + need + ')');
+    }
     const pct = byDomain[domain] / total;
     if (pct < DOMAIN_PCT[k] - DOMAIN_PCT_TOL || pct > DOMAIN_PCT[k] + DOMAIN_PCT_TOL) {
       fail(
@@ -362,8 +369,33 @@ function validateFullTrack(all, taskIndex) {
   const {
     longestCorrectByTaskErrors,
     gap66LongestGuidanceErrors,
-    longestCorrectPercent
+    longestCorrectPercent,
+    shortestCorrectPercent
   } = require('./lib/aws-genai-answer-cue-lint');
+  const {
+    stemPlaceholderErrors,
+    duplicateOptionSetErrors
+  } = require('./lib/aws-genai-stem-quality');
+  const bankShortPct = shortestCorrectPercent(all);
+  const bankLongPct = longestCorrectPercent(all);
+  if (bankShortPct > SOLE_SHORTEST_MAX) {
+    fail(
+      'bank sole-shortest correct ' +
+        bankShortPct.toFixed(1) +
+        '% (max ' +
+        SOLE_SHORTEST_MAX +
+        '%)'
+    );
+  }
+  if (bankLongPct > SOLE_LONGEST_MAX) {
+    fail(
+      'bank sole-longest correct ' + bankLongPct.toFixed(1) + '% (max ' + SOLE_LONGEST_MAX + '%)'
+    );
+  }
+  duplicateOptionSetErrors(all).forEach(fail);
+  all.forEach(function (q) {
+    stemPlaceholderErrors(q).forEach(fail);
+  });
   const { measureBaseline } = require('./lib/aws-genai-main-baseline');
   const lo = longestLeak(all);
   const gap66 = all.filter(function (q) {

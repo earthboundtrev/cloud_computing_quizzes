@@ -4,7 +4,11 @@ const PLACEHOLDER_STEM_RES = [
   /initiative GENAI-/i,
   /Professional-grade Bedrock controls/i,
   /\(Track \d+\)/,
-  /Ramp item \d+/i
+  /Ramp item \d+/i,
+  /Scenario \d+:/i,
+  /\bsector \d+\b/i,
+  /\bRB-\d+\b/i,
+  /\bskill \d+\.\d+\.\d+\b/i
 ];
 
 const WRONG_ONLY_CUE_RES = [
