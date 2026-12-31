@@ -1297,7 +1297,7 @@ window.QUESTION_BANK_AWS_GENAI = [
   },
   {
     "mode": "exam",
-    "topic": "Retrieval mechanisms",
+    "topic": "Monitoring systems",
     "q": "To detect when a model response is off-topic or low quality, you can:",
     "options": [
       "Raise max_tokens so longer answers hide quality and grounding issues",
