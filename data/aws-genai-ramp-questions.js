@@ -1839,7 +1839,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "4.1",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html",
-    "q": "In a education AWS organization (), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Steady forty RPS chat traffic spikes on-demand cost after adding a six-thousand-token system prefix. Which TWO actions should the team take? (Pick 2)",
+    "q": "A state university runs a student-facing Bedrock tutor at roughly forty RPS. After teams added a six-thousand-token system prompt with tools, on-demand input token bills jumped even though answer quality is unchanged. FinOps wants cost relief without weakening Guardrails or audit logging. Which TWO actions should the team take? (Pick 2)",
     "options": [
       "Enable prompt caching for the static prefix",
       "Purchase Provisioned Throughput for baseline volume",
@@ -1860,7 +1860,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "4.2",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_InvokeModelWithResponseStream.html",
-    "q": "In a automotive AWS organization (), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Streaming chat stalls mid-answer behind corporate proxies while CloudWatch shows model activity. Which TWO actions should the team take? (Pick 2)",
+    "q": "An automotive warranty chatbot uses InvokeModelWithResponseStream through corporate HTTPS proxies. Users see answers freeze halfway even though CloudWatch shows the model stream still producing tokens. Network teams suspect idle timeouts, not model errors. Which TWO actions should the team take? (Pick 2)",
     "options": [
       "Raise client and proxy idle timeouts for long InvokeModelWithResponseStream sessions",
       "Use ConverseStream or InvokeModelWithResponseStream with keep-alive aligned to network path",
@@ -1882,7 +1882,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "1.4",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-setup.html",
-    "q": "In a pharma AWS organization (), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. KB sync jobs fail on OpenSearch Serverless capacity during nightly ingest of policy PDFs. Which TWO actions should the team take? (Pick 2)",
+    "q": "A pharmaceutical compliance team ingests hundreds of policy PDFs nightly into a Bedrock Knowledge Base backed by OpenSearch Serverless. Recent sync jobs fail with capacity errors while OCUs stay pegged during the ingest window. Which TWO actions should the team take? (Pick 2)",
     "options": [
       "Increase OpenSearch Serverless OCUs or capacity for the collection backing the KB",
       "Stagger Knowledge Base sync jobs and monitor ingestion failures in CloudWatch",
@@ -1905,7 +1905,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "1.6",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html",
-    "q": "In a gaming AWS organization (), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Prompt Management aliases must move from DRAFT to production with IAM approval workflows. Which TWO actions should the team take? (Pick 2)",
+    "q": "A game studio centralizes NPC dialogue prompts in Amazon Bedrock Prompt Management. Release managers must promote tested prompt versions from DRAFT to production aliases only after security signs off, with auditors able to trace who moved each alias. Which TWO actions should the team take? (Pick 2)",
     "options": [
       "Promote tested prompt versions through Bedrock Prompt Management versions with IAM change-control",
       "Require approval tickets linked to alias updates before production pointers move",
@@ -1927,7 +1927,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "4.1",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference.html",
-    "q": "In a airline AWS organization (), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Batch summarization and interactive chat share one account; finance wants clear cost separation. Which TWO actions should the team take? (Pick 2)",
+    "q": "An airline runs overnight crew-schedule summarization with Bedrock batch inference while passengers use the same account for interactive chat assistants. Finance cannot attribute spend to either workload in Cost Explorer today. Which TWO actions should the team take? (Pick 2)",
     "options": [
       "Tag batch and interactive workloads with distinct cost allocation tags for Cost Explorer",
       "Route overnight summarization through Bedrock batch inference while chat stays on-demand",
@@ -1949,7 +1949,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "1.5",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-setup.html",
-    "q": "In a healthcare AWS organization (), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Multilingual KB recall drops for Spanish PDFs after English-only embeddings were selected. Which TWO actions should the team take? (Pick 2)",
+    "q": "A hospital network indexed English and Spanish patient-education PDFs in one Knowledge Base but chose an English-optimized embedding model. Clinicians report Spanish queries now retrieve unrelated English chunks. Which TWO actions should the team take? (Pick 2)",
     "options": [
       "Use a multilingual embedding model or locale-specific indexes for Spanish and English sources",
       "Add locale metadata filters so retrieval prefers language-matched chunks",
@@ -1972,7 +1972,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "3.1",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-contextual-grounding-check.html",
-    "q": "In a retail AWS organization (), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. Technicians need grounded repair steps with citations; hallucinations appear when grounding checks are off. Which TWO actions should the team take? (Pick 2)",
+    "q": "A retail appliance support program uses RAG manuals for field technicians. Leadership requires cited repair steps, but models sometimes invent parts numbers when contextual grounding checks are disabled on the Converse path. Which TWO actions should the team take? (Pick 2)",
     "options": [
       "Enable contextual grounding checks comparing responses to retrieved passages",
       "Require citations to retrieved sources in system instructions for repair steps",
@@ -1995,7 +1995,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "5.2",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/quotas.html",
-    "q": "In a manufacturing AWS organization (), leadership requires Professional-grade Bedrock controls for cost, safety, and auditability. ThrottlingException spikes during marketing events; clients retry without jitter. Which TWO actions should the team take? (Pick 2)",
+    "q": "A manufacturing marketing portal calls Bedrock on product-launch days. CloudWatch shows ThrottlingException bursts while mobile clients hammer retry loops with zero backoff, amplifying failures. Which TWO actions should the team take? (Pick 2)",
     "options": [
       "Add exponential backoff with jitter on client retries after ThrottlingException",
       "Request quota increases or Provisioned Throughput for sustained marketing spikes",
@@ -3325,5 +3325,66 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     ],
     "correct": 0,
     "explain": "Residency with consistent semantics means Regional knowledge bases fed by controlled ingestion pipelines sharing configuration—not cross-Region vector copies forbidden by policy. Strongest distractor: \"Centralize article vectors in us-east-1 and let EU agents call cross-Region retrieve with higher latency budgets\" — storing EU article embeddings in us-east-1 violates the residency constraint even if latency is acceptable."
+  },
+  {
+    "id": "genai-ramp-160",
+    "mode": "exam",
+    "topic": "Requirements and solution design",
+    "obj": "1.1",
+    "sub": "1.1.1",
+    "level": 4,
+    "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
+    "reviewed13": true,
+    "q": "A multinational bank wants a portfolio-wide design for Bedrock-based internal copilots that must keep EU customer transcripts in eu-west-1, log every InvokeModel call for auditors, and still let developers reuse shared prompt patterns across three business lines. Architects are presenting the target state to enterprise security. Which approach BEST satisfies the constraints?",
+    "options": [
+      "Document a reference architecture per line of business with separate Bedrock accounts per Region, shared prompt templates in Amazon Bedrock Prompt Management with version control, and centralized CloudTrail plus model invocation logging to a security account",
+      "Run all copilots from a single us-east-1 account so teams share one prompt S3 bucket and disable cross-Region inference to simplify networking",
+      "Store production system prompts in a public GitHub repository so application teams can fork them quickly without change approvals",
+      "Use one shared IAM user access key embedded in each microservice so CloudTrail shows a single principal for every model call"
+    ],
+    "correct": 0,
+    "explain": "Multi-Region residency with auditability needs explicit regional boundaries, governed prompt assets, and centralized logging—not ad-hoc sharing that breaks compliance. Strongest distractor: \"Store production system prompts in a public GitHub repository so application teams can fork them quickly without change approvals\" — public prompt repos leak sensitive instructions and bypass governance expected for regulated copilots."
+  },
+  {
+    "id": "genai-ramp-161",
+    "mode": "exam",
+    "topic": "Requirements and solution design",
+    "obj": "1.1",
+    "sub": "1.1.2",
+    "level": 3,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/getting-started.html",
+    "reviewed13": true,
+    "q": "Before funding a full RAG platform, a healthcare SaaS team must prove that Bedrock Knowledge Bases can meet sub-200 ms retrieval p95 on 50 k policy snippets while redacting PHI from context. Leadership wants measurable evidence, not a big-bang launch. What should the team do FIRST?",
+    "options": [
+      "Build a proof of concept with representative de-identified documents, measure retrieve latency and grounding quality on labeled clinical-admin questions, and document Guardrails plus logging hooks needed for PHI",
+      "Purchase one year of Provisioned Throughput for the largest Claude model and skip retrieval benchmarks until production traffic arrives",
+      "Migrate every customer to the PoC Bedrock account immediately so real PHI validates the design under load",
+      "Disable Knowledge Bases and paste policies into the user message on every call to avoid vector storage costs during the PoC"
+    ],
+    "correct": 0,
+    "explain": "A professional PoC measures feasibility, latency, and safety controls on realistic samples before full-scale spend. Strongest distractor: \"Migrate every customer to the PoC Bedrock account immediately so real PHI validates the design under load\" — using live PHI before controls are proven violates the stated redaction requirement and typical compliance practice."
+  },
+  {
+    "id": "genai-ramp-162",
+    "mode": "exam",
+    "topic": "Foundation model selection",
+    "obj": "1.2",
+    "sub": "1.2.1",
+    "level": 4,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/models.html",
+    "reviewed13": true,
+    "type": "multi",
+    "q": "An ecommerce catalog assistant must read product attributes in English and Japanese, cite source JSON fields in answers, and stay under a fixed monthly inference budget. Model shortlisting is underway. Which TWO evaluation steps should architects require before choosing a foundation model? (Pick 2)",
+    "options": [
+      "Benchmark multilingual retrieval-grounded answers on a labeled SKU set with cost per 1k tokens recorded for each candidate model",
+      "Select the highest parameter count model available in Bedrock because larger models always improve bilingual catalog accuracy",
+      "Run offline toxicity and hallucination checks on adversarial catalog questions using Bedrock Guardrails policies tied to the PoC",
+      "Skip citation requirements during testing and add formatting instructions only after the model is locked in production"
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "explain": "Model selection should combine task-specific bilingual quality, grounding behavior, cost, and safety tests—not assumptions about size alone. Strongest distractor: \"Select the highest parameter count model available in Bedrock because larger models always improve bilingual catalog accuracy\" — parameter count does not guarantee better bilingual grounding within a fixed budget."
   }
 ];
