@@ -5,7 +5,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "To keep agent behavior consistent and controllable, you should:",
     "options": [
       "Rely on the default foundation-model temperature and skip agent instructions",
-      "Configure instructions (system prompt) and guardrails",
+      "Configure agent instructions through the system prompt and Guardrails",
       "Attach one action group and omit Guardrails on the agent alias",
       "Enable response streaming and leave the agent system prompt empty"
     ],
@@ -23,7 +23,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "For a production GenAI app that must scale with traffic, a common pattern is:",
     "options": [
       "A single EC2 instance with a hard-coded InvokeModel loop and no autoscaling",
-      "API Gateway + Lambda (or container) invoking Bedrock",
+      "API Gateway plus Lambda or a container service that invokes Bedrock",
       "A SageMaker notebook endpoint that operators start by hand each morning",
       "Nightly Bedrock batch jobs polled by the browser for interactive chat"
     ],
@@ -95,7 +95,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "To trace and debug Bedrock invocations in production, you can use:",
     "options": [
       "CloudWatch Logs alone with no distributed traces across the API path",
-      "AWS X-Ray (and CloudWatch) for tracing and metrics",
+      "AWS X-Ray traces plus CloudWatch metrics for the Bedrock API path",
       "Guardrails intervention counts as the only production debug signal",
       "Knowledge Base sync job history without invocation traces"
     ],
@@ -185,7 +185,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "Prepared prompts (prompt templates) in Bedrock Agents help with:",
     "options": [
       "Invocation logging with no reusable prompt variables",
-      "Consistent, reusable prompt structure and variables",
+      "Consistent reusable prompt structure with named template variables",
       "Response streaming with a different prompt body on every call",
       "Action groups that embed a new instruction string per request"
     ],
@@ -203,7 +203,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "CloudWatch metrics for Bedrock can include:",
     "options": [
       "S3 bucket size and Glacier restore counts for prompt archives",
-      "Invocation count, latency, errors (by model, account)",
+      "Invocation count, latency, and errors by model and account",
       "OpenSearch shard counts with no Bedrock invocation metrics",
       "Guardrail version numbers without latency or error series"
     ],
@@ -239,7 +239,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "Agent validation in Bedrock helps:",
     "options": [
       "Estimate monthly Bedrock spend before any functional test cases",
-      "Test the agent (e.g., test cases) before deployment",
+      "Test the agent with documented test cases before deployment",
       "Confirm streaming works and skip tool and Knowledge Base tests",
       "Attach action groups in production without a validation run"
     ],
@@ -491,7 +491,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "To reduce latency for repeated prompts, you can use:",
     "options": [
       "Switch every repeated prompt to a larger foundation model",
-      "Prompt caching (cache common prefix) where supported",
+      "Prompt caching of the common prefix where the model supports it",
       "Move repeated chat traffic onto Bedrock batch inference",
       "Use asynchronous InvokeModel and discard cached prefixes"
     ],
@@ -851,7 +851,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "Guardrail content filter thresholds (e.g., for violence) let you:",
     "options": [
       "Block harmful content at a fixed threshold you cannot change",
-      "Set none/low/medium/high to tune sensitivity",
+      "Set Guardrails content-filter strength to none, low, medium, or high",
       "Allow harmful content through unless IAM denies InvokeModel",
       "Apply topic policies and ignore content-filter strength"
     ],
@@ -887,7 +887,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "To redact PII in model output before showing the user, you use:",
     "options": [
       "S3 default encryption on the prompt archive bucket",
-      "Guardrails PII filter with redact action",
+      "Enable a Guardrails PII filter that uses the redact action",
       "IAM policies that deny s3:GetObject on training data",
       "A VPC endpoint with no content inspection on model output"
     ],
@@ -923,7 +923,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "Blocked word lists in Guardrails:",
     "options": [
       "Write matching phrases to logs and return the original text",
-      "Block input or output containing those phrases",
+      "Block input or output that contains those configured phrases",
       "Apply word lists as denied topics and skip exact phrase matches",
       "Scan S3 objects at ingest and skip runtime input/output checks"
     ],
@@ -1049,7 +1049,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "To audit who invoked which Bedrock model, use:",
     "options": [
       "Guardrails intervention metrics as the audit trail of API callers",
-      "CloudTrail (Bedrock API calls are logged)",
+      "CloudTrail, because Bedrock API calls are logged for the account",
       "X-Ray traces with CloudTrail disabled in the account",
       "CloudWatch CPU metrics on the client Lambda function"
     ],
@@ -1391,7 +1391,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "A/B test results for two models should compare:",
     "options": [
       "Token price per model with no quality or latency comparison",
-      "Quality (e.g., relevance), latency, and cost",
+      "Quality metrics such as relevance, together with latency and cost",
       "P95 latency and skip relevance or cost on the golden set",
       "Output token counts as the A/B winner criterion"
     ],

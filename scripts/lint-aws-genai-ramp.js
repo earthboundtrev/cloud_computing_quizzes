@@ -388,6 +388,18 @@ function validateFullTrack(all, taskIndex) {
         '%)'
     );
   }
+  const mainShortPct = shortestCorrectPercent(all, function (q) {
+    return q.id && String(q.id).indexOf('genai-main-') === 0;
+  });
+  if (mainShortPct > SOLE_SHORTEST_MAX) {
+    fail(
+      'main-bank sole-shortest correct ' +
+        mainShortPct.toFixed(1) +
+        '% (max ' +
+        SOLE_SHORTEST_MAX +
+        '%)'
+    );
+  }
   if (bankLongPct > SOLE_LONGEST_MAX) {
     fail(
       'bank sole-longest correct ' + bankLongPct.toFixed(1) + '% (max ' + SOLE_LONGEST_MAX + '%)'

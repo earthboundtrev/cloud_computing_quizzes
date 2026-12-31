@@ -11,7 +11,8 @@ const STUDENT_BOILERPLATE_RES = [
   /The action in this option does not meet/i,
   /Retrieval settings still need the labeled check and constraint named in/i,
   /This shortcut is insufficient for regulated production workloads described above/i,
-  /\bat no point\b/i
+  /\bat no point\b/i,
+  /\blacking\b/i
 ];
 
 function explainSentenceChunks(explain) {

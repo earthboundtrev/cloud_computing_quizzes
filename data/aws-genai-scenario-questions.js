@@ -90,7 +90,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "explain": "Observability on model calls supports SLOs and cost control.",
     "obj": "4.3",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/monitoring.html",
     "id": "genai-scenario-0005",
     "sub": "4.3.2"
   },
