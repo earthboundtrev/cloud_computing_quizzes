@@ -199,7 +199,7 @@ The bank tags items only to tasks (`obj` = `N.M`). There is **no skill/`sub` tag
 
 ### 3.1 Domains and #169
 
-#169 warns when |share − weight| > max(5 points, 30% of the weight). Every domain needs at least 10 items, and a weighted domain with 0 items fails.
+The live GenAI exam pool has **400** unique items (main 80 + ramp 308 + scenario 12). #169 warns when |share − weight| > max(5 points, 30% of the weight). Every domain needs at least 10 items, and a weighted domain with 0 items fails.
 
 | Domain | Items | Share | Weight | Diff | Tolerance | #169 |
 |---|---:|---:|---:|---:|---:|---|

@@ -1745,8 +1745,8 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Enable CloudTrail management events for Bedrock InvokeModel and Converse calls and retain the trail",
       "Turn off account logging to minimize CloudTrail storage cost in the compliance OU",
-      "Rely on application stdout on developer workstations as the sole audit record for production InvokeModel calls",
-      "Summarize model usage from weekly chat transcripts exported by users when auditors request invocation evidence"
+      "Log only Amazon S3 data events on the application bucket without a CloudTrail trail of Bedrock InvokeModel management events",
+      "Aggregate usage from Amazon CloudWatch custom metrics published by the app without retaining caller identity per invocation"
     ],
     "correct": 0,
     "explain": "CloudTrail logs InvokeModel and Converse as management events, which record caller identity, time, and model resource. Strongest distractor: \"Turn off account logging to minimize CloudTrail storage cost in the compliance OU\" — disabling logging removes the audit evidence regulators require.",
@@ -4181,7 +4181,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "1.2",
     "sub": "1.2.1",
     "level": 2,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html",
     "reviewed13": true,
     "q": "A captioning product compared three Bedrock models on WER, cost per minute, and maximum audio length. One model wins quality but exceeds the cost cap. Leadership wants the choice documented against those benchmarks. What should architects record?",
     "options": [
@@ -6038,7 +6038,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Hard-code prompts in Lambda with no version history or deployment audit trail",
       "Amazon Bedrock Prompt Management with draft and numbered versions and controlled production deployment",
-      "Store production prompt text in a shared S3 bucket with bucket ACLs open to every developer account",
+      "Store production prompt text in a shared S3 bucket without versioning, SSE-KMS, or IAM conditions on PutObject",
       "Embed prompt text only in mobile clients with no centralized Prompt Management deployment records"
     ],
     "correct": 1,
