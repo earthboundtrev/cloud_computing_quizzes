@@ -692,7 +692,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "id": "genai-ramp-041",
     "mode": "exam",
     "topic": "Troubleshoot GenAI apps",
-    "obj": "5.2",
+    "obj": "1.6",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html",
     "q": "Production users see the prior product name after operators promoted a new Prompt Management version. CloudWatch shows the runtime still passes the old version ARN. What troubleshooting step should engineers take FIRST?",
