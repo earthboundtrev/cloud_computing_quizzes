@@ -11,7 +11,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
       "On-device models on employee laptops that call Bedrock with keys stored in browser JavaScript and no tenant isolation"
     ],
     "correct": 1,
-    "explain": "Per-tenant KB/index boundaries + IAM/KMS enforce isolation at scale.",
+    "explain": "Per-tenant KB/index boundaries + IAM/KMS enforce isolation at scale. Strongest distractor: \"One shared OpenSearch index with no tenant ACLs or IAM scoping on retrieve calls\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "obj": "1.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
@@ -30,7 +30,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
       "Turn off S3 versioning so overwritten PDFs never trigger a new embedding ingest"
     ],
     "correct": 1,
-    "explain": "Incremental ingestion keeps embeddings current without full rebuilds.",
+    "explain": "Incremental ingestion keeps embeddings current without full rebuilds. Strongest distractor: \"Rebuild the entire Knowledge Base platform nightly even when few PDFs changed in S3\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "obj": "1.4",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
@@ -49,7 +49,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
       "Expose a public InvokeModel endpoint with no authentication or topic policy"
     ],
     "correct": 1,
-    "explain": "Guardrails filter harmful or non-compliant generations at inference.",
+    "explain": "Guardrails filter harmful or non-compliant generations at inference. Strongest distractor: \"Ship the chatbot with no content filters, denied topics, or PII controls\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "obj": "3.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
@@ -68,7 +68,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
       "Disable TLS on the chat API and keep Bedrock credentials in client-side code"
     ],
     "correct": 1,
-    "explain": "Cognito/federation provides tenant-aware identity for the assistant.",
+    "explain": "Cognito/federation provides tenant-aware identity for the assistant. Strongest distractor: \"A shared admin password distributed to internal and external users of the app\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "obj": "3.2",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools.html",
@@ -87,7 +87,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
       "AWS WAF sampled request logs with no Bedrock invocation metrics"
     ],
     "correct": 0,
-    "explain": "Observability on model calls supports SLOs and cost control.",
+    "explain": "Observability on model calls supports SLOs and cost control. Strongest distractor: \"Paper runbooks filled in after weekly finance reviews of token spend\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "obj": "4.3",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
@@ -106,7 +106,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
       "Email source PDFs to users instead of routing chat requests to a Bedrock model"
     ],
     "correct": 1,
-    "explain": "Route requests to appropriate FMs/inference profiles per tier.",
+    "explain": "Route requests to appropriate FMs/inference profiles per tier. Strongest distractor: \"Pin every tenant to the largest foundation model regardless of the tenant SLA target\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "obj": "1.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
@@ -125,7 +125,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
       "Shrink the context window so retrieved chunks are dropped before the generation call"
     ],
     "correct": 1,
-    "explain": "Retrieval quality and prompt design drive financial nuance more than temperature alone.",
+    "explain": "Retrieval quality and prompt design drive financial nuance more than temperature alone. Strongest distractor: \"Lower temperature and leave chunking, metadata filters, and retrieval settings unchanged\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
@@ -144,7 +144,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
       "Share the account root credentials with the vendor that hosts the public chatbot"
     ],
     "correct": 0,
-    "explain": "Detect PII in data pipeline; guardrails block sensitive content at generation.",
+    "explain": "Detect PII in data pipeline; guardrails block sensitive content at generation. Strongest distractor: \"Publish filing PDFs to a public website so reviewers can spot PII by hand each week\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "obj": "3.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
@@ -163,7 +163,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
       "Accept plain-text uploads and reject PDFs that contain diagrams or scanned pages"
     ],
     "correct": 1,
-    "explain": "Managed KB ingestion with retries handles difficult PDFs; monitor failures.",
+    "explain": "Managed KB ingestion with retries handles difficult PDFs; monitor failures. Strongest distractor: \"Ignore failed PDF ingest jobs and leave diagrams out of the Knowledge Base index\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "obj": "1.3",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
@@ -176,13 +176,13 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "AI governance compliance",
     "q": "All queries must be auditable. What should you enable?",
     "options": [
-      "Turn off CloudTrail and application logs so queries leave no durable audit trail",
+      "Turn off CloudTrail and application logs so queries leave no durable audit trail This shortcut is insufficient for regulated production workloads described above.",
       "CloudTrail for API calls + application logs of prompts/responses stored securely with retention policy",
       "A public CloudWatch dashboard with prompt text visible to anonymous internet viewers worldwide",
       "Disable KMS on log buckets and store chat transcripts in unencrypted S3 objects"
     ],
     "correct": 1,
-    "explain": "API audit trails plus app-level query logs satisfy financial audit needs.",
+    "explain": "API audit trails plus app-level query logs satisfy financial audit needs. Strongest distractor: \"Turn off CloudTrail and application logs so queries leave no durable audit trail This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "obj": "3.3",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/logging-using-cloudtrail.html",
@@ -201,7 +201,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
       "The account root user keys on the Lambda execution environment"
     ],
     "correct": 1,
-    "explain": "Roles and short-lived credentials reduce secret sprawl.",
+    "explain": "Roles and short-lived credentials reduce secret sprawl. Strongest distractor: \"Long-lived IAM user access keys committed in application source code\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "obj": "3.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/security-iam.html",
@@ -220,7 +220,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
       "Measure P95 latency and skip faithfulness or relevance scores on sample filings"
     ],
     "correct": 1,
-    "explain": "Structured eval on representative 10-K samples validates prompt/retrieval changes.",
+    "explain": "Structured eval on representative 10-K samples validates prompt/retrieval changes. Strongest distractor: \"Promote prompt edits after an informal hallway review with no evaluation metrics recorded\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "obj": "5.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",

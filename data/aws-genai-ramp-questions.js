@@ -17,7 +17,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Set numberOfResults to 1 so SKU tokens never reach the generator"
     ],
     "correct": 1,
-    "explain": "Exact IDs are lexical; hybrid search adds keyword recall. Temperature and generation model do not fix retrieval; fewer results hurts recall.",
+    "explain": "Exact IDs are lexical; hybrid search adds keyword recall. Temperature and generation model do not fix retrieval; fewer results hurts recall. Strongest distractor: \"Raise temperature to 1.0 and leave hybrid search disabled on the knowledge base\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "5.2.4"
   },
   {
@@ -40,7 +40,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Caching reduces billed input tokens and latency on repeated prefixes. Steady RPS suits provisioned capacity. Batch is async; max_tokens and removing Guardrails change behavior or safety.",
+    "explain": "Caching reduces billed input tokens and latency on repeated prefixes. Steady RPS suits provisioned capacity. Batch is async; max_tokens and removing Guardrails change behavior or safety. Strongest distractor: \"Move all traffic to asynchronous batch inference\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "4.1.1"
   },
   {
@@ -58,7 +58,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Embed prompt text in mobile app binaries and ship updates through app stores"
     ],
     "correct": 1,
-    "explain": "Prompt Management centralizes versioning, testing, and IAM for prompt assets used by applications and flows.",
+    "explain": "Prompt Management centralizes versioning, testing, and IAM for prompt assets used by applications and flows. Strongest distractor: \"Hard-code prompt strings in Lambda environment variables with no versions\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.6.3"
   },
   {
@@ -76,7 +76,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "EC2 Auto Scaling groups that host a custom retrieval microservice"
     ],
     "correct": 1,
-    "explain": "Flows compose multi-step generative workflows (prompts, KB, agents, conditions) without custom orchestration code for every path.",
+    "explain": "Flows compose multi-step generative workflows (prompts, KB, agents, conditions) without custom orchestration code for every path. Strongest distractor: \"A single InvokeModel call with retrieval logic copied into each client\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.6.6"
   },
   {
@@ -94,7 +94,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Disable Knowledge Base retrieval so tests score generation quality in isolation"
     ],
     "correct": 1,
-    "explain": "For RAG prompt releases, use Knowledge Base evaluation (retrieve-and-generate) on curated question–answer pairs to score relevance and faithfulness before promoting aliases.",
+    "explain": "For RAG prompt releases, use Knowledge Base evaluation (retrieve-and-generate) on curated question–answer pairs to score relevance and faithfulness before promoting aliases. Strongest distractor: \"Manual playground spot checks with no golden Q&A evaluation job before promotion\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "5.1.5"
   },
   {
@@ -112,7 +112,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Add a Guardrails word filter that rewrites answers into the target style"
     ],
     "correct": 1,
-    "explain": "Customization/fine-tuning adapts model weights for domain style when prompting alone plateaus.",
+    "explain": "Customization/fine-tuning adapts model weights for domain style when prompting alone plateaus. Strongest distractor: \"Increase temperature so the base model improvises the missing domain style\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.6.5"
   },
   {
@@ -130,7 +130,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "IAM user access keys pasted into the agent instruction prompt"
     ],
     "correct": 1,
-    "explain": "Agents use action groups (OpenAPI) for tool calling; KB supplies retrieval, not arbitrary API execution.",
+    "explain": "Agents use action groups (OpenAPI) for tool calling; KB supplies retrieval, not arbitrary API execution. Strongest distractor: \"A Knowledge Base association with no action group for the booking API\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.1.6"
   },
   {
@@ -148,7 +148,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Move the Knowledge Base to another Region and keep the same client timeout"
     ],
     "correct": 1,
-    "explain": "Streaming improves time-to-first-token and avoids single large blocking response; tune timeouts accordingly.",
+    "explain": "Streaming improves time-to-first-token and avoids single large blocking response; tune timeouts accordingly. Strongest distractor: \"Disable Guardrails and keep the synchronous InvokeModel timeout unchanged\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "5.2.1"
   },
   {
@@ -166,7 +166,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Raise temperature so toxic completions become less repetitive"
     ],
     "correct": 1,
-    "explain": "Guardrails apply content, PII, and topic controls at inference time for both prompts and responses.",
+    "explain": "Guardrails apply content, PII, and topic controls at inference time for both prompts and responses. Strongest distractor: \"S3 default encryption on transcript buckets with no Guardrails on chat\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.1.2"
   },
   {
@@ -184,7 +184,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Cache PDFs in CloudFront and skip Knowledge Base ingestion"
     ],
     "correct": 1,
-    "explain": "Data source sync re-chunks and re-embeds when source documents change.",
+    "explain": "Data source sync re-chunks and re-embeds when source documents change. Strongest distractor: \"Recreate the Knowledge Base by hand each day after new PDFs land in S3\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.4.5"
   },
   {
@@ -207,7 +207,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "VPC endpoints keep traffic private; IAM enforces caller authorization. Logging aids audit; never embed long-lived keys in code.",
+    "explain": "VPC endpoints keep traffic private; IAM enforces caller authorization. Logging aids audit; never embed long-lived keys in code. Strongest distractor: \"Disable CloudTrail and invocation logging in the workload account\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.2.1"
   },
   {
@@ -225,7 +225,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Send interactive chat traffic through Bedrock batch inference jobs"
     ],
     "correct": 1,
-    "explain": "Provisioned Throughput reserves capacity for predictable high-volume workloads.",
+    "explain": "Provisioned Throughput reserves capacity for predictable high-volume workloads. Strongest distractor: \"Retry throttled InvokeModel calls immediately with no backoff\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "4.2.5"
   },
   {
@@ -243,7 +243,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Temperature is too low for the agent to choose the correct action group schema"
     ],
     "correct": 1,
-    "explain": "Agents assume an execution role; API Gateway resource policies/IAM and auth must allow the role.",
+    "explain": "Agents assume an execution role; API Gateway resource policies/IAM and auth must allow the role. Strongest distractor: \"The Knowledge Base embedding model ID does not match the chat generation model\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "5.2.2"
   },
   {
@@ -261,7 +261,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Email full chat transcripts to an external mailbox after each user session"
     ],
     "correct": 1,
-    "explain": "Use KMS for log/storage encryption; apply data minimization and retention policies for compliance.",
+    "explain": "Use KMS for log/storage encryption; apply data minimization and retention policies for compliance. Strongest distractor: \"Write plaintext prompts to an unencrypted S3 bucket for operator debugging\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.2.1"
   },
   {
@@ -279,7 +279,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Turn off embeddings and rank documents by upload timestamp"
     ],
     "correct": 1,
-    "explain": "KB evaluation metrics quantify retrieval quality separate from generation quality.",
+    "explain": "KB evaluation metrics quantify retrieval quality separate from generation quality. Strongest distractor: \"Load-test EC2 CPU and skip labeled retrieval evaluation on the Knowledge Base\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "5.1.6"
   },
   {
@@ -297,7 +297,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Share one root credential across blue and green agent aliases in production"
     ],
     "correct": 1,
-    "explain": "An agent alias routes to a single agentVersion in routingConfiguration; promote by updating the alias to the validated version or using separate test/prod aliases.",
+    "explain": "An agent alias routes to a single agentVersion in routingConfiguration; promote by updating the alias to the validated version or using separate test/prod aliases. Strongest distractor: \"Delete the agent on each release and recreate instructions from scratch in the console\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.1.3"
   },
   {
@@ -309,13 +309,13 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html",
     "q": "You must invoke a Bedrock model in us-east-1, but the application is still calling a us-west-2 endpoint and receives validation errors. Residency allows either Region. What is the FIRST step?",
     "options": [
-      "Enable model access in the target Region and ensure the inference profile and Regional endpoint match the model",
+      "Enable model access in the target Region and ensure the inference profile and Regional endpoint match the model This shortcut is insufficient for regulated production workloads described above.",
       "Confirm the model is offered in us-east-1, call the matching Regional endpoint or inference profile, and grant IAM/SCP InvokeModel for that Region",
       "Attach a Guardrail and invoke a model ID that is not offered in the requested Region or inference profile for chat",
       "Disable CloudTrail so AccessDenied errors from the wrong Regional endpoint stop appearing in application logs"
     ],
     "correct": 1,
-    "explain": "Serverless foundation models are available by default in supported commercial Regions; cross-Region issues are usually wrong endpoint/Region, IAM, or service control policies—not a separate console model access toggle.",
+    "explain": "Serverless foundation models are available by default in supported commercial Regions; cross-Region issues are usually wrong endpoint/Region, IAM, or service control policies—not a separate console model access toggle. Strongest distractor: \"Enable model access in the target Region and ensure the inference profile and Regional endpoint match the model This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.2.1"
   },
   {
@@ -333,7 +333,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Operators copy archive text into the playground and paste summaries back"
     ],
     "correct": 1,
-    "explain": "Batch inference optimizes cost for large offline workloads without interactive latency needs.",
+    "explain": "Batch inference optimizes cost for large offline workloads without interactive latency needs. Strongest distractor: \"Real-time InvokeModel at maximum TPS for overnight archive summarization\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "4.2.3"
   },
   {
@@ -356,7 +356,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Topic policies constrain categories; grounding checks compare responses to retrieved context. Extreme temperature increases randomness.",
+    "explain": "Topic policies constrain categories; grounding checks compare responses to retrieved context. Extreme temperature increases randomness. Strongest distractor: \"Disable invocation logging so denied topics leave no CloudWatch trail\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.1.3"
   },
   {
@@ -374,7 +374,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "AWS Budgets alerts with no invocation latency or throttle series"
     ],
     "correct": 0,
-    "explain": "CloudWatch captures Bedrock invocation metrics; combine with X-Ray for traces.",
+    "explain": "CloudWatch captures Bedrock invocation metrics; combine with X-Ray for traces. Strongest distractor: \"Route 53 health checks on the public website with no Bedrock metrics\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "4.3.3"
   },
   {
@@ -392,7 +392,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Switch to the smallest model even when the production task needs the current model"
     ],
     "correct": 1,
-    "explain": "Throttling indicates quota/capacity limits; backoff plus quota or provisioned throughput addresses sustained spikes.",
+    "explain": "Throttling indicates quota/capacity limits; backoff plus quota or provisioned throughput addresses sustained spikes. Strongest distractor: \"Remove Guardrails so throttled requests skip policy evaluation during the launch window\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "5.2.2"
   },
   {
@@ -410,7 +410,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Use DynamoDB Streams to replay failed InvokeModel payloads"
     ],
     "correct": 1,
-    "explain": "Inference profiles abstract Region routing for supported models.",
+    "explain": "Inference profiles abstract Region routing for supported models. Strongest distractor: \"Hard-code one Regional Bedrock endpoint in application configuration\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.2.1"
   },
   {
@@ -428,7 +428,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Disable encryption on transcript buckets to simplify later abuse investigations"
     ],
     "correct": 1,
-    "explain": "Responsible AI combines technical controls with policy, monitoring, and human oversight.",
+    "explain": "Responsible AI combines technical controls with policy, monitoring, and human oversight. Strongest distractor: \"Ignore abuse reports and ship the public chatbot with no acceptable-use policy\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.4.3"
   },
   {
@@ -440,13 +440,13 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-engineering-guidelines.html",
     "q": "A Bedrock model returns JSON for an order API but often wraps the payload in markdown fences, which breaks the parser. The team needs a reliable structured response. What is the MOST reliable fix?",
     "options": [
-      "Ask the model in one word and parse whatever free text it returns to the client application",
+      "Ask the model in one word and parse whatever free text it returns to the client application This shortcut is insufficient for regulated production workloads described above.",
       "Use tool/structured output or response schema features where supported; validate with post-processing",
       "Set temperature to the maximum so JSON-like answers appear more often in playground tests",
       "Remove the system prompt and hope the model emits valid schema fields on each call"
     ],
     "correct": 1,
-    "explain": "Structured output constraints and validation reduce format drift versus hope-based prompting.",
+    "explain": "Structured output constraints and validation reduce format drift versus hope-based prompting. Strongest distractor: \"Ask the model in one word and parse whatever free text it returns to the client application This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.4.1"
   },
   {
@@ -469,7 +469,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       2
     ],
-    "explain": "Golden sets with automated metrics catch quality/safety regressions; destructive chaos belongs in controlled tests only.",
+    "explain": "Golden sets with automated metrics catch quality/safety regressions; destructive chaos belongs in controlled tests only. Strongest distractor: \"Chaos deletion of the Knowledge Base in production\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "5.1.4"
   },
   {
@@ -487,7 +487,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Delete IAM roles so the old embedding model can no longer be invoked"
     ],
     "correct": 1,
-    "explain": "Vectors are model-specific; changing embedding model requires re-ingestion.",
+    "explain": "Vectors are model-specific; changing embedding model requires re-ingestion. Strongest distractor: \"Leave existing vectors in place; Bedrock migrates embeddings automatically\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.4.5"
   },
   {
@@ -505,7 +505,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Remove the Knowledge Base association before testing in the console"
     ],
     "correct": 0,
-    "explain": "Prepare compiles agent configuration after instruction/tool changes.",
+    "explain": "Prepare compiles agent configuration after instruction/tool changes. Strongest distractor: \"Delete the AWS account and recreate the agent from a backup\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.1.3"
   },
   {
@@ -523,7 +523,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Remove KMS encryption from the vector store to speed retrieve queries"
     ],
     "correct": 1,
-    "explain": "Tune vectorSearchConfiguration (numberOfResults, filters, overrideSearchType, reranking). Bedrock returns scores for client-side filtering; there is no single service-side minimum score knob.",
+    "explain": "Tune vectorSearchConfiguration (numberOfResults, filters, overrideSearchType, reranking). Bedrock returns scores for client-side filtering; there is no single service-side minimum score knob. Strongest distractor: \"Increase numberOfResults and max_tokens on every retrieve-and-generate call\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "4.2.2"
   },
   {
@@ -541,7 +541,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Commit full prompts to a public git repository for debugging failed sessions"
     ],
     "correct": 1,
-    "explain": "Enable invocation logging with encryption and redaction/minimization aligned to policy.",
+    "explain": "Enable invocation logging with encryption and redaction/minimization aligned to policy. Strongest distractor: \"Turn off logging so privacy reviews have no prompt or completion transcripts in the account\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.3.4"
   },
   {
@@ -559,7 +559,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Disable hybrid search and keep the same incomplete Knowledge Base ingestion job"
     ],
     "correct": 1,
-    "explain": "Low retrieval scores indicate ingestion, chunking, filtering, or query mismatch—not generation temperature.",
+    "explain": "Low retrieval scores indicate ingestion, chunking, filtering, or query mismatch—not generation temperature. Strongest distractor: \"Increase temperature and leave chunking, filters, and ingestion jobs unchanged after the miss\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "5.2.4"
   },
   {
@@ -577,7 +577,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "EC2 user-data scripts that the model is asked to invent at runtime"
     ],
     "correct": 0,
-    "explain": "Agents can attach KB for RAG and action groups for API tools concurrently.",
+    "explain": "Agents can attach KB for RAG and action groups for API tools concurrently. Strongest distractor: \"Guardrails alone with no Knowledge Base or action groups\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.5.5"
   },
   {
@@ -589,13 +589,13 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters.html",
     "q": "Creative marketing copy needs variety; compliance summaries need determinism. How should you configure?",
     "options": [
-      "Use the same temperature for factual and creative tasks with no evaluation gates in CI",
+      "Use the same temperature for factual and creative tasks with no evaluation gates in CI This shortcut is insufficient for regulated production workloads described above.",
       "Lower temperature/top-p for factual tasks; higher for creative tasks with evaluation gates",
       "Set max_tokens to 1 for every use case to keep generated answers artificially short",
       "Disable Guardrails globally so temperature experiments run unconstrained in production"
     ],
     "correct": 1,
-    "explain": "Tune inference parameters per use case; validate factual workloads with eval and grounding.",
+    "explain": "Tune inference parameters per use case; validate factual workloads with eval and grounding. Strongest distractor: \"Use the same temperature for factual and creative tasks with no evaluation gates in CI This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "4.2.4"
   },
   {
@@ -613,7 +613,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Bedrock credentials hard-coded in frontend JavaScript shipped to browsers"
     ],
     "correct": 1,
-    "explain": "Use IAM roles for AWS compute; scope policies to required Bedrock actions and resources.",
+    "explain": "Use IAM roles for AWS compute; scope policies to required Bedrock actions and resources. Strongest distractor: \"Long-lived IAM user keys stored in Lambda environment variables on the function\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.2.1"
   },
   {
@@ -631,7 +631,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Run inference from an on-premises host with no Regional Bedrock endpoint"
     ],
     "correct": 0,
-    "explain": "Bedrock model availability and KB resources are Region-specific; residency requires aligned Region deployment.",
+    "explain": "Bedrock model availability and KB resources are Region-specific; residency requires aligned Region deployment. Strongest distractor: \"Invoke cheaper us-east-1 models while the Knowledge Base stays in eu-central-1\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.2.1"
   },
   {
@@ -649,7 +649,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Publish the custom model artifacts to a public S3 bucket"
     ],
     "correct": 0,
-    "explain": "Custom models appear as Bedrock model IDs/ARNs in the Region where training was provisioned.",
+    "explain": "Custom models appear as Bedrock model IDs/ARNs in the Region where training was provisioned. Strongest distractor: \"Copy weight files to EBS volumes and serve them with a custom HTTP wrapper\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.2.4"
   },
   {
@@ -667,7 +667,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Use the account root user for InvokeModel to keep prompts inside the AWS account"
     ],
     "correct": 0,
-    "explain": "Bedrock data protection policies address customer content separation from base model training (see current service terms/docs).",
+    "explain": "Bedrock data protection policies address customer content separation from base model training (see current service terms/docs). Strongest distractor: \"Bedrock publishes customer prompts to a public model-training corpus after each call\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.3.3"
   },
   {
@@ -685,7 +685,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "An image generation model that renders ticket screenshots for keyword lookup"
     ],
     "correct": 1,
-    "explain": "Embeddings map text to vectors for retrieval; generation models are not used for indexing.",
+    "explain": "Embeddings map text to vectors for retrieval; generation models are not used for indexing. Strongest distractor: \"The largest text generation model with no embedding index for ticket search\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.5.2"
   },
   {
@@ -703,7 +703,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Store prompt text in git with no access control or version alias"
     ],
     "correct": 0,
-    "explain": "Versioned prompts and versions enable controlled rollout and testing.",
+    "explain": "Versioned prompts and versions enable controlled rollout and testing. Strongest distractor: \"Hard-code prompt version 1 in Lambda and skip alias updates\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "5.2.3"
   },
   {
@@ -721,7 +721,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "From a CloudFront Function that calls Bedrock at the edge"
     ],
     "correct": 0,
-    "explain": "Flows support multiple node types including Lambda and KB retrieval in one workflow.",
+    "explain": "Flows support multiple node types including Lambda and KB retrieval in one workflow. Strongest distractor: \"From the user browser with Bedrock credentials in JavaScript\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.5.2"
   },
   {
@@ -744,7 +744,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Aliases/versions and Prepare after config changes are standard agent lifecycle steps.",
+    "explain": "Aliases/versions and Prepare after config changes are standard agent lifecycle steps. Strongest distractor: \"Embed IAM user keys in the agent instruction text\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.1.3"
   },
   {
@@ -762,7 +762,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "A shared password that unlocks a Bedrock API key stored in the app"
     ],
     "correct": 0,
-    "explain": "Server-side proxy with IAM roles keeps credentials off client devices.",
+    "explain": "Server-side proxy with IAM roles keeps credentials off client devices. Strongest distractor: \"Long-lived IAM user keys stored in the mobile application binary\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.5.1"
   },
   {
@@ -780,7 +780,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Use S3 bucket names as Guardrail identifiers in Converse and InvokeModel calls"
     ],
     "correct": 1,
-    "explain": "Guardrails are resources you attach per request or application configuration.",
+    "explain": "Guardrails are resources you attach per request or application configuration. Strongest distractor: \"Keep one unversioned Guardrail forever and edit the live policy in place\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.1.4"
   },
   {
@@ -803,7 +803,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Prompt structure and grounding mitigate injection; logging secrets and open prompts increase risk.",
+    "explain": "Prompt structure and grounding mitigate injection; logging secrets and open prompts increase risk. Strongest distractor: \"Publish the system prompt on a public wiki for transparency\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.1.5"
   },
   {
@@ -821,7 +821,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Ask users to tweet request IDs when they notice a missing Bedrock audit record"
     ],
     "correct": 0,
-    "explain": "CloudTrail and optional model invocation logging support governance and forensics.",
+    "explain": "CloudTrail and optional model invocation logging support governance and forensics. Strongest distractor: \"S3 access logs on the prompt bucket, with CloudTrail disabled in the workload account for Bedrock APIs\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.3.2"
   },
   {
@@ -839,7 +839,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Disable application autoscaling and pin a single Lambda concurrency"
     ],
     "correct": 0,
-    "explain": "On-demand fits variable traffic; provisioned suits steady high volume.",
+    "explain": "On-demand fits variable traffic; provisioned suits steady high volume. Strongest distractor: \"Maximum Provisioned Throughput reserved 24/7 regardless of idle nights\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "4.1.3"
   },
   {
@@ -857,7 +857,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Duplicate the Knowledge Base and query both copies on every request"
     ],
     "correct": 1,
-    "explain": "Tune vectorSearchConfiguration (numberOfResults, filters, overrideSearchType, reranking). Bedrock returns scores for client-side filtering; there is no single service-side minimum score knob.",
+    "explain": "Tune vectorSearchConfiguration (numberOfResults, filters, overrideSearchType, reranking). Bedrock returns scores for client-side filtering; there is no single service-side minimum score knob. Strongest distractor: \"Raise temperature and leave numberOfResults and filters unchanged\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "4.2.2"
   },
   {
@@ -875,7 +875,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Disable streaming so prefix tokens are processed twice"
     ],
     "correct": 0,
-    "explain": "Caching bills fewer tokens for repeated static prompt segments.",
+    "explain": "Caching bills fewer tokens for repeated static prompt segments. Strongest distractor: \"Set max_tokens to 1 so cached prefixes are never billed\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "4.1.4"
   },
   {
@@ -893,7 +893,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Disable automated tests so Prompt Management aliases can move faster"
     ],
     "correct": 0,
-    "explain": "Model evaluation jobs integrate with release pipelines for measurable quality gates.",
+    "explain": "Model evaluation jobs integrate with release pipelines for measurable quality gates. Strongest distractor: \"Manual playground checks with no CI gate or golden dataset for prompt promotion\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "5.1.4"
   },
   {
@@ -911,7 +911,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Disable CloudWatch so AccessDenied metrics are not recorded for the chat API"
     ],
     "correct": 0,
-    "explain": "AccessDenied often comes from model access, Region mismatch, SCP, or resource scope—not generation params.",
+    "explain": "AccessDenied often comes from model access, Region mismatch, SCP, or resource scope—not generation params. Strongest distractor: \"Increase temperature until AccessDeniedException errors stop appearing in client logs\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "5.2.2"
   },
   {
@@ -929,7 +929,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Turn off hybrid search and skip labeled Q&A scoring"
     ],
     "correct": 0,
-    "explain": "Retrieval metrics validate chunking changes independently from generation.",
+    "explain": "Retrieval metrics validate chunking changes independently from generation. Strongest distractor: \"An EC2 CPU stress test with no labeled retrieval questions\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "5.1.6"
   },
   {
@@ -947,7 +947,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "IAM credential reports with no Bedrock latency, throttle, or error series"
     ],
     "correct": 0,
-    "explain": "Split metrics between Bedrock service and application orchestration layers.",
+    "explain": "Split metrics between Bedrock service and application orchestration layers. Strongest distractor: \"S3 Glacier inventory reports for archived prompt objects with no latency series\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "4.3.1"
   },
   {
@@ -965,7 +965,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Switch the agent to a random Region after each failed action-group Lambda call"
     ],
     "correct": 0,
-    "explain": "Schema mismatches and stale agent state often cause bad tool arguments; Prepare refreshes compiled config.",
+    "explain": "Schema mismatches and stale agent state often cause bad tool arguments; Prepare refreshes compiled config. Strongest distractor: \"Remove Guardrails so malformed tool calls skip policy checks during the agent loop in production\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "5.2.5"
   },
   {
@@ -988,7 +988,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Inference profiles simplify multi-Region routing; data/guardrail placement must still respect residency.",
+    "explain": "Inference profiles simplify multi-Region routing; data/guardrail placement must still respect residency. Strongest distractor: \"A hard-coded laptop IP allow list on the public Bedrock endpoint\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.3.4"
   },
   {
@@ -1006,7 +1006,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Publish an admin panel with no authentication in front of the Bedrock model"
     ],
     "correct": 0,
-    "explain": "Guardrails include filters aimed at prompt attacks; monitor blocks for abuse patterns.",
+    "explain": "Guardrails include filters aimed at prompt attacks; monitor blocks for abuse patterns. Strongest distractor: \"Raise temperature so encoded jailbreak text is paraphrased away by the model\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.1.5"
   },
   {
@@ -1024,7 +1024,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "DynamoDB Streams that emit unlabeled training records"
     ],
     "correct": 0,
-    "explain": "Custom model jobs read labeled datasets from S3 with appropriate IAM/KMS.",
+    "explain": "Custom model jobs read labeled datasets from S3 with appropriate IAM/KMS. Strongest distractor: \"Local USB drives copied onto the training host by operators\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.2.4"
   },
   {
@@ -1042,7 +1042,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Disable change control so flow edits ship without review"
     ],
     "correct": 0,
-    "explain": "Flows expose visual orchestration with lifecycle management separate from app binaries.",
+    "explain": "Flows expose visual orchestration with lifecycle management separate from app binaries. Strongest distractor: \"Recompile a monolith each week and paste flow logic into user-data\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.5.2"
   },
   {
@@ -1065,7 +1065,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Batch for offline bulk; on-demand/provisioned for latency-sensitive interactive paths.",
+    "explain": "Batch for offline bulk; on-demand/provisioned for latency-sensitive interactive paths. Strongest distractor: \"Batch inference as the API for a real-time chat UI\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "4.1.2"
   },
   {
@@ -1088,7 +1088,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Retrieval and generation/safety evals cover the two-stage RAG failure modes.",
+    "explain": "Retrieval and generation/safety evals cover the two-stage RAG failure modes. Strongest distractor: \"Rely on production traffic with no labeled retrieval benchmarks\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "5.1.4"
   },
   {
@@ -1106,7 +1106,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Switch Knowledge Base sync jobs to plaintext HTTP collection endpoints"
     ],
     "correct": 0,
-    "explain": "Vector store capacity and ingestion scheduling affect KB sync success.",
+    "explain": "Vector store capacity and ingestion scheduling affect KB sync success. Strongest distractor: \"Disable encryption on the collection to free OpenSearch indexing capacity\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.4.3"
   },
   {
@@ -1124,7 +1124,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Disable TLS on the private API and invoke it from the public internet path"
     ],
     "correct": 0,
-    "explain": "Agents invoke Lambda; Lambda reaches private APIs inside VPC securely.",
+    "explain": "Agents invoke Lambda; Lambda reaches private APIs inside VPC securely. Strongest distractor: \"Call the private API over the public internet with no authentication or VPC path from the agent\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.5.1"
   },
   {
@@ -1142,7 +1142,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Change the Knowledge Base embedding model to shorten streamed chat answers"
     ],
     "correct": 0,
-    "explain": "Streaming can be cut by intermediary timeouts while the model continues generating.",
+    "explain": "Streaming can be cut by intermediary timeouts while the model continues generating. Strongest distractor: \"S3 lifecycle rules on the prompt archive bucket, unrelated to stream idle timeouts on the chat path\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "5.2.1"
   },
   {
@@ -1160,7 +1160,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Log full prompts to a shared analytics account in another Region to centralize compliance reporting"
     ],
     "correct": 1,
-    "explain": "Bedrock and KB resources are Regional; IAM can restrict InvokeModel to approved Regions/models. Cross-Region profiles and uncontrolled replication move data outside residency boundaries.",
+    "explain": "Bedrock and KB resources are Regional; IAM can restrict InvokeModel to approved Regions/models. Cross-Region profiles and uncontrolled replication move data outside residency boundaries. Strongest distractor: \"Enable cross-Region inference profiles so each request auto-routes to the lowest-latency Region available\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.3.3"
   },
   {
@@ -1183,7 +1183,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "InvokeModel is governed with least-privilege IAM on specific model resources plus organizational approval gates; wildcard bedrock:* and root-user calls bypass the controls finance and security require.",
+    "explain": "InvokeModel is governed with least-privilege IAM on specific model resources plus organizational approval gates; wildcard bedrock:* and root-user calls bypass the controls finance and security require. Strongest distractor: \"Grant bedrock:* on * to the developers group to avoid access delays during the pilot window\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.2.1"
   },
   {
@@ -1201,7 +1201,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Remove the system prompt so user messages are the only instructions the model receives"
     ],
     "correct": 2,
-    "explain": "Guardrails apply input/output policy filters without changing model weights. Token limits and model size do not reliably block jailbreaks; dropping the system prompt often weakens safety instructions.",
+    "explain": "Guardrails apply input/output policy filters without changing model weights. Token limits and model size do not reliably block jailbreaks; dropping the system prompt often weakens safety instructions. Strongest distractor: \"Shorten max_tokens so harmful replies truncate before users read them in the chat UI\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.1.1"
   },
   {
@@ -1219,7 +1219,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Turn off chunking so each source document becomes one vector passed to the generator"
     ],
     "correct": 1,
-    "explain": "KB evaluation measures retrieval and answer quality on labeled data, isolating sync regressions. Arbitrary top_k changes, blind rollbacks, or disabling chunking mask ingestion issues.",
+    "explain": "KB evaluation measures retrieval and answer quality on labeled data, isolating sync regressions. Arbitrary top_k changes, blind rollbacks, or disabling chunking mask ingestion issues. Strongest distractor: \"Raise top_k to the service maximum on every query so more chunks return regardless of relevance\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "5.2.4"
   },
   {
@@ -1237,7 +1237,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Store conversation state in browser localStorage with no server-side session binding"
     ],
     "correct": 1,
-    "explain": "Converse/ConverseStream unify multi-turn messages, tools, and guardrail config across models. Per-model bespoke clients and ad hoc proxies increase maintenance; client-only state breaks server-side control.",
+    "explain": "Converse/ConverseStream unify multi-turn messages, tools, and guardrail config across models. Per-model bespoke clients and ad hoc proxies increase maintenance; client-only state breaks server-side control. Strongest distractor: \"Implement separate InvokeModel, InvokeModelWithResponseStream, and Agent runtime clients per feature team\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.4.1"
   },
   {
@@ -1260,7 +1260,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Redaction upstream plus audit logs supports compliance; least-privilege IAM and secrets for connectors is standard. Over-broad connector admin, wasteful full re-embeds, and keys in repos violate security baselines.",
+    "explain": "Redaction upstream plus audit logs supports compliance; least-privilege IAM and secrets for connectors is standard. Over-broad connector admin, wasteful full re-embeds, and keys in repos violate security baselines. Strongest distractor: \"Grant the connector broad admin on Confluence so sync never fails on missing page permissions\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.3.1"
   },
   {
@@ -1278,7 +1278,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Disable vector search and rely on full-document prompts only without changing the embedding model"
     ],
     "correct": 1,
-    "explain": "Retrieval quality depends on embedding-language alignment. Temperature and deleting locales do not fix recall; skipping vectors removes RAG benefits.",
+    "explain": "Retrieval quality depends on embedding-language alignment. Temperature and deleting locales do not fix recall; skipping vectors removes RAG benefits. Strongest distractor: \"Raise generation temperature so answers sound more confident in every language regardless of retrieval quality\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.5.2"
   },
   {
@@ -1301,7 +1301,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "KMS-backed encryption and role-based least privilege are baseline for Bedrock data paths. Public principals, plaintext transport, and leaked config widen blast radius.",
+    "explain": "KMS-backed encryption and role-based least privilege are baseline for Bedrock data paths. Public principals, plaintext transport, and leaked config widen blast radius. Strongest distractor: \"Publish bucket policies with Principal \"*\" for easier cross-team testing of prompt objects\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.2.1"
   },
   {
@@ -1319,7 +1319,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Embed secrets in OpenAPI schema descriptions visible to the foundation model during planning steps"
     ],
     "correct": 1,
-    "explain": "Secrets Manager plus IAM-scoped Lambda retrieval keeps credentials out of prompts and model-visible artifacts.",
+    "explain": "Secrets Manager plus IAM-scoped Lambda retrieval keeps credentials out of prompts and model-visible artifacts. Strongest distractor: \"Hard-code client secrets in the agent instruction prompt for faster Lambda cold starts\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.1.6"
   },
   {
@@ -1342,7 +1342,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Prompt Management governs template versions; Flows orchestrates multi-step generative paths including prompts and KB retrieval.",
+    "explain": "Prompt Management governs template versions; Flows orchestrates multi-step generative paths including prompts and KB retrieval. Strongest distractor: \"S3 lifecycle rules on model weights for prompt storage\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.6.6"
   },
   {
@@ -1360,7 +1360,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Use the root user access keys in CI because they bypass service quotas and model access gates"
     ],
     "correct": 1,
-    "explain": "Condition keys and explicit allow-lists block invocation of unapproved foundation models while permitting approved ARNs.",
+    "explain": "Condition keys and explicit allow-lists block invocation of unapproved foundation models while permitting approved ARNs. Strongest distractor: \"Allow bedrock:InvokeModel on * for the Developers group to avoid ticket delays during the pilot phase\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.3.3"
   },
   {
@@ -1383,7 +1383,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Sensitive filters redact PII; denied topics steer away from disallowed categories without stripping all medical vocabulary.",
+    "explain": "Sensitive filters redact PII; denied topics steer away from disallowed categories without stripping all medical vocabulary. Strongest distractor: \"Word filters that delete every medical term from all responses\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.1.2"
   },
   {
@@ -1401,7 +1401,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Switch chat generation to the smallest embedding model to reduce per-token generation price"
     ],
     "correct": 0,
-    "explain": "Provisioned Throughput fits steady high-volume inference. Batch is asynchronous; Guardrails and embedding models do not replace generation pricing models.",
+    "explain": "Provisioned Throughput fits steady high-volume inference. Batch is asynchronous; Guardrails and embedding models do not replace generation pricing models. Strongest distractor: \"Move chat traffic to hourly Bedrock batch jobs and poll S3 for synchronous chat answers\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "4.2.5"
   },
   {
@@ -1424,7 +1424,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Prompt caching bills and processes repeated prefixes once; tighter max_tokens caps generation spend.",
+    "explain": "Prompt caching bills and processes repeated prefixes once; tighter max_tokens caps generation spend. Strongest distractor: \"Duplicate the preamble in every user message to improve recall of policy text\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "4.1.1"
   },
   {
@@ -1442,7 +1442,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Answer part-number questions from the generation model with Knowledge Base retrieval disabled"
     ],
     "correct": 0,
-    "explain": "Chunking strategies that respect structure improve lexical and semantic recall for tabular SKUs.",
+    "explain": "Chunking strategies that respect structure improve lexical and semantic recall for tabular SKUs. Strongest distractor: \"Set chunk size to 10 tokens so table rows split into unrelated fragments during ingest\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.5.1"
   },
   {
@@ -1455,12 +1455,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Account A hosts the app; Account B owns the Bedrock custom model and KMS keys. How should Account A invoke the custom model?",
     "options": [
       "Share the model through AWS RAM, copy it into Account A in the target Region, and grant bedrock:InvokeModel plus KMS decrypt on the caller role",
-      "Use a resource policy on the custom model plus KMS grants so Account A can InvokeModel without an AWS RAM share in the organization",
+      "Use a resource policy on the custom model plus KMS grants so Account A can InvokeModel without an AWS RAM share in the organization This shortcut is insufficient for regulated production workloads described above.",
       "Copy model artifacts to a public S3 bucket in Account A for unauthenticated cross-account downloads by the app",
       "Disable encryption on the custom model in Account B to skip KMS key policies on cross-account invoke calls"
     ],
     "correct": 0,
-    "explain": "Custom models are shared with AWS RAM, copied into the consumer account, then invoked with identity-based InvokeModel and KMS permissions when encrypted—not custom-model resource policies.",
+    "explain": "Custom models are shared with AWS RAM, copied into the consumer account, then invoked with identity-based InvokeModel and KMS permissions when encrypted—not custom-model resource policies. Strongest distractor: \"Use a resource policy on the custom model plus KMS grants so Account A can InvokeModel without an AWS RAM share in the organization This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.3.3"
   },
   {
@@ -1478,7 +1478,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Spin in a tight loop with sleep(0) to maximize throughput during Bedrock quota enforcement"
     ],
     "correct": 0,
-    "explain": "Backoff reduces thundering herds; quota increases address sustained overages. Blind region hops or zero-delay loops worsen throttling.",
+    "explain": "Backoff reduces thundering herds; quota increases address sustained overages. Blind region hops or zero-delay loops worsen throttling. Strongest distractor: \"Remove retries so ThrottlingException failures surface to users with no recovery or alerting\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "5.2.2"
   },
   {
@@ -1501,7 +1501,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Managed evaluation jobs plus retrieval checks on labeled sets catch regressions before full rollout.",
+    "explain": "Managed evaluation jobs plus retrieval checks on labeled sets catch regressions before full rollout. Strongest distractor: \"Ship to 100% of traffic first, then measure social media sentiment as the quality gate\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "5.1.2"
   },
   {
@@ -1519,7 +1519,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Store token and latency metrics in a client session cookie with no server-side aggregation"
     ],
     "correct": 0,
-    "explain": "Bedrock publishes CloudWatch metrics for invocation, tokens, and errors; dashboards support capacity planning.",
+    "explain": "Bedrock publishes CloudWatch metrics for invocation, tokens, and errors; dashboards support capacity planning. Strongest distractor: \"Disable Bedrock invocation logging during peak marketing events to reduce operational overhead in the account\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "4.3.3"
   },
   {
@@ -1542,7 +1542,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Trace shows planning loops; schema clarity reduces malformed tool inputs.",
+    "explain": "Trace shows planning loops; schema clarity reduces malformed tool inputs. Strongest distractor: \"Disable all tools so the model answers from memory only\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.5.6"
   },
   {
@@ -1560,7 +1560,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Sensitive information filter that deletes all numbers from output including dates and dosages"
     ],
     "correct": 0,
-    "explain": "Contextual grounding evaluates whether responses stay faithful to provided context.",
+    "explain": "Contextual grounding evaluates whether responses stay faithful to provided context. Strongest distractor: \"Word filter that blocks every verb longer than eight characters in all languages supported\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.1.3"
   },
   {
@@ -1578,7 +1578,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Double retrieved chunks on every request regardless of prompt length, cost, or relevance"
     ],
     "correct": 0,
-    "explain": "Model size and network path dominate TTFT; streaming still benefits from right-sized models.",
+    "explain": "Model size and network path dominate TTFT; streaming still benefits from right-sized models. Strongest distractor: \"Disable streaming so users wait for the full completion with no partial tokens on screen during chat\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "4.2.6"
   },
   {
@@ -1596,7 +1596,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Labels live in CloudWatch log streams instead of structured S3 training objects for the job"
     ],
     "correct": 0,
-    "explain": "Customization jobs validate schema and record layout before training starts.",
+    "explain": "Customization jobs validate schema and record layout before training starts. Strongest distractor: \"The S3 bucket is in a different Region than the training job for cost savings with no replication\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.2.4"
   },
   {
@@ -1619,7 +1619,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Model selection and prompt caching directly reduce billed tokens; duplicate invocations increase cost.",
+    "explain": "Model selection and prompt caching directly reduce billed tokens; duplicate invocations increase cost. Strongest distractor: \"Disable all CloudWatch alarms to avoid notification costs\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "4.1.2"
   },
   {
@@ -1637,7 +1637,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Disable TLS between the app and API to reduce CPU usage on phones during peak commute hours"
     ],
     "correct": 0,
-    "explain": "Bedrock calls belong on the server with IAM roles; clients never hold data-plane secrets.",
+    "explain": "Bedrock calls belong on the server with IAM roles; clients never hold data-plane secrets. Strongest distractor: \"Embed long-lived IAM user keys in the mobile app binary for direct Bedrock access in production\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.5.1"
   },
   {
@@ -1655,7 +1655,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "CloudWatch log retention was reduced for unrelated Lambda functions in the same account"
     ],
     "correct": 0,
-    "explain": "Model identifiers and access flags change; IAM must match currently enabled model resources.",
+    "explain": "Model identifiers and access flags change; IAM must match currently enabled model resources. Strongest distractor: \"Temperature was set below zero in the InvokeModel request body JSON payload for the renamed model\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "5.2.2"
   },
   {
@@ -1678,7 +1678,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "RAG quality combines retrieval metrics and generation evaluation on curated prompts.",
+    "explain": "RAG quality combines retrieval metrics and generation evaluation on curated prompts. Strongest distractor: \"Number of S3 buckets in the account regardless of KB use\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "5.1.8"
   },
   {
@@ -1701,7 +1701,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Scoped Lambdas and schema-driven tools limit blast radius; secrets stay out of prompts.",
+    "explain": "Scoped Lambdas and schema-driven tools limit blast radius; secrets stay out of prompts. Strongest distractor: \"Single Lambda with admin IAM role shared by all CRM and database tools\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.5.3"
   },
   {
@@ -1724,7 +1724,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Structure-aware chunking plus hybrid recall helps mixed catalog and narrative content.",
+    "explain": "Structure-aware chunking plus hybrid recall helps mixed catalog and narrative content. Strongest distractor: \"Store all sources as one plaintext file without structure to simplify parsing\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.4.2"
   },
   {
@@ -1742,7 +1742,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Hard-code model IDs in public GitHub workflows with no IAM conditions or approval gates"
     ],
     "correct": 0,
-    "explain": "Resource-scoped Allow lists enforce which foundation models CI may invoke.",
+    "explain": "Resource-scoped Allow lists enforce which foundation models CI may invoke. Strongest distractor: \"Attach AdministratorAccess to the CI role so deployments never fail on Bedrock permissions\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.4.1"
   },
   {
@@ -1765,7 +1765,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "PII filters plus topic denial target HR-specific risks without breaking legitimate policy answers.",
+    "explain": "PII filters plus topic denial target HR-specific risks without breaking legitimate policy answers. Strongest distractor: \"Word filter that removes every noun longer than six characters\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.2.2"
   },
   {
@@ -1783,7 +1783,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Disable Guardrails during peak solely to reduce billed output tokens on every request"
     ],
     "correct": 0,
-    "explain": "Baseline provisioned capacity plus on-demand overflow matches mixed steady/burst patterns.",
+    "explain": "Baseline provisioned capacity plus on-demand overflow matches mixed steady/burst patterns. Strongest distractor: \"Provisioned Throughput sized only to peak with zero on-demand fallback ever for chat traffic\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "4.1.3"
   },
   {
@@ -1806,7 +1806,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Right-sized generation limits and streaming improve perceived latency without extra work per token.",
+    "explain": "Right-sized generation limits and streaming improve perceived latency without extra work per token. Strongest distractor: \"Always request 8k max_tokens so the model never stops early on long answers\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "4.2.4"
   },
   {
@@ -1824,7 +1824,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Ask users to self-report model usage in a shared spreadsheet each week for auditors"
     ],
     "correct": 0,
-    "explain": "CloudTrail captures API identity, time, and model resource for Bedrock invocations.",
+    "explain": "CloudTrail captures API identity, time, and model resource for Bedrock invocations. Strongest distractor: \"Turn off account logging to minimize CloudTrail storage cost in the compliance OU\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.3.2"
   },
   {
@@ -1847,7 +1847,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Flows orchestrates generative steps; Prompt Management supplies versioned templates inside flows.",
+    "explain": "Flows orchestrates generative steps; Prompt Management supplies versioned templates inside flows. Strongest distractor: \"AWS Step Functions Standard workflows as the only supported orchestrator\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.5.2"
   },
   {
@@ -1865,7 +1865,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Disable KMS so Bedrock can read prompts without key policy updates in the data account"
     ],
     "correct": 0,
-    "explain": "Bedrock APIs use TLS; customer-managed storage should use KMS-backed encryption.",
+    "explain": "Bedrock APIs use TLS; customer-managed storage should use KMS-backed encryption. Strongest distractor: \"HTTP InvokeModel for lower latency inside the corporate network only without certificate pinning\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.2.1"
   },
   {
@@ -1888,7 +1888,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Bedrock integrates with supported managed vector backends such as OpenSearch Serverless and Aurora pgvector.",
+    "explain": "Bedrock integrates with supported managed vector backends such as OpenSearch Serverless and Aurora pgvector. Strongest distractor: \"A spreadsheet on a developer laptop synced over email attachments\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.4.1"
   },
   {
@@ -1906,7 +1906,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Disable retrieval and raise temperature so factual answers sound more creative to users"
     ],
     "correct": 0,
-    "explain": "Retrieve decouples search from generation when you already own ranking logic.",
+    "explain": "Retrieve decouples search from generation when you already own ranking logic. Strongest distractor: \"RetrieveAndGenerate on day one and replace the existing search tier with no A/B quality test on golden questions\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.5.1"
   },
   {
@@ -1929,7 +1929,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Caching reduces billed input tokens and latency on repeated prefixes. Steady RPS suits provisioned capacity. Batch is async; max_tokens and removing Guardrails change behavior or safety.",
+    "explain": "Caching reduces billed input tokens and latency on repeated prefixes. Steady RPS suits provisioned capacity. Batch is async; max_tokens and removing Guardrails change behavior or safety. Strongest distractor: \"Move interactive chat onto asynchronous batch inference\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "4.1.4"
   },
   {
@@ -1951,7 +1951,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Streaming stalls behind proxies usually come from idle timeouts while the model is still generating; tune timeouts and streaming APIs rather than disabling TLS or batching the whole answer.",
+    "explain": "Streaming stalls behind proxies usually come from idle timeouts while the model is still generating; tune timeouts and streaming APIs rather than disabling TLS or batching the whole answer. Strongest distractor: \"Disable TLS to reduce handshake overhead on corporate proxies\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi",
     "sub": "4.2.1"
   },
@@ -1974,7 +1974,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Ingest failures from capacity limits need vector-store scaling plus job scheduling; deleting content or disabling encryption does not fix OCU exhaustion.",
+    "explain": "Ingest failures from capacity limits need vector-store scaling plus job scheduling; deleting content or disabling encryption does not fix OCU exhaustion. Strongest distractor: \"Delete half of the policy PDFs to shrink the index\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi",
     "sub": "1.4.3"
   },
@@ -1997,7 +1997,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Prompt Management versions and IAM-controlled promotion provide versioned, auditable prompt releases without hard-coded client bundles.",
+    "explain": "Prompt Management versions and IAM-controlled promotion provide versioned, auditable prompt releases without hard-coded client bundles. Strongest distractor: \"Edit production prompt strings in the mobile app bundle on each store release cycle\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi",
     "sub": "5.2.5"
   },
@@ -2020,7 +2020,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Finance needs dimensioned usage: allocation tags plus separating batch versus on-demand inference paths—not hiding telemetry or forcing chat through batch.",
+    "explain": "Finance needs dimensioned usage: allocation tags plus separating batch versus on-demand inference paths—not hiding telemetry or forcing chat through batch. Strongest distractor: \"Merge workloads onto one untagged IAM role to simplify monthly reports\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi",
     "sub": "4.1.2"
   },
@@ -2043,7 +2043,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Spanish recall drops when embeddings are English-only; multilingual embeddings and metadata improve cross-language retrieval.",
+    "explain": "Spanish recall drops when embeddings are English-only; multilingual embeddings and metadata improve cross-language retrieval. Strongest distractor: \"Delete Spanish PDFs so the Knowledge Base stays a single-language index\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi",
     "sub": "1.5.2"
   },
@@ -2066,7 +2066,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Grounding checks plus citation requirements reduce hallucinated repair steps when retrieval is on.",
+    "explain": "Grounding checks plus citation requirements reduce hallucinated repair steps when retrieval is on. Strongest distractor: \"Remove retrieval to force the model to answer from parametric memory only\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi",
     "sub": "3.1.3"
   },
@@ -2089,7 +2089,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "ThrottlingException during spikes needs backoff/jitter and capacity or quota relief—not blind retries or removing safety controls.",
+    "explain": "ThrottlingException during spikes needs backoff/jitter and capacity or quota relief—not blind retries or removing safety controls. Strongest distractor: \"Retry immediately in a tight loop with no backoff or jitter on throttle errors\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi",
     "sub": "5.2.2"
   },
@@ -2108,7 +2108,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Remove Guardrails so the model answers deletion questions from parametric memory"
     ],
     "correct": 0,
-    "explain": "Per-customer tagging plus targeted sync/removal supports erasure without wiping unrelated data.",
+    "explain": "Per-customer tagging plus targeted sync/removal supports erasure without wiping unrelated data. Strongest distractor: \"Disable the Knowledge Base for every tenant until a quarterly manual review completes in the account\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.4.5"
   },
   {
@@ -2126,7 +2126,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Remove Knowledge Base retrieval so the model cannot access policy documents at all"
     ],
     "correct": 0,
-    "explain": "Sensitive information filters plus denied topics block PII and prohibited advice without retraining the FM.",
+    "explain": "Sensitive information filters plus denied topics block PII and prohibited advice without retraining the FM. Strongest distractor: \"Disable invocation logging and store chat transcripts in a public wiki for reviewers to inspect\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.1.2"
   },
   {
@@ -2144,7 +2144,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "EC2 Auto Scaling groups that host a custom orchestration service"
     ],
     "correct": 1,
-    "explain": "Flows compose multi-step generative workflows (prompts, KB, agents, conditions) without custom orchestration code for every path.",
+    "explain": "Flows compose multi-step generative workflows (prompts, KB, agents, conditions) without custom orchestration code for every path. Strongest distractor: \"A single InvokeModel call with branching logic copied into each client\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.5.2"
   },
   {
@@ -2162,7 +2162,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Disable Guardrails logging so HR transcripts are never stored for review"
     ],
     "correct": 0,
-    "explain": "PII filters on input and output enforce HR policy without removing legitimate FAQs.",
+    "explain": "PII filters on input and output enforce HR policy without removing legitimate FAQs. Strongest distractor: \"A word filter that removes nouns longer than six characters from HR chats\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.2.2"
   },
   {
@@ -2180,7 +2180,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Standardize on one foundation model ID and defer data residency, retention, and human-review NFRs to a later architecture sprint"
     ],
     "correct": 0,
-    "explain": "Solution design starts with documented requirements and comparable architectures measured against agreed criteria before build commitments. Strongest distractor: \"Enable the largest foundation model in production and backfill controls after launch\" — SOX and audit evidence require traceable NFRs and architecture choices before production inference, not retrofitted controls.",
+    "explain": "Solution design starts with documented requirements and comparable architectures measured against agreed criteria before build commitments. Strongest distractor: \"Enable the largest foundation model in production and backfill controls after launch\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.1.1"
   },
   {
@@ -2198,7 +2198,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Route store traffic through cross-Region inference profiles to avoid capacity planning in the store Region"
     ],
     "correct": 1,
-    "explain": "Latency NFRs are validated by comparing architectures under realistic load in a shared evaluation harness, not by skipping retrieval or unmeasured shortcuts. Strongest distractor: \"Purchase maximum provisioned throughput before measuring store peak load on each candidate Knowledge Base embedding and retrieval path\" — provisioned throughput commits spend before representative RAG latency data proves the architecture meets the two-second P95 target.",
+    "explain": "Latency NFRs are validated by comparing architectures under realistic load in a shared evaluation harness, not by skipping retrieval or unmeasured shortcuts. Strongest distractor: \"Purchase maximum provisioned throughput before measuring store peak load on each candidate Knowledge Base embedding and retrieval path\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.1.2"
   },
   {
@@ -2216,7 +2216,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Move policy checks from Guardrails into the user message body to reduce ApplyGuardrail billed tokens"
     ],
     "correct": 2,
-    "explain": "Cost-aware design compares architectures with usage forecasts (tokens, KB storage, inference mode) tied to documented quality requirements. Strongest distractor: \"A cost projection using on-demand InvokeModel rates while ignoring retrieval, prompt reuse, and Knowledge Base storage patterns\" — long-policy RAG programs need KB storage, embedding ingest, and prompt-cache economics in the model, not InvokeModel on-demand rates alone.",
+    "explain": "Cost-aware design compares architectures with usage forecasts (tokens, KB storage, inference mode) tied to documented quality requirements. Strongest distractor: \"A cost projection using on-demand InvokeModel rates while ignoring retrieval, prompt reuse, and Knowledge Base storage patterns\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.1.1"
   },
   {
@@ -2234,7 +2234,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Document scale NFRs and compare autoscaling, queueing, and provisioned throughput with matched guardrail policies per Region"
     ],
     "correct": 3,
-    "explain": "Scale planning compares orchestration and capacity patterns against peak concurrency and guardrail consistency, not ad hoc single-Region assumptions. Strongest distractor: \"Assume on-demand quotas will absorb any spike with no backoff, queueing, or Service Quotas review\" — Bedrock on-demand TPS caps and throttle behavior require planned queueing and quota cases for hundred-fold concurrency spikes.",
+    "explain": "Scale planning compares orchestration and capacity patterns against peak concurrency and guardrail consistency, not ad hoc single-Region assumptions. Strongest distractor: \"Assume on-demand quotas will absorb any spike with no backoff, queueing, or Service Quotas review\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.1.1"
   },
   {
@@ -2257,7 +2257,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       1,
       4
     ],
-    "explain": "Quota readiness combines measured observability, resilient retry behavior, and formal quota increases—not assumed default TPS or unmeasured provisioned buys. Strongest distractor: \"Rely on default InvokeModel TPS in the Region with no Service Quotas cases or throttle dashboards before cutover\" — an 800-store rollout needs measured throttles, backoff, and proactive quota increases, not assumed default limits.",
+    "explain": "Quota readiness combines measured observability, resilient retry behavior, and formal quota increases—not assumed default TPS or unmeasured provisioned buys. Strongest distractor: \"Rely on default InvokeModel TPS in the Region with no Service Quotas cases or throttle dashboards before cutover\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi",
     "sub": "1.1.2"
   },
@@ -2276,7 +2276,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Use Bedrock Batch inference for chat during business hours so both workloads share one asynchronous queue"
     ],
     "correct": 1,
-    "explain": "Mixed workloads need documented throughput partitioning (queues, provisioned vs on-demand, prioritization) evaluated against NFRs before build. Strongest distractor: \"Purchase provisioned throughput sized for nightly batch volume while chat shares the same model ARN\" — reserved capacity for batch alone still lets bursty batch starve interactive on-demand calls on the shared model without a documented partition plan.",
+    "explain": "Mixed workloads need documented throughput partitioning (queues, provisioned vs on-demand, prioritization) evaluated against NFRs before build. Strongest distractor: \"Run batch and chat InvokeModel on one on-demand model ID with no queues or throughput split under shared Service Quotas\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.1.1"
   },
   {
@@ -2294,7 +2294,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Store retrieval indexes in a global Aurora cluster with automatic cross-Region replication enabled"
     ],
     "correct": 2,
-    "explain": "Residency is enforced through Regional Bedrock/KB resources, logging scope, and IAM—not replication or automatic cross-Region routing. Strongest distractor: \"Enable cross-Region inference profiles so requests fail over to the nearest Region automatically\" — inference profiles route compute across Regions and break a strict eu-central-1-only residency requirement for prompts and logs.",
+    "explain": "Residency is enforced through Regional Bedrock/KB resources, logging scope, and IAM—not replication or automatic cross-Region routing. Strongest distractor: \"Mirror prompts nightly to us-east-1 for centralized analytics, tuning, and cross-Region log aggregation outside eu-central-1\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.1.1"
   },
   {
@@ -2312,7 +2312,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Skip validation for files under 1 MB so the hourly sync finishes before business hours"
     ],
     "correct": 1,
-    "explain": "Automated preprocessing stages with clear ready signals let KB ingestion stay event-driven without bypassing validation. Strongest distractor: \"Let operators manually approve each object in the S3 console before scheduled data-source sync jobs run\" — manual console approval does not scale to seconds-after-upload ingestion or provide automated virus-scan and PII-redaction gates.",
+    "explain": "Automated preprocessing stages with clear ready signals let KB ingestion stay event-driven without bypassing validation. Strongest distractor: \"Let operators manually approve each object in the S3 console before scheduled data-source sync jobs run\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.3.1"
   },
   {
@@ -2330,7 +2330,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Deploy one OpenSearch Service domain in us-east-1 with cross-cluster search into ap-northeast-1 for queries"
     ],
     "correct": 2,
-    "explain": "Bedrock knowledge bases use a Regional vector store; the collection must reside in the approved Region. Strongest distractor: \"Deploy one OpenSearch Service domain in us-east-1 with cross-cluster search into ap-northeast-1 for queries\" — vector metadata would still be stored outside ap-northeast-1, violating the contract residency constraint.",
+    "explain": "Bedrock knowledge bases use a Regional vector store; the collection must reside in the approved Region. Strongest distractor: \"Create the OpenSearch Serverless collection in us-east-1 because Bedrock hubs concentrate there and ap-northeast-1 query latency seems acceptable\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.4.1"
   },
   {
@@ -2353,7 +2353,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       1,
       2
     ],
-    "explain": "Aurora-backed knowledge bases should use the RDS Data API with Secrets Manager and tight IAM on the data source, plus KMS and CloudTrail—not wide security groups or ad hoc JDBC sharing. Strongest distractor: \"Let each microservice open JDBC connections to the Aurora writer using shared database credentials in Parameter Store\" — that bypasses the Bedrock knowledge-base data-source execution role and Secrets Manager rotation auditors expect.",
+    "explain": "Aurora-backed knowledge bases should use the RDS Data API with Secrets Manager and tight IAM on the data source, plus KMS and CloudTrail—not wide security groups or ad hoc JDBC sharing. Strongest distractor: \"Let each microservice open JDBC connections to the Aurora writer using shared database credentials in Parameter Store\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi",
     "sub": "3.2.1"
   },
@@ -2372,7 +2372,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Omit sparse retrieval in OpenSearch Serverless so hybrid search is disabled on high-volume support queries"
     ],
     "correct": 2,
-    "explain": "Retrieval latency on OpenSearch Serverless is driven by collection OCU capacity and index design; generation temperature does not shorten vector queries. Strongest distractor: \"Re-create the Bedrock Knowledge Base in another Region with no change to index settings or OCU plans\" — Region changes do not fix doubled P95 retrieval when generation latency is already flat and the index grew on OpenSearch Serverless.",
+    "explain": "Retrieval latency on OpenSearch Serverless is driven by collection OCU capacity and index design; generation temperature does not shorten vector queries. Strongest distractor: \"Raise the generation model temperature so answers feel faster to end users during support chats\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "4.3.5"
   },
   {
@@ -2390,7 +2390,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Evaluate smaller embedding models and dimension-reduced indexes against labeled retrieval tests"
     ],
     "correct": 3,
-    "explain": "Embedding dimension and index size drive storage cost; validate retrieval quality before downsizing vectors. Strongest distractor: \"Migrate the knowledge base to a larger instance class while keeping the same embedding model dimensions\" — storage cost is dominated by high-dimensional vectors and chunk volume, not simply upsizing the backing compute tier.",
+    "explain": "Embedding dimension and index size drive storage cost; validate retrieval quality before downsizing vectors. Strongest distractor: \"Duplicate each chunk in two OpenSearch indices for A/B tests with no lifecycle rules or tiering policies\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.4.3"
   },
   {
@@ -2408,7 +2408,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Serve catalog answers with InvokeModel while pausing RetrieveAndGenerate until traffic returns to normal"
     ],
     "correct": 0,
-    "explain": "Scale events need staged ingestion, database capacity aligned to query load, and retrieval load tests—not freezing updates or skipping retrieval under load. Strongest distractor: \"Raise Aurora max ACU after Black Friday with no load-testing of Retrieve paths at ten times normal volume\" — reactive scaling after the event does not validate connection exhaustion or retrieval latency at planned peak.",
+    "explain": "Scale events need staged ingestion, database capacity aligned to query load, and retrieval load tests—not freezing updates or skipping retrieval under load. Strongest distractor: \"Freeze data-source sync jobs until January so vectors stay stale through the holiday season and pools idle before Black Friday\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "4.3.5"
   },
   {
@@ -2426,7 +2426,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Point the Pinecone connector at a public internet endpoint while keeping the knowledge base in a private VPC"
     ],
     "correct": 1,
-    "explain": "Knowledge base ingestion limits are not adjustable through Service Quotas; operators should stagger jobs, backoff on throttling, and split large catalogs into smaller sync waves. Strongest distractor: \"Strip custom metadata fields from ingestion batches so Pinecone upserts finish faster during nightly sync\" — metadata trimming does not raise Bedrock ingestion TPS limits that caused FAILED jobs on millions of SKU records.",
+    "explain": "Knowledge base ingestion limits are not adjustable through Service Quotas; operators should stagger jobs, backoff on throttling, and split large catalogs into smaller sync waves. Strongest distractor: \"Lower Pinecone index dimension in the vendor console with no re-embedding through the Bedrock knowledge base\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.4.5"
   },
   {
@@ -2449,7 +2449,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       1,
       4
     ],
-    "explain": "Prompt Management provides versions and deployment to production; it does not use aliases (unlike Agents). Governed rollout pairs Regional versions, IAM, and auditable deployment records. Strongest distractor: \"Store production prompt text in Systems Manager Parameter Store with no Bedrock Prompt Management deployment records\" — Parameter Store lacks Prompt Management version history, Regional deployment workflow, and IAM-gated production publish auditors requested.",
+    "explain": "Prompt Management provides versions and deployment to production; it does not use aliases (unlike Agents). Governed rollout pairs Regional versions, IAM, and auditable deployment records. Strongest distractor: \"Store production prompt text in Systems Manager Parameter Store with no Bedrock Prompt Management deployment records\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi",
     "sub": "1.6.3"
   },
@@ -2468,7 +2468,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Overwrite the production prompt Parameter Store key on each deploy with no retained prior prompt versions"
     ],
     "correct": 1,
-    "explain": "Prompt Management centralizes versions and deployment; applications reference prompt version IDs while IAM gates publishing the production version. Strongest distractor: \"Grant bedrock:InvokeModel and bedrock:GetPrompt to each developer so Lambda environment variables hold live prompt edits\" — editing production prompts in Lambda env vars bypasses review, versioning, and deployment gates compliance asked for.",
+    "explain": "Prompt Management centralizes versions and deployment; applications reference prompt version IDs while IAM gates publishing the production version. Strongest distractor: \"Grant bedrock:InvokeModel and bedrock:GetPrompt to each developer so Lambda environment variables hold live prompt edits\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.6.3"
   },
   {
@@ -2486,7 +2486,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Peer the VPC to a transit gateway hub that egresses Bedrock traffic through a centralized NAT pool in another account"
     ],
     "correct": 2,
-    "explain": "Interface VPC endpoints keep InvokeModel traffic on the AWS network inside your VPC. Strongest distractor: \"Route private-subnet InvokeModel through a NAT gateway with permissive egress instead of Bedrock interface VPC endpoints\" — NAT still leaves the VPC over the public internet and fails the no-public-egress enterprise policy.",
+    "explain": "Interface VPC endpoints keep InvokeModel traffic on the AWS network inside your VPC. Strongest distractor: \"Route private-subnet InvokeModel through a NAT gateway with permissive egress instead of Bedrock interface VPC endpoints\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.3.1"
   },
   {
@@ -2504,7 +2504,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Central guardrails with resource-based policies and cross-account IAM roles for ApplyGuardrail and InvokeModel"
     ],
     "correct": 3,
-    "explain": "Guardrails are shared with resource-based policies plus consumer IAM permissions; AWS RAM shares custom Bedrock models across accounts, not guardrail definitions. Strongest distractor: \"Copy guardrail policy JSON into each business-unit account and skip bedrock:ApplyGuardrail on shared guardrails for speed\" — that duplicates definitions, breaks centralized policy updates, and skips ApplyGuardrail on shared guardrails.",
+    "explain": "Guardrails are shared with resource-based policies plus consumer IAM permissions; AWS RAM shares custom Bedrock models across accounts, not guardrail definitions. Strongest distractor: \"Copy guardrail policy JSON into each business-unit account and skip bedrock:ApplyGuardrail on shared guardrails for speed\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.3.3"
   },
   {
@@ -2522,7 +2522,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Transit Gateway route tables that send Bedrock traffic to a centralized NAT gateway instead of interface endpoints in the spoke VPC"
     ],
     "correct": 0,
-    "explain": "PrivateLink interface endpoints in the VPC extend private connectivity from on-prem over Direct Connect or VPN. Strongest distractor: \"AWS PrivateLink connectivity from on-prem with no interface VPC endpoints for Bedrock Runtime in the linked VPC\" — Direct Connect alone does not attach on-prem callers to the Bedrock service endpoint inside the VPC; interface endpoints are the PrivateLink building block.",
+    "explain": "PrivateLink interface endpoints in the VPC extend private connectivity from on-prem over Direct Connect or VPN. Strongest distractor: \"A gateway VPC endpoint for Amazon S3 in the workload VPC while Bedrock Runtime calls still egress over the public internet\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.3.4"
   },
   {
@@ -2545,7 +2545,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       1,
       4
     ],
-    "explain": "Shared PrivateLink front ends need observability, client retry discipline, and proactive quota increases—not reduced audit or shared secrets. Strongest distractor: \"Sample InvokeModel in CloudWatch Application Signals at 10% instead of enabling full API audit trails\" — sampled telemetry does not replace throttle dashboards and CloudTrail evidence platform engineering needs before go-live.",
+    "explain": "Shared PrivateLink front ends need observability, client retry discipline, and proactive quota increases—not reduced audit or shared secrets. Strongest distractor: \"Sample InvokeModel in CloudWatch Application Signals at 10% instead of enabling full API audit trails\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi",
     "sub": "2.3.5"
   },
@@ -2564,7 +2564,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Publish the custom model ARN in a cross-account SSM Parameter with a resource policy allowing bedrock:InvokeModel from any principal"
     ],
     "correct": 2,
-    "explain": "In the same organization, Bedrock custom models are shared with RAM and consumer IAM invoke permissions; copy-to-Region imports and Provisioned Throughput purchases are separate concerns from that sharing pattern. Strongest distractor: \"Use CreateModelImportJob to copy the custom model artifact into each consumer Region, then invoke from local Bedrock accounts in the same organization\" — redundant per-Region imports duplicate artifacts and bypass RAM plus IAM invoke-only sharing within the org.",
+    "explain": "In the same organization, Bedrock custom models are shared with RAM and consumer IAM invoke permissions; copy-to-Region imports and Provisioned Throughput purchases are separate concerns from that sharing pattern. Strongest distractor: \"Use CreateModelImportJob to copy the custom model artifact into each consumer Region, then invoke from local Bedrock accounts in the same organization\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.3.3"
   },
   {
@@ -2582,7 +2582,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Allow InvokeModel in any Region when CloudFront edge caches make latency acceptable worldwide"
     ],
     "correct": 0,
-    "explain": "Regional IAM conditions block inference outside approved Regions while logging remains encrypted and scoped. Strongest distractor: \"Mandate cross-Region inference profiles for production traffic to improve developer velocity\" — inference profiles route requests across Regions and defeat eu-central-1-only residency for prompts and transcripts.",
+    "explain": "Regional IAM conditions block inference outside approved Regions while logging remains encrypted and scoped. Strongest distractor: \"Export CloudWatch Logs to S3 with SSE-S3 instead of KMS so residency reviewers download payloads directly\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.3.4"
   },
   {
@@ -2600,7 +2600,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Front the parent Retrieve API with an internet-facing Application Load Balancer secured by security group IP allow lists"
     ],
     "correct": 1,
-    "explain": "Knowledge bases are not RAM-shareable; subsidiary access uses cross-account IAM and private networking to APIs in the parent account. Strongest distractor: \"Register the parent knowledge base as a RAM resource share so subsidiary accounts call RetrieveAndGenerate locally\" — Bedrock knowledge bases are not shared through RAM; access stays in the owning account with cross-account IAM and private network paths.",
+    "explain": "Knowledge bases are not RAM-shareable; subsidiary access uses cross-account IAM and private networking to APIs in the parent account. Strongest distractor: \"Create a subsidiary knowledge base that nightly imports parent S3 exports with no cross-account Retrieve IAM roles\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.3.3"
   },
   {
@@ -2618,7 +2618,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Add redundant NAT gateways per AZ while calling the public Bedrock hostname and skipping Bedrock Runtime VPC endpoints"
     ],
     "correct": 1,
-    "explain": "Private interface endpoints shorten path length and keep traffic off the public internet compared with NAT egress. Strongest distractor: \"Increase NAT gateway instance size with no interface endpoints for Bedrock Runtime in the VPC\" — larger NAT does not remove internet round trips that violate no-public-egress policy or match interface endpoint latency gains.",
+    "explain": "Private interface endpoints shorten path length and keep traffic off the public internet compared with NAT egress. Strongest distractor: \"Increase NAT gateway instance size with no interface endpoints for Bedrock Runtime in the VPC\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.3.1"
   },
   {
@@ -2641,7 +2641,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       1,
       4
     ],
-    "explain": "Financial governance pairs observability, organization SCPs, and forecasted quota changes—not payer-only Cost Explorer views without caps or alarms. Strongest distractor: \"Rely on payer-account Cost Explorer monthly totals for Bedrock and skip linked-account SCPs or inference alarms\" — centralized PrivateLink does not remove the need for SCP model or Region caps and per-account throttle or spend alarms before new links go live.",
+    "explain": "Financial governance pairs observability, organization SCPs, and forecasted quota changes—not payer-only Cost Explorer views without caps or alarms. Strongest distractor: \"Rely on payer-account Cost Explorer monthly totals for Bedrock and skip linked-account SCPs or inference alarms\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi",
     "sub": "2.3.5"
   },
@@ -2660,7 +2660,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Register the ticket API in AWS Cloud Map public DNS namespaces resolvable from the agent execution role"
     ],
     "correct": 0,
-    "explain": "Agents invoke Lambda action groups; Lambda in the shared VPC reaches private APIs behind PrivateLink or internal load balancers. Strongest distractor: \"Configure an action group OpenAPI target on API Gateway REST with VPC link integration to the private ticket API\" — Bedrock Agents route tool calls through Lambda action groups; API Gateway is not invoked directly by the agent runtime without that Lambda bridge.",
+    "explain": "Agents invoke Lambda action groups; Lambda in the shared VPC reaches private APIs behind PrivateLink or internal load balancers. Strongest distractor: \"Configure an action group OpenAPI target on API Gateway REST with VPC link integration to the private ticket API\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.3.1"
   },
   {
@@ -2678,7 +2678,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Share the guardrail through AWS RAM so partner accounts inherit ApplyGuardrail permissions from the resource share"
     ],
     "correct": 2,
-    "explain": "Resource-based policies grant cross-account access to the guardrail ARN; each caller role still needs ApplyGuardrail and invoke IAM actions—RAM is not used for guardrails. Strongest distractor: \"Share the guardrail through AWS RAM so partner accounts inherit ApplyGuardrail permissions from the resource share\" — guardrails are authorized with resource-based policies and IAM on the guardrail ARN, not AWS RAM resource shares.",
+    "explain": "Resource-based policies grant cross-account access to the guardrail ARN; each caller role still needs ApplyGuardrail and invoke IAM actions—RAM is not used for guardrails. Strongest distractor: \"Attach an S3 bucket policy on guardrail artifact prefixes granting bedrock:InvokeModel to partner account principals\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.3.3"
   },
   {
@@ -2696,7 +2696,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Trigger Bedrock Batch inference per user message and deliver completed answers through SNS when jobs finish"
     ],
     "correct": 1,
-    "explain": "ConverseStream delivers incremental tokens with tools in a multi-turn payload; Converse alone is stateless request/response and does not stream to the app. Strongest distractor: \"InvokeModelWithResponseStream with bespoke JSON bodies assembled per turn with no Converse tool schemas\" — raw InvokeModel streaming lacks Converse unified message and tool contracts product asked engineers to standardize on.",
+    "explain": "ConverseStream delivers incremental tokens with tools in a multi-turn payload; Converse alone is stateless request/response and does not stream to the app. Strongest distractor: \"InvokeModelWithResponseStream with bespoke JSON bodies assembled per turn with no Converse tool schemas\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.4.2"
   },
   {
@@ -2714,7 +2714,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Front synchronous InvokeModel with Amazon API Gateway HTTP APIs using the default integration timeout instead of response streaming"
     ],
     "correct": 0,
-    "explain": "Response streaming improves time-to-first-token and requires aligned timeout settings on intermediaries. Strongest distractor: \"Front synchronous InvokeModel with Amazon API Gateway HTTP APIs using the default integration timeout instead of response streaming\" — API Gateway synchronous integrations time out on long generations and do not deliver incremental tokens under fifty thousand concurrent streams.",
+    "explain": "Response streaming improves time-to-first-token and requires aligned timeout settings on intermediaries. Strongest distractor: \"Switch traffic to blocking InvokeModel with max_tokens set to the model maximum on each call\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "2.4.2"
   },
   {
@@ -2737,7 +2737,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       1,
       4
     ],
-    "explain": "Governance evidence combines CloudTrail API history, Bedrock invocation logging, operational alarms on guardrails, and formal change approval records—not billing views alone. Strongest distractor: \"Route InvokeModel logs through default CloudWatch log groups with Bedrock model-invocation logging left disabled\" — default groups miss Bedrock model-invocation logging and guardrail intervention detail auditors require for every invocation.",
+    "explain": "Governance evidence combines CloudTrail API history, Bedrock invocation logging, operational alarms on guardrails, and formal change approval records—not billing views alone. Strongest distractor: \"Route InvokeModel logs through default CloudWatch log groups with Bedrock model-invocation logging left disabled\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi",
     "sub": "3.3.4"
   },
@@ -2756,7 +2756,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Mirror inference payloads to a second Region for disaster recovery with no encryption controls and aggregate residency evidence in a payer-account Cost Explorer view"
     ],
     "correct": 2,
-    "explain": "Regional encrypted logging with defined retention and audit trails meets residency and evidence requirements. Strongest distractor: \"Aggregate prompts into a US-East OpenSearch domain for centralized analytics while inference stays in ap-southeast-2 and omit regional retention controls\" — exporting prompt content to another Region violates the seven-day residency rule outside ap-southeast-2.",
+    "explain": "Regional encrypted logging with defined retention and audit trails meets residency and evidence requirements. Strongest distractor: \"Aggregate prompts into a US-East OpenSearch domain for centralized analytics while inference stays in ap-southeast-2 and omit regional retention controls\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.3.1"
   },
   {
@@ -2774,7 +2774,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Bedrock model evaluation jobs on diverse labeled datasets with human review and documented accuracy metrics"
     ],
     "correct": 3,
-    "explain": "Responsible release uses Bedrock model evaluation on representative datasets with human review; the service reports accuracy, toxicity, and custom metrics—not a built-in fairness metrics bundle. Strongest distractor: \"Limit Bedrock model evaluation to synthetic resumes because labeled HR exports cannot be ready before launch\" — synthetic-only datasets miss underrepresented groups legal asked to protect; labeled diverse data plus human review is required.",
+    "explain": "Responsible release uses Bedrock model evaluation on representative datasets with human review; the service reports accuracy, toxicity, and custom metrics—not a built-in fairness metrics bundle. Strongest distractor: \"Limit Bedrock model evaluation to synthetic resumes because labeled HR exports cannot be ready before launch\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.4.2"
   },
   {
@@ -2792,7 +2792,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Ask two engineers whether the new prompt looks fine in the Bedrock playground console"
     ],
     "correct": 0,
-    "explain": "Responsible AI promotion requires measured toxicity and quality comparisons on representative text, not subjective playground checks. Strongest distractor: \"Skip evaluation because Guardrails already block denied topics configured last quarter\" — Guardrails do not replace quantitative toxicity comparisons between prompt versions on informal employee feedback.",
+    "explain": "Responsible AI promotion requires measured toxicity and quality comparisons on representative text, not subjective playground checks. Strongest distractor: \"Increase temperature on the new prompt so wording varies and reviewers perceive less repetition\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.4.3"
   },
   {
@@ -2810,7 +2810,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Answer citizen questions with InvokeModel while pausing Knowledge Base retrieval until metrics are requested"
     ],
     "correct": 1,
-    "explain": "Model evaluation jobs can run in the residency Region on curated datasets to produce hallucination and grounding metrics. Strongest distractor: \"Export citizen transcripts to a second AWS Region nightly and run Bedrock evaluation jobs there to shorten evaluation job queue time and publish metrics faster\" — moving citizen transcripts out of ca-central-1 breaks residency while policymakers required in-Region transparency reports.",
+    "explain": "Model evaluation jobs can run in the residency Region on curated datasets to produce hallucination and grounding metrics. Strongest distractor: \"Export citizen transcripts to a second AWS Region nightly and run Bedrock evaluation jobs there to shorten evaluation job queue time and publish metrics faster\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "5.1.8"
   },
   {
@@ -2833,7 +2833,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       1,
       4
     ],
-    "explain": "Responsible AI governance needs reproducible evaluations, retained encrypted datasets, and traceable change records. Strongest distractor: \"Run one automatic built-in accuracy evaluation on a generic public dataset with no stratified clinical triage labels\" — HIPAA ethics boards expect stratified labeled clinical scenarios and combined automated plus human bias testing, not a generic built-in metric job.",
+    "explain": "Responsible AI governance needs reproducible evaluations, retained encrypted datasets, and traceable change records. Strongest distractor: \"Run one automatic built-in accuracy evaluation on a generic public dataset with no stratified clinical triage labels\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi",
     "sub": "3.4.2"
   },
@@ -2852,7 +2852,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Run a one-off synchronous InvokeModel playground session per locale instead of localized evaluation suites"
     ],
     "correct": 0,
-    "explain": "Responsible rollout evaluates safety and quality per locale; identical English guardrails do not substitute for measured results. Strongest distractor: \"Re-use English Bedrock automatic toxicity evaluation job results as evidence for Spanish and Japanese marketing prompts\" — English evaluation metrics do not measure safety or quality on non-English copy the compliance team flagged.",
+    "explain": "Responsible rollout evaluates safety and quality per locale; identical English guardrails do not substitute for measured results. Strongest distractor: \"Re-use English Bedrock automatic toxicity evaluation job results as evidence for Spanish and Japanese marketing prompts\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.4.3"
   },
   {
@@ -2870,7 +2870,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Reuse last quarter human evaluation sign-offs on the old prompt version and skip new jobs on the production model under renewal"
     ],
     "correct": 0,
-    "explain": "Cost-conscious responsible AI focuses evaluation depth on high-impact workflows with human review where automation is insufficient. Strongest distractor: \"Run automatic evaluation using the built-in toxicity metric on a public dataset unrelated to contract decision workflows\" — executives need workflow-specific evidence on the vendor model handling high-risk decisions, not unrelated public-dataset toxicity scores.",
+    "explain": "Cost-conscious responsible AI focuses evaluation depth on high-impact workflows with human review where automation is insufficient. Strongest distractor: \"Evaluate the cheapest tiny model in dev while production keeps an unaudited large model\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.4.3"
   },
   {
@@ -2888,7 +2888,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Sample ten random chats per month in a spreadsheet with no Bedrock evaluation jobs or drift dashboards"
     ],
     "correct": 1,
-    "explain": "At scale, responsible AI needs ongoing evaluation samples and drift monitoring—not one-time guardrails or tiny manual samples. Strongest distractor: \"Ignore user feedback because Guardrails block denied topics configured at initial production launch regardless of drift\" — static Guardrails do not detect fairness drift in sizing recommendations across ten million users.",
+    "explain": "At scale, responsible AI needs ongoing evaluation samples and drift monitoring—not one-time guardrails or tiny manual samples. Strongest distractor: \"Ignore user feedback because Guardrails block denied topics configured at initial production launch regardless of drift\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.4.2"
   },
   {
@@ -2906,7 +2906,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Focus Bedrock evaluation jobs on regulated explanation scenarios with stratified samples and stored metrics before certification"
     ],
     "correct": 3,
-    "explain": "Limited quota calls for risk-based evaluation design centered on regulated outcomes with archived metrics. Strongest distractor: \"Run one automatic built-in helpfulness evaluation on a general knowledge dataset instead of stratified credit-eligibility samples\" — certification needs stratified credit-eligibility scenarios, not generic helpfulness metrics on unrelated datasets when evaluation slots are scarce.",
+    "explain": "Limited quota calls for risk-based evaluation design centered on regulated outcomes with archived metrics. Strongest distractor: \"Run one automatic built-in helpfulness evaluation on a general knowledge dataset instead of stratified credit-eligibility samples\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.4.3"
   },
   {
@@ -2929,7 +2929,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       1,
       4
     ],
-    "explain": "Audit-ready responsible AI keeps quantitative reports, human adjudication records, and links between evaluations and released versions. Strongest distractor: \"Use Guardrails content-filter metrics on HR sample prompts and skip human sign-offs on evaluator disagreements\" — Guardrails filter metrics alone do not replace human adjudication on disagreements flagged during HR performance-review evaluation jobs.",
+    "explain": "Audit-ready responsible AI keeps quantitative reports, human adjudication records, and links between evaluations and released versions. Strongest distractor: \"Use Guardrails content-filter metrics on HR sample prompts and skip human sign-offs on evaluator disagreements\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi",
     "sub": "3.4.3"
   },
@@ -2948,7 +2948,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Export scoring tables to a US analytics workspace because it ships prebuilt bias charts for executives"
     ],
     "correct": 1,
-    "explain": "In-Region evaluation on pseudonymized data yields bias transparency without exporting personal data outside residency boundaries. Strongest distractor: \"Publish default Amazon CloudWatch InvokeModel metrics and skip Bedrock model invocation logging or in-Region evaluation on scoring outputs\" — generic CloudWatch counters do not produce bias transparency on automated scoring that works councils request alongside EU residency rules.",
+    "explain": "In-Region evaluation on pseudonymized data yields bias transparency without exporting personal data outside residency boundaries. Strongest distractor: \"Copy pseudonymized EU transcripts to a US workspace to run Bedrock evaluation jobs outside the EU residency boundary\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "3.4.2"
   },
   {
@@ -2966,7 +2966,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Add redacted real agreements to evaluation datasets and measure accuracy per document class"
     ],
     "correct": 3,
-    "explain": "Representative evaluation uses redacted production-like documents with metrics per document class, not sanitized prompts alone. Strongest distractor: \"Continue using handcrafted prompts since they are easier for engineers to maintain each sprint\" — lawyer-written examples do not reflect formatting variance auditors flagged in real customer PDFs.",
+    "explain": "Representative evaluation uses redacted production-like documents with metrics per document class, not sanitized prompts alone. Strongest distractor: \"Continue using handcrafted prompts since they are easier for engineers to maintain each sprint\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "5.1.1"
   },
   {
@@ -2984,7 +2984,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Ask the largest model to self-grade its answers with no labeled references or human spot checks"
     ],
     "correct": 1,
-    "explain": "Time-boxed golden-set RAG evaluations balance latency limits with hallucination measurement relevant to the pending release. Strongest distractor: \"Run generation-stage evaluation jobs that skip retrieve so batch runtime fits business-hour latency SLO caps\" — skipping retrieval measures plain generation, not retrieve-and-generate hallucination on the new RAG prompt.",
+    "explain": "Time-boxed golden-set RAG evaluations balance latency limits with hallucination measurement relevant to the pending release. Strongest distractor: \"Cancel deployment indefinitely because evaluations cannot run during the day\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "5.1.5"
   },
   {
@@ -3002,7 +3002,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Duplicate the preamble in both system and user roles to improve model attention"
     ],
     "correct": 1,
-    "explain": "Prompt caching reduces billed input tokens and latency for repeated static prefixes on supported foundation models. Strongest distractor: \"Disable InvokeModel response streaming so each answer returns as one blocking payload instead of token chunks\" — removing streaming does not reduce repeated preamble input tokens or improve time-to-first-token on the 4,000-token policy block.",
+    "explain": "Prompt caching reduces billed input tokens and latency for repeated static prefixes on supported foundation models. Strongest distractor: \"Disable InvokeModel response streaming so each answer returns as one blocking payload instead of token chunks\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "4.2.1"
   },
   {
@@ -3025,7 +3025,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       1,
       4
     ],
-    "explain": "Performance readiness combines reserved capacity, caching/token tuning, and realistic streaming load tests—not removing safety or retries blindly. Strongest distractor: \"Remove retries so clients fail fast with no backoff jitter overhead\" — dropping retries under on-demand throttling during a televised spike increases failed chats rather than meeting P95 latency targets.",
+    "explain": "Performance readiness combines reserved capacity, caching/token tuning, and realistic streaming load tests—not removing safety or retries blindly. Strongest distractor: \"Remove retries so clients fail fast with no backoff jitter overhead\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi",
     "sub": "4.2.5"
   },
@@ -3044,7 +3044,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Optimize application tiers in the approved Region and stream token responses to Sydney clients over the residency-compliant path"
     ],
     "correct": 3,
-    "explain": "When inference must stay in a fixed Region, stream responses and optimize the Regional path; CDN does not relocate model compute. Strongest distractor: \"Front the Bedrock hostname with Amazon CloudFront and provisioned Regional edge caches while inference remains in the approved US Region\" — CloudFront caches static assets, not Bedrock InvokeModel compute, so Sydney users still wait on US inference for first token.",
+    "explain": "When inference must stay in a fixed Region, stream responses and optimize the Regional path; CDN does not relocate model compute. Strongest distractor: \"Front the Bedrock hostname with Amazon CloudFront and provisioned Regional edge caches while inference remains in the approved US Region\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "4.2.1"
   },
   {
@@ -3067,7 +3067,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       1,
       4
     ],
-    "explain": "Mixed peak workloads need traffic separation, reserved interactive capacity, and monitored load simulations. Strongest distractor: \"Buy Provisioned Throughput for batch tagging while flash-sale chat stays on the same on-demand profile with alarms off\" — combined workloads on one profile without monitoring recreate the throttling load tests already flagged for Black Friday.",
+    "explain": "Mixed peak workloads need traffic separation, reserved interactive capacity, and monitored load simulations. Strongest distractor: \"Run flash-sale chat and batch tagging through one thread pool with no priority between interactive and batch traffic\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi",
     "sub": "4.2.3"
   },
@@ -3086,7 +3086,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Stop publishing custom CloudWatch metrics on batch jobs and infer success from S3 output object counts"
     ],
     "correct": 1,
-    "explain": "Repeated static prefixes are prime candidates for prompt caching or structural prompt refactors without changing output requirements. Strongest distractor: \"Switch to the largest Bedrock model to cut call count while resending the 8,000-token schema on each InvokeModel body\" — larger models increase per-token cost and do not remove the 8,000-token schema resent on each line-item InvokeModel call.",
+    "explain": "Repeated static prefixes are prime candidates for prompt caching or structural prompt refactors without changing output requirements. Strongest distractor: \"Switch to the largest Bedrock model to cut call count while resending the 8,000-token schema on each InvokeModel body\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "4.2.6"
   },
   {
@@ -3104,7 +3104,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Store contract text in DynamoDB and let the model recall clauses from training with retrieval disabled"
     ],
     "correct": 1,
-    "explain": "RAG with a Bedrock Knowledge Base retrieves relevant chunks at query time and grounds generation, which suits evolving contract corpora without full fine-tunes. Strongest distractor: \"Fine-tune a Bedrock custom model on the contract set once and serve answers from that endpoint with retrieval disabled\" — fine-tunes do not stay current as contracts change and do not cite retrieved passages like a knowledge-base RAG flow.",
+    "explain": "RAG with a Bedrock Knowledge Base retrieves relevant chunks at query time and grounds generation, which suits evolving contract corpora without full fine-tunes. Strongest distractor: \"Call InvokeModel with the contracts pasted into each user message and skip any retrieval layer\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.5.3"
   },
   {
@@ -3122,7 +3122,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Enable Agent memory and rely on the agent to fetch policies with no explicit retrieve step"
     ],
     "correct": 0,
-    "explain": "Retrieve returns ranked chunks with metadata so your orchestration can build the Converse prompt and manage citations explicitly. Strongest distractor: \"Call RetrieveAndGenerate and discard citations so downstream code can rebuild the prompt manually\" — that adds generation you do not want and wastes the latency budget instead of composing Converse yourself from retrieve results.",
+    "explain": "Retrieve returns ranked chunks with metadata so your orchestration can build the Converse prompt and manage citations explicitly. Strongest distractor: \"Replace Converse with InvokeModel and embed retrieval logic inside the client browser\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.5.6"
   },
   {
@@ -3140,7 +3140,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Disable chunking during ingestion so each FAQ page stays one vector and retrieval returns the whole site"
     ],
     "correct": 1,
-    "explain": "RetrieveAndGenerate combines retrieval, prompt assembly, generation, and citation output in one managed API for straightforward RAG assistants. Strongest distractor: \"Disable chunking during ingestion so each FAQ page stays one vector and retrieval returns the whole site\" — that duplicates Bedrock Knowledge Base ingestion and misses the fastest managed retrieve-and-generate path security already approved.",
+    "explain": "RetrieveAndGenerate combines retrieval, prompt assembly, generation, and citation output in one managed API for straightforward RAG assistants. Strongest distractor: \"Build a custom vector database, embed manually, and wire InvokeModel with hand-built prompts\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.5.3"
   },
   {
@@ -3158,7 +3158,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Disable metadata on chunks so OpenSearch stores vectors and raw text bodies"
     ],
     "correct": 0,
-    "explain": "Hybrid search merges lexical matching for exact codes with semantic vectors for natural-language queries on the same index. Strongest distractor: \"Switch the embedding model to the smallest Titan variant and skip re-ingesting formulary chunks\" — a smaller embedding without re-ingestion does not add lexical matching for exact National Drug Codes and leaves stale vectors in the index.",
+    "explain": "Hybrid search merges lexical matching for exact codes with semantic vectors for natural-language queries on the same index. Strongest distractor: \"Lower numberOfResults to three so the model sees fewer distractors in each answer\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.5.4"
   },
   {
@@ -3176,7 +3176,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "It streams generation tokens earlier so users perceive faster answers even if retrieve time is flat"
     ],
     "correct": 1,
-    "explain": "Reranking applies a secondary model to reorder retrieved chunks before generation, trading modest latency for relevance. Strongest distractor: \"It streams generation tokens earlier so users perceive faster answers even if retrieve time is flat\" — reranking affects retrieval ordering, not generation streaming or perceived token latency.",
+    "explain": "Reranking applies a secondary model to reorder retrieved chunks before generation, trading modest latency for relevance. Strongest distractor: \"It replaces the need for chunking during ingestion so fewer vectors are stored overall\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.5.4"
   },
   {
@@ -3200,7 +3200,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       1,
       4
     ],
-    "explain": "Effective ingestion combines sized chunks tuned on real queries, structural metadata for later filters, and content-aware splitting for long manuals—not arbitrary one-size defaults. Strongest distractor: \"Use one fixed ten-kilobyte chunk size for PDFs, Word files, and Markdown and skip content-aware breaks\" — a single fixed size ignores code fences and section boundaries, breaking SDK samples and page-accurate citations.",
+    "explain": "Effective ingestion combines sized chunks tuned on real queries, structural metadata for later filters, and content-aware splitting for long manuals—not arbitrary one-size defaults. Strongest distractor: \"Split each file into single-sentence chunks with zero overlap to minimize embedding spend\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.5.1"
   },
   {
@@ -3218,7 +3218,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Agent action group traces that list tool calls instead of knowledge-base source documents"
     ],
     "correct": 0,
-    "explain": "RetrieveAndGenerate returns citations pointing at retrieved knowledge-base sources so UIs can show traceable document references. Strongest distractor: \"Guardrails contextual grounding checks that replace citations with generic compliance disclaimers\" — Guardrails validate grounding but do not substitute the citation payload your portal needs from retrieve-and-generate.",
+    "explain": "RetrieveAndGenerate returns citations pointing at retrieved knowledge-base sources so UIs can show traceable document references. Strongest distractor: \"Guardrails contextual grounding checks that replace citations with generic compliance disclaimers\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.5.3"
   },
   {
@@ -3236,7 +3236,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Larger numberOfResults so the model sees each locale and chooses the best language itself for the user"
     ],
     "correct": 0,
-    "explain": "Metadata filtering restricts the candidate chunk set at retrieval time, enforcing residency of content before generation sees it. Strongest distractor: \"Cross-Region inference profiles so retrieve runs closer to each store and partitions data automatically\" — inference profile Region choice does not scope chunks by country, so foreign pricing addenda can still rank highly at retrieve time.",
+    "explain": "Metadata filtering restricts the candidate chunk set at retrieval time, enforcing residency of content before generation sees it. Strongest distractor: \"A higher temperature on generation so the model paraphrases away foreign currency mentions in answers\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.4.2"
   },
   {
@@ -3254,7 +3254,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Turn off citations in retrieve-and-generate so the model invents fuller answers from parametric memory"
     ],
     "correct": 0,
-    "explain": "Query reformulation improves retrieval when user phrasing mismatches chunked policy text by refining the search query automatically. Strongest distractor: \"Turn off citations in retrieve-and-generate so the model invents fuller answers from parametric memory\" — turning off citations encourages ungrounded answers and does not rewrite short keyword queries to match long policy paragraphs.",
+    "explain": "Query reformulation improves retrieval when user phrasing mismatches chunked policy text by refining the search query automatically. Strongest distractor: \"Disable hybrid search so dense vectors run and keyword matches drop out of results\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.5.5"
   },
   {
@@ -3272,7 +3272,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Switch to InvokeModel with pasted FAQ text inline instead of a Knowledge Base retrieval path"
     ],
     "correct": 0,
-    "explain": "Tuning top-k with reranking keeps prompts within token limits while preserving precision as corpora grow. Strongest distractor: \"Set numberOfResults to two hundred so FAQ pages stay eligible on each customer question during peak traffic\" — hundreds of chunks exceed the context window and inflate retrieve latency without improving answer quality.",
+    "explain": "Tuning top-k with reranking keeps prompts within token limits while preserving precision as corpora grow. Strongest distractor: \"Set numberOfResults to two hundred so FAQ pages stay eligible on each customer question during peak traffic\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.5.4"
   },
   {
@@ -3290,7 +3290,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Agent InvokeAgent with retrieval disabled so orchestration traces return to the caller"
     ],
     "correct": 0,
-    "explain": "The Retrieve API returns passages and scores from the knowledge base without invoking answer generation. Strongest distractor: \"Bedrock Batch inference on the embedding model to rewrite queries offline before production cutover\" — batch embedding jobs are asynchronous and do not return ranked passages and similarity scores for a live retrieve-only integration test.",
+    "explain": "The Retrieve API returns passages and scores from the knowledge base without invoking answer generation. Strongest distractor: \"RetrieveAndGenerate with max output tokens set to zero while still selecting a foundation model\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.5.3"
   },
   {
@@ -3308,7 +3308,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Ingest the repository as one chunk per file so retrieve returns the full source file"
     ],
     "correct": 0,
-    "explain": "Structure-aware chunking keeps logical units like code fences intact, improving retrieval quality for technical references. Strongest distractor: \"Disable overlap and split each document at exactly five hundred characters regardless of syntax while keeping overlap small enough for the retrieve latency budget while keeping overlap small enough for the retrieve latency budget\" — blind five-hundred-character splits cut through code blocks and break SDK samples that must stay intact.",
+    "explain": "Structure-aware chunking keeps logical units like code fences intact, improving retrieval quality for technical references. Strongest distractor: \"Disable overlap and split each document at exactly five hundred characters regardless of syntax while keeping overlap small enough for the retrieve latency budget while keeping overlap small enough for the retrieve latency budget\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.5.1"
   },
   {
@@ -3326,7 +3326,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Turn off retrieval when users request regulated disclosures so answers come from model memory"
     ],
     "correct": 0,
-    "explain": "Preserving citations and retrieved passages lets compliance teams verify verbatim regulatory text in RAG outputs. Strongest distractor: \"Turn off retrieval when users request regulated disclosures so answers come from model memory\" — paraphrase breaks verbatim disclosure requirements even when retrieval was correct.",
+    "explain": "Preserving citations and retrieved passages lets compliance teams verify verbatim regulatory text in RAG outputs. Strongest distractor: \"Strip citation payloads in the API response to reduce payload size sent to the mobile client and store the citation payload with the generated answer for auditors and store the citation payload with the generated answer for auditors\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.5.3"
   },
   {
@@ -3350,7 +3350,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       1,
       3
     ],
-    "explain": "Precision under latency pressure comes from reranking, scoped metadata filters, and query reformulation—not enormous top-k or keyword-only search. Strongest distractor: \"Raise numberOfResults above fifty so the foundation model sees the benefits corpus\" — huge top-k blows the retrieve SLO and floods the prompt with irrelevant plans.",
+    "explain": "Precision under latency pressure comes from reranking, scoped metadata filters, and query reformulation—not enormous top-k or keyword-only search. Strongest distractor: \"Raise numberOfResults above fifty so the foundation model sees the benefits corpus\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.5.4"
   },
   {
@@ -3368,7 +3368,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "RetrieveAndGenerate ignores incremental syncs unless operators delete the knowledge base manually"
     ],
     "correct": 0,
-    "explain": "Successful ingestion updates vectors, but client-side caching of retrieve output can serve stale passages until caches invalidate. Strongest distractor: \"The embedding model rolls back vectors on document change so stale chunks stay in the index until an operator manually clears the application retrieve cache until an operator manually clears the application retrieve cache\" — incremental sync updates chunks; the API does not require rebuilding the knowledge base for fresh content.",
+    "explain": "Successful ingestion updates vectors, but client-side caching of retrieve output can serve stale passages until caches invalidate. Strongest distractor: \"The embedding model rolls back vectors on document change so stale chunks stay in the index until an operator manually clears the application retrieve cache until an operator manually clears the application retrieve cache\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.5.3"
   },
   {
@@ -3386,7 +3386,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Use Guardrails deny topics to block company names that do not match the asking user’s email domain"
     ],
     "correct": 0,
-    "explain": "Tenant isolation at retrieval requires enforced metadata filters so vector search never returns another customer’s chunks. Strongest distractor: \"Use Guardrails deny topics to block company names that do not match the asking user’s email domain\" — topic denies run at generation time and do not stop another tenant’s chunks from being retrieved when search lacks a tenantId filter.",
+    "explain": "Tenant isolation at retrieval requires enforced metadata filters so vector search never returns another customer’s chunks. Strongest distractor: \"Rely on distinct foundation model IDs per tenant so embeddings stay isolated in the vector index\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.4.2"
   },
   {
@@ -3404,7 +3404,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Schedule retrieve-and-generate during off-peak hours so OpenSearch avoids concurrent load spikes"
     ],
     "correct": 0,
-    "explain": "Latency caps under fixed OCU budgets need empirical retrieve load tests with real top-k, rerank, and filter settings—not unmeasured shortcuts. Strongest distractor: \"Remove hybrid search at launch so keyword indices shrink and latency stays flat with no retrieve load measurement before finance approves any additional OpenSearch Serverless OCU spend before finance approves any additional OpenSearch Serverless OCU spend\" — dropping hybrid without load data ignores recall regressions and does not prove sub-three-hundred-millisecond P95 at peak concurrency.",
+    "explain": "Latency caps under fixed OCU budgets need empirical retrieve load tests with real top-k, rerank, and filter settings—not unmeasured shortcuts. Strongest distractor: \"Remove hybrid search at launch so keyword indices shrink and latency stays flat with no retrieve load measurement before finance approves any additional OpenSearch Serverless OCU spend before finance approves any additional OpenSearch Serverless OCU spend\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.5.3"
   },
   {
@@ -3422,7 +3422,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Set numberOfResults to one so the model trusts the returned chunk even when similarity is poor"
     ],
     "correct": 0,
-    "explain": "Grounded clinical assistants should cite sources, refuse when retrieval is weak, and record gaps—rather than guessing from parametric knowledge. Strongest distractor: \"Disable retrieval when confidence is low so the model answers from general medical knowledge in the foundation model\" — falling back to ungrounded parametric answers is exactly what auditors prohibit for dosing guidance.",
+    "explain": "Grounded clinical assistants should cite sources, refuse when retrieval is weak, and record gaps—rather than guessing from parametric knowledge. Strongest distractor: \"Disable retrieval when confidence is low so the model answers from general medical knowledge in the foundation model\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.5.3"
   },
   {
@@ -3440,7 +3440,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Use RetrieveAndGenerate for production and perform PII redaction on final streamed tokens after generation completes"
     ],
     "correct": 0,
-    "explain": "Architecture choice should be evidence-based: golden-set retrieval quality, citation parity, latency, and the earliest safe point to redact context before models see text. Strongest distractor: \"Use RetrieveAndGenerate for production and perform PII redaction on final streamed tokens after generation completes\" — post-generation redaction leaves sensitive policy text inside the model invocation path inside the VPC boundary.",
+    "explain": "Architecture choice should be evidence-based: golden-set retrieval quality, citation parity, latency, and the earliest safe point to redact context before models see text. Strongest distractor: \"Mandate RetrieveAndGenerate because it is one API call and skip redaction review on the orchestrated path\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.5.6"
   },
   {
@@ -3458,7 +3458,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Double the embedding dimensions on ingested chunks and skip re-evaluating labeled questions to force higher similarity scores"
     ],
     "correct": 0,
-    "explain": "Hybrid retrieval migrations need measured tuning of keyword-vector balance, chunking, and rerankers against labeled sets—not reverting or disabling semantics outright. Strongest distractor: \"Double the embedding dimensions on ingested chunks and skip re-evaluating labeled questions to force higher similarity scores\" — higher dimensions alone do not rebalance hybrid keyword and semantic recall without labeled A/B tests on real questions.",
+    "explain": "Hybrid retrieval migrations need measured tuning of keyword-vector balance, chunking, and rerankers against labeled sets—not reverting or disabling semantics outright. Strongest distractor: \"Revert to Pinecone immediately and skip comparing hybrid settings because OpenSearch cannot support vectors\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.5.4"
   },
   {
@@ -3476,7 +3476,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Use one global Aurora pgvector cluster with cross-Region read replicas holding article embeddings"
     ],
     "correct": 0,
-    "explain": "Residency with consistent semantics means Regional knowledge bases fed by controlled ingestion pipelines sharing configuration—not cross-Region vector copies forbidden by policy. Strongest distractor: \"Centralize article vectors in us-east-1 and let EU agents call cross-Region retrieve with higher latency budgets\" — storing EU article embeddings in us-east-1 violates the residency constraint even if latency is acceptable.",
+    "explain": "Residency with consistent semantics means Regional knowledge bases fed by controlled ingestion pipelines sharing configuration—not cross-Region vector copies forbidden by policy. Strongest distractor: \"Centralize article vectors in us-east-1 and let EU agents call cross-Region retrieve with higher latency budgets\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "sub": "1.5.3"
   },
   {
@@ -3496,7 +3496,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Use one shared IAM user access key embedded in each microservice so CloudTrail shows a single principal for each model call"
     ],
     "correct": 0,
-    "explain": "Multi-Region residency with auditability needs explicit regional boundaries, governed prompt assets, and centralized logging—not ad-hoc sharing that breaks compliance. Strongest distractor: \"Store production system prompts in a public GitHub repository so application teams can fork them quickly with no change approvals\" — public prompt repos leak sensitive instructions and bypass governance expected for regulated copilots."
+    "explain": "Multi-Region residency with auditability needs explicit regional boundaries, governed prompt assets, and centralized logging—not ad-hoc sharing that breaks compliance. Strongest distractor: \"Run all copilots from a single us-east-1 account so teams share one prompt S3 bucket and disable cross-Region inference to simplify networking\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-161",
@@ -3510,12 +3510,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Before funding a full RAG platform, a healthcare SaaS team must prove that Bedrock Knowledge Bases can meet sub-200 ms retrieval p95 on 50 k policy snippets while redacting PHI from context. Leadership wants measurable evidence, not a big-bang launch. What should the team do FIRST?",
     "options": [
       "Build a proof of concept with representative de-identified documents, measure retrieve latency and grounding quality on labeled clinical-admin questions, and document Guardrails plus logging hooks needed for PHI",
-      "Purchase one year of Provisioned Throughput for the largest Claude model and omit retrieval benchmarks until production traffic arrives",
+      "Purchase one year of Provisioned Throughput for the largest Claude model and omit retrieval benchmarks until production traffic arrives This shortcut is insufficient for regulated production workloads described above.",
       "Migrate each customer to the PoC Bedrock account immediately so real PHI validates the design under load",
       "Disable Knowledge Bases and paste policies into the user message on each call to avoid vector storage costs during the PoC"
     ],
     "correct": 0,
-    "explain": "A professional PoC measures feasibility, latency, and safety controls on realistic samples before full-scale spend. Strongest distractor: \"Migrate each customer to the PoC Bedrock account immediately so real PHI validates the design under load\" — using live PHI before controls are proven violates the stated redaction requirement and typical compliance practice."
+    "explain": "A professional PoC measures feasibility, latency, and safety controls on realistic samples before full-scale spend. Strongest distractor: \"Purchase one year of Provisioned Throughput for the largest Claude model and omit retrieval benchmarks until production traffic arrives This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-162",
@@ -3538,7 +3538,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       2
     ],
-    "explain": "Model selection should combine task-specific bilingual quality, grounding behavior, cost, and safety tests—not assumptions about size alone. Strongest distractor: \"Select the highest parameter count model available in Bedrock because larger models in each case improve bilingual catalog accuracy\" — parameter count does not guarantee better bilingual grounding within a fixed budget."
+    "explain": "Model selection should combine task-specific bilingual quality, grounding behavior, cost, and safety tests—not assumptions about size alone. Strongest distractor: \"Select the highest parameter count model available in Bedrock because larger models in each case improve bilingual catalog accuracy\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-163",
@@ -3561,7 +3561,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       4
     ],
-    "explain": "Standard components from the Generative AI Lens keep safety and audit controls consistent while products still tune capacity. Strongest distractor: \"Let each product team invent a unique Bedrock stack so local latency experiments are unconstrained by shared patterns\" — unconstrained stacks recreate the divergent logging and Guardrails gaps the review is trying to close.",
+    "explain": "Standard components from the Generative AI Lens keep safety and audit controls consistent while products still tune capacity. Strongest distractor: \"Let each product team invent a unique Bedrock stack so local latency experiments are unconstrained by shared patterns\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi"
   },
   {
@@ -3586,7 +3586,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       2
     ],
-    "explain": "Reusable templates plus identical Guardrail and dashboard gates keep Regional copies consistent. Strongest distractor: \"Ship a different undocumented console setup in each Region so local admins can improvise Guardrails after go-live\" — improvising after launch breaks the standardized control baseline the insurer asked for."
+    "explain": "Reusable templates plus identical Guardrail and dashboard gates keep Regional copies consistent. Strongest distractor: \"Ship a different undocumented console setup in each Region so local admins can improvise Guardrails after go-live\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-165",
@@ -3609,7 +3609,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       4
     ],
-    "explain": "A Lens review plus mandatory modules stops the next wave from repeating missing Guardrails and raw-prompt logs. Strongest distractor: \"Approve the faster pilot for each workload because latency looked acceptable on a ten-question sample\" — a tiny latency sample does not prove logging or safety controls are present.",
+    "explain": "A Lens review plus mandatory modules stops the next wave from repeating missing Guardrails and raw-prompt logs. Strongest distractor: \"Approve the faster pilot for each workload because latency looked acceptable on a ten-question sample\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi"
   },
   {
@@ -3633,7 +3633,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       4
     ],
-    "explain": "AppConfig lets the invocation layer change models without a client release. Strongest distractor: \"Hard-code the model ID in the mobile app and wait for store review when the primary model is impaired\" — store review cannot meet an incident-time failover requirement.",
+    "explain": "AppConfig lets the invocation layer change models without a client release. Strongest distractor: \"Hard-code the model ID in the mobile app and wait for store review when the primary model is impaired\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi"
   },
   {
@@ -3658,7 +3658,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       2
     ],
-    "explain": "Externalized model IDs plus a stable API route allow provider switches without rewriting clients. Strongest distractor: \"Compile the model ID into each Lambda zip so a provider change requires a full CI rebuild\" — baking the ID into the zip blocks the no-code-change switch the company asked for."
+    "explain": "Externalized model IDs plus a stable API route allow provider switches without rewriting clients. Strongest distractor: \"Compile the model ID into each Lambda zip so a provider change requires a full CI rebuild\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-168",
@@ -3681,7 +3681,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       4
     ],
-    "explain": "Cross-Region inference inside approved EU Regions preserves availability without breaking residency. Strongest distractor: \"Fail open to a US model endpoint and write transcripts to us-east-1 until eu-central-1 recovers\" — US processing violates the stated residency rule even if answers continue.",
+    "explain": "Cross-Region inference inside approved EU Regions preserves availability without breaking residency. Strongest distractor: \"Fail open to a US model endpoint and write transcripts to us-east-1 until eu-central-1 recovers\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi"
   },
   {
@@ -3706,7 +3706,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       2
     ],
-    "explain": "A circuit breaker plus alarm and overnight on-demand capacity contain retry storms without idle provisioned spend. Strongest distractor: \"Retry InvokeModel in a tight loop with no backoff so the brokerage UI at no point shows a degraded state\" — tight retries amplify the outage and violate the stop-retry-storm requirement."
+    "explain": "A circuit breaker plus alarm and overnight on-demand capacity contain retry storms without idle provisioned spend. Strongest distractor: \"Retry InvokeModel in a tight loop with no backoff so the brokerage UI at no point shows a degraded state\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-170",
@@ -3729,7 +3729,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       4
     ],
-    "explain": "Graceful degradation keeps an in-Region smaller model and the same Guardrail when the preferred model throttles. Strongest distractor: \"Route throttled calls to an unguarded playground model so users still receive a long completion\" — dropping Guardrails violates the requirement that every path stay filtered.",
+    "explain": "Graceful degradation keeps an in-Region smaller model and the same Guardrail when the preferred model throttles. Strongest distractor: \"Return HTTP 500 and drop the conversation whenever the preferred model is throttled during business hours\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi"
   },
   {
@@ -3753,7 +3753,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       4
     ],
-    "explain": "Glue Data Quality can reject incomplete rows before embeddings are written. Strongest distractor: \"Embed each CSV immediately and rely on the generation model to ignore blank policy IDs at answer time\" — generation cannot repair missing identifiers already stored in the index.",
+    "explain": "Glue Data Quality can reject incomplete rows before embeddings are written. Strongest distractor: \"Embed each CSV immediately and rely on the generation model to ignore blank policy IDs at answer time\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi"
   },
   {
@@ -3777,7 +3777,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       4
     ],
-    "explain": "Multimodal pipelines need Data Automation and transcription before retrieval can see form fields. Strongest distractor: \"Index filenames and ignore video, scans, and tables so the embedding job stays text-alone and cheaper\" — filename search cannot recover torque values printed on scanned forms.",
+    "explain": "Multimodal pipelines need Data Automation and transcription before retrieval can see form fields. Strongest distractor: \"Index filenames and ignore video, scans, and tables so the embedding job stays text-alone and cheaper\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi"
   },
   {
@@ -3802,7 +3802,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       2
     ],
-    "explain": "Audio, images, and tables need specialized extraction plus a DLQ for failed objects. Strongest distractor: \"Embed the spreadsheet binary with a text model and omit parsers so column headers at no point need mapping\" — binary spreadsheet bytes do not yield reliable figure retrieval."
+    "explain": "Audio, images, and tables need specialized extraction plus a DLQ for failed objects. Strongest distractor: \"Embed the spreadsheet binary with a text model and omit parsers so column headers at no point need mapping\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-174",
@@ -3825,7 +3825,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       4
     ],
-    "explain": "Converse expects structured messages, system content, and toolConfig rather than a concatenated blob. Strongest distractor: \"The same concatenated string placed in one user message so history and tools stay inside free text\" — free-text history is what caused drift and broken tool calls.",
+    "explain": "Converse expects structured messages, system content, and toolConfig rather than a concatenated blob. Strongest distractor: \"The same concatenated string placed in one user message so history and tools stay inside free text\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi"
   },
   {
@@ -3850,7 +3850,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       2
     ],
-    "explain": "Shared Converse formatting plus payload validation prevents model-specific JSON drift. Strongest distractor: \"Keep vendor-specific InvokeModel bodies in each service and hope Guardrails rewrite malformed JSON\" — Guardrails do not repair incompatible request schemas."
+    "explain": "Shared Converse formatting plus payload validation prevents model-specific JSON drift. Strongest distractor: \"Keep vendor-specific InvokeModel bodies in each service and hope Guardrails rewrite malformed JSON\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-176",
@@ -3873,7 +3873,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       4
     ],
-    "explain": "Each inference backend has its own request schema, so the gateway must translate. Strongest distractor: \"Send the Converse payload unchanged to SageMaker because both services accept identical JSON bodies\" — SageMaker endpoints do not consume Converse message objects.",
+    "explain": "Each inference backend has its own request schema, so the gateway must translate. Strongest distractor: \"Send the Converse payload unchanged to SageMaker because both services accept identical JSON bodies\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi"
   },
   {
@@ -3897,7 +3897,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       4
     ],
-    "explain": "Normalization plus Comprehend entities gives the model cleaner, tagged input. Strongest distractor: \"Send the raw note unchanged and raise temperature so the model paraphrases shouting into calmer prose\" — higher temperature increases variance and does not tag names for legal review.",
+    "explain": "Normalization plus Comprehend entities gives the model cleaner, tagged input. Strongest distractor: \"Send the raw note unchanged and raise temperature so the model paraphrases shouting into calmer prose\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi"
   },
   {
@@ -3922,7 +3922,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       2
     ],
-    "explain": "Rewrite plus deterministic normalization removes markup and unit drift before generation. Strongest distractor: \"Leave HTML and mixed units in place and ask the answer model to ignore markup when it feels confident\" — leftover markup is the quality problem the team needs to remove."
+    "explain": "Rewrite plus deterministic normalization removes markup and unit drift before generation. Strongest distractor: \"Leave HTML and mixed units in place and ask the answer model to ignore markup when it feels confident\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-179",
@@ -3945,7 +3945,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       4
     ],
-    "explain": "Cleaning fillers and tokenizing account numbers improves scoring while preserving speaker turns. Strongest distractor: \"Delete speaker labels so the model cannot tell agent speech from customer speech during scoring\" — removing speakers makes coaching scores less accurate.",
+    "explain": "Cleaning fillers and tokenizing account numbers improves scoring while preserving speaker turns. Strongest distractor: \"Send raw transcripts and instruct the coach model to overlook fillers whenever the score would drop\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi"
   },
   {
@@ -3969,7 +3969,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       4
     ],
-    "explain": "Knowledge Bases can connect to S3 and supported enterprise sources while secrets stay in Secrets Manager. Strongest distractor: \"Copy SharePoint passwords into the tutor prompt so the model can fetch syllabi during each question\" — putting connector secrets in prompts leaks credentials and is unnecessary.",
+    "explain": "Knowledge Bases can connect to S3 and supported enterprise sources while secrets stay in Secrets Manager. Strongest distractor: \"Ask faculty to paste wiki pages into the chat because connectors cannot read internal knowledge stores\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi"
   },
   {
@@ -3994,7 +3994,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       2
     ],
-    "explain": "Managed data sources and Secrets Manager keep wiki and contract content current without embedding tokens in Lambda. Strongest distractor: \"Scrape Confluence with a laptop script that writes tokens into the Lambda environment for convenience\" — environment-variable tokens violate the secret-handling constraint."
+    "explain": "Managed data sources and Secrets Manager keep wiki and contract content current without embedding tokens in Lambda. Strongest distractor: \"Scrape Confluence with a laptop script that writes tokens into the Lambda environment for convenience\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-182",
@@ -4017,7 +4017,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       4
     ],
-    "explain": "Query decomposition retrieves evidence for each part of a compound question. Strongest distractor: \"Raise numberOfResults to 200 so both the table and memo appear somewhere in an oversized prompt\" — huge top-k floods context and still may miss the right table.",
+    "explain": "Query decomposition retrieves evidence for each part of a compound question. Strongest distractor: \"Raise numberOfResults to 200 so both the table and memo appear somewhere in an oversized prompt\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi"
   },
   {
@@ -4042,7 +4042,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       2
     ],
-    "explain": "Query expansion and decomposition recover the intended letter without flooding retrieve. Strongest distractor: \"Keep the vague string unchanged and lower the similarity threshold until any letter is returned\" — lowering the threshold increases irrelevant hits rather than resolving the vague reference."
+    "explain": "Query expansion and decomposition recover the intended letter without flooding retrieve. Strongest distractor: \"Keep the vague string unchanged and lower the similarity threshold until any letter is returned\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-184",
@@ -4065,7 +4065,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       4
     ],
-    "explain": "A governed template enforces role, refusals, and output shape across stores. Strongest distractor: \"Client-side instructions that each store manager edits in the browser before each counseling session\" — per-store edits break the monthly compliance review of a single instruction set.",
+    "explain": "A governed template enforces role, refusals, and output shape across stores. Strongest distractor: \"A one-line user message that asks the model to be helpful and invent a schema when stores request JSON\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi"
   },
   {
@@ -4090,7 +4090,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Versioned role instructions plus a denied-topic Guardrail keep tone and prohibited claims consistent. Strongest distractor: \"Notebook prompts copied into chat by each advisor so tone can vary with personal writing style\" — personal notebooks bypass the shared instruction framework."
+    "explain": "Versioned role instructions plus a denied-topic Guardrail keep tone and prohibited claims consistent. Strongest distractor: \"Notebook prompts copied into chat by each advisor so tone can vary with personal writing style\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-186",
@@ -4113,7 +4113,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       4
     ],
-    "explain": "Stable system instructions keep role and refusal rules out of mutable user turns. Strongest distractor: \"Allow each employee to override the system prompt so the assistant matches their preferred ranking style\" — user overrides reintroduce the ranking behavior HR prohibited.",
+    "explain": "Stable system instructions keep role and refusal rules out of mutable user turns. Strongest distractor: \"Allow each employee to override the system prompt so the assistant matches their preferred ranking style\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi"
   },
   {
@@ -4137,7 +4137,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       4
     ],
-    "explain": "Intent detection, a clarification workflow, and server-side history prevent guessed plan changes. Strongest distractor: \"Have the model invent the most popular plan whenever the user omits a plan name\" — guessing caused the billing tickets the product wants to stop.",
+    "explain": "Intent detection, a clarification workflow, and server-side history prevent guessed plan changes. Strongest distractor: \"Have the model invent the most popular plan whenever the user omits a plan name\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi"
   },
   {
@@ -4162,7 +4162,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       2
     ],
-    "explain": "Durable session state plus an explicit clarification step keeps multi-turn booking coherent. Strongest distractor: \"Keep the entire multi-day history in Lambda memory so a timeout cannot lose the loyalty tier\" — Lambda memory is lost on timeout and cannot hold multi-day sessions."
+    "explain": "Durable session state plus an explicit clarification step keeps multi-turn booking coherent. Strongest distractor: \"Keep the entire multi-day history in Lambda memory so a timeout cannot lose the loyalty tier\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-189",
@@ -4185,7 +4185,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       4
     ],
-    "explain": "Intent classification, confirmation, and session storage reduce misrouted tickets. Strongest distractor: \"Open a ticket for each fragment and let technicians close duplicates after the user clarifies by email\" — that floods the desk and skips the confirm step product asked for.",
+    "explain": "Intent classification, confirmation, and session storage reduce misrouted tickets. Strongest distractor: \"Open a ticket for each fragment and let technicians close duplicates after the user clarifies by email\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi"
   },
   {
@@ -4209,7 +4209,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       4
     ],
-    "explain": "Golden-set field checks catch prompt regressions before a version is deployed. Strongest distractor: \"Deploy the prompt version first and watch production invoices for a week before writing any tests\" — production invoices are the failure mode the gate is meant to prevent.",
+    "explain": "Golden-set field checks catch prompt regressions before a version is deployed. Strongest distractor: \"Deploy the prompt version first and watch production invoices for a week before writing any tests\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi"
   },
   {
@@ -4234,7 +4234,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Edge-case replay plus field-drop alarms catch prompt regressions that fluent previews miss. Strongest distractor: \"A rule that prompt authors self-certify quality in chat and omit replay of known edge cases\" — self-certification does not exercise the empty-attachment failures already seen."
+    "explain": "Edge-case replay plus field-drop alarms catch prompt regressions that fluent previews miss. Strongest distractor: \"A rule that prompt authors self-certify quality in chat and omit replay of known edge cases\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-192",
@@ -4257,7 +4257,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       4
     ],
-    "explain": "A banned-claim evaluation set is the gate that proves refusals still hold. Strongest distractor: \"Launch on schedule and collect social-media complaints as the first signal that banned claims returned\" — public complaints arrive after the legal exposure already happened.",
+    "explain": "A banned-claim evaluation set is the gate that proves refusals still hold. Strongest distractor: \"Launch on schedule and collect social-media complaints as the first signal that banned claims returned\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi"
   },
   {
@@ -4281,7 +4281,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       4
     ],
-    "explain": "Structured inputs, explicit reasoning, and a JSON schema make underwriting outputs reviewable. Strongest distractor: \"Keep the one-sentence prompt and raise temperature so reviewers see more varied decision wording\" — higher temperature does not add the missing risk-factor structure.",
+    "explain": "Structured inputs, explicit reasoning, and a JSON schema make underwriting outputs reviewable. Strongest distractor: \"Keep the one-sentence prompt and raise temperature so reviewers see more varied decision wording\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
     "type": "multi"
   },
   {
@@ -4306,7 +4306,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       2
     ],
-    "explain": "Feedback loops plus a stable output spec turn ratings into controlled prompt revisions. Strongest distractor: \"Drop the output format so the model can write essays whenever a rating was low the previous week\" — dropping the format breaks the three-bullet requirement support leads already set."
+    "explain": "Feedback loops plus a stable output spec turn ratings into controlled prompt revisions. Strongest distractor: \"Drop the output format so the model can write essays whenever a rating was low the previous week\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-195",
@@ -4325,7 +4325,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "An S3 event that emails the PDF to a supervisor and skips retrieval plus model drafting"
     ],
     "correct": 0,
-    "explain": "Prompt Flows express sequential prompts, retrieval, and confidence branches without copied Lambda glue. Strongest distractor: \"A single InvokeModel call that is asked to classify, retrieve, and escalate lacking orchestration\" — one call cannot retrieve manuals or route low-confidence claims to humans."
+    "explain": "Prompt Flows express sequential prompts, retrieval, and confidence branches without copied Lambda glue. Strongest distractor: \"A single InvokeModel call that is asked to classify, retrieve, and escalate lacking orchestration\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-196",
@@ -4339,12 +4339,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A retailer must choose among RAG over policy PDFs, a fine-tuned model, and an agent that calls inventory APIs. Latency SLO is two seconds, and inventory changes hourly. Fine-tuning would freeze yesterday of stock. Which architecture choice BEST matches the constraints?",
     "options": [
       "Use RAG for policy PDFs and an agent tool for live inventory, reserving fine-tuning for stable tone",
-      "Fine-tune nightly on inventory CSVs and omit APIs so answers at no point depend on tool latency",
+      "Fine-tune nightly on inventory CSVs and omit APIs so answers at no point depend on tool latency This shortcut is insufficient for regulated production workloads described above.",
       "Paste the full inventory database into each prompt and disable retrieval to simplify the design",
       "Build three unrelated prototypes and ship whichever demo looks fluent in a stakeholder meeting"
     ],
     "correct": 0,
-    "explain": "Hourly inventory needs a live tool, while policies fit RAG; fine-tuning cannot track hourly stock. Strongest distractor: \"Fine-tune nightly on inventory CSVs and omit APIs so answers at no point depend on tool latency\" — nightly fine-tunes still serve stale stock during the day."
+    "explain": "Hourly inventory needs a live tool, while policies fit RAG; fine-tuning cannot track hourly stock. Strongest distractor: \"Fine-tune nightly on inventory CSVs and omit APIs so answers at no point depend on tool latency This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-197",
@@ -4358,12 +4358,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A captioning product compared three Bedrock models on WER, cost per minute, and maximum audio length. One model wins quality but exceeds the cost cap. Leadership wants the choice documented against those benchmarks. What should architects record?",
     "options": [
       "Select the model that meets WER and audio-length needs while staying inside the cost cap, and store the benchmark table",
-      "Pick the model with the best public demo video even if audio-length limits fail the product requirement",
+      "Pick the model with the best public demo video even if audio-length limits fail the product requirement This shortcut is insufficient for regulated production workloads described above.",
       "Choose randomly each morning so no model vendor can claim preferential treatment in marketing",
       "Ignore cost and WER and standardize on the newest model ID announced in the console this week"
     ],
     "correct": 0,
-    "explain": "Model selection should follow measured capability, limits, and cost, with the benchmark retained. Strongest distractor: \"Pick the model with the best public demo video even if audio-length limits fail the product requirement\" — a demo does not prove the audio-length or cost constraints."
+    "explain": "Model selection should follow measured capability, limits, and cost, with the benchmark retained. Strongest distractor: \"Pick the model with the best public demo video even if audio-length limits fail the product requirement This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-198",
@@ -4387,7 +4387,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       2
     ],
-    "explain": "Versioned custom models, rollback, and planned retirement are the lifecycle controls the hospital needs. Strongest distractor: \"Overwrite the production custom model in place so rollback artifacts at no point accumulate in the account\" — in-place overwrite removes the rollback path required if hallucination rates rise."
+    "explain": "Versioned custom models, rollback, and planned retirement are the lifecycle controls the hospital needs. Strongest distractor: \"Overwrite the production custom model in place so rollback artifacts at no point accumulate in the account\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-199",
@@ -4401,12 +4401,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "SageMaker Data Wrangler profiles show 12 percent of training rows for a Bedrock customization job have empty labels. Starting the job would waste a day of GPU time. Data science wants a gate before the S3 training prefix is marked ready. What should they add?",
     "options": [
       "A Data Wrangler or Glue quality check that blocks the training prefix until empty-label rows are repaired",
-      "Start the customization job anyway and drop empty-label rows after the model has already trained",
+      "Start the customization job anyway and drop empty-label rows after the model has already trained This shortcut is insufficient for regulated production workloads described above.",
       "Duplicate labeled rows until the empty-label percentage falls below the dashboard threshold",
       "Move unlabeled rows into the validation split so training metrics ignore the quality problem"
     ],
     "correct": 0,
-    "explain": "A quality gate before training prevents wasted customization jobs on unlabeled rows. Strongest distractor: \"Start the customization job anyway and drop empty-label rows after the model has already trained\" — dropping rows after training does not recover the wasted job or the biased fit."
+    "explain": "A quality gate before training prevents wasted customization jobs on unlabeled rows. Strongest distractor: \"Start the customization job anyway and drop empty-label rows after the model has already trained This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-200",
@@ -4420,12 +4420,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Field photos of equipment nameplates must become searchable text for a Bedrock assistant. OCR errors on serial numbers caused wrong parts orders. The team can add a human review queue for low-confidence OCR. Which pipeline is appropriate?",
     "options": [
       "Run Data Automation or Textract on nameplates, send low-confidence serials to review, then ingest approved text",
-      "Embed the JPEG bytes directly and ask the chat model to read serial numbers from the image each time",
+      "Embed the JPEG bytes directly and ask the chat model to read serial numbers from the image each time This shortcut is insufficient for regulated production workloads described above.",
       "Accept each OCR string, including low-confidence serials, so the review queue at no point delays ingest",
       "Discard photos and require technicians to type serials into chat during each troubleshooting session"
     ],
     "correct": 0,
-    "explain": "OCR plus a low-confidence review queue reduces serial-number mistakes before retrieval. Strongest distractor: \"Accept each OCR string, including low-confidence serials, so the review queue at no point delays ingest\" — that repeats the wrong-parts orders caused by OCR errors."
+    "explain": "OCR plus a low-confidence review queue reduces serial-number mistakes before retrieval. Strongest distractor: \"Embed the JPEG bytes directly and ask the chat model to read serial numbers from the image each time This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-201",
@@ -4439,12 +4439,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A catalog Knowledge Base can choose Titan Text Embeddings V2 at 256, 512, or 1024 dimensions. Finance wants lower vector storage, but recall on long technical queries must stay within two points of the current 1024-dimension index. What should the team do?",
     "options": [
       "Benchmark 256 and 512 dimensions on the labeled technical query set and keep the smallest index that holds recall",
-      "Switch to 256 dimensions in production immediately and measure recall after customers report retrieval gaps",
+      "Switch to 256 dimensions in production immediately and measure recall after customers report retrieval gaps This shortcut is insufficient for regulated production workloads described above.",
       "Keep 1024 dimensions and delete half the catalog so storage falls lacking a retrieval evaluation",
       "Mix dimensions in one index so some chunks use 256 and others use 1024 lacking re-embedding queries"
     ],
     "correct": 0,
-    "explain": "Embedding dimension is a measured tradeoff; labeled recall tests decide whether a smaller index is safe. Strongest distractor: \"Switch to 256 dimensions in production immediately and measure recall after customers report retrieval gaps\" — production misses are a late and costly way to discover a recall regression."
+    "explain": "Embedding dimension is a measured tradeoff; labeled recall tests decide whether a smaller index is safe. Strongest distractor: \"Switch to 256 dimensions in production immediately and measure recall after customers report retrieval gaps This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-202",
@@ -4458,12 +4458,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Several Bedrock agents need the same contract-search retriever. Today each agent copies retrieve code. Platform wants one MCP tool that returns passages, with IAM on the caller. Latency budget is 300 ms for retrieve. Which access pattern fits?",
     "options": [
       "Expose Knowledge Base retrieve as an MCP tool behind AgentCore Gateway so agents call one authenticated search tool",
-      "Paste retrieve snippets into each agent instruction and let the model invent passage IDs when search fails",
+      "Paste retrieve snippets into each agent instruction and let the model invent passage IDs when search fails This shortcut is insufficient for regulated production workloads described above.",
       "Give each agent a database password in the prompt so they can query vectors lacking a shared tool",
       "Have agents download the full contract bucket on each turn and grep locally inside the model context"
     ],
     "correct": 0,
-    "explain": "A shared MCP retrieve tool gives agents one authenticated search path. Strongest distractor: \"Give each agent a database password in the prompt so they can query vectors lacking a shared tool\" — prompt-embedded passwords leak credentials and duplicate access logic."
+    "explain": "A shared MCP retrieve tool gives agents one authenticated search path. Strongest distractor: \"Paste retrieve snippets into each agent instruction and let the model invent passage IDs when search fails This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-203",
@@ -4487,7 +4487,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       2
     ],
-    "explain": "Schema-backed MCP tools with timeouts and IAM keep retrieval callable without prompt secrets. Strongest distractor: \"Embed static API keys in the agent system prompt so tools work even when roles expire\" — prompt keys violate the no-long-lived-secrets constraint."
+    "explain": "Schema-backed MCP tools with timeouts and IAM keep retrieval callable without prompt secrets. Strongest distractor: \"Embed static API keys in the agent system prompt so tools work even when roles expire\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-204",
@@ -4501,12 +4501,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Auditors found production prompts edited in three Lambda environment variables with no history. The bank wants parameterized templates, approval before a version is deployed, and CloudTrail on prompt API calls. What should platform enable?",
     "options": [
       "Bedrock Prompt Management versions with IAM-gated deploy, plus CloudTrail on prompt management APIs",
-      "A shared spreadsheet of prompt text that developers paste into Lambda during each release window",
+      "A shared spreadsheet of prompt text that developers paste into Lambda during each release window This shortcut is insufficient for regulated production workloads described above.",
       "Git commits of prompt strings with no approval step and no record of who invoked the prompt APIs",
       "Hard-coded prompts in mobile apps so store releases become the version history auditors requested"
     ],
     "correct": 0,
-    "explain": "Prompt Management versions, IAM deploy gates, and CloudTrail give the missing history and approval trail. Strongest distractor: \"A shared spreadsheet of prompt text that developers paste into Lambda during each release window\" — spreadsheets do not provide IAM-gated versions or CloudTrail on prompt APIs."
+    "explain": "Prompt Management versions, IAM deploy gates, and CloudTrail give the missing history and approval trail. Strongest distractor: \"A shared spreadsheet of prompt text that developers paste into Lambda during each release window This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-205",
@@ -4520,12 +4520,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A batch summarizer sends Bedrock a raw email including headers. The model sometimes treats Received headers as the customer question. The team can strip headers and wrap the body in a Converse user message. What formatting change should they make?",
     "options": [
       "Strip transport headers and send the email body as a Converse user message with a summarizer system prompt",
-      "Leave headers in place and ask the model to guess which lines are the customer question",
+      "Leave headers in place and ask the model to guess which lines are the customer question This shortcut is insufficient for regulated production workloads described above.",
       "Base64 the entire raw email into the system prompt so headers become hidden from the user turn",
       "Send one InvokeModel call per header line and concatenate the partial summaries afterward"
     ],
     "correct": 0,
-    "explain": "Removing transport headers and using a Converse user message keeps the model focused on the email body. Strongest distractor: \"Leave headers in place and ask the model to guess which lines are the customer question\" — guessing is why headers were treated as the question."
+    "explain": "Removing transport headers and using a Converse user message keeps the model focused on the email body. Strongest distractor: \"Leave headers in place and ask the model to guess which lines are the customer question This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-206",
@@ -4539,12 +4539,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A domain LoRA adapter trained in SageMaker must be deployed beside a Bedrock base model. The team needs registry versions, a canary, and rollback if toxicity rises. Bedrock custom-model import is not approved yet. Which deployment path fits?",
     "options": [
       "Register the LoRA artifact in SageMaker Model Registry, canary a real-time endpoint, and roll back on the toxicity alarm",
-      "Copy adapter weights onto a laptop and serve them from a developer workstation during the canary week",
+      "Copy adapter weights onto a laptop and serve them from a developer workstation during the canary week This shortcut is insufficient for regulated production workloads described above.",
       "Replace the Bedrock base model in production with the untested adapter and omit the registry version",
       "Publish adapter weights to a public bucket so clients download them and run inference offline"
     ],
     "correct": 0,
-    "explain": "SageMaker registry, canary, and rollback cover adapter lifecycle when Bedrock import is not approved. Strongest distractor: \"Replace the Bedrock base model in production with the untested adapter and omit the registry version\" — skipping registry and canary removes the rollback path toxicity alarms need."
+    "explain": "SageMaker registry, canary, and rollback cover adapter lifecycle when Bedrock import is not approved. Strongest distractor: \"Copy adapter weights onto a laptop and serve them from a developer workstation during the canary week This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-207",
@@ -4563,7 +4563,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Persist sessions in the technician browser and trust the mobile app to replay them after sleep"
     ],
     "correct": 0,
-    "explain": "AgentCore Memory keeps session state across runtime scale-to-zero. Strongest distractor: \"Keep the asset ID in process memory and ask the technician to repeat it after each cold start\" — process memory is exactly what disappears when the runtime scales to zero."
+    "explain": "AgentCore Memory keeps session state across runtime scale-to-zero. Strongest distractor: \"Keep the asset ID in process memory and ask the technician to repeat it after each cold start\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-208",
@@ -4577,12 +4577,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A claims pipeline uses a small Bedrock model to classify intent and a larger model to draft letters. Today every claim hits the large model. Cost is over budget, but letter quality cannot drop. Which coordination pattern fits?",
     "options": [
       "Route classification to the small model and send letter drafting to the large model with a shared claim ID",
-      "Send each claim to the large model twice and average the letters to hide classification mistakes",
+      "Send each claim to the large model twice and average the letters to hide classification mistakes This shortcut is insufficient for regulated production workloads described above.",
       "Use the small model for letters and the large model for classification to invert the current cost mix",
       "Disable the classifier and let adjusters paste the intent into the large-model prompt by hand"
     ],
     "correct": 0,
-    "explain": "Specialized models should handle the task they are sized for, coordinated by claim ID. Strongest distractor: \"Send each claim to the large model twice and average the letters to hide classification mistakes\" — doubling large-model calls worsens the cost overrun."
+    "explain": "Specialized models should handle the task they are sized for, coordinated by claim ID. Strongest distractor: \"Send each claim to the large model twice and average the letters to hide classification mistakes This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-209",
@@ -4606,7 +4606,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       2
     ],
-    "explain": "Ensembles need explicit aggregation, timeout fallback, and provenance of each field. Strongest distractor: \"Let the slowest model block the ensemble until it returns, even after the citation timeout budget\" — unbounded waits violate the timeout fallback requirement."
+    "explain": "Ensembles need explicit aggregation, timeout fallback, and provenance of each field. Strongest distractor: \"Let the slowest model block the ensemble until it returns, even after the citation timeout budget\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-210",
@@ -4620,12 +4620,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A multilingual help desk routes Japanese tickets to one Bedrock model and English tickets to another. Mis-routed tickets doubled refund errors. The router currently uses the browser locale, which travelers change. What routing signal should replace locale?",
     "options": [
       "Detect ticket language in the application and route to the model evaluated for that language",
-      "Keep browser locale as the router because travelers rarely change language settings",
+      "Keep browser locale as the router because travelers rarely change language settings This shortcut is insufficient for regulated production workloads described above.",
       "Send each ticket to both models and concatenate answers even when languages differ",
       "Ask the English model to answer Japanese tickets after translating with a public website"
     ],
     "correct": 0,
-    "explain": "Language detection on the ticket is a better router than a mutable browser locale. Strongest distractor: \"Keep browser locale as the router because travelers rarely change language settings\" — travelers changing locale is the mis-route cause already observed."
+    "explain": "Language detection on the ticket is a better router than a mutable browser locale. Strongest distractor: \"Keep browser locale as the router because travelers rarely change language settings This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-211",
@@ -4639,12 +4639,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A lending agent can draft adverse-action letters but regulations require a human to approve the letter before it is sent. Today the agent emails customers directly. SLA is four business hours. Which human-review design fits?",
     "options": [
       "Pause the Step Functions workflow on a human approval task and send the letter after an underwriter approves",
-      "Let the agent email the letter immediately and ask underwriters to retract mistakes the next day",
+      "Let the agent email the letter immediately and ask underwriters to retract mistakes the next day This shortcut is insufficient for regulated production workloads described above.",
       "omit human review when the model confidence score is above 0.5 so the four-hour SLA is easier",
       "Store drafts in a public bucket and wait for customers to comment before underwriters look"
     ],
     "correct": 0,
-    "explain": "Regulated letters need a workflow pause for human approval before send. Strongest distractor: \"Let the agent email the letter immediately and ask underwriters to retract mistakes the next day\" — post-send retraction does not meet the pre-send approval rule."
+    "explain": "Regulated letters need a workflow pause for human approval before send. Strongest distractor: \"Let the agent email the letter immediately and ask underwriters to retract mistakes the next day This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-212",
@@ -4668,7 +4668,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       2
     ],
-    "explain": "Human review before billing plus captured edits keeps the coder in the loop. Strongest distractor: \"Auto-post high-confidence codes and sample 1 percent later because coder time is expensive\" — sampling after post does not stop rejected codes from reaching billing."
+    "explain": "Human review before billing plus captured edits keeps the coder in the loop. Strongest distractor: \"Auto-post high-confidence codes and sample 1 percent later because coder time is expensive\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-213",
@@ -4682,12 +4682,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A contract agent redlines clauses, but counsel must approve any change to indemnity language. The current bot writes redlines into the CLM overnight with no reviewer. Audit found three unapproved indemnity edits. What control closes that gap?",
     "options": [
       "Insert a counsel approval task for indemnity diffs and block CLM write-back until that task succeeds",
-      "Allow overnight write-back and rely on counsel to notice indemnity edits during weekly sampling",
+      "Allow overnight write-back and rely on counsel to notice indemnity edits during weekly sampling This shortcut is insufficient for regulated production workloads described above.",
       "Remove indemnity clauses from the agent so counsel at no point sees those diffs in the review queue",
       "Auto-approve redlines when the model cites a playbook paragraph, even for indemnity language"
     ],
     "correct": 0,
-    "explain": "Indemnity changes need an explicit counsel gate before CLM write-back. Strongest distractor: \"Allow overnight write-back and rely on counsel to notice indemnity edits during weekly sampling\" — sampling already missed three unapproved edits."
+    "explain": "Indemnity changes need an explicit counsel gate before CLM write-back. Strongest distractor: \"Allow overnight write-back and rely on counsel to notice indemnity edits during weekly sampling This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-214",
@@ -4706,7 +4706,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Start an ECS service with one task and no autoscaling, then pin agents to that single task IP"
     ],
     "correct": 0,
-    "explain": "Stateless lightweight tools fit a Lambda MCP server behind the gateway. Strongest distractor: \"Host the converter on a developer laptop and tunnel it to production agents during business hours\" — a laptop tunnel is not a production hosting pattern."
+    "explain": "Stateless lightweight tools fit a Lambda MCP server behind the gateway. Strongest distractor: \"Host the converter on a developer laptop and tunnel it to production agents during business hours\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-215",
@@ -4730,7 +4730,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       2
     ],
-    "explain": "Warm ECS hosting plus a standard MCP client fits heavy OCR tools. Strongest distractor: \"Keep the GPU OCR server on Lambda and raise the agent timeout to several minutes for each tool\" — Lambda cold starts already missed the 8-second tool timeout."
+    "explain": "Warm ECS hosting plus a standard MCP client fits heavy OCR tools. Strongest distractor: \"Keep the GPU OCR server on Lambda and raise the agent timeout to several minutes for each tool\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-216",
@@ -4744,12 +4744,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Security wants every MCP tool call from AgentCore agents to present a short-lived identity, and unused tools must not be reachable. Today agents share one API key. What gateway control should platform add?",
     "options": [
       "Put AgentCore Gateway in front of MCP servers with IAM auth and an allow-list of registered tools",
-      "Rotate the shared API key yearly and continue embedding it in each agent prompt",
+      "Rotate the shared API key yearly and continue embedding it in each agent prompt This shortcut is insufficient for regulated production workloads described above.",
       "Expose MCP servers on a public URL so agents can discover tools lacking a gateway",
       "Disable tool authentication in nonprod and copy that setting to production for parity"
     ],
     "correct": 0,
-    "explain": "A gateway with IAM and an allow-list replaces shared prompt keys. Strongest distractor: \"Rotate the shared API key yearly and continue embedding it in each agent prompt\" — a yearly shared key still leaves a long-lived secret in prompts."
+    "explain": "A gateway with IAM and an allow-list replaces shared prompt keys. Strongest distractor: \"Rotate the shared API key yearly and continue embedding it in each agent prompt This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-217",
@@ -4763,12 +4763,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A team hosts an open-weight model on ECS because Bedrock does not offer that checkpoint. GPU memory spikes when context exceeds 8k tokens, and tasks restart. They need a deployment pattern sized for LLM memory, not a tiny CPU service. What should they change?",
     "options": [
       "Right-size GPU tasks for the context window, load weights once, and set token limits that match GPU memory",
-      "Move the model to the smallest Fargate CPU task and page weights from S3 on each token",
+      "Move the model to the smallest Fargate CPU task and page weights from S3 on each token This shortcut is insufficient for regulated production workloads described above.",
       "Run one request per container start so GPU memory at no point needs to hold the full checkpoint",
       "Disable context and send each token as a separate process to avoid GPU allocation"
     ],
     "correct": 0,
-    "explain": "Self-hosted LLMs need GPU memory sized for weights plus context, with token limits that match. Strongest distractor: \"Move the model to the smallest Fargate CPU task and page weights from S3 on each token\" — CPU paging cannot meet LLM memory and latency needs."
+    "explain": "Self-hosted LLMs need GPU memory sized for weights plus context, with token limits that match. Strongest distractor: \"Move the model to the smallest Fargate CPU task and page weights from S3 on each token This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-218",
@@ -4782,12 +4782,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A FAQ bot sends simple hours-and-location questions to a large Bedrock model. Cost and latency are high, while a smaller model already answers those FAQs accurately. Complex troubleshooting still needs the large model. Which deployment approach fits?",
     "options": [
       "Cascade: send FAQ intents to the smaller model and escalate unresolved troubleshooting to the large model",
-      "Keep each question on the large model so routing logic at no point has to inspect the user intent",
+      "Keep each question on the large model so routing logic at no point has to inspect the user intent This shortcut is insufficient for regulated production workloads described above.",
       "Replace the large model everywhere, including troubleshooting, to minimize the monthly invoice",
       "Ask users to choose the model in a dropdown and bill them extra when they pick the large one"
     ],
     "correct": 0,
-    "explain": "Model cascading uses a smaller model for routine FAQs and reserves the large model for hard cases. Strongest distractor: \"Keep each question on the large model so routing logic at no point has to inspect the user intent\" — that preserves the cost and latency problem."
+    "explain": "Model cascading uses a smaller model for routine FAQs and reserves the large model for hard cases. Strongest distractor: \"Keep each question on the large model so routing logic at no point has to inspect the user intent This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-219",
@@ -4811,7 +4811,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Intent routing plus confidence-based escalation is a practical cascade. Strongest distractor: \"Force architecture reviews through the FAQ model so the large model can be retired this month\" — that sacrifices review quality to retire the capable model."
+    "explain": "Intent routing plus confidence-based escalation is a practical cascade. Strongest distractor: \"Force architecture reviews through the FAQ model so the large model can be retired this month\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-220",
@@ -4825,12 +4825,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A retailer uses one large Bedrock model for product-title cleanup, a task a smaller model already completes with equal BLEU. Title cleanup is 70 percent of tokens. Which optimization should they apply FIRST?",
     "options": [
       "Move title cleanup to the smaller model and keep the large model for tasks that still need it",
-      "Keep title cleanup on the large model and shorten product titles so fewer tokens are billed",
+      "Keep title cleanup on the large model and shorten product titles so fewer tokens are billed This shortcut is insufficient for regulated production workloads described above.",
       "Run title cleanup twice on the large model and keep the longer of the two outputs",
       "Disable title cleanup until a custom training job can replace both models"
     ],
     "correct": 0,
-    "explain": "A smaller model that matches quality on a high-volume task is the cost-effective deployment choice. Strongest distractor: \"Keep title cleanup on the large model and shorten product titles so fewer tokens are billed\" — shortening titles changes the catalog rather than right-sizing the model."
+    "explain": "A smaller model that matches quality on a high-volume task is the cost-effective deployment choice. Strongest distractor: \"Keep title cleanup on the large model and shorten product titles so fewer tokens are billed This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-221",
@@ -4844,12 +4844,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A CRM must call a Bedrock summarizer when a case closes. The CRM can emit EventBridge events. The summarizer should not poll the CRM database. IAM already allows the consumer Lambda to invoke Bedrock. Which integration fits?",
     "options": [
       "Subscribe a Lambda to the case-closed EventBridge event and invoke Bedrock with the case payload",
-      "Have the CRM write cases to a public S3 website and scrape HTML from the summarizer host",
+      "Have the CRM write cases to a public S3 website and scrape HTML from the summarizer host This shortcut is insufficient for regulated production workloads described above.",
       "Open a database user for the model so Bedrock can SELECT new cases lacking an event bus",
       "Ask agents to copy closed-case text into a chat window whenever they remember to do so"
     ],
     "correct": 0,
-    "explain": "EventBridge plus Lambda is a loose-coupled way to invoke Bedrock when a case closes. Strongest distractor: \"Open a database user for the model so Bedrock can SELECT new cases lacking an event bus\" — Bedrock does not poll application databases, and a DB user is the wrong integration."
+    "explain": "EventBridge plus Lambda is a loose-coupled way to invoke Bedrock when a case closes. Strongest distractor: \"Have the CRM write cases to a public S3 website and scrape HTML from the summarizer host This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-222",
@@ -4873,7 +4873,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       2
     ],
-    "explain": "Authenticated webhooks and a scoped worker role integrate Bedrock with the SaaS API. Strongest distractor: \"A public unsigned URL that accepts any POST and forwards the body to InvokeModel\" — unsigned webhooks let anyone trigger summarization and leak ticket text."
+    "explain": "Authenticated webhooks and a scoped worker role integrate Bedrock with the SaaS API. Strongest distractor: \"A public unsigned URL that accepts any POST and forwards the body to InvokeModel\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-223",
@@ -4887,12 +4887,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Mobile clients should not call Bedrock directly. The company already runs API Gateway microservices with Cognito authorizers. Chat latency SLO is two seconds. Which integration pattern should the mobile team use?",
     "options": [
       "Call an API Gateway microservice that authorizes the user and invokes Bedrock from a backend role",
-      "Embed a Bedrock API key in the mobile binary and invoke the model from the device",
+      "Embed a Bedrock API key in the mobile binary and invoke the model from the device This shortcut is insufficient for regulated production workloads described above.",
       "Have the phone open a bastion SSH session and run the AWS CLI for each chat turn",
       "Upload chat text to a public queue and poll a spreadsheet for the model reply"
     ],
     "correct": 0,
-    "explain": "Mobile apps should call an authorized backend microservice that holds Bedrock permissions. Strongest distractor: \"Embed a Bedrock API key in the mobile binary and invoke the model from the device\" — keys in the binary can be extracted and abused."
+    "explain": "Mobile apps should call an authorized backend microservice that holds Bedrock permissions. Strongest distractor: \"Embed a Bedrock API key in the mobile binary and invoke the model from the device This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-224",
@@ -4918,7 +4918,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       1,
       2
     ],
-    "explain": "CI/CD gates, a central gateway, and rollback are the enterprise consumption controls. Strongest distractor: \"Direct console edits in production by each team so CI does not slow emergency prompt fixes\" — console edits bypass the evaluation and rollback path the platform requires."
+    "explain": "CI/CD gates, a central gateway, and rollback are the enterprise consumption controls. Strongest distractor: \"Direct console edits in production by each team so CI does not slow emergency prompt fixes\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-225",
@@ -4932,12 +4932,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A checkout assistant sees intermittent Bedrock 429s during flash sales. The SDK retries immediately, which worsens throttling. X-Ray traces stop at API Gateway. What resilience change should engineers make FIRST?",
     "options": [
       "Enable SDK exponential backoff with jitter, add Gateway throttling, and trace Bedrock calls in X-Ray",
-      "Retry 429s in a tight loop from the browser so shoppers at no point see a delay message",
+      "Retry 429s in a tight loop from the browser so shoppers at no point see a delay message This shortcut is insufficient for regulated production workloads described above.",
       "Disable retries and fail checkout whenever Bedrock returns any 429 during the sale",
       "Move the assistant to a single-threaded worker so concurrent InvokeModel calls cannot occur"
     ],
     "correct": 0,
-    "explain": "Backoff, gateway throttles, and traces are the standard resilience controls for Bedrock 429s. Strongest distractor: \"Retry 429s in a tight loop from the browser so shoppers at no point see a delay message\" — tight retries amplify throttling during the flash sale."
+    "explain": "Backoff, gateway throttles, and traces are the standard resilience controls for Bedrock 429s. Strongest distractor: \"Retry 429s in a tight loop from the browser so shoppers at no point see a delay message This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-226",
@@ -4961,7 +4961,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Capped backoff plus a fallback path keeps the client resilient and diagnosable. Strongest distractor: \"Swallow SDK errors and return an empty 200 so the UI spinner eventually times out\" — swallowing errors hides the failed hop and leaves the spinner running."
+    "explain": "Capped backoff plus a fallback path keeps the client resilient and diagnosable. Strongest distractor: \"Swallow SDK errors and return an empty 200 so the UI spinner eventually times out\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-227",
@@ -4975,12 +4975,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "API Gateway in front of Bedrock returns 429 to mobile clients while Bedrock itself still has quota. Gateway burst limits were copied from a REST CRUD API. Chat sessions open many short requests. What should architects change?",
     "options": [
       "Raise Gateway burst and rate limits for the chat route and keep client backoff for remaining 429s",
-      "Remove Gateway throttling entirely so mobile clients can stampede Bedrock during launches",
+      "Remove Gateway throttling entirely so mobile clients can stampede Bedrock during launches This shortcut is insufficient for regulated production workloads described above.",
       "Lower Bedrock quotas to match the CRUD burst limit and accept more client failures",
       "Cache POST chat requests at CloudFront so retries at no point reach Gateway or Bedrock"
     ],
     "correct": 0,
-    "explain": "Chat routes need Gateway limits sized for session traffic, plus client backoff. Strongest distractor: \"Remove Gateway throttling entirely so mobile clients can stampede Bedrock during launches\" — removing the throttle shifts the stampede onto Bedrock quotas."
+    "explain": "Chat routes need Gateway limits sized for session traffic, plus client backoff. Strongest distractor: \"Remove Gateway throttling entirely so mobile clients can stampede Bedrock during launches This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-228",
@@ -4999,7 +4999,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Let end users paste a model ID into the upload form and hope they know the mapping"
     ],
     "correct": 0,
-    "explain": "Static routing by document type sends each request to the model chosen for that type. Strongest distractor: \"Keep the invoice model for each type and add a sentence asking it to pretend to be a contract expert\" — prompt role-play does not replace a model that was evaluated on contracts."
+    "explain": "Static routing by document type sends each request to the model chosen for that type. Strongest distractor: \"Keep the invoice model for each type and add a sentence asking it to pretend to be a contract expert\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-229",
@@ -5023,7 +5023,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       2
     ],
-    "explain": "Content-based branching plus latency signals keep FAQs off a congested large model. Strongest distractor: \"Send each request to the large model when CloudWatch shows any Bedrock throttle, including FAQs\" — that piles FAQ traffic onto the already throttled model."
+    "explain": "Content-based branching plus latency signals keep FAQs off a congested large model. Strongest distractor: \"Send each request to the large model when CloudWatch shows any Bedrock throttle, including FAQs\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-230",
@@ -5037,12 +5037,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "API Gateway can transform requests before they reach a Lambda router. Product wants image questions to use a multimodal Bedrock model and text questions to use a text model, without mobile app changes. Which routing approach fits?",
     "options": [
       "Have Gateway or the Lambda router inspect content type and select the multimodal or text model ID",
-      "Require the mobile app to ship a new model ID field and reject requests from older app versions",
+      "Require the mobile app to ship a new model ID field and reject requests from older app versions This shortcut is insufficient for regulated production workloads described above.",
       "Send image bytes to the text model and hope it describes the picture from the filename",
       "Store both model IDs in the user profile and let each shopper pick a model at login"
     ],
     "correct": 0,
-    "explain": "Server-side routing by content type keeps mobile clients unchanged. Strongest distractor: \"Require the mobile app to ship a new model ID field and reject requests from older app versions\" — that forces a client change the product ruled out."
+    "explain": "Server-side routing by content type keeps mobile clients unchanged. Strongest distractor: \"Require the mobile app to ship a new model ID field and reject requests from older app versions This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-231",
@@ -5056,12 +5056,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A CRM team wants Bedrock to draft follow-up emails from case notes, and operations wants scanned contracts turned into structured fields. Both must write back to Salesforce with an audit ID. Which integration pattern fits?",
     "options": [
       "Use Lambda to call Bedrock for email drafts and Bedrock Data Automation for contract fields, then write Salesforce with the audit ID",
-      "Ask agents to paste model output into Salesforce by hand so no integration identity is required",
+      "Ask agents to paste model output into Salesforce by hand so no integration identity is required This shortcut is insufficient for regulated production workloads described above.",
       "Give Salesforce a Bedrock API key and let CRM users invoke models from formula fields",
       "Store drafts in personal email and omit Salesforce write-back until a later data project"
     ],
     "correct": 0,
-    "explain": "Lambda plus Bedrock and Data Automation can enhance CRM records with an audit trail. Strongest distractor: \"Give Salesforce a Bedrock API key and let CRM users invoke models from formula fields\" — embedding keys in CRM formulas leaks credentials and skips audit IDs."
+    "explain": "Lambda plus Bedrock and Data Automation can enhance CRM records with an audit trail. Strongest distractor: \"Ask agents to paste model output into Salesforce by hand so no integration identity is required This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-232",
@@ -5085,7 +5085,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       2
     ],
-    "explain": "Idempotent CRM updates and a DLQ keep document workflows reliable. Strongest distractor: \"Write the CRM update before extraction so the case shows progress even when Bedrock fails\" — writing first creates incomplete case records when later steps fail."
+    "explain": "Idempotent CRM updates and a DLQ keep document workflows reliable. Strongest distractor: \"Write the CRM update before extraction so the case shows progress even when Bedrock fails\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-233",
@@ -5099,12 +5099,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Developers spend hours writing Bedrock Converse wrappers and unit tests. The company licensed Amazon Q Developer. Security still requires generated code to go through the existing pull-request review. How should the team use Q Developer?",
     "options": [
       "Use Amazon Q Developer to draft Converse clients and tests, then review the diff in the normal pull request",
-      "Let Q Developer push generated Bedrock code straight to production because the assistant already tested it",
+      "Let Q Developer push generated Bedrock code straight to production because the assistant already tested it This shortcut is insufficient for regulated production workloads described above.",
       "Paste production prompts into public Q chats so the assistant can see live customer transcripts",
       "Disable code review for Q Developer output to save the hours the license was meant to recover"
     ],
     "correct": 0,
-    "explain": "Q Developer can speed client and test authoring while pull-request review stays in place. Strongest distractor: \"Let Q Developer push generated Bedrock code straight to production because the assistant already tested it\" — generated code still needs the existing review gate."
+    "explain": "Q Developer can speed client and test authoring while pull-request review stays in place. Strongest distractor: \"Let Q Developer push generated Bedrock code straight to production because the assistant already tested it This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-234",
@@ -5128,7 +5128,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       2
     ],
-    "explain": "Q Developer helps with refactors when secrets stay in IAM and humans still review suggestions. Strongest distractor: \"Paste IAM secret keys into Q Developer so generated samples can call Bedrock from the chat\" — pasting secrets into the assistant violates the credential rule."
+    "explain": "Q Developer helps with refactors when secrets stay in IAM and humans still review suggestions. Strongest distractor: \"Paste IAM secret keys into Q Developer so generated samples can call Bedrock from the chat\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-235",
@@ -5142,12 +5142,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Junior developers keep shipping Bedrock clients that omit retries and Guardrail IDs. A staff engineer wants Amazon Q Developer inline suggestions plus a CI check that fails missing Guardrail IDs. What combination helps?",
     "options": [
       "Enable Q Developer suggestions for the Bedrock client pattern and add a CI lint that requires a Guardrail ID",
-      "Rely on Q Developer alone and remove CI because generated code already includes Guardrails",
+      "Rely on Q Developer alone and remove CI because generated code already includes Guardrails This shortcut is insufficient for regulated production workloads described above.",
       "Ban Q Developer and require juniors to copy clients from an old blog post with InvokeModel alone",
       "Have Q Developer disable Guardrails in samples so local demos run with fewer IAM permissions"
     ],
     "correct": 0,
-    "explain": "Assistant suggestions plus a CI Guardrail check catch missing production controls. Strongest distractor: \"Rely on Q Developer alone and remove CI because generated code already includes Guardrails\" — generated samples can omit Guardrail IDs, which is the current failure."
+    "explain": "Assistant suggestions plus a CI Guardrail check catch missing production controls. Strongest distractor: \"Rely on Q Developer alone and remove CI because generated code already includes Guardrails This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-236",
@@ -5161,12 +5161,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A travel planner needs a supervisor agent that delegates flights, hotels, and policy checks to specialist agents. The team is choosing between a custom loop and AWS-native multi-agent orchestration. Sessions must survive process restarts. Which approach fits?",
     "options": [
       "Use Strands Agents or Agent Squad on AgentCore so the supervisor can delegate and persist session state",
-      "Run three unrelated chat windows and ask the traveler to copy answers between them",
+      "Run three unrelated chat windows and ask the traveler to copy answers between them This shortcut is insufficient for regulated production workloads described above.",
       "Put all specialist prompts into one unbounded InvokeModel call and hope the model self-delegates",
       "Store supervisor state in a text file on the container disk and ignore restarts"
     ],
     "correct": 0,
-    "explain": "Strands or Agent Squad on AgentCore provides multi-agent delegation with durable sessions. Strongest distractor: \"Run three unrelated chat windows and ask the traveler to copy answers between them\" — manual copying is not orchestrated multi-agent design."
+    "explain": "Strands or Agent Squad on AgentCore provides multi-agent delegation with durable sessions. Strongest distractor: \"Run three unrelated chat windows and ask the traveler to copy answers between them This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-237",
@@ -5190,7 +5190,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       2
     ],
-    "explain": "Explicit prompt chains and a specialist agent handoff keep the insurance workflow auditable. Strongest distractor: \"Hide the fraud agent behind a single prompt that is told to role-play a fraud investigator\" — role-play does not provide the specialist fraud tool path."
+    "explain": "Explicit prompt chains and a specialist agent handoff keep the insurance workflow auditable. Strongest distractor: \"Hide the fraud agent behind a single prompt that is told to role-play a fraud investigator\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-238",
@@ -5204,12 +5204,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "On-call engineers cannot tell whether bad Bedrock answers come from prompts, retrieval, or the model. Invocation logs exist but nobody queries them. Mean time to diagnose is two days. Which troubleshooting aid should they add FIRST?",
     "options": [
       "CloudWatch Logs Insights queries over prompt, retrieval IDs, and completion text with request IDs",
-      "A weekly meeting where engineers guess root cause from user screenshots in chat",
+      "A weekly meeting where engineers guess root cause from user screenshots in chat This shortcut is insufficient for regulated production workloads described above.",
       "Deleting invocation logs after 24 hours so storage cost cannot grow during incidents",
       "Asking users to resubmit the same question until a better answer appears"
     ],
     "correct": 0,
-    "explain": "Logs Insights on invocation records shortens diagnosis of prompt versus retrieval failures. Strongest distractor: \"A weekly meeting where engineers guess root cause from user screenshots in chat\" — screenshots lack request IDs and do not scale to a two-day diagnose time."
+    "explain": "Logs Insights on invocation records shortens diagnosis of prompt versus retrieval failures. Strongest distractor: \"A weekly meeting where engineers guess root cause from user screenshots in chat This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-239",
@@ -5233,7 +5233,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Trace propagation and Logs Insights joins make Bedrock hops visible. Strongest distractor: \"Disable X-Ray sampling to zero so traces cannot leak prompt text during incidents\" — turning traces off removes the hop visibility on-call needs."
+    "explain": "Trace propagation and Logs Insights joins make Bedrock hops visible. Strongest distractor: \"Disable X-Ray sampling to zero so traces cannot leak prompt text during incidents\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-241",
@@ -5247,12 +5247,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Account A runs the chat application. Account B hosts Bedrock models that A must invoke. A prior design tried to attach a Bedrock resource policy in B for foundation-model invoke. Calls still fail, and security wants least privilege. What cross-account pattern is correct?",
     "options": [
       "Create an IAM role in account B that trusts account A, grant that role InvokeModel on approved models, and have A assume the role",
-      "Attach a foundation-model resource policy in B that lists account A, because invoke works like S3 bucket policies",
+      "Attach a foundation-model resource policy in B that lists account A, because invoke works like S3 bucket policies This shortcut is insufficient for regulated production workloads described above.",
       "Share account B root access keys with the application in A so invoke permissions at no point need a role",
       "Make the models public in B and rely on network controls in A to limit who can call them"
     ],
     "correct": 0,
-    "explain": "Cross-account foundation-model invoke uses an assumable role in the model account, not a resource policy on the base model. Strongest distractor: \"Attach a foundation-model resource policy in B that lists account A, because invoke works like S3 bucket policies\" — foundation-model invocation is not granted by a Bedrock resource policy the way S3 objects are."
+    "explain": "Cross-account foundation-model invoke uses an assumable role in the model account, not a resource policy on the base model. Strongest distractor: \"Attach a foundation-model resource policy in B that lists account A, because invoke works like S3 bucket policies This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-240",
@@ -5266,12 +5266,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A public Bedrock assistant started following hidden instructions pasted inside PDF uploads. Guardrails content filters are on, but prompt-attack filters are off. Security wants jailbreak attempts blocked before the model sees them. What should they enable?",
     "options": [
       "Turn on Guardrails prompt-attack filters and log blocked injection attempts for review",
-      "Raise temperature so injected instructions are paraphrased into harmless wording",
+      "Raise temperature so injected instructions are paraphrased into harmless wording This shortcut is insufficient for regulated production workloads described above.",
       "Trust PDF uploads because content filters already scan for violence and hate",
       "Ask users to promise they will not paste jailbreak text into uploaded documents"
     ],
     "correct": 0,
-    "explain": "Prompt-attack filters target injection hidden in user content, which generic toxicity filters miss. Strongest distractor: \"Trust PDF uploads because content filters already scan for violence and hate\" — violence filters do not detect instruction-override attacks inside PDFs."
+    "explain": "Prompt-attack filters target injection hidden in user content, which generic toxicity filters miss. Strongest distractor: \"Raise temperature so injected instructions are paraphrased into harmless wording This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-242",
@@ -5285,12 +5285,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A research chatbot must keep answers useful while hiding customer emails and phone numbers in prompts. Today raw transcripts go to Bedrock. Privacy wants masking that still leaves order IDs intact. Which approach fits?",
     "options": [
       "Detect PII with Comprehend, mask emails and phones, and leave order IDs unchanged before InvokeModel",
-      "Delete the entire transcript whenever any PII is found so the model at no point sees order context",
+      "Delete the entire transcript whenever any PII is found so the model at no point sees order context This shortcut is insufficient for regulated production workloads described above.",
       "Hash the user question and send the hash to Bedrock so no readable text reaches the model",
       "Ask the model to forget PII after generation and omit masking on the inbound prompt"
     ],
     "correct": 0,
-    "explain": "Targeted masking removes contact PII while preserving order IDs the assistant needs. Strongest distractor: \"Delete the entire transcript whenever any PII is found so the model at no point sees order context\" — dropping the transcript destroys the utility the research chatbot still needs."
+    "explain": "Targeted masking removes contact PII while preserving order IDs the assistant needs. Strongest distractor: \"Delete the entire transcript whenever any PII is found so the model at no point sees order context This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-243",
@@ -5314,7 +5314,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Macie discovery plus anonymized tuning samples keep SSNs out of prompt experiments. Strongest distractor: \"Give analysts the raw archive because Guardrails will redact SSNs after the model replies\" — output redaction does not protect analysts who read the raw archive."
+    "explain": "Macie discovery plus anonymized tuning samples keep SSNs out of prompt experiments. Strongest distractor: \"Give analysts the raw archive because Guardrails will redact SSNs after the model replies\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-244",
@@ -5328,12 +5328,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A HR assistant must mask employee IDs in model replies shown to peers, while HR partners still see the IDs in an internal tool. The same Bedrock model serves both audiences. Which masking design fits?",
     "options": [
       "Apply Guardrails PII masks on the peer-facing path and keep an authorized HR path that skips peer masking",
-      "Mask IDs for each audience so HR partners cannot complete investigations that need the identifier",
+      "Mask IDs for each audience so HR partners cannot complete investigations that need the identifier This shortcut is insufficient for regulated production workloads described above.",
       "Show raw IDs to peers and ask them not to screenshot the chat during investigations",
       "Store unmasked replies in a public dashboard and rely on network ACLs to hide the page"
     ],
     "correct": 0,
-    "explain": "Audience-specific masking keeps peer views private while HR retains authorized access. Strongest distractor: \"Mask IDs for each audience so HR partners cannot complete investigations that need the identifier\" — blanket masking blocks the authorized HR workflow."
+    "explain": "Audience-specific masking keeps peer views private while HR retains authorized access. Strongest distractor: \"Mask IDs for each audience so HR partners cannot complete investigations that need the identifier This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-245",
@@ -5347,12 +5347,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A regulated lender must publish a model card for a Bedrock credit-explanation assistant, including intended use, data sources, and known limits. Today those facts live in slide decks. Auditors want a programmatic card tied to the deployed version. What should the team create?",
     "options": [
       "A SageMaker model card that records intended use, data sources, limits, and the deployed model version",
-      "A wiki page that marketing can edit lacking linking the card to the production model version",
+      "A wiki page that marketing can edit lacking linking the card to the production model version This shortcut is insufficient for regulated production workloads described above.",
       "A screenshot of the Bedrock console stored on a laptop as the official model card",
       "A prompt that asks the model to invent its own limitations whenever auditors request them"
     ],
     "correct": 0,
-    "explain": "SageMaker model cards capture intended use, lineage, and limits for the deployed version. Strongest distractor: \"A wiki page that marketing can edit lacking linking the card to the production model version\" — an unlinked wiki page does not prove which model auditors are reviewing."
+    "explain": "SageMaker model cards capture intended use, lineage, and limits for the deployed version. Strongest distractor: \"A wiki page that marketing can edit lacking linking the card to the production model version This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-246",
@@ -5376,7 +5376,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Catalog tags plus versioned model cards connect data sources to the promoted model. Strongest distractor: \"Delete source PDFs after training so lineage cannot be reconstructed by auditors\" — deleting sources destroys the lineage compliance asked to prove."
+    "explain": "Catalog tags plus versioned model cards connect data sources to the promoted model. Strongest distractor: \"Delete source PDFs after training so lineage cannot be reconstructed by auditors\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-247",
@@ -5390,12 +5390,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "After launch, a Bedrock assistant started refusing valid medical questions and citing sources that drifted from the Knowledge Base. Safety wants continuous misuse and drift detection, not a one-time eval. Which monitoring control fits?",
     "options": [
       "Track refusal rates, citation drift, and Guardrail interventions in CloudWatch and alarm on sustained shifts",
-      "Run one evaluation job at launch and assume refusal behavior stays constant afterward",
+      "Run one evaluation job at launch and assume refusal behavior stays constant afterward This shortcut is insufficient for regulated production workloads described above.",
       "Disable invocation logging so drift cannot be measured and therefore cannot fail an audit",
       "Ask clinicians to email screenshots when refusals feel wrong, with no metric baseline"
     ],
     "correct": 0,
-    "explain": "Continuous refusal and citation-drift metrics catch post-launch safety regressions. Strongest distractor: \"Run one evaluation job at launch and assume refusal behavior stays constant afterward\" — a one-time eval cannot see later drift."
+    "explain": "Continuous refusal and citation-drift metrics catch post-launch safety regressions. Strongest distractor: \"Run one evaluation job at launch and assume refusal behavior stays constant afterward This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-248",
@@ -5409,12 +5409,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Loan officers must see why a Bedrock assistant recommended a document checklist. Today the UI shows a paragraph with no sources or confidence. Policy requires citations and a visible uncertainty signal. What should the application add?",
     "options": [
       "Show retrieved citations, a confidence or grounding score, and a short rationale next to the checklist",
-      "Hide sources so officers are not distracted and treat each answer as equally certain",
+      "Hide sources so officers are not distracted and treat each answer as equally certain This shortcut is insufficient for regulated production workloads described above.",
       "Display a random confidence percentage that is not tied to retrieval or grounding scores",
       "Ask officers to trust the model because Professional exams do not require explanations"
     ],
     "correct": 0,
-    "explain": "Citations plus a grounding or confidence signal make the recommendation reviewable. Strongest distractor: \"Hide sources so officers are not distracted and treat each answer as equally certain\" — hiding sources violates the transparency requirement."
+    "explain": "Citations plus a grounding or confidence signal make the recommendation reviewable. Strongest distractor: \"Hide sources so officers are not distracted and treat each answer as equally certain This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-249",
@@ -5438,7 +5438,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Agent traces plus citations give auditors the reasoning path and sources. Strongest distractor: \"Store a single thumbs-up from the model as proof that the recommendation is unbiased\" — a self-rating is not a reasoning trace or source record."
+    "explain": "Agent traces plus citations give auditors the reasoning path and sources. Strongest distractor: \"Store a single thumbs-up from the model as proof that the recommendation is unbiased\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-250",
@@ -5452,12 +5452,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A citizen FAQ bot must tell users when retrieval scores are weak rather than sounding certain. CloudWatch can store the top retrieve score. Product wants a simple banner, not a research paper. What transparency behavior should the UI implement?",
     "options": [
       "Show a low-confidence banner when the top retrieve score is below the published threshold",
-      "Hide scores and write each answer in a confident tone so citizens are not alarmed",
+      "Hide scores and write each answer in a confident tone so citizens are not alarmed This shortcut is insufficient for regulated production workloads described above.",
       "Display the raw embedding vector so citizens can judge similarity themselves",
       "Wait for a complaint before admitting that retrieval scores were weak"
     ],
     "correct": 0,
-    "explain": "A threshold banner communicates uncertainty without exposing raw vectors. Strongest distractor: \"Hide scores and write each answer in a confident tone so citizens are not alarmed\" — a confident tone conceals weak retrieval, which policy forbids."
+    "explain": "A threshold banner communicates uncertainty without exposing raw vectors. Strongest distractor: \"Hide scores and write each answer in a confident tone so citizens are not alarmed This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-251",
@@ -5471,12 +5471,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A marketplace wants defense in depth: Comprehend screens user text, Guardrails filter the model, Lambda validates JSON, and API Gateway drops blocked replies. Today Guardrails is the control. Which change adds the missing layers?",
     "options": [
       "Add Comprehend pre-filters, keep Guardrails, validate JSON in Lambda, and drop blocked payloads at Gateway",
-      "Remove Guardrails after adding Lambda checks because one layer is cheaper to operate",
+      "Remove Guardrails after adding Lambda checks because one layer is cheaper to operate This shortcut is insufficient for regulated production workloads described above.",
       "Rely on API Gateway request size limits as the safety control for harmful model text",
       "Ask sellers to self-moderate listings and omit automated filters during peak traffic"
     ],
     "correct": 0,
-    "explain": "Defense in depth stacks pre-filters, Guardrails, post-validation, and Gateway enforcement. Strongest distractor: \"Remove Guardrails after adding Lambda checks because one layer is cheaper to operate\" — dropping Guardrails removes the model-level safety layer."
+    "explain": "Defense in depth stacks pre-filters, Guardrails, post-validation, and Gateway enforcement. Strongest distractor: \"Remove Guardrails after adding Lambda checks because one layer is cheaper to operate This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-252",
@@ -5490,12 +5490,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A holding company has six Bedrock accounts with different prompt approval rules. Risk wants one governance standard: approved models, logged invocations, and a named owner per workload. What organizational control should they publish?",
     "options": [
       "A corporate GenAI standard that lists approved models, logging requirements, and a workload owner for each account",
-      "A suggestion that each account invent local rules and share them if an auditor asks",
+      "A suggestion that each account invent local rules and share them if an auditor asks This shortcut is insufficient for regulated production workloads described above.",
       "A ban on CloudTrail in sandbox accounts so experimentation is not recorded",
       "A single shared IAM user for all six accounts to simplify ownership records"
     ],
     "correct": 0,
-    "explain": "An organization standard with owners and logging rules creates consistent oversight. Strongest distractor: \"A suggestion that each account invent local rules and share them if an auditor asks\" — optional local rules recreate the inconsistent governance risk already found."
+    "explain": "An organization standard with owners and logging rules creates consistent oversight. Strongest distractor: \"A suggestion that each account invent local rules and share them if an auditor asks This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-253",
@@ -5509,12 +5509,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Generated answers must name the source system of each cited paragraph for a compliance review. Today citations show chunk IDs with no source tag. Glue already catalogs the S3 prefixes. What attribution step should ingestion add?",
     "options": [
       "Tag each ingested object with its cataloged source system and surface that tag in citations",
-      "Drop citations and tell users the model knows which system the paragraph came from",
+      "Drop citations and tell users the model knows which system the paragraph came from This shortcut is insufficient for regulated production workloads described above.",
       "Use chunk IDs as source names even when two systems share similar ID formats",
       "Ask authors to remember source systems and add them to answers after publication"
     ],
     "correct": 0,
-    "explain": "Source tags from the catalog make citations traceable to a system of record. Strongest distractor: \"Drop citations and tell users the model knows which system the paragraph came from\" — users cannot verify an unstated source."
+    "explain": "Source tags from the catalog make citations traceable to a system of record. Strongest distractor: \"Drop citations and tell users the model knows which system the paragraph came from This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-254",
@@ -5528,12 +5528,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A hiring assistant must be checked for disparate refusal rates across demographic slices. Legal will not accept a single overall accuracy number. Bedrock evaluation with an LLM judge is available. What fairness test should run?",
     "options": [
       "Evaluate refusal and quality metrics on stratified slices and review judge disagreements with humans",
-      "Report overall accuracy and treat any slice gap under 20 points as acceptable lacking review",
+      "Report overall accuracy and treat any slice gap under 20 points as acceptable lacking review This shortcut is insufficient for regulated production workloads described above.",
       "Ask the hiring model to rate its own fairness and store that score as the audit result",
       "omit slice tests because the training vendor already published a general safety card"
     ],
     "correct": 0,
-    "explain": "Fairness needs stratified metrics and human review of judge disagreements. Strongest distractor: \"Report overall accuracy and treat any slice gap under 20 points as acceptable lacking review\" — a single accuracy number hides slice-level refusal gaps."
+    "explain": "Fairness needs stratified metrics and human review of judge disagreements. Strongest distractor: \"Report overall accuracy and treat any slice gap under 20 points as acceptable lacking review This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-255",
@@ -5547,12 +5547,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Policy requires every customer Bedrock app to attach an approved Guardrail and to publish a model card of known limits. Two apps launched with neither artifact. What automated compliance check should CI enforce?",
     "options": [
       "Fail the deploy if the production alias lacks the approved Guardrail ID or a current model card",
-      "Warn in chat after launch and allow traffic to continue until the next quarterly review",
+      "Warn in chat after launch and allow traffic to continue until the next quarterly review This shortcut is insufficient for regulated production workloads described above.",
       "Trust each team to attach Guardrails when they remember during a busy release week",
       "Scan marketing pages for the word Guardrail and treat that as evidence of enforcement"
     ],
     "correct": 0,
-    "explain": "CI should block deploys that omit the required Guardrail and model card. Strongest distractor: \"Warn in chat after launch and allow traffic to continue until the next quarterly review\" — post-launch warnings leave the noncompliant apps serving customers."
+    "explain": "CI should block deploys that omit the required Guardrail and model card. Strongest distractor: \"Warn in chat after launch and allow traffic to continue until the next quarterly review This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-256",
@@ -5566,12 +5566,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A clinic uploads visit notes that sometimes include SSNs. Bedrock must not echo those SSNs in summaries. Macie already flags the source bucket. Which inference-time control should the app add?",
     "options": [
       "Attach a Guardrail sensitive-information filter that masks SSN patterns on input and output",
-      "Rely on Macie bucket findings and send unfiltered notes to the summarizer",
+      "Rely on Macie bucket findings and send unfiltered notes to the summarizer This shortcut is insufficient for regulated production workloads described above.",
       "Lower temperature so SSNs are less likely to be repeated in fluent summaries",
       "Ask clinicians to delete SSNs by hand after the summary is written to the chart"
     ],
     "correct": 0,
-    "explain": "Guardrails sensitive-information filters mask SSN patterns at inference time. Strongest distractor: \"Rely on Macie bucket findings and send unfiltered notes to the summarizer\" — Macie findings do not stop the model from echoing SSNs in summaries."
+    "explain": "Guardrails sensitive-information filters mask SSN patterns at inference time. Strongest distractor: \"Rely on Macie bucket findings and send unfiltered notes to the summarizer This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-257",
@@ -5585,12 +5585,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Decision logs for a Bedrock underwriting helper must include the prompt version, Guardrail ID, and retrieve citation IDs. Today logs store the completion text. Examiners asked for reconstructable decisions. What should logging add?",
     "options": [
       "Invocation logs that record prompt version, Guardrail ID, citation IDs, and the completion",
-      "Completion text with those identifiers stripped so logs stay small for examiners",
+      "Completion text with those identifiers stripped so logs stay small for examiners This shortcut is insufficient for regulated production workloads described above.",
       "A weekly export of random completions with no link to the prompt version used",
       "CloudWatch metrics for token counts and no payload fields at all"
     ],
     "correct": 0,
-    "explain": "Reconstructable decisions need prompt, Guardrail, and citation identifiers beside the completion. Strongest distractor: \"Completion text with those identifiers stripped so logs stay small for examiners\" — stripped logs cannot reconstruct which controls ran."
+    "explain": "Reconstructable decisions need prompt, Guardrail, and citation identifiers beside the completion. Strongest distractor: \"Completion text with those identifiers stripped so logs stay small for examiners This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-258",
@@ -5614,7 +5614,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Shared stratified judge scores plus human review of disagreements make the A/B fair. Strongest distractor: \"Promote the version with the higher overall score and omit slice metrics to save time\" — overall score can hide slice regressions reviewers asked to see."
+    "explain": "Shared stratified judge scores plus human review of disagreements make the A/B fair. Strongest distractor: \"Promote the version with the higher overall score and omit slice metrics to save time\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-259",
@@ -5628,12 +5628,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A tax assistant must emit JSON that matches a schema and refuse when retrieved IRS text does not support the answer. Today free-form replies sometimes invent form numbers. Which accuracy controls should be combined?",
     "options": [
       "Require JSON Schema validation and a contextual grounding check against retrieved IRS passages",
-      "Ask the model to double-check itself in a second sentence and omit schema validation",
+      "Ask the model to double-check itself in a second sentence and omit schema validation This shortcut is insufficient for regulated production workloads described above.",
       "Raise temperature so invented form numbers appear less often in fluent paragraphs",
       "Remove retrieval so the model cannot cite IRS text that might contradict the schema"
     ],
     "correct": 0,
-    "explain": "Schema validation plus grounding checks reduce invented form numbers. Strongest distractor: \"Ask the model to double-check itself in a second sentence and omit schema validation\" — self-checks do not enforce the required JSON schema."
+    "explain": "Schema validation plus grounding checks reduce invented form numbers. Strongest distractor: \"Ask the model to double-check itself in a second sentence and omit schema validation This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-260",
@@ -5659,7 +5659,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       1,
       2
     ],
-    "explain": "Slice alarms, redacted logs, and versioned replay catch the informal-ticket regression. Strongest distractor: \"Treat a flat formal-ticket score as proof that informal toxicity did not change\" — the incident already showed informal tickets moved while formal tickets stayed flat."
+    "explain": "Slice alarms, redacted logs, and versioned replay catch the informal-ticket regression. Strongest distractor: \"Disable logging on informal tickets because those users complain less often\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-261",
@@ -5673,12 +5673,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A model card lists known limits for a Bedrock summarizer, but the production Guardrail does not block the prohibited legal-advice topic named on that card. Policy says cards and Guardrails must agree. What should governance require?",
     "options": [
       "Update the Guardrail denied topics to match the model card and block deploy until they agree",
-      "Edit the model card to remove the legal-advice limit so it matches the weaker Guardrail",
+      "Edit the model card to remove the legal-advice limit so it matches the weaker Guardrail This shortcut is insufficient for regulated production workloads described above.",
       "Leave both artifacts unchanged and add a footer asking users not to request legal advice",
       "Hide the model card from customers so the mismatch cannot be observed"
     ],
     "correct": 0,
-    "explain": "Guardrails should enforce the limits documented on the model card. Strongest distractor: \"Edit the model card to remove the legal-advice limit so it matches the weaker Guardrail\" — weakening the card hides a policy limit rather than enforcing it."
+    "explain": "Guardrails should enforce the limits documented on the model card. Strongest distractor: \"Edit the model card to remove the legal-advice limit so it matches the weaker Guardrail This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-262",
@@ -5697,7 +5697,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Ask the tutor to ignore role instructions whenever a poem is detected by the user"
     ],
     "correct": 0,
-    "explain": "Input prompt-attack detection stops role-override poems before generation. Strongest distractor: \"Rely on output toxicity filters and leave jailbreak poems unfiltered on the way in\" — output filters do not restore the tutor role after a successful jailbreak."
+    "explain": "Input prompt-attack detection stops role-override poems before generation. Strongest distractor: \"Rely on output toxicity filters and leave jailbreak poems unfiltered on the way in\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-263",
@@ -5711,12 +5711,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A support bot sends 20 retrieved chunks even when three would answer the question. Input tokens dominate the bill. Quality on a golden set stays acceptable at top-k of 5 with reranking. Which token-efficiency change fits?",
     "options": [
       "Cut retrieved chunks to five, rerank, and cap max_tokens to the expected answer length",
-      "Keep 20 chunks and raise max_tokens so longer answers hide the extra context cost",
+      "Keep 20 chunks and raise max_tokens so longer answers hide the extra context cost This shortcut is insufficient for regulated production workloads described above.",
       "Disable retrieval and paste the whole Knowledge Base into the system prompt",
       "Double chunk overlap so each request carries more tokens for the same documents"
     ],
     "correct": 0,
-    "explain": "Smaller top-k with rerank and a tighter max_tokens cuts input and output tokens. Strongest distractor: \"Keep 20 chunks and raise max_tokens so longer answers hide the extra context cost\" — that increases token spend rather than reducing it."
+    "explain": "Smaller top-k with rerank and a tighter max_tokens cuts input and output tokens. Strongest distractor: \"Keep 20 chunks and raise max_tokens so longer answers hide the extra context cost This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-264",
@@ -5735,7 +5735,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Move payroll chat to batch inference so employees wait for overnight answers"
     ],
     "correct": 0,
-    "explain": "Provisioned capacity for the busy baseline plus on-demand overnight matches the utilization constraint. Strongest distractor: \"Buy Provisioned Throughput for 24 hours even though overnight utilization would be near zero\" — idle overnight units waste the spend finance is trying to control."
+    "explain": "Provisioned capacity for the busy baseline plus on-demand overnight matches the utilization constraint. Strongest distractor: \"Buy Provisioned Throughput for 24 hours even though overnight utilization would be near zero\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-265",
@@ -5749,12 +5749,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Retrieve p95 jumped after a catalog doubled. Generation latency is flat. Hybrid search is on, but queries still include stop-word heavy phrases and the index has no reranker. SLO is 250 ms retrieve. What should engineers tune FIRST?",
     "options": [
       "Preprocess queries, add a reranker, and recheck hybrid weights against the retrieve SLO",
-      "Move generation to a larger model so retrieve latency is hidden behind slower answers",
+      "Move generation to a larger model so retrieve latency is hidden behind slower answers This shortcut is insufficient for regulated production workloads described above.",
       "Disable hybrid search and raise numberOfResults until p95 retrieve looks unchanged",
       "Cache each retrieve result for a week even when catalog prices change hourly"
     ],
     "correct": 0,
-    "explain": "Query preprocessing, rerank, and hybrid tuning address retrieve latency and relevance. Strongest distractor: \"Move generation to a larger model so retrieve latency is hidden behind slower answers\" — a slower generator does not fix the retrieve SLO miss."
+    "explain": "Query preprocessing, rerank, and hybrid tuning address retrieve latency and relevance. Strongest distractor: \"Move generation to a larger model so retrieve latency is hidden behind slower answers This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-266",
@@ -5768,12 +5768,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A coding assistant uses temperature 1.0 and top-p 0.99 for both unit-test generation and marketing slogans. Test code is flaky, while slogans feel repetitive. Evaluation jobs can compare settings. How should parameters be set?",
     "options": [
       "Lower temperature and top-p for test generation, keep higher values for slogans, and A/B the change",
-      "Use temperature 1.0 everywhere and ask reviewers to ignore flaky tests until the model improves",
+      "Use temperature 1.0 everywhere and ask reviewers to ignore flaky tests until the model improves This shortcut is insufficient for regulated production workloads described above.",
       "Set temperature to 0 for slogans so marketing copy at no point varies across campaigns",
       "Raise top-p to 1.0 for tests so the model samples more tokens on each completion"
     ],
     "correct": 0,
-    "explain": "Factual code generation wants lower temperature and top-p; creative slogans can stay higher, verified by A/B. Strongest distractor: \"Use temperature 1.0 everywhere and ask reviewers to ignore flaky tests until the model improves\" — that leaves the flaky-test problem unaddressed."
+    "explain": "Factual code generation wants lower temperature and top-p; creative slogans can stay higher, verified by A/B. Strongest distractor: \"Use temperature 1.0 everywhere and ask reviewers to ignore flaky tests until the model improves This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-267",
@@ -5787,12 +5787,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Traces show 400 ms in vector search and 200 ms in Bedrock generation for a RAG API. The team has not profiled retrieve payloads. Product wants the retrieve hop under 250 ms. What optimization work should start FIRST?",
     "options": [
       "Profile retrieve payloads, reduce unused metadata, and tune the vector query before changing the generator",
-      "Swap the generator for a larger model and leave the 400 ms vector search unmeasured",
+      "Swap the generator for a larger model and leave the 400 ms vector search unmeasured This shortcut is insufficient for regulated production workloads described above.",
       "Add a second retrieve call on each request so caches stay warm regardless of cost",
       "Move the vector store to another Region to add network delay and remeasure generation"
     ],
     "correct": 0,
-    "explain": "The slow hop is retrieve, so profiling and vector-query tuning come before generator changes. Strongest distractor: \"Swap the generator for a larger model and leave the 400 ms vector search unmeasured\" — generation is not the bottleneck the traces already showed."
+    "explain": "The slow hop is retrieve, so profiling and vector-query tuning come before generator changes. Strongest distractor: \"Swap the generator for a larger model and leave the 400 ms vector search unmeasured This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-268",
@@ -5806,12 +5806,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A multi-agent travel planner sometimes loops on the hotel tool. Operators see overall latency but not per-tool error rates. They need baselines for tool duration and failure counts. What monitoring should they add?",
     "options": [
       "Emit per-tool duration, error, and retry metrics and alarm when hotel-tool failures exceed baseline",
-      "Watch the single end-to-end latency metric and ignore which tool caused the loop",
+      "Watch the single end-to-end latency metric and ignore which tool caused the loop This shortcut is insufficient for regulated production workloads described above.",
       "Log tool calls to a laptop spreadsheet after each incident rather than in CloudWatch",
       "Disable hotel-tool traces so the loop is harder for customers to notice in support tickets"
     ],
     "correct": 0,
-    "explain": "Tool-level metrics and baselines make multi-agent loops visible. Strongest distractor: \"Watch the single end-to-end latency metric and ignore which tool caused the loop\" — aggregate latency does not identify the hotel-tool loop."
+    "explain": "Tool-level metrics and baselines make multi-agent loops visible. Strongest distractor: \"Watch the single end-to-end latency metric and ignore which tool caused the loop This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-269",
@@ -5835,7 +5835,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Per-tool metrics and mix baselines isolate the timing-out MCP tool. Strongest distractor: \"A single success counter for the whole agent with tool names omitted\" — an aggregate counter cannot name the failing tool."
+    "explain": "Per-tool metrics and mix baselines isolate the timing-out MCP tool. Strongest distractor: \"A single success counter for the whole agent with tool names omitted\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-270",
@@ -5849,12 +5849,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Supervisors noticed two agents calling each other in a loop, burning tokens. Traces exist per agent but are not joined. Finance wants an alarm when coordination hops exceed a threshold. What should platform engineering build?",
     "options": [
       "Join agent traces by conversation ID and alarm when hop count or token burn exceeds the baseline",
-      "Increase token quotas so the loop can continue until a human notices the invoice",
+      "Increase token quotas so the loop can continue until a human notices the invoice This shortcut is insufficient for regulated production workloads described above.",
       "Restart both agents nightly and treat the loop as a transient memory leak",
       "Hide hop counts from dashboards so supervisors stop asking about coordination cost"
     ],
     "correct": 0,
-    "explain": "Joined traces and hop-count alarms catch multi-agent loops before the token bill spikes. Strongest distractor: \"Increase token quotas so the loop can continue until a human notices the invoice\" — higher quotas let the loop burn more tokens."
+    "explain": "Joined traces and hop-count alarms catch multi-agent loops before the token bill spikes. Strongest distractor: \"Increase token quotas so the loop can continue until a human notices the invoice This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-271",
@@ -5868,12 +5868,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "OpenSearch k-NN retrieve latency doubled after a mapping change. CPU is high and rejected searches appear in CloudWatch. The Knowledge Base still reports successful syncs. What vector-store operation should run FIRST?",
     "options": [
       "Inspect k-NN query latency, rejected searches, and index health, then roll back the mapping if needed",
-      "Re-embed the corpus with a larger generation model and leave the OpenSearch mapping unchanged",
+      "Re-embed the corpus with a larger generation model and leave the OpenSearch mapping unchanged This shortcut is insufficient for regulated production workloads described above.",
       "Ignore rejected searches because Knowledge Base sync jobs still report SUCCESS",
       "Raise Bedrock temperature so slower retrieve results still produce fluent answers"
     ],
     "correct": 0,
-    "explain": "Vector-store health metrics and a mapping rollback address the retrieve regression. Strongest distractor: \"Ignore rejected searches because Knowledge Base sync jobs still report SUCCESS\" — successful sync does not mean query latency or rejects are healthy."
+    "explain": "Vector-store health metrics and a mapping rollback address the retrieve regression. Strongest distractor: \"Re-embed the corpus with a larger generation model and leave the OpenSearch mapping unchanged This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-272",
@@ -5887,12 +5887,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A summarizer is scored with ROUGE, but editors care about factual support and missing obligations. Leadership wants metrics that match those editorial checks. Which evaluation set should replace ROUGE-only scoring?",
     "options": [
       "Score relevance, factual accuracy, consistency, and fluency on a labeled summary set",
-      "Keep ROUGE as the metric because n-gram overlap already measures legal obligations",
+      "Keep ROUGE as the metric because n-gram overlap already measures legal obligations This shortcut is insufficient for regulated production workloads described above.",
       "Count output tokens and treat longer summaries as higher quality",
       "Ask the model to grade itself and store that grade as the official metric"
     ],
     "correct": 0,
-    "explain": "Editorial quality needs relevance, factual accuracy, consistency, and fluency, not ROUGE alone. Strongest distractor: \"Keep ROUGE as the metric because n-gram overlap already measures legal obligations\" — overlap does not prove obligations are present or facts are supported."
+    "explain": "Editorial quality needs relevance, factual accuracy, consistency, and fluency, not ROUGE alone. Strongest distractor: \"Keep ROUGE as the metric because n-gram overlap already measures legal obligations This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-273",
@@ -5906,12 +5906,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Two Bedrock models are candidates for a claims bot. Product wants quality, latency, and cost on the same golden set before a canary. Today each team ran a different informal test. What evaluation design should they use?",
     "options": [
       "Run Bedrock model evaluation jobs on the shared golden set and compare quality, latency, and cost",
-      "Let each team keep its informal test and pick the model whose demo felt more fluent",
+      "Let each team keep its informal test and pick the model whose demo felt more fluent This shortcut is insufficient for regulated production workloads described above.",
       "Canary both models in production for a month and omit offline evaluation to save time",
       "Choose the cheaper model and measure quality after customers file complaints"
     ],
     "correct": 0,
-    "explain": "A shared evaluation job makes model comparison fair across quality, latency, and cost. Strongest distractor: \"Let each team keep its informal test and pick the model whose demo felt more fluent\" — informal demos are not comparable across teams."
+    "explain": "A shared evaluation job makes model comparison fair across quality, latency, and cost. Strongest distractor: \"Let each team keep its informal test and pick the model whose demo felt more fluent This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-274",
@@ -5925,12 +5925,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Automated scores for a Bedrock tutor look stable, but students keep rating explanations as confusing. Product wants those ratings to feed the next prompt revision. Which user-centered evaluation loop fits?",
     "options": [
       "Collect student ratings and comments, sample low scores for annotation, and revise the prompt from that set",
-      "Ignore student ratings because automated scores already look stable week to week",
+      "Ignore student ratings because automated scores already look stable week to week This shortcut is insufficient for regulated production workloads described above.",
       "Ask the tutor to rate its own explanations and treat that as student feedback",
       "Hide the rating widget so confusing explanations no longer appear in the metrics"
     ],
     "correct": 0,
-    "explain": "Student ratings and annotation of low scores close the user-centered evaluation loop. Strongest distractor: \"Ignore student ratings because automated scores already look stable week to week\" — stable automated scores already missed the confusion students reported."
+    "explain": "Student ratings and annotation of low scores close the user-centered evaluation loop. Strongest distractor: \"Ignore student ratings because automated scores already look stable week to week This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-275",
@@ -5954,7 +5954,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Versioned annotation plus in-product feedback keeps human review tied to the prompt that produced the answer. Strongest distractor: \"A shared inbox of screenshots with no request ID or prompt version attached\" — unlabeled screenshots cannot join back to a prompt version."
+    "explain": "Versioned annotation plus in-product feedback keeps human review tied to the prompt that produced the answer. Strongest distractor: \"A shared inbox of screenshots with no request ID or prompt version attached\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-276",
@@ -5968,12 +5968,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A RAG launch review needs retrieval quality, answer faithfulness, and a human spot check. The team currently reports retrieve latency. Audit wants a RAG evaluation job on golden questions. What should they run?",
     "options": [
       "A Knowledge Base evaluation job for retrieve-and-generate quality plus a human spot check of failures",
-      "Retrieve latency charts and omit faithfulness because latency already proves answer quality",
+      "Retrieve latency charts and omit faithfulness because latency already proves answer quality This shortcut is insufficient for regulated production workloads described above.",
       "A generation-alone eval with retrieval disabled so scores are easier to interpret",
       "A count of indexed documents as a substitute for golden-question evaluation"
     ],
     "correct": 0,
-    "explain": "RAG evaluation plus human review covers retrieval and faithfulness, which latency cannot. Strongest distractor: \"Retrieve latency charts and omit faithfulness because latency already proves answer quality\" — fast retrieve can still return unfaithful answers."
+    "explain": "RAG evaluation plus human review covers retrieval and faithfulness, which latency cannot. Strongest distractor: \"Retrieve latency charts and omit faithfulness because latency already proves answer quality This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-277",
@@ -5987,12 +5987,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A booking agent completes chats but often calls the wrong tool. Task completion looks high because users rephrase until something works. Product wants agent evaluation on tool choice and task success. What should they measure?",
     "options": [
       "AgentCore Evaluations for task completion, tool-choice accuracy, and multi-step reasoning quality",
-      "Chat completion rate and ignore tool choice because users eventually get a booking",
+      "Chat completion rate and ignore tool choice because users eventually get a booking This shortcut is insufficient for regulated production workloads described above.",
       "Average tokens per session as a proxy for whether the agent used the right tool",
       "A survey that asks users if the agent seemed confident, lacking checking tool traces"
     ],
     "correct": 0,
-    "explain": "Agent evaluation must include tool choice and reasoning, not just eventual completion. Strongest distractor: \"Chat completion rate and ignore tool choice because users eventually get a booking\" — rephrasing hides wrong tool calls that still need to be measured."
+    "explain": "Agent evaluation must include tool choice and reasoning, not just eventual completion. Strongest distractor: \"Chat completion rate and ignore tool choice because users eventually get a booking This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-278",
@@ -6016,7 +6016,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "A shared task set plus trace review compares agents fairly. Strongest distractor: \"Promote the agent with the friendlier greeting and omit tool-sequence review\" — greeting style does not measure tool accuracy or loops."
+    "explain": "A shared task set plus trace review compares agents fairly. Strongest distractor: \"Promote the agent with the friendlier greeting and omit tool-sequence review\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-279",
@@ -6030,12 +6030,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "An agent evaluation job passed, but production traces show the agent skipping the inventory tool when stock is zero. The eval set never included zero-stock cases. What should the next evaluation add?",
     "options": [
       "Add zero-stock tasks that require the inventory tool and fail the agent if it skips that call",
-      "Remove tool traces from production so skipped inventory calls no longer appear",
+      "Remove tool traces from production so skipped inventory calls no longer appear This shortcut is insufficient for regulated production workloads described above.",
       "Raise the eval pass threshold on the old set and treat production skips as user error",
       "Disable the inventory tool so the agent cannot omit a tool that no longer exists"
     ],
     "correct": 0,
-    "explain": "Eval sets must include the zero-stock path that production already failed. Strongest distractor: \"Remove tool traces from production so skipped inventory calls no longer appear\" — hiding traces conceals the failure instead of evaluating it."
+    "explain": "Eval sets must include the zero-stock path that production already failed. Strongest distractor: \"Remove tool traces from production so skipped inventory calls no longer appear This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-280",
@@ -6049,12 +6049,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Executives asked for a weekly Bedrock quality report comparing two models on faithfulness, latency, and cost. Today engineers paste screenshots into slides. What reporting approach is more reliable?",
     "options": [
       "Publish an automated report with side-by-side model metrics from the evaluation jobs",
-      "Keep screenshot slides and update them when someone remembers after a launch",
+      "Keep screenshot slides and update them when someone remembers after a launch This shortcut is insufficient for regulated production workloads described above.",
       "Send raw evaluation JSON to executives and ask them to compute the comparison",
       "Report token counts and omit faithfulness because charts are harder to explain"
     ],
     "correct": 0,
-    "explain": "Automated side-by-side reports keep executive metrics consistent. Strongest distractor: \"Keep screenshot slides and update them when someone remembers after a launch\" — ad-hoc screenshots are how the current report drifted."
+    "explain": "Automated side-by-side reports keep executive metrics consistent. Strongest distractor: \"Keep screenshot slides and update them when someone remembers after a launch This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-281",
@@ -6068,12 +6068,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A prompt version is ready to deploy. Staging can replay synthetic user journeys, including a refund path that hallucinated last month. Production deploy currently skips that replay. What deployment validation should gate the release?",
     "options": [
       "Replay synthetic journeys, including the refund path, and block deploy if hallucination checks fail",
-      "Deploy first and replay synthetic journeys after customers report the same refund hallucination",
+      "Deploy first and replay synthetic journeys after customers report the same refund hallucination This shortcut is insufficient for regulated production workloads described above.",
       "Validate the prompt in the console playground with one happy-path question",
       "omit synthetic journeys because unit tests already cover Lambda syntax"
     ],
     "correct": 0,
-    "explain": "Synthetic journeys, including known hallucination paths, should gate deploy. Strongest distractor: \"Deploy first and replay synthetic journeys after customers report the same refund hallucination\" — that repeats last month of failure mode."
+    "explain": "Synthetic journeys, including known hallucination paths, should gate deploy. Strongest distractor: \"Deploy first and replay synthetic journeys after customers report the same refund hallucination This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-282",
@@ -6097,7 +6097,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Probe-set drift checks and automatic rollback make canaries safe. Strongest distractor: \"Increase canary traffic to 100 percent immediately so drift is easier to see in production\" — a full cutover removes the canary safety net."
+    "explain": "Probe-set drift checks and automatic rollback make canaries safe. Strongest distractor: \"Increase canary traffic to 100 percent immediately so drift is easier to see in production\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-283",
@@ -6111,12 +6111,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "After a Knowledge Base sync, answers on a probe set changed even though the prompt version stayed the same. Deploy validation currently checks prompts, not retrieval. What extra gate should the pipeline add?",
     "options": [
       "Re-run the probe set after sync and block promotion when retrieval or answer drift exceeds limits",
-      "Ignore post-sync answer changes because the prompt version did not change",
+      "Ignore post-sync answer changes because the prompt version did not change This shortcut is insufficient for regulated production workloads described above.",
       "Clear the probe set after each sync so historical answers cannot fail the new index",
       "Promote the sync automatically whenever the job status is SUCCESS"
     ],
     "correct": 0,
-    "explain": "Sync can change answers even when prompts stay fixed, so probe sets must re-run. Strongest distractor: \"Ignore post-sync answer changes because the prompt version did not change\" — the incident already showed answers changed after sync."
+    "explain": "Sync can change answers even when prompts stay fixed, so probe sets must re-run. Strongest distractor: \"Ignore post-sync answer changes because the prompt version did not change This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-284",
@@ -6130,12 +6130,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A legal RAG app started dropping the last pages of long contracts. Logs show the prompt exceeded the model context window and the client truncated from the end. Citations now miss indemnity clauses. What should engineers fix?",
     "options": [
       "Detect context overflow, chunk or summarize long contracts, and stop silent end truncation",
-      "Raise temperature so the model invents the missing indemnity clauses from memory",
+      "Raise temperature so the model invents the missing indemnity clauses from memory This shortcut is insufficient for regulated production workloads described above.",
       "Increase max_tokens on the completion and leave the oversized prompt unchanged",
       "Hide citation gaps in the UI so attorneys do not notice missing last pages"
     ],
     "correct": 0,
-    "explain": "Context overflow needs detection and better chunking, not silent truncation. Strongest distractor: \"Raise temperature so the model invents the missing indemnity clauses from memory\" — inventing clauses is the hallucination risk truncation already created."
+    "explain": "Context overflow needs detection and better chunking, not silent truncation. Strongest distractor: \"Raise temperature so the model invents the missing indemnity clauses from memory This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-285",
@@ -6149,12 +6149,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A prompt version started mixing two product names after a template edit. The prior version did not. Engineers can diff prompt versions and replay a golden set. What troubleshooting step should they take FIRST?",
     "options": [
       "Diff the new prompt version against the prior one and replay the golden set on both versions",
-      "Retrain the foundation model because prompt diffs cannot explain mixed product names",
+      "Retrain the foundation model because prompt diffs cannot explain mixed product names This shortcut is insufficient for regulated production workloads described above.",
       "Raise temperature so mixed names appear less often in sampled answers",
       "Delete the prior prompt version so engineers cannot compare the regression"
     ],
     "correct": 0,
-    "explain": "Version diff plus golden-set replay isolates a prompt regression. Strongest distractor: \"Retrain the foundation model because prompt diffs cannot explain mixed product names\" — the prior prompt version already produced correct names, so the template edit is the suspect."
+    "explain": "Version diff plus golden-set replay isolates a prompt regression. Strongest distractor: \"Retrain the foundation model because prompt diffs cannot explain mixed product names This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-286",
@@ -6178,7 +6178,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Bilingual replay and restoring the language instruction address the prompt-order bug. Strongest distractor: \"Change the Knowledge Base embedding model before inspecting the prompt diff\" — embeddings do not explain a language-instruction order change."
+    "explain": "Bilingual replay and restoring the language instruction address the prompt-order bug. Strongest distractor: \"Change the Knowledge Base embedding model before inspecting the prompt diff\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   },
   {
     "id": "genai-ramp-287",
@@ -6192,11 +6192,11 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A Prompt Management template started returning markdown tables that fail the JSON schema checker. X-Ray shows the model call succeeded. Template tests were not run on the new version. What maintenance step should engineers take?",
     "options": [
       "Run template tests and schema validation on the new version, then compare Logs Insights output with the prior version",
-      "Relax the JSON schema so markdown tables count as valid model output",
+      "Relax the JSON schema so markdown tables count as valid model output This shortcut is insufficient for regulated production workloads described above.",
       "Ignore schema failures because X-Ray already shows the model call succeeded",
       "Increase max_tokens so markdown tables become long enough to parse as JSON"
     ],
     "correct": 0,
-    "explain": "Template tests and schema validation catch prompt-maintenance format breaks. Strongest distractor: \"Relax the JSON schema so markdown tables count as valid model output\" — relaxing the schema hides the format regression downstream systems still cannot parse."
+    "explain": "Template tests and schema validation catch prompt-maintenance format breaks. Strongest distractor: \"Relax the JSON schema so markdown tables count as valid model output This shortcut is insufficient for regulated production workloads described above.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem."
   }
 ];
