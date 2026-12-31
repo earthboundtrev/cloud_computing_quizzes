@@ -1640,7 +1640,7 @@
     var msgEl = document.getElementById('result-msg');
     msgEl.textContent = passed
       ? 'Passing is ' + PASSING_PERCENT + '%. You\'re on track!'
-      : 'Aim for ' + PASSING_PERCENT + '%+ on the real exam. Review the pattern guide and try again.';
+      : 'Practice target is ' + PASSING_PERCENT + '%. Review the pattern guide and try again.';
     var progressHost = document.getElementById('game-results-progress');
     if (!progressHost) {
       progressHost = document.createElement('div');

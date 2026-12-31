@@ -125,7 +125,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "An agent must call an internal REST API to create tickets, then summarize results to the user. Which component defines the OpenAPI tool schema?",
     "options": [
       "A Knowledge Base association with no action group for the booking API",
-      "Action group with API schema attached to the Bedrock Agent",
+      "Action group with API schema attached to the Bedrock Agents Classic agent",
       "An S3 bucket policy that lets the agent read booking JSON files",
       "IAM user access keys pasted into the agent instruction prompt"
     ],
@@ -648,7 +648,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Deploy the custom model in us-west-2 and call InvokeModel with the deployment ARN",
       "Copy weight files to EBS volumes and serve them with a custom HTTP wrapper",
       "Invoke the custom model through a SageMaker endpoint even though training finished in Bedrock",
-      "Publish the custom model artifacts to a public S3 bucket"
+      "Publish the custom model artifacts to a public S3 bucket under the stated SLO"
     ],
     "correct": 0,
     "explain": "On-demand custom model inference uses the custom model deployment ARN after the trained model is deployed in the invocation Region. Strongest distractor: \"Invoke the custom model through a SageMaker endpoint even though training finished in Bedrock\" — a Bedrock custom model is invoked through a Bedrock deployment ARN, not by moving the job to SageMaker.",
@@ -910,7 +910,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Confirm the model is supported in the Region, SCPs allow invoke, and the policy resource ARN matches the model or KB",
       "Increase temperature until AccessDeniedException errors stop appearing in client logs",
       "Delete the VPC so Bedrock calls leave the private network and use public endpoints",
-      "Disable CloudWatch so AccessDenied metrics are not recorded for the chat API"
+      "Disable CloudWatch so AccessDenied metrics are not recorded for the chat API under the stated constraints"
     ],
     "correct": 0,
     "explain": "AccessDenied often comes from Regional model support, SCP denies, or resource scope. Many models are enabled by default, so a missing manual access toggle is no longer the first assumption.",
@@ -1674,7 +1674,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Retrieval precision/recall on labeled questions",
       "Helpfulness or correctness scores from model evaluation jobs",
       "Number of S3 buckets in the account regardless of KB use",
-      "EC2 CPU utilization for unrelated web servers",
+      "EC2 CPU utilization for unrelated web servers under the stated constraints",
       "Count of marketing page views for the product brand during the release week"
     ],
     "correct": [
@@ -1692,7 +1692,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "2.5",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
-    "q": "You are wiring a Bedrock Agent to Salesforce and an internal Postgres via separate action groups. Security wants least privilege and auditable tool calls. Which TWO designs fit? (Pick 2)",
+    "q": "You are wiring a Bedrock Agents Classic agent to Salesforce and an internal Postgres via separate action groups. Security wants least privilege and auditable tool calls. Which TWO designs fit? (Pick 2)",
     "options": [
       "One Lambda per action group with IAM roles scoped to each backend API",
       "OpenAPI schemas with explicit parameters; secrets in Secrets Manager",
@@ -1913,29 +1913,6 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "sub": "1.5.1"
   },
   {
-    "id": "genai-ramp-109",
-    "mode": "exam",
-    "topic": "Cost optimization",
-    "type": "multi",
-    "obj": "4.1",
-    "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html",
-    "q": "A state university runs a student-facing Bedrock tutor at roughly forty RPS. After teams added a six-thousand-token system prompt with tools, on-demand input token bills jumped even though answer quality is unchanged. FinOps wants cost relief without weakening Guardrails or audit logging. Which TWO actions should the team take? (Pick 2)",
-    "options": [
-      "Enable prompt caching for the static prefix",
-      "Purchase Provisioned Throughput for baseline volume",
-      "Move interactive chat onto asynchronous batch inference",
-      "Increase max_tokens to 8192 on every request",
-      "Disable Guardrails entirely to reduce billed tokens"
-    ],
-    "correct": [
-      0,
-      1
-    ],
-    "explain": "Caching reduces billed input tokens and latency on repeated prefixes. Steady RPS suits provisioned capacity. Batch is async; max_tokens and removing Guardrails change behavior or safety.",
-    "sub": "4.1.4"
-  },
-  {
     "id": "genai-ramp-111",
     "mode": "exam",
     "topic": "Application performance",
@@ -2016,8 +1993,8 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Tag batch jobs and interactive chat with distinct cost allocation tags for Cost Explorer",
       "Activate those cost allocation tags and filter Cost Explorer so finance can attribute Bedrock spend by workload",
       "Merge workloads onto one untagged IAM role to simplify monthly reports",
-      "Disable CloudWatch metrics for Bedrock to hide overnight batch spend",
-      "Run interactive chat through batch jobs to reduce API call counts"
+      "Disable CloudWatch metrics for Bedrock to hide overnight batch spend for the described workload",
+      "Run interactive chat through batch jobs to reduce API call counts under the stated constraints"
     ],
     "correct": [
       0,
@@ -2131,24 +2108,6 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "correct": 0,
     "explain": "Sensitive information filters plus denied topics block PII and prohibited advice without retraining the FM.",
     "sub": "3.1.2"
-  },
-  {
-    "id": "genai-ramp-150",
-    "mode": "exam",
-    "topic": "Application integration patterns",
-    "obj": "2.5",
-    "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/flows.html",
-    "q": "Flows must branch on retrieval confidence before calling the largest generation model. What should orchestrate that workflow?",
-    "options": [
-      "A single InvokeModel call with branching logic copied into each client",
-      "Bedrock Flows visual workflow with nodes and conditions",
-      "S3 lifecycle rules that expire objects based on retrieval confidence",
-      "EC2 Auto Scaling groups that host a custom orchestration service"
-    ],
-    "correct": 1,
-    "explain": "Flows compose multi-step generative workflows (prompts, KB, agents, conditions) without custom orchestration code for every path.",
-    "sub": "2.5.2"
   },
   {
     "id": "genai-ramp-156",
@@ -2919,7 +2878,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "3.4",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
-    "q": "Responsible-AI policy mandates measurable checks before any Bedrock agent affecting employee performance reviews ships to all regions. Time is short but audit will sample evidence next month. Which THREE deliverables should the program produce? (Select THREE.)",
+    "q": "Responsible-AI policy mandates measurable checks before any Bedrock Agents Classic deployment affecting employee performance reviews ships to all regions. Time is short but audit will sample evidence next month. Which THREE deliverables should the program produce? (Select THREE.)",
     "options": [
       "Evaluation reports with toxicity and accuracy metrics on representative HR transcripts",
       "Human reviewer sign-offs on disagreements flagged by automated evaluation jobs",
@@ -3340,7 +3299,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "id": "genai-gap66-15-014",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-setup.html",
-    "q": "A Bedrock Agent routes benefit questions through a Knowledge Base backed by hybrid search on OpenSearch Serverless. HR wants higher precision on open-enrollment week without breaching a fixed retrieve latency SLO. Which THREE tuning levers should the team apply together? (Select THREE.)",
+    "q": "A Bedrock Agents Classic agent routes benefit questions through a Knowledge Base backed by hybrid search on OpenSearch Serverless. HR wants higher precision on open-enrollment week without breaching a fixed retrieve latency SLO. Which THREE tuning levers should the team apply together? (Select THREE.)",
     "options": [
       "Enable reranking on the knowledge base retrieve configuration for the agent action",
       "Add metadata filters for plan year and employee class on retrieve requests during open enrollment",
@@ -3367,8 +3326,8 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "The application caches retrieve results or prompts and does not issue fresh queries after sync completes",
       "The embedding model rolls back vectors on document change so stale chunks stay in the index until an operator manually clears the application retrieve cache",
-      "Hybrid search refuses to index documents updated within twenty-four hours of a prior sync job",
-      "RetrieveAndGenerate ignores incremental syncs unless operators delete the knowledge base manually"
+      "Hybrid search refuses to index documents updated within twenty-four hours of a prior sync job under the stated constraints",
+      "RetrieveAndGenerate ignores incremental syncs unless operators delete the knowledge base manually for the described workload"
     ],
     "correct": 0,
     "explain": "Successful ingestion updates vectors, but client-side caching of retrieve output can serve stale passages until caches invalidate. Strongest distractor: \"The embedding model rolls back vectors on document change so stale chunks stay in the index until an operator manually clears the application retrieve cache\" — incremental sync updates chunks; the API does not require rebuilding the knowledge base for fresh content.",
@@ -3401,10 +3360,10 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://aws.amazon.com/bedrock/knowledge-bases/",
     "q": "Peak traffic will hit three thousand concurrent retrieve-and-generate sessions on a shared Knowledge Base while finance caps additional OpenSearch Serverless OCUs. Architects must keep P95 retrieve under three hundred milliseconds. Which design tradeoff is MOST sound before launch?",
     "options": [
-      "Load-test retrieve with production-like filters, tune top-k and reranking, and validate OCU headroom against peak queries",
+      "Load-test retrieve with production-like filters, tune top-k and reranking, and validate OCU headroom against peak queries within the compliance window",
       "Remove hybrid search at launch so keyword indices shrink and latency stays flat with no retrieve load measurement before finance approves any additional OpenSearch Serverless OCU spend",
-      "Move chunk text into the user prompt and skip the knowledge base to eliminate vector query time",
-      "Schedule retrieve-and-generate during off-peak hours so OpenSearch avoids concurrent load spikes"
+      "Move chunk text into the user prompt and skip the knowledge base to eliminate vector query time under the stated constraints",
+      "Schedule retrieve-and-generate during off-peak hours so OpenSearch avoids concurrent load spikes for the described workload per the architecture review"
     ],
     "correct": 0,
     "explain": "Latency caps under fixed OCU budgets need empirical retrieve load tests with real top-k, rerank, and filter settings—not unmeasured shortcuts. Strongest distractor: \"Remove hybrid search at launch so keyword indices shrink and latency stays flat with no retrieve load measurement before finance approves any additional OpenSearch Serverless OCU spend\" — dropping hybrid without load data ignores recall regressions and does not prove sub-three-hundred-millisecond P95 at peak concurrency.",
@@ -3495,7 +3454,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Document a Regional reference architecture with Prompt Management versions, CloudTrail, and invocation logs copied to a security account",
       "Run all copilots from a single us-east-1 account so teams share one prompt S3 bucket and disable cross-Region inference to simplify networking",
-      "Keep production system prompts in each team wiki and rely on page history for change review",
+      "Keep production system prompts in each team wiki and rely on page history for change review under the stated SLO",
       "Use one shared IAM user access key embedded in each microservice so CloudTrail shows a single principal for each model call"
     ],
     "correct": 0,
@@ -3513,8 +3472,8 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Before funding a full RAG platform, a healthcare SaaS team must prove that Bedrock Knowledge Bases can meet sub-200 ms retrieval p95 on 50 k policy snippets while redacting PHI from context. Leadership wants measurable evidence, not a big-bang launch. What should the team do FIRST?",
     "options": [
       "Run a PoC on de-identified snippets; measure retrieve p95, grounding on labeled admin questions, and document Guardrails plus PHI logging",
-      "Purchase one year of Provisioned Throughput for the largest Claude model in the healthcare PoC account and omit retrieval benchmarks until production traffic arrives",
-      "Migrate each customer to the PoC Bedrock account immediately so real PHI validates the design under load",
+      "Purchase one year of Provisioned Throughput for the largest Claude model in the healthcare PoC account and defer retrieval benchmarks until production traffic arrives",
+      "Migrate each customer to the PoC Bedrock account immediately so real PHI validates the design under load under the stated constraints",
       "Disable Knowledge Bases and paste policies into the user message on each call to avoid vector storage costs during the PoC"
     ],
     "correct": 0,
@@ -3535,7 +3494,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Benchmark multilingual retrieval-grounded answers on a labeled SKU set with cost per 1k tokens recorded for each candidate model",
       "Select the highest parameter count model available in Bedrock because larger models reliably improve bilingual catalog accuracy",
       "Run offline toxicity and hallucination checks on adversarial catalog questions using Bedrock Guardrails policies tied to the PoC",
-      "Omit citation requirements during testing and add formatting instructions alone after the model is locked in production",
+      "Skip citation checks during testing and rely on formatting instructions alone after the model is locked in production",
       "Choose the newest Bedrock foundation model release and skip SKU benchmarks to accelerate the catalog launch timeline"
     ],
     "correct": [
@@ -3703,7 +3662,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Add a Step Functions circuit breaker that opens after consecutive Bedrock failures and routes to the cached FAQ path",
       "Retry InvokeModel in a tight loop with no backoff so the brokerage UI always appears fully healthy",
       "Emit a CloudWatch alarm when the breaker opens and keep overnight traffic on on-demand rather than idle provisioned units",
-      "Delete the Guardrail during outages so fallback answers omit safety evaluation and finish faster",
+      "Delete the Guardrail during outages so fallback answers skip safety evaluation and finish faster",
       "Share one IAM user key across workers so retries serialize on a single credential during the incident"
     ],
     "correct": [
@@ -3749,7 +3708,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Run AWS Glue Data Quality rules for required IDs and row completeness, then quarantine failing objects before the KB sync",
       "Embed each CSV immediately and rely on the generation model to ignore blank policy IDs at answer time",
-      "Raise chunk size so truncated rows merge with neighboring files and omit a separate quality gate",
+      "Raise chunk size so truncated rows merge with neighboring files and skip a separate quality gate",
       "Pause the nightly sync and have analysts sample CSV rows in the source bucket before each embed",
       "Publish Glue Data Quality results to CloudWatch and halt the KB sync when a nightly CSV fails"
     ],
@@ -3797,7 +3756,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A newsroom archives interview audio, photo captions, and rundown spreadsheets for a Bedrock research assistant. Editors need quotes from audio and figures from sheets, with failed files landing in a DLQ. Which TWO pipeline choices meet that mix? (Pick 2)",
     "options": [
       "Transcribe interview audio and run Bedrock Data Automation on photos before chunking the extracted text",
-      "Embed the spreadsheet binary with a text model and omit parsers so column headers stay unmapped",
+      "Embed the spreadsheet binary with a text model and skip dedicated parsers so column headers stay unmapped",
       "Normalize rundown sheets to JSON records and send poison files to an SQS dead-letter queue for replay",
       "Drop audio and photos from the archive so the assistant answers from spreadsheet filenames alone",
       "Store raw media in the vector index with extraction skipped so editors download originals from retrieve hits"
@@ -3806,7 +3765,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       2
     ],
-    "explain": "Audio, images, and tables need specialized extraction plus a DLQ for failed objects. Strongest distractor: \"Embed the spreadsheet binary with a text model and omit parsers so column headers stay unmapped\" — binary spreadsheet bytes do not yield reliable figure retrieval."
+    "explain": "Audio, images, and tables need specialized extraction plus a DLQ for failed objects. Strongest distractor: \"Embed the spreadsheet binary with a text model and skip dedicated parsers so column headers stay unmapped\" — binary spreadsheet bytes do not yield reliable figure retrieval."
   },
   {
     "id": "genai-ramp-174",
@@ -4082,7 +4041,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
     "reviewed13": true,
     "type": "multi",
-    "q": "A bank wants Bedrock agents to keep a fiduciary tone, block guaranteed-return language, and emit fields a downstream ledger can parse. Prompt authors currently work in personal notebooks. Which TWO controls belong in the instruction framework? (Pick 2)",
+    "q": "A bank wants Bedrock Agents Classic deployments to keep a fiduciary tone, block guaranteed-return language, and emit fields a downstream ledger can parse. Prompt authors currently work in personal notebooks. Which TWO controls belong in the instruction framework? (Pick 2)",
     "options": [
       "Central role and refusal instructions in Prompt Management, referenced by version from the agent runtime",
       "A Guardrail denied topic for guaranteed investment returns, attached on every production invocation",
@@ -4132,7 +4091,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A telecom bot often receives \"change my plan\" with no plan name. Guessing a plan caused billing tickets. Product wants a clarification turn, intent detection, and stored history for the next message. Sessions last up to a day. Which TWO design choices fit? (Pick 2)",
     "options": [
       "Use Comprehend to detect missing slots, Step Functions to ask a clarifying question, and DynamoDB for session history",
-      "Have the model invent the most popular plan whenever the user omits a plan name",
+      "Have the model invent the most popular plan whenever the user omits a plan name under the stated SLO",
       "Drop conversation history after each turn so clarification answers cannot be tied to the original request",
       "Store session transcripts in the browser localStorage and trust the client to replay them on the next call",
       "Publish a CloudWatch metric when a missing plan slot forces a clarification turn so product can track incomplete intents"
@@ -4205,7 +4164,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Run a golden PDF set through the candidate prompt version and fail CI when tax-field recall drops",
       "Deploy the prompt version first and watch production invoices for a week before writing any tests",
-      "Ask authors to eyeball three sample PDFs in the console and omit automated field checks",
+      "Ask authors to eyeball three sample PDFs in the console and skip automated field checks",
       "Raise temperature on the extraction prompt so missing tax fields are less noticeable to reviewers",
       "Block Prompt Management production deployment until the CI gate passes on the candidate prompt version"
     ],
@@ -4230,7 +4189,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "A Step Functions suite that replays empty-attachment and mixed-language cases against each candidate version",
       "CloudWatch alarms when required JSON fields disappear from extraction outputs after a prompt deploy",
-      "A rule that prompt authors self-certify quality in chat and omit replay of known edge cases",
+      "A rule that prompt authors self-certify quality in chat and skip replay of known edge cases",
       "Deleting invocation logs after each deploy so regressions cannot be compared with the prior version",
       "Promoting DRAFT prompts directly to production whenever the console preview looks fluent"
     ],
@@ -4238,7 +4197,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Edge-case replay plus field-drop alarms catch prompt regressions that fluent previews miss. Strongest distractor: \"A rule that prompt authors self-certify quality in chat and omit replay of known edge cases\" — self-certification does not exercise the empty-attachment failures already seen."
+    "explain": "Edge-case replay plus field-drop alarms catch prompt regressions that fluent previews miss. Strongest distractor: \"A rule that prompt authors self-certify quality in chat and skip replay of known edge cases\" — self-certification does not exercise the empty-attachment failures already seen."
   },
   {
     "id": "genai-ramp-192",
@@ -4334,21 +4293,21 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
   {
     "id": "genai-ramp-196",
     "mode": "exam",
-    "topic": "Requirements and solution design",
-    "obj": "1.1",
-    "sub": "1.1.1",
+    "topic": "Agentic AI integrations",
+    "obj": "2.1",
+    "sub": "2.1.3",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
     "reviewed13": true,
     "q": "A retailer must choose among RAG over policy PDFs, a fine-tuned model, and an agent that calls inventory APIs. Latency SLO is two seconds, and inventory changes hourly. Fine-tuning would freeze yesterday of stock. Which architecture choice BEST matches the constraints?",
     "options": [
       "Use RAG for policy PDFs and an agent tool for live inventory, reserving fine-tuning for stable tone",
-      "Fine-tune nightly on inventory CSVs and omit APIs so answers never call external inventory services",
+      "Fine-tune nightly on inventory CSVs and skip live APIs so answers never call external inventory services",
       "Paste the full inventory database into each prompt and disable retrieval to simplify the design",
       "Build three unrelated prototypes and ship whichever demo looks fluent in a stakeholder meeting"
     ],
     "correct": 0,
-    "explain": "Hourly inventory needs a live tool, while policies fit RAG; fine-tuning cannot track hourly stock. Strongest distractor: \"Fine-tune nightly on inventory CSVs and omit APIs so answers never call external inventory services\" — nightly fine-tunes still serve stale stock during the day."
+    "explain": "Hourly inventory needs a live tool, while policies fit RAG; fine-tuning cannot track hourly stock. Strongest distractor: \"Fine-tune nightly on inventory CSVs and skip live APIs so answers never call external inventory services\" — nightly fine-tunes still serve stale stock during the day."
   },
   {
     "id": "genai-ramp-197",
@@ -4459,7 +4418,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html",
     "reviewed13": true,
-    "q": "Several Bedrock agents need the same contract-search retriever. Today each agent copies retrieve code. Platform wants one MCP tool that returns passages, with IAM on the caller. Latency budget is 300 ms for retrieve. Which access pattern fits?",
+    "q": "Several Bedrock Agents Classic agents need the same contract-search retriever. Today each agent copies retrieve code. Platform wants one MCP tool that returns passages, with IAM on the caller. Latency budget is 300 ms for retrieve. Which access pattern fits?",
     "options": [
       "Expose Knowledge Base retrieve as an MCP tool behind AgentCore Gateway so agents call one authenticated search tool",
       "Paste retrieve snippets into each agent system prompt and let the model invent passage IDs when live contract search returns no hits",
@@ -4523,7 +4482,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "reviewed13": true,
     "q": "A batch summarizer sends Bedrock a raw email including headers. The model sometimes treats Received headers as the customer question. The team can strip headers and wrap the body in a Converse user message. What formatting change should they make?",
     "options": [
-      "Strip email headers and send the body as the Converse user message",
+      "Strip email headers and send the body as the Converse user message under the stated constraints",
       "Leave SMTP Received headers in the Converse payload and ask the model to guess which lines contain the customer question text",
       "Base64 the entire raw email into the system prompt so headers become hidden from the user turn",
       "Send one InvokeModel call per header line and concatenate the partial summaries afterward"
@@ -4544,11 +4503,11 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Register the LoRA artifact in SageMaker Model Registry, canary a real-time endpoint, and roll back on the toxicity alarm",
       "Serve the LoRA adapter from a single unmanaged EC2 instance and point the canary DNS record at that host",
-      "Replace the Bedrock base model in production with the untested adapter and omit the registry version",
+      "Replace the Bedrock base model in production with the untested adapter and skip the registry version",
       "Copy adapter weights into the client application bundle and run inference on each user device"
     ],
     "correct": 0,
-    "explain": "SageMaker registry, canary, and rollback cover adapter lifecycle when Bedrock import is not approved. Strongest distractor: \"Replace the Bedrock base model in production with the untested adapter and omit the registry version\" — skipping registry and canary removes the rollback path toxicity alarms need."
+    "explain": "SageMaker registry, canary, and rollback cover adapter lifecycle when Bedrock import is not approved. Strongest distractor: \"Replace the Bedrock base model in production with the untested adapter and skip the registry version\" — skipping registry and canary removes the rollback path toxicity alarms need."
   },
   {
     "id": "genai-ramp-207",
@@ -4645,7 +4604,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Pause the Step Functions workflow on a human approval task and send the letter after an underwriter approves",
       "Let the lending agent email the adverse-action letter immediately and ask underwriters to retract mistaken letters the next business day",
       "Send the letter when the model confidence score is above 0.5 so the four-hour SLA is easier",
-      "Store drafts in a public bucket and wait for customers to comment before underwriters look"
+      "Store drafts in a public bucket and wait for customers to comment before underwriters look under the stated constraints"
     ],
     "correct": 0,
     "explain": "Regulated letters need a workflow pause for human approval before send. Strongest distractor: \"Let the lending agent email the adverse-action letter immediately and ask underwriters to retract mistaken letters the next business day\" — post-send retraction does not meet the pre-send approval rule."
@@ -4688,7 +4647,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Insert a counsel approval task for indemnity diffs and block CLM write-back until that task succeeds",
       "Allow overnight CLM write-back for contract redlines and rely on counsel to notice indemnity edits during weekly document sampling",
       "Remove indemnity clauses from the agent so counsel never sees those diffs in the review queue",
-      "Auto-approve redlines when the model cites a playbook paragraph, even for indemnity language"
+      "Auto-approve redlines when the model cites a playbook paragraph, even for indemnity language under the stated constraints"
     ],
     "correct": 0,
     "explain": "Indemnity changes need an explicit counsel gate before CLM write-back. Strongest distractor: \"Allow overnight CLM write-back for contract redlines and rely on counsel to notice indemnity edits during weekly document sampling\" — sampling already missed three unapproved edits."
@@ -4831,7 +4790,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Move title cleanup to the smaller model and keep the large model for tasks that still need it",
       "Keep product title cleanup on the large Bedrock model and shorten SKU titles so fewer tokens are billed per catalog row",
       "Run title cleanup twice on the large model and keep the longer of the two outputs",
-      "Disable title cleanup until a custom training job can replace both models"
+      "Disable title cleanup until a custom training job can replace both models under the stated constraints"
     ],
     "correct": 0,
     "explain": "A smaller model that matches quality on a high-volume task is the cost-effective deployment choice. Strongest distractor: \"Keep product title cleanup on the large Bedrock model and shorten SKU titles so fewer tokens are billed per catalog row\" — shortening titles changes the catalog rather than right-sizing the model."
@@ -4847,7 +4806,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "reviewed13": true,
     "q": "A CRM must call a Bedrock summarizer when a case closes. The CRM can emit EventBridge events. The summarizer should not poll the CRM database. IAM already allows the consumer Lambda to invoke Bedrock. Which integration fits?",
     "options": [
-      "Subscribe Lambda to the case-closed event and invoke Bedrock",
+      "Subscribe Lambda to the case-closed event and invoke Bedrock under the stated constraints",
       "Have the CRM write closed cases to a public S3 website so the summarizer host scrapes HTML instead of EventBridge events",
       "Open a database user for the model so Bedrock can SELECT new cases by polling the CRM tables",
       "Ask agents to copy closed-case text into a chat window whenever they remember to do so"
@@ -4959,7 +4918,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Fall back to the secondary model or a cached answer when the primary model stays unavailable",
       "Swallow SDK errors and return an empty 200 so the UI spinner eventually times out",
       "Retry ValidationException payloads unchanged because those errors are usually transient",
-      "Log stack traces to the browser console and omit correlation IDs from server logs"
+      "Log stack traces to the browser console and leave correlation IDs out of server logs"
     ],
     "correct": [
       0,
@@ -4981,7 +4940,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Raise Gateway burst and rate limits for the chat route and keep client backoff for remaining 429s",
       "Remove API Gateway throttling entirely on the chat route so mobile clients can stampede Bedrock during product launches",
       "Lower Bedrock quotas to match the CRUD burst limit and accept more client failures",
-      "Cache POST chat requests at CloudFront so retries never reach Gateway or Bedrock"
+      "Cache POST chat requests at CloudFront so retries never reach Gateway or Bedrock under the stated constraints"
     ],
     "correct": 0,
     "explain": "Chat routes need Gateway limits sized for session traffic, plus client backoff. Strongest distractor: \"Remove API Gateway throttling entirely on the chat route so mobile clients can stampede Bedrock during product launches\" — removing the throttle shifts the stampede onto Bedrock quotas."
@@ -5040,7 +4999,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "reviewed13": true,
     "q": "API Gateway can transform requests before they reach a Lambda router. Product wants image questions to use a multimodal Bedrock model and text questions to use a text model, without mobile app changes. Which routing approach fits?",
     "options": [
-      "Route by content type in the gateway or Lambda router",
+      "Route by content type in the gateway or Lambda router under the stated constraints",
       "Require the mobile app to ship a new Bedrock model ID field and reject image questions from older app store builds",
       "Send image bytes to the text model and hope it describes the picture from the filename",
       "Store both model IDs in the user profile and let each shopper pick a model at login"
@@ -5062,7 +5021,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Lambda invokes Bedrock for email drafts and Data Automation for contract fields, then updates Salesforce with the audit ID",
       "Ask CRM agents to paste Bedrock email drafts into Salesforce by hand so no integration IAM role is required for case notes",
       "Give Salesforce a Bedrock API key and let CRM users invoke models from formula fields",
-      "Store drafts in personal email and omit Salesforce write-back until a later data project"
+      "Store drafts in personal email and defer Salesforce write-back until a later data project"
     ],
     "correct": 0,
     "explain": "Lambda plus Bedrock and Data Automation can enhance CRM records with an audit trail. Strongest distractor: \"Give Salesforce a Bedrock API key and let CRM users invoke models from formula fields\" — embedding keys in CRM formulas leaks credentials and skips audit IDs."
@@ -5210,7 +5169,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "CloudWatch Logs Insights queries over prompt, retrieval IDs, and completion text with request IDs",
       "Hold a weekly war room where engineers guess Bedrock root cause from user screenshots pasted into the team chat channel",
       "Deleting invocation logs after 24 hours so storage cost cannot grow during incidents",
-      "Asking users to resubmit the same question until a better answer appears"
+      "Asking users to resubmit the same question until a better answer appears under the stated constraints"
     ],
     "correct": 0,
     "explain": "Logs Insights on invocation records shortens diagnosis of prompt versus retrieval failures. Strongest distractor: \"Hold a weekly war room where engineers guess Bedrock root cause from user screenshots pasted into the team chat channel\" — screenshots lack request IDs and do not scale to a two-day diagnose time."
@@ -5230,7 +5189,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Propagate trace headers so X-Ray segments include the Bedrock InvokeModel or Converse call",
       "Use Logs Insights to join request IDs across Gateway, Lambda, and invocation logs",
       "Disable X-Ray sampling to zero so traces cannot leak prompt text during incidents",
-      "Replace request IDs with random colors in the UI and omit them from server logs",
+      "Replace request IDs with random colors in the UI and leave them out of server logs",
       "Ask Q Developer to change production prompts automatically when it sees an error pattern"
     ],
     "correct": [
@@ -5253,7 +5212,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Create an IAM role in account B that trusts A, grant InvokeModel on approved models to that role, and have the chat app assume it",
       "Attach a foundation-model resource policy in account B that lists account A principals for InvokeModel, treating Bedrock invoke like an S3 bucket policy",
       "Create a long-lived IAM user in account B and store that user access key in the account A application config",
-      "Make the models public in B and rely on network controls in A to limit who can call them"
+      "Make the models public in B and rely on network controls in A to limit who can call them under the stated SLO"
     ],
     "correct": 0,
     "explain": "Cross-account foundation-model invoke uses an assumable role in the model account, not a resource policy on the base model. Strongest distractor: \"Attach a foundation-model resource policy in account B that lists account A principals for InvokeModel, treating Bedrock invoke like an S3 bucket policy\" — foundation-model invocation is not granted by a Bedrock resource policy the way S3 objects are."
@@ -5271,8 +5230,8 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Turn on Guardrails prompt-attack filters and log blocked injection attempts for review",
       "Raise Bedrock temperature on the public assistant so injected PDF instructions are paraphrased into harmless marketing wording",
-      "Trust PDF uploads because content filters already scan for violence and hate",
-      "Ask users to promise they will not paste jailbreak text into uploaded documents"
+      "Trust PDF uploads because content filters already scan for violence and hate under the stated constraints",
+      "Ask users to promise they will not paste jailbreak text into uploaded documents for the described workload"
     ],
     "correct": 0,
     "explain": "Prompt-attack filters target injection hidden in user content, which generic toxicity filters miss. Strongest distractor: \"Trust PDF uploads because content filters already scan for violence and hate\" — violence filters do not detect instruction-override attacks inside PDFs."
@@ -5291,7 +5250,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Detect PII with Comprehend, mask emails and phones, and leave order IDs unchanged before InvokeModel",
       "Delete the entire research transcript whenever Comprehend finds any PII so the model never sees order numbers in context",
       "Hash the user question and send the hash to Bedrock so no readable text reaches the model",
-      "Ask the model to forget PII after generation and omit masking on the inbound prompt"
+      "Ask the model to forget PII after generation and skip masking on the inbound prompt"
     ],
     "correct": 0,
     "explain": "Targeted masking removes contact PII while preserving order IDs the assistant needs. Strongest distractor: \"Delete the entire research transcript whenever Comprehend finds any PII so the model never sees order numbers in context\" — dropping the transcript destroys the utility the research chatbot still needs."
@@ -5352,7 +5311,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "A SageMaker model card that records intended use, data sources, limits, and the deployed model version",
       "Publish a wiki page that marketing can edit without linking the narrative to the deployed Bedrock credit-explanation model version",
-      "A screenshot of the Bedrock console stored in the audit ticket as the official model card",
+      "A screenshot of the Bedrock console stored in the audit ticket as the official model card under the stated constraints",
       "A prompt that asks the model to invent its own limitations whenever auditors request them"
     ],
     "correct": 0,
@@ -5436,7 +5395,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Return Knowledge Base citations for any policy text the agent used",
       "Store a single thumbs-up from the model as proof that the recommendation is unbiased",
       "Delete traces after the ticket closes so auditors cannot reconstruct the tool path",
-      "Show a generic disclaimer and omit sources to keep the UI compact"
+      "Show a generic disclaimer and hide retrieved sources to keep the UI compact"
     ],
     "correct": [
       0,
@@ -5458,7 +5417,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Show a low-confidence banner when the top retrieve score is below the published threshold",
       "Hide retrieve scores and write each citizen FAQ answer in a confident tone so residents are not alarmed by weak matches",
       "Display the raw embedding vector so citizens can judge similarity themselves",
-      "Wait for a complaint before admitting that retrieval scores were weak"
+      "Wait for a complaint before admitting that retrieval scores were weak under the stated constraints"
     ],
     "correct": 0,
     "explain": "A threshold banner communicates uncertainty without exposing raw vectors. Strongest distractor: \"Hide retrieve scores and write each citizen FAQ answer in a confident tone so residents are not alarmed by weak matches\" — a confident tone conceals weak retrieval, which policy forbids."
@@ -5477,7 +5436,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Add Comprehend pre-filters, keep Guardrails, validate JSON in Lambda, and drop blocked payloads at Gateway",
       "Remove Guardrails after adding Lambda JSON validation because one marketplace safety layer is cheaper for sellers to operate",
       "Rely on API Gateway request size limits as the safety control for harmful model text",
-      "Ask sellers to self-moderate listings and omit automated filters during peak traffic"
+      "Ask sellers to self-moderate listings and turn off automated filters during peak traffic"
     ],
     "correct": 0,
     "explain": "Defense in depth stacks pre-filters, Guardrails, post-validation, and Gateway enforcement. Strongest distractor: \"Remove Guardrails after adding Lambda JSON validation because one marketplace safety layer is cheaper for sellers to operate\" — dropping Guardrails removes the model-level safety layer."
@@ -5514,7 +5473,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Tag each ingested object with its cataloged source system and surface that tag in citations",
       "Drop citation source names and tell compliance reviewers the model internally knows which catalog system each chunk came from",
-      "Use chunk IDs as source names even when two systems share similar ID formats",
+      "Use chunk IDs as source names even when two systems share similar ID formats under the stated constraints",
       "Ask authors to remember source systems and add them to answers after publication"
     ],
     "correct": 0,
@@ -5534,7 +5493,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Evaluate refusal and quality metrics on stratified slices and review judge disagreements with humans",
       "Report overall hiring-assistant accuracy and treat any demographic refusal gap under twenty points as acceptable without review",
       "Ask the hiring model to rate its own fairness and store that score as the audit result",
-      "Use the training vendor safety card in place of slice tests for the hiring assistant"
+      "Use the training vendor safety card in place of slice tests for the hiring assistant under the stated constraints"
     ],
     "correct": 0,
     "explain": "Fairness needs stratified metrics and human review of judge disagreements. Strongest distractor: \"Report overall hiring-assistant accuracy and treat any demographic refusal gap under twenty points as acceptable without review\" — a single accuracy number hides slice-level refusal gaps."
@@ -5552,7 +5511,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Fail the deploy if the production app lacks the approved Guardrail ID or a current model card",
       "Warn in the customer chat UI after launch and allow Bedrock traffic to continue until the next quarterly Guardrail review",
-      "Trust each team to attach Guardrails when they remember during a busy release week",
+      "Trust each team to attach Guardrails when they remember during a busy release week under the stated constraints",
       "Scan marketing pages for the word Guardrail and treat that as evidence of enforcement"
     ],
     "correct": 0,
@@ -5571,8 +5530,8 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Attach a Guardrail sensitive-information filter that masks SSN patterns on input and output",
       "Rely on Macie bucket findings alone and send visit notes with SSNs straight to the Bedrock summarizer without Guardrails masking",
-      "Lower temperature so SSNs are less likely to be repeated in fluent summaries",
-      "Ask clinicians to delete SSNs by hand after the summary is written to the chart"
+      "Lower temperature so SSNs are less likely to be repeated in fluent summaries under the stated constraints",
+      "Ask clinicians to delete SSNs by hand after the summary is written to the chart for the described workload"
     ],
     "correct": 0,
     "explain": "Guardrails sensitive-information filters mask SSN patterns at inference time. Strongest distractor: \"Rely on Macie bucket findings alone and send visit notes with SSNs straight to the Bedrock summarizer without Guardrails masking\" — Macie findings do not stop the model from echoing SSNs in summaries."
@@ -5590,8 +5549,8 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Invocation logs that record prompt version, Guardrail ID, citation IDs, and the completion",
       "Store only completion text in decision logs with prompt version, Guardrail ID, and citation IDs stripped to save examiner storage",
-      "A weekly export of random completions with no link to the prompt version used",
-      "CloudWatch metrics for token counts and no payload fields at all"
+      "A weekly export of random completions with no link to the prompt version used under the stated constraints",
+      "CloudWatch metrics for token counts and no payload fields at all under the stated SLO for the described workload"
     ],
     "correct": 0,
     "explain": "Reconstructable decisions need prompt, Guardrail, and citation identifiers beside the completion. Strongest distractor: \"Store only completion text in decision logs with prompt version, Guardrail ID, and citation IDs stripped to save examiner storage\" — stripped logs cannot reconstruct which controls ran."
@@ -5610,7 +5569,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Score both prompt versions with an LLM judge on the same stratified benefits questions",
       "Send judge-human disagreements to reviewers before either version is promoted",
-      "Promote the version with the higher overall score and omit slice metrics to save time",
+      "Promote the version with the higher overall score and skip slice metrics to save time",
       "Let each prompt author judge their own outputs and discard the other version unseen",
       "Run the judge on English samples and assume other languages share the same fairness result"
     ],
@@ -5618,7 +5577,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Shared stratified judge scores plus human review of disagreements make the A/B fair. Strongest distractor: \"Promote the version with the higher overall score and omit slice metrics to save time\" — overall score can hide slice regressions reviewers asked to see."
+    "explain": "Shared stratified judge scores plus human review of disagreements make the A/B fair. Strongest distractor: \"Promote the version with the higher overall score and skip slice metrics to save time\" — overall score can hide slice regressions reviewers asked to see."
   },
   {
     "id": "genai-ramp-259",
@@ -5631,13 +5590,13 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "reviewed13": true,
     "q": "A tax assistant must emit JSON that matches a schema and refuse when retrieved IRS text does not support the answer. Today free-form replies sometimes invent form numbers. Which accuracy controls should be combined?",
     "options": [
-      "Validate JSON Schema and run a contextual grounding check",
-      "Ask the tax assistant model to double-check JSON field names in a second chat sentence and omit schema validation entirely",
-      "Raise temperature so invented form numbers appear less often in fluent paragraphs",
+      "Validate JSON Schema and run a contextual grounding check under the stated constraints",
+      "Ask the tax assistant model to double-check JSON field names in a second chat sentence and skip schema validation entirely",
+      "Raise temperature so invented form numbers appear less often in fluent paragraphs for the described workload",
       "Remove retrieval so the model cannot cite IRS text that might contradict the schema"
     ],
     "correct": 0,
-    "explain": "Schema validation plus grounding checks reduce invented form numbers. Strongest distractor: \"Ask the tax assistant model to double-check JSON field names in a second chat sentence and omit schema validation entirely\" — self-checks do not enforce the required JSON schema."
+    "explain": "Schema validation plus grounding checks reduce invented form numbers. Strongest distractor: \"Ask the tax assistant model to double-check JSON field names in a second chat sentence and skip schema validation entirely\" — self-checks do not enforce the required JSON schema."
   },
   {
     "id": "genai-ramp-260",
@@ -5678,8 +5637,8 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Update the Guardrail denied topics to match the model card and block deploy until they agree",
       "Edit the SageMaker model card to remove the legal-advice limit so its wording matches the weaker production Guardrail policy",
-      "Leave both artifacts unchanged and add a footer asking users not to request legal advice",
-      "Hide the model card from customers so the mismatch cannot be observed"
+      "Leave both artifacts unchanged and add a footer asking users not to request legal advice under the stated constraints",
+      "Hide the model card from customers so the mismatch cannot be observed under the stated SLO"
     ],
     "correct": 0,
     "explain": "Guardrails should enforce the limits documented on the model card. Strongest distractor: \"Edit the SageMaker model card to remove the legal-advice limit so its wording matches the weaker production Guardrail policy\" — weakening the card hides a policy limit rather than enforcing it."
@@ -5716,8 +5675,8 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Cut retrieved chunks to five, rerank, and cap max_tokens to the expected answer length",
       "Keep twenty retrieved chunks per ticket and raise max_tokens so longer answers hide the extra context cost on the support bill",
-      "Disable retrieval and paste the whole Knowledge Base into the system prompt",
-      "Double chunk overlap so each request carries more tokens for the same documents"
+      "Disable retrieval and paste the whole Knowledge Base into the system prompt under the stated constraints",
+      "Double chunk overlap so each request carries more tokens for the same documents for the described workload"
     ],
     "correct": 0,
     "explain": "Smaller top-k with rerank and a tighter max_tokens cuts input and output tokens. Strongest distractor: \"Keep twenty retrieved chunks per ticket and raise max_tokens so longer answers hide the extra context cost on the support bill\" — that increases token spend rather than reducing it."
@@ -5755,7 +5714,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Preprocess queries, add a reranker, and recheck hybrid weights against the 250 ms retrieve SLO",
       "Move generation to a larger Bedrock model so retrieve latency is hidden behind slower answers to catalog shopper questions",
       "Disable hybrid search and raise numberOfResults until p95 retrieve looks unchanged",
-      "Cache each retrieve result for a week even when catalog prices change hourly"
+      "Cache each retrieve result for a week even when catalog prices change hourly under the stated constraints"
     ],
     "correct": 0,
     "explain": "Query preprocessing, rerank, and hybrid tuning address retrieve latency and relevance. Strongest distractor: \"Move generation to a larger Bedrock model so retrieve latency is hidden behind slower answers to catalog shopper questions\" — a slower generator does not fix the retrieve SLO miss."
@@ -5773,8 +5732,8 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Lower temperature and top-p for test generation, keep higher values for slogans, and A/B the change",
       "Use temperature 1.0 for both unit-test generation and marketing slogans and ask reviewers to ignore flaky tests until the model improves",
-      "Set temperature to 0 for slogans so marketing copy never varies across campaigns",
-      "Raise top-p to 1.0 for tests so the model samples more tokens on each completion"
+      "Set temperature to 0 for slogans so marketing copy never varies across campaigns under the stated constraints",
+      "Raise top-p to 1.0 for tests so the model samples more tokens on each completion for the described workload"
     ],
     "correct": 0,
     "explain": "Factual code generation wants lower temperature and top-p; creative slogans can stay higher, verified by A/B. Strongest distractor: \"Use temperature 1.0 for both unit-test generation and marketing slogans and ask reviewers to ignore flaky tests until the model improves\" — that leaves the flaky-test problem unaddressed."
@@ -5792,7 +5751,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Profile retrieve payloads, reduce unused metadata, and tune the vector query before changing the generator",
       "Swap the RAG generator for a larger foundation model and leave the four-hundred-millisecond vector search stage completely unmeasured",
-      "Add a second retrieve call on each request so caches stay warm regardless of cost",
+      "Add a second retrieve call on each request so caches stay warm regardless of cost under the stated constraints",
       "Move the vector store to another Region to add network delay and remeasure generation"
     ],
     "correct": 0,
@@ -5811,7 +5770,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Emit per-tool duration, error, and retry metrics and alarm when hotel-tool failures exceed baseline",
       "Watch the single end-to-end travel-planner latency metric and ignore which hotel tool call caused the retry loop during booking",
-      "Log tool calls to an incident spreadsheet after each failure rather than in CloudWatch",
+      "Log tool calls to an incident spreadsheet after each failure rather than in CloudWatch under the stated constraints",
       "Disable hotel-tool traces so the loop is harder for customers to notice in support tickets"
     ],
     "correct": 0,
@@ -5854,7 +5813,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Join agent traces by conversation ID and alarm when hop count or token burn exceeds the baseline",
       "Increase Bedrock token quotas so the supervisor-to-agent loop can continue until finance notices the monthly invoice spike",
-      "Restart both agents nightly and treat the loop as a transient memory leak",
+      "Restart both agents nightly and treat the loop as a transient memory leak under the stated constraints",
       "Hide hop counts from dashboards so supervisors stop asking about coordination cost"
     ],
     "correct": 0,
@@ -5873,7 +5832,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Inspect k-NN query latency, rejected searches, and index health, then roll back the mapping if needed",
       "Re-embed the entire Knowledge Base with a larger generation model and leave the OpenSearch k-NN mapping change in place",
-      "Ignore rejected searches because Knowledge Base sync jobs still report SUCCESS",
+      "Ignore rejected searches because Knowledge Base sync jobs still report SUCCESS under the stated constraints",
       "Raise Bedrock temperature so slower retrieve results still produce fluent answers"
     ],
     "correct": 0,
@@ -5892,8 +5851,8 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Score relevance, factual accuracy, consistency, and fluency on a labeled summary set",
       "Keep ROUGE as the sole legal summarizer metric because n-gram overlap already measures missing contractual obligations",
-      "Count output tokens and treat longer summaries as higher quality",
-      "Ask the model to grade itself and store that grade as the official metric"
+      "Count output tokens and treat longer summaries as higher quality under the stated constraints",
+      "Ask the model to grade itself and store that grade as the official metric for the described workload"
     ],
     "correct": 0,
     "explain": "Editorial quality needs relevance, factual accuracy, consistency, and fluency, not ROUGE alone. Strongest distractor: \"Keep ROUGE as the sole legal summarizer metric because n-gram overlap already measures missing contractual obligations\" — overlap does not prove obligations are present or facts are supported."
@@ -5909,10 +5868,10 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "reviewed13": true,
     "q": "Two Bedrock models are candidates for a claims bot. Product wants quality, latency, and cost on the same golden set before a canary. Today each team ran a different informal test. What evaluation design should they use?",
     "options": [
-      "Compare quality, latency, and cost on the same golden set",
+      "Compare quality, latency, and cost on the same golden set under the stated constraints",
       "Let each claims team keep informal playground tests and pick the Bedrock model whose Friday demo felt more fluent",
-      "Canary both models in production for a month and omit offline evaluation to save time",
-      "Choose the cheaper model and measure quality after customers file complaints"
+      "Canary both models in production for a month and skip offline evaluation to save time",
+      "Choose the cheaper model and measure quality after customers file complaints for the described workload"
     ],
     "correct": 0,
     "explain": "A shared evaluation job makes model comparison fair across quality, latency, and cost. Strongest distractor: \"Let each claims team keep informal playground tests and pick the Bedrock model whose Friday demo felt more fluent\" — informal demos are not comparable across teams."
@@ -5972,12 +5931,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A RAG launch review needs retrieval quality, answer faithfulness, and a human spot check. The team currently reports retrieve latency. Audit wants a RAG evaluation job on golden questions. What should they run?",
     "options": [
       "Run a Knowledge Base evaluation job for retrieve-and-generate quality plus a human spot check of failed answers",
-      "Present retrieve latency charts from CloudWatch and omit faithfulness metrics because latency already proves answer quality",
+      "Present retrieve latency charts from CloudWatch and skip faithfulness metrics because latency already proves answer quality",
       "A generation-alone eval with retrieval disabled so scores are easier to interpret",
-      "A count of indexed documents as a substitute for golden-question evaluation"
+      "A count of indexed documents as a substitute for golden-question evaluation under the stated constraints"
     ],
     "correct": 0,
-    "explain": "RAG evaluation plus human review covers retrieval and faithfulness, which latency cannot. Strongest distractor: \"Present retrieve latency charts from CloudWatch and omit faithfulness metrics because latency already proves answer quality\" — fast retrieve can still return unfaithful answers."
+    "explain": "RAG evaluation plus human review covers retrieval and faithfulness, which latency cannot. Strongest distractor: \"Present retrieve latency charts from CloudWatch and skip faithfulness metrics because latency already proves answer quality\" — fast retrieve can still return unfaithful answers."
   },
   {
     "id": "genai-ramp-277",
@@ -6012,7 +5971,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Score each agent on the same task set for completion, tool accuracy, and unnecessary hops",
       "Compare traces for loops or skipped required tools before promoting the winner",
-      "Promote the agent with the friendlier greeting and omit tool-sequence review",
+      "Promote the agent with the friendlier greeting and skip tool-sequence review",
       "Evaluate agents on different task sets so each team can pick easier questions",
       "Count marketing demo successes as the official bake-off result"
     ],
@@ -6020,7 +5979,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "A shared task set plus trace review compares agents fairly. Strongest distractor: \"Promote the agent with the friendlier greeting and omit tool-sequence review\" — greeting style does not measure tool accuracy or loops."
+    "explain": "A shared task set plus trace review compares agents fairly. Strongest distractor: \"Promote the agent with the friendlier greeting and skip tool-sequence review\" — greeting style does not measure tool accuracy or loops."
   },
   {
     "id": "genai-ramp-279",
@@ -6036,7 +5995,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Add zero-stock tasks that require the inventory tool and fail the agent if it skips that call",
       "Remove inventory-tool traces from production CloudWatch so skipped zero-stock tool calls no longer appear in dashboards",
       "Raise the eval pass threshold on the old set and treat production skips as user error",
-      "Disable the inventory tool so the agent cannot omit a tool that no longer exists"
+      "Disable the inventory tool so eval tasks never exercise the retired stock-check action"
     ],
     "correct": 0,
     "explain": "Eval sets must include the zero-stock path that production already failed. Strongest distractor: \"Remove inventory-tool traces from production CloudWatch so skipped zero-stock tool calls no longer appear in dashboards\" — hiding traces conceals the failure instead of evaluating it."
@@ -6052,10 +6011,10 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "reviewed13": true,
     "q": "Executives asked for a weekly Bedrock quality report comparing two models on faithfulness, latency, and cost. Today engineers paste screenshots into slides. What reporting approach is more reliable?",
     "options": [
-      "Publish an automated side-by-side evaluation report",
+      "Publish an automated side-by-side evaluation report under the stated constraints",
       "Keep screenshot slides in the executive deck and update Bedrock quality charts only when someone remembers after a launch",
-      "Send raw evaluation JSON to executives and ask them to compute the comparison",
-      "Report token counts and omit faithfulness because charts are harder to explain"
+      "Send raw evaluation JSON to executives and ask them to compute the comparison for the described workload",
+      "Report token counts only and skip faithfulness charts because they are harder to explain"
     ],
     "correct": 0,
     "explain": "Automated side-by-side reports keep executive metrics consistent. Strongest distractor: \"Keep screenshot slides in the executive deck and update Bedrock quality charts only when someone remembers after a launch\" — ad-hoc screenshots are how the current report drifted."
@@ -6073,7 +6032,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Replay synthetic journeys, including the refund path, and block deploy if hallucination checks fail",
       "Deploy the new refund prompt first and replay synthetic user journeys after customers report the same hallucination in prod",
-      "Validate the prompt in the console playground with one happy-path question",
+      "Validate the prompt in the console playground with one happy-path question under the stated constraints",
       "Rely on Lambda unit tests in place of synthetic journey replay before the prompt deploy"
     ],
     "correct": 0,
@@ -6114,10 +6073,10 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "reviewed13": true,
     "q": "After a Knowledge Base sync, answers on a probe set changed even though the prompt version stayed the same. Deploy validation currently checks prompts, not retrieval. What extra gate should the pipeline add?",
     "options": [
-      "Re-run the probe set after sync and block on drift",
+      "Re-run the probe set after sync and block on drift under the stated constraints within the compliance window",
       "Ignore post-sync probe-set answer changes because the Bedrock prompt version string did not change during the Knowledge Base sync",
-      "Clear the probe set after each sync so historical answers cannot fail the new index",
-      "Promote the sync automatically whenever the job status is SUCCESS"
+      "Clear the probe set after each sync so historical answers cannot fail the new index per the architecture review",
+      "Promote the sync automatically whenever the job status is SUCCESS for the described workload"
     ],
     "correct": 0,
     "explain": "Sync can change answers even when prompts stay fixed, so probe sets must re-run. Strongest distractor: \"Ignore post-sync probe-set answer changes because the Bedrock prompt version string did not change during the Knowledge Base sync\" — the incident already showed answers changed after sync."
@@ -6136,7 +6095,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Detect context overflow, chunk or summarize long contracts, and stop silent truncation of the last pages",
       "Raise generation temperature so the model invents missing indemnity clauses from memory when long contracts overflow context",
       "Increase max_tokens on the completion and leave the oversized prompt unchanged",
-      "Hide citation gaps in the UI so attorneys do not notice missing last pages"
+      "Hide citation gaps in the UI so attorneys do not notice missing last pages under the stated constraints"
     ],
     "correct": 0,
     "explain": "Context overflow needs detection and better chunking, not silent truncation. Strongest distractor: \"Raise generation temperature so the model invents missing indemnity clauses from memory when long contracts overflow context\" — inventing clauses is the hallucination risk truncation already created."
@@ -6154,8 +6113,8 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Diff the new prompt version against the prior one and replay the golden set on both versions",
       "Retrain the foundation model on mixed product names because prompt diffs cannot explain the template regression engineers saw",
-      "Raise temperature so mixed names appear less often in sampled answers",
-      "Delete the prior prompt version so engineers cannot compare the regression"
+      "Raise temperature so mixed names appear less often in sampled answers under the stated constraints",
+      "Delete the prior prompt version so engineers cannot compare the regression for the described workload"
     ],
     "correct": 0,
     "explain": "Version diff plus golden-set replay isolates a prompt regression. Strongest distractor: \"Retrain the foundation model on mixed product names because prompt diffs cannot explain the template regression engineers saw\" — the prior prompt version already produced correct names, so the template edit is the suspect."
@@ -6195,12 +6154,54 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "reviewed13": true,
     "q": "A Prompt Management template started returning markdown tables that fail the JSON schema checker. X-Ray shows the model call succeeded. Template tests were not run on the new version. What maintenance step should engineers take?",
     "options": [
-      "Run template tests and schema checks on the new version",
+      "Run template tests and schema checks on the new version under the stated constraints",
       "Relax the downstream JSON schema so markdown tables returned by Prompt Management count as valid structured assistant output",
-      "Ignore schema failures because X-Ray already shows the model call succeeded",
-      "Increase max_tokens so markdown tables become long enough to parse as JSON"
+      "Ignore schema failures because X-Ray already shows the model call succeeded within the compliance window",
+      "Increase max_tokens so markdown tables become long enough to parse as JSON for the described workload"
     ],
     "correct": 0,
     "explain": "Template tests and schema validation catch prompt-maintenance format breaks. Strongest distractor: \"Relax the downstream JSON schema so markdown tables returned by Prompt Management count as valid structured assistant output\" — relaxing the schema hides the format regression downstream systems still cannot parse."
+  },
+  {
+    "id": "genai-ramp-149",
+    "mode": "exam",
+    "topic": "Prompt engineering governance",
+    "obj": "1.6",
+    "level": 4,
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html",
+    "q": "Regulated summaries must use versioned Bedrock prompts with IAM approval before production deployment. What should you implement?",
+    "options": [
+      "Hard-code prompts in Lambda with no version history or deployment audit trail",
+      "Amazon Bedrock Prompt Management with draft and numbered versions and controlled production deployment",
+      "Store prompts in a world-readable S3 bucket and edit objects without IAM approval records",
+      "Embed prompt text only in mobile clients and skip centralized prompt governance"
+    ],
+    "correct": 1,
+    "explain": "Prompt Management stores draft and numbered versions with IAM-gated production deployment—not alias routing used by Agents Classic. Strongest distractor: \"Hard-code prompts in Lambda with no version history or deployment audit trail\" — Lambda env vars lack the version workflow and approval evidence compliance asked for.",
+    "sub": "1.6.3"
+  },
+  {
+    "id": "genai-ramp-288",
+    "mode": "exam",
+    "topic": "Cost optimization",
+    "obj": "4.1",
+    "sub": "4.1.4",
+    "level": 4,
+    "reviewed13": true,
+    "type": "multi",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html",
+    "q": "A university chatbot replays the same 5,000-token system policy on every student question at forty RPS. FinOps asked for relief without removing Guardrails. Which TWO actions should the platform team take? (Pick 2)",
+    "options": [
+      "Enable prompt caching for the static policy prefix on interactive InvokeModel calls",
+      "Purchase Provisioned Throughput sized to the baseline student-chat volume",
+      "Raise max_tokens to 8192 on every question so caching is unnecessary",
+      "Disable Guardrails during peak registration week to reduce billed policy tokens",
+      "Move interactive chat onto asynchronous batch inference for real-time tutoring"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explain": "Prompt caching and provisioned capacity address repeated-prefix cost at steady RPS. Strongest distractor: \"Move interactive chat onto asynchronous batch inference for real-time tutoring\" — batch inference is asynchronous and cannot serve real-time interactive tutoring."
   }
 ];

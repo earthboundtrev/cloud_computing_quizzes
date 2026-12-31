@@ -43,7 +43,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Host Bedrock Guardrails inside the SageMaker JumpStart model catalog",
       "Deploy and fine-tune open-source FMs (e.g., Llama) on SageMaker",
       "Replace Knowledge Base ingestion with JumpStart canvas dashboards",
-      "Run Bedrock Agents exclusively through JumpStart solution templates"
+      "Run Bedrock Agents Classic workloads exclusively through JumpStart solution templates"
     ],
     "correct": 1,
     "explain": "JumpStart = deploy pre-built models (including LLMs) and fine-tune; alternative to Bedrock for bring-your-own.",
@@ -56,7 +56,7 @@ window.QUESTION_BANK_AWS_GENAI = [
   {
     "mode": "exam",
     "topic": "Agentic AI integrations",
-    "q": "When a Bedrock Agent uses a Knowledge Base, it:",
+    "q": "When a Bedrock Agents Classic agent uses a Knowledge Base, it:",
     "options": [
       "Call action groups and ignore Knowledge Base retrieve results on each turn",
       "Can retrieve from the Knowledge Base and optionally call action groups",
@@ -308,7 +308,7 @@ window.QUESTION_BANK_AWS_GENAI = [
   {
     "mode": "exam",
     "topic": "Agentic AI integrations",
-    "q": "Orchestration in a Bedrock Agent refers to:",
+    "q": "Orchestration in a Bedrock Agents Classic agent refers to:",
     "options": [
       "Streaming tokens from a single InvokeModel call with no tools",
       "Coordinating model calls, retrieval, and tool use in a loop",
@@ -722,7 +722,7 @@ window.QUESTION_BANK_AWS_GENAI = [
   {
     "mode": "comparison",
     "topic": "Agentic AI integrations",
-    "q": "Bedrock Agent vs. single InvokeModel call:",
+    "q": "Bedrock Agents Classic agent vs. single InvokeModel call:",
     "options": [
       "No functional difference beyond the API operation name",
       "Agent can do multi-step reasoning, retrieval, and tool use",
