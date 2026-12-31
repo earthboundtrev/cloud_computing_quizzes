@@ -372,10 +372,11 @@ function validateFullTrack(all, taskIndex) {
     longestCorrectPercent,
     shortestCorrectPercent
   } = require('./lib/aws-genai-answer-cue-lint');
+  const { duplicateOptionSetErrors } = require('./lib/aws-genai-stem-quality');
   const {
-    stemPlaceholderErrors,
-    duplicateOptionSetErrors
-  } = require('./lib/aws-genai-stem-quality');
+    repeatedExplainSentenceErrors,
+    studentVisibleBoilerplateErrors
+  } = require('./lib/aws-genai-issue13-antitemplate-lint');
   const bankShortPct = shortestCorrectPercent(all);
   const bankLongPct = longestCorrectPercent(all);
   if (bankShortPct > SOLE_SHORTEST_MAX) {
@@ -393,9 +394,34 @@ function validateFullTrack(all, taskIndex) {
     );
   }
   duplicateOptionSetErrors(all).forEach(fail);
+  repeatedExplainSentenceErrors(all, 'aws_genai').forEach(fail);
   all.forEach(function (q) {
-    stemPlaceholderErrors(q).forEach(fail);
+    studentVisibleBoilerplateErrors(q).forEach(fail);
   });
+
+  const rampNew = all.filter(function (q) {
+    return /^genai-ramp-(1[6-9]\d|2[0-7]\d|28[0-7])$/.test(q.id);
+  });
+  const newLong = longestCorrectPercent(rampNew);
+  const newShort = shortestCorrectPercent(rampNew);
+  if (newLong > SOLE_LONGEST_MAX) {
+    fail(
+      'genai-ramp-160..287 sole-longest correct ' +
+        newLong.toFixed(1) +
+        '% (max ' +
+        SOLE_LONGEST_MAX +
+        '%)'
+    );
+  }
+  if (newShort > SOLE_SHORTEST_MAX) {
+    fail(
+      'genai-ramp-160..287 sole-shortest correct ' +
+        newShort.toFixed(1) +
+        '% (max ' +
+        SOLE_SHORTEST_MAX +
+        '%)'
+    );
+  }
   const { measureBaseline } = require('./lib/aws-genai-main-baseline');
   const lo = longestLeak(all);
   const gap66 = all.filter(function (q) {
