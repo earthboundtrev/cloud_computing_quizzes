@@ -7,8 +7,8 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "options": [
       "One shared OpenSearch index with no tenant ACLs or IAM scoping on retrieve calls",
       "Separate Bedrock Knowledge Bases (or collections) per tenant with IAM-scoped access and KMS encryption",
-      "A public S3 bucket of manuals that every tenant reads with long-lived IAM access keys",
-      "On-device models on employee laptops that call Bedrock with keys stored in browser JavaScript and no tenant isolation"
+      "One shared S3 prefix for all tenants with no bucket policy scoping and no per-tenant KMS keys",
+      "InvokeModel from each tenant microservice using the account root user's access keys stored in a shared Secrets Manager secret"
     ],
     "correct": 1,
     "explain": "Per-tenant KB/index boundaries + IAM/KMS enforce isolation at scale.",
@@ -139,9 +139,9 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "q": "PII must be blocked in prompts and responses. Which combination applies?",
     "options": [
       "Macie/Comprehend PII detection on ingest + Bedrock Guardrails at inference",
-      "Publish filing PDFs to a public website so reviewers can spot PII by hand each week",
-      "Disable invocation logging and skip Guardrails PII filters on model responses",
-      "Share the account root credentials with the vendor that hosts the public chatbot"
+      "Export filing PDFs to a shared S3 bucket whose bucket policy allows authenticated-read from any AWS account",
+      "Disable invocation logging and route responses through a playground model with no Guardrails PII filters",
+      "Create an IAM user for the vendor with AdministratorAccess and embed those keys in the chatbot container image"
     ],
     "correct": 0,
     "explain": "Detect PII in data pipeline; guardrails block sensitive content at generation.",

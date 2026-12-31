@@ -213,7 +213,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-main-0039",
-    "sub": "4.3.2"
+    "sub": "4.3.1"
   },
   {
     "mode": "exam",
@@ -231,7 +231,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
     "id": "genai-main-0041",
-    "sub": "1.4.4"
+    "sub": "1.4.5"
   },
   {
     "mode": "exam",
@@ -460,7 +460,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Embedding selection limited to third-party models hosted outside Bedrock."
     ],
     "correct": 1,
-    "explain": "Application inference profiles point callers at a model or version; Bedrock does not offer a separate “model alias” resource like some other services.",
+    "explain": "Application inference profiles point callers at a model or version; Bedrock does not offer a separate “model alias” resource like some other services. Strongest distractor: \"A hard-coded model ID string embedded only in custom model containers on ECS\" — interactive Bedrock callers should use inference profiles or Regional model IDs, not hard-coded container-only strings that bypass profile routing.",
     "obj": "1.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
@@ -640,7 +640,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Sending a single unrelated document as the entire context window"
     ],
     "correct": 1,
-    "explain": "Strong retrieval + source attribution and “answer only from context” prompts reduce hallucination.",
+    "explain": "Strong retrieval + source attribution and “answer only from context” prompts reduce hallucination. Strongest distractor: \"Increasing top-p and omitting retrieved passages from the prompt\" — raising top-p without retrieved context removes grounding and increases hallucination risk.",
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
@@ -807,7 +807,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
     "id": "genai-main-0082",
-    "sub": "2.1.1"
+    "sub": "2.1.2"
   },
   {
     "mode": "exam",
@@ -1365,7 +1365,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/monitoring.html",
     "id": "genai-main-0125",
-    "sub": "4.3.6"
+    "sub": "4.3.4"
   },
   {
     "mode": "exam",

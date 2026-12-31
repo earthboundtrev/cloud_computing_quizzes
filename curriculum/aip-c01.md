@@ -203,11 +203,11 @@ The bank tags items only to tasks (`obj` = `N.M`). There is **no skill/`sub` tag
 
 | Domain | Items | Share | Weight | Diff | Tolerance | #169 |
 |---|---:|---:|---:|---:|---:|---|
-| D1 Foundation Model Integration, Data Management, and Compliance | 107 | 34.0% | 31% | +3.0 | 9.3 | ok |
-| D2 Implementation and Integration | 76 | 24.1% | 26% | −1.9 | 7.8 | ok |
-| D3 AI Safety, Security, and Governance | 62 | 19.7% | 20% | −0.3 | 6.0 | ok |
-| D4 Operational Efficiency and Optimization for GenAI Applications | 38 | 12.1% | 12% | +0.1 | 5.0 | ok |
-| D5 Testing, Validation, and Troubleshooting | 32 | 10.2% | 11% | −0.8 | 5.0 | ok |
+| D1 Foundation Model Integration, Data Management, and Compliance | 130 | 32.5% | 31% | +1.5 | 9.3 | ok |
+| D2 Implementation and Integration | 102 | 25.5% | 26% | −0.5 | 7.8 | ok |
+| D3 AI Safety, Security, and Governance | 78 | 19.5% | 20% | −0.5 | 6.0 | ok |
+| D4 Operational Efficiency and Optimization for GenAI Applications | 47 | 11.8% | 12% | −0.2 | 5.0 | ok |
+| D5 Testing, Validation, and Troubleshooting | 43 | 10.8% | 11% | −0.2 | 5.0 | ok |
 
 These counts match the earlier review. Every domain has more than 10 items.
 

@@ -1639,7 +1639,7 @@
     scoreEl.className = 'score ' + (passed ? 'pass' : 'fail');
     var msgEl = document.getElementById('result-msg');
     msgEl.textContent = passed
-      ? 'Passing is ' + PASSING_PERCENT + '%. You\'re on track!'
+      ? 'Practice target is ' + PASSING_PERCENT + '%. You\'re on track!'
       : 'Practice target is ' + PASSING_PERCENT + '%. Review the pattern guide and try again.';
     var progressHost = document.getElementById('game-results-progress');
     if (!progressHost) {
