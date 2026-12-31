@@ -871,7 +871,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     ],
     "correct": 0,
     "explain": "Split metrics between Bedrock service and application orchestration layers.",
-    "sub": "4.3.5"
+    "sub": "4.3.1"
   },
   {
     "id": "genai-ramp-055",
@@ -2272,7 +2272,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     ],
     "correct": 0,
     "explain": "Vector-store reliability needs query latency, connection, and index-health alarms; a successful sync does not prove the query path is healthy. Strongest distractor: \"Ignore connection timeouts because the nightly data-source sync job continues to report SUCCESS\" — sync success does not measure retrieve latency or connection failures.",
-    "sub": "1.4.3"
+    "sub": "4.3.5"
   },
   {
     "id": "genai-gap66-14-014",
@@ -4632,7 +4632,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Classify FAQ versus architecture intent and invoke the smaller model for FAQ traffic",
       "Send architecture reviews to the larger model when the FAQ model returns low confidence",
       "Force architecture reviews through the FAQ model so the large model can be retired this month",
-      "Randomly pick a model per request so neither model shows a stable latency profile",
+      "Send architecture reviews to the smaller FAQ model whenever the larger model queue exceeds one minute",
       "Cache architecture reviews for 30 days and replay them for unrelated FAQ questions"
     ],
     "correct": [
@@ -5627,7 +5627,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "mode": "exam",
     "topic": "Monitoring systems",
     "obj": "4.3",
-    "sub": "4.3.2",
+    "sub": "4.3.4",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/trace-events.html",
     "reviewed13": true,

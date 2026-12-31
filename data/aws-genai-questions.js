@@ -1365,7 +1365,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/monitoring.html",
     "id": "genai-main-0125",
-    "sub": "4.3.4"
+    "sub": "4.3.2"
   },
   {
     "mode": "exam",

@@ -81,7 +81,7 @@ module.exports.ISSUE13_SUB_MAP = {
   'genai-main-0122': '4.3.6',
   'genai-main-0123': '4.3.1',
   'genai-main-0124': '4.3.3',
-  'genai-main-0125': '4.3.6',
+  'genai-main-0125': '4.3.2',
   'genai-main-0126': '5.1.6',
   'genai-main-0127': '5.1.1',
   'genai-main-0128': '4.3.3',
