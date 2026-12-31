@@ -692,7 +692,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "id": "genai-ramp-041",
     "mode": "exam",
     "topic": "Troubleshoot GenAI apps",
-    "obj": "1.6",
+    "obj": "5.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html",
     "q": "Production users see the prior product name after operators promoted a new Prompt Management version. CloudWatch shows the runtime still passes the old version ARN. What troubleshooting step should engineers take FIRST?",
@@ -803,8 +803,8 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Prompt structure and grounding mitigate injection; logging secrets and open prompts increase risk.",
-    "sub": "3.1.5"
+    "explain": "Prompt structure and grounding mitigate injection; logging secrets and open prompts increase risk. Strongest distractor: \"Publish the system prompt on a public wiki for transparency\" — exposing system instructions helps attackers craft injection payloads.",
+    "sub": "3.1.3"
   },
   {
     "id": "genai-ramp-047",
@@ -1974,9 +1974,9 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Prompt Management versions and IAM-controlled promotion provide versioned, auditable prompt releases without hard-coded client bundles. Strongest distractor: \"Edit production prompt strings in the mobile app bundle on each store release cycle\" — this option does not meet the scenario requirements.",
+    "explain": "Prompt Management versions and IAM-controlled promotion provide versioned, auditable prompt releases without hard-coded client bundles. Strongest distractor: \"Edit production prompt strings in the mobile app bundle on each store release cycle\" — client bundles bypass centralized version control auditors asked for.",
     "type": "multi",
-    "sub": "5.2.5"
+    "sub": "1.6.3"
   },
   {
     "id": "genai-ramp-115",
@@ -2350,7 +2350,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     ],
     "correct": 2,
     "explain": "Retrieval latency on OpenSearch Serverless is driven by collection OCU capacity and index design; generation temperature does not shorten vector queries. Strongest distractor: \"Re-create the Bedrock Knowledge Base in another Region with no change to index settings or OCU plans\" — Region changes do not fix doubled P95 retrieval when generation latency is already flat and the index grew on OpenSearch Serverless.",
-    "sub": "4.3.5"
+    "sub": "1.4.2"
   },
   {
     "id": "genai-gap66-14-012",
@@ -2386,7 +2386,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     ],
     "correct": 0,
     "explain": "Scale events need staged ingestion, database capacity aligned to query load, and retrieval load tests—not freezing updates or skipping retrieval under load. Strongest distractor: \"Raise Aurora max ACU after Black Friday with no load-testing of Retrieve paths at ten times normal volume\" — reactive scaling after the event does not validate connection exhaustion or retrieval latency at planned peak.",
-    "sub": "4.3.5"
+    "sub": "1.4.5"
   },
   {
     "id": "genai-gap66-14-014",
