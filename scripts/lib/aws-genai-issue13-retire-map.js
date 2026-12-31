@@ -26,7 +26,7 @@ module.exports.ISSUE13_RETIRE_MAP = {
   'genai-ramp-133': 'genai-ramp-115',
   'genai-ramp-137': 'genai-ramp-119',
   'genai-ramp-134': 'genai-ramp-116',
-  'genai-ramp-127': 'genai-ramp-109',
+  'genai-ramp-127': 'genai-ramp-002',
   'genai-ramp-129': 'genai-ramp-111',
   'genai-ramp-135': 'genai-ramp-117',
   'genai-ramp-118': 'genai-ramp-093',
@@ -43,7 +43,8 @@ module.exports.ISSUE13_RETIRE_MAP = {
   'genai-ramp-124': 'genai-ramp-096',
   'genai-ramp-145': 'genai-ramp-002',
   'genai-ramp-151': 'genai-ramp-115',
-  'genai-ramp-149': 'genai-ramp-113',
+  'genai-ramp-109': 'genai-ramp-002',
+  'genai-ramp-150': 'genai-ramp-004',
   'genai-main-0101': 'genai-ramp-241'
 };
 
