@@ -3477,7 +3477,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Disable Knowledge Bases and paste policies into the user message on each call to avoid vector storage costs during the PoC"
     ],
     "correct": 0,
-    "explain": "A professional PoC measures feasibility, latency, and safety controls on realistic samples before full-scale spend. Strongest distractor: \"Migrate each customer to the PoC Bedrock account immediately so real PHI validates the design under load\" — using live PHI before controls are proven violates the stated redaction requirement and typical compliance practice."
+    "explain": "A professional PoC measures feasibility, latency, and safety controls on realistic samples before full-scale spend. Strongest distractor: \"Migrate each customer to the PoC Bedrock account immediately so real PHI validates the design under load under the stated constraints\" — using live PHI before controls are proven violates the stated redaction requirement and typical compliance practice."
   },
   {
     "id": "genai-ramp-162",
@@ -4100,7 +4100,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       4
     ],
-    "explain": "Intent detection, a clarification workflow, and server-side history prevent guessed plan changes. Strongest distractor: \"Have the model invent the most popular plan whenever the user omits a plan name\" — guessing caused the billing tickets the product wants to stop.",
+    "explain": "Intent detection, a clarification workflow, and server-side history prevent guessed plan changes. Strongest distractor: \"Have the model invent the most popular plan whenever the user omits a plan name under the stated SLO\" — guessing caused the billing tickets the product wants to stop.",
     "type": "multi"
   },
   {
@@ -5234,7 +5234,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Ask users to promise they will not paste jailbreak text into uploaded documents for the described workload"
     ],
     "correct": 0,
-    "explain": "Prompt-attack filters target injection hidden in user content, which generic toxicity filters miss. Strongest distractor: \"Trust PDF uploads because content filters already scan for violence and hate\" — violence filters do not detect instruction-override attacks inside PDFs."
+    "explain": "Prompt-attack filters target injection hidden in user content, which generic toxicity filters miss. Strongest distractor: \"Trust PDF uploads because content filters already scan for violence and hate under the stated constraints\" — violence filters do not detect instruction-override attacks inside PDFs."
   },
   {
     "id": "genai-ramp-242",
@@ -5836,7 +5836,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Raise Bedrock temperature so slower retrieve results still produce fluent answers"
     ],
     "correct": 0,
-    "explain": "Vector-store health metrics and a mapping rollback address the retrieve regression. Strongest distractor: \"Ignore rejected searches because Knowledge Base sync jobs still report SUCCESS\" — successful sync does not mean query latency or rejects are healthy."
+    "explain": "Vector-store health metrics and a mapping rollback address the retrieve regression. Strongest distractor: \"Ignore rejected searches because Knowledge Base sync jobs still report SUCCESS under the stated constraints\" — successful sync does not mean query latency or rejects are healthy."
   },
   {
     "id": "genai-ramp-272",
