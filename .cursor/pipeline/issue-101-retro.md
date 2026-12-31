@@ -49,6 +49,16 @@ Deferred: F2 integer bounds, F6 queue caps, F7 upgrade window (follow-up issue).
 
 **Playwright 3-tab (UTC + NY):** idle `maxLsAfterSettle=0`, `maxRenderDelta=0`, `lsWritesAtSettle=4,4,4`; after 3 cert answers in another tab, hubs show `Start 12 questions` within 2s, post-cross `crossMaxLs=0`, `crossMaxRender=1`.
 
+## PR #237 review round 4 (quiz pages missing plan track)
+
+| Root cause | Fix |
+|------------|-----|
+| Only `index.html` loaded `daily-plan-engine` / `hub` / `track` | All 17 `*_quiz.html` load `exams-persist` + engine + hub + `daily-plan-track.js` before `gamification.js` |
+| `lockQuota` / `met` lived in UI-only path | `lockQuotaForPlan` + `maybeMarkQuotaMet` in `daily-plan-track.js`; hub UI delegates; `onProgress` after every answer |
+| Hub missed met after quiz-only day | Hub `refresh` runs `maybeMarkQuotaMet` (met flip only); `lockQuota` only on open / visibility |
+
+**Playwright (UTC + America/New_York):** quiz-only 15 cert answers → fresh hub `{total:15, met:true}`; push hub lock → sprint exam → 26 quiz answers → `{total:15, met:true}`.
+
 ## Bugbot runs
 
 | When (UTC) | Model | Head | Clean | Summary |
