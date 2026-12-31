@@ -244,7 +244,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     ],
     "correct": 1,
     "explain": "Agents assume an execution role; API Gateway resource policies/IAM and auth must allow the role. Strongest distractor: \"Knowledge Base ingestion is incomplete, so the agent cannot call action-group tools\" — this option does not meet the scenario requirements.",
-    "sub": "5.2.2"
+    "sub": "5.2.3"
   },
   {
     "id": "genai-ramp-015",
@@ -393,7 +393,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     ],
     "correct": 1,
     "explain": "Throttling indicates quota/capacity limits; backoff plus quota or provisioned throughput addresses sustained spikes. Strongest distractor: \"Remove Guardrails so throttled requests skip policy evaluation during the launch window\" — this option does not meet the scenario requirements.",
-    "sub": "5.2.2"
+    "sub": "5.2.1"
   },
   {
     "id": "genai-ramp-024",
@@ -692,7 +692,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "id": "genai-ramp-041",
     "mode": "exam",
     "topic": "Troubleshoot GenAI apps",
-    "obj": "5.2",
+    "obj": "1.6",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html",
     "q": "Production users see the prior product name after operators promoted a new Prompt Management version. CloudWatch shows the runtime still passes the old version ARN. What troubleshooting step should engineers take FIRST?",
@@ -704,7 +704,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     ],
     "correct": 0,
     "explain": "Prompt regressions after promotion usually trace to stale runtime version pointers. Strongest distractor: \"Fine-tune the foundation model because prompt edits always require custom model retraining\" — prompt wording changes do not require custom model retraining to troubleshoot a version pointer.",
-    "sub": "5.2.3"
+    "sub": "1.6.3"
   },
   {
     "id": "genai-ramp-042",
@@ -804,7 +804,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       1
     ],
     "explain": "Prompt structure and grounding mitigate injection; logging secrets and open prompts increase risk. Strongest distractor: \"Publish the system prompt on a public wiki for transparency\" — exposing system instructions helps attackers craft injection payloads.",
-    "sub": "3.1.3"
+    "sub": "3.1.5"
   },
   {
     "id": "genai-ramp-047",
@@ -2386,7 +2386,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     ],
     "correct": 0,
     "explain": "Scale events need staged ingestion, database capacity aligned to query load, and retrieval load tests—not freezing updates or skipping retrieval under load. Strongest distractor: \"Raise Aurora max ACU after Black Friday with no load-testing of Retrieve paths at ten times normal volume\" — reactive scaling after the event does not validate connection exhaustion or retrieval latency at planned peak.",
-    "sub": "1.4.5"
+    "sub": "4.3.5"
   },
   {
     "id": "genai-gap66-14-014",
@@ -6101,7 +6101,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "mode": "exam",
     "topic": "Troubleshoot GenAI apps",
     "obj": "5.2",
-    "sub": "5.2.1",
+    "sub": "5.2.5",
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/troubleshooting-api-error-codes.html",
     "reviewed13": true,

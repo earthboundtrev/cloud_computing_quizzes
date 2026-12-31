@@ -1419,7 +1419,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-main-0128",
-    "sub": "4.3.3"
+    "sub": "4.3.5"
   },
   {
     "mode": "comparison",
