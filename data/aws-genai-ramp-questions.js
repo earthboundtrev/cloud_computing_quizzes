@@ -244,7 +244,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     ],
     "correct": 1,
     "explain": "Agents assume an execution role; API Gateway resource policies/IAM and auth must allow the role.",
-    "sub": "5.2.3"
+    "sub": "5.2.2"
   },
   {
     "id": "genai-ramp-015",
