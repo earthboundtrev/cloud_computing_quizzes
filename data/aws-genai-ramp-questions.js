@@ -704,7 +704,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     ],
     "correct": 0,
     "explain": "Prompt Management versions let the runtime switch tested prompts without a Lambda redeploy. Strongest distractor: \"Hard-code prompt version 1 in Lambda and ship a new binary for each prompt edit\" — redeploying compute for every wording change defeats the staging comparison workflow.",
-    "sub": "1.6.3"
+    "sub": "5.2.3"
   },
   {
     "id": "genai-ramp-042",
@@ -3940,7 +3940,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Send raw transcripts and instruct the coach model to overlook fillers whenever the score would drop",
       "Delete speaker labels so the model cannot tell agent speech from customer speech during scoring",
       "Hash the entire transcript into one token so account numbers never appear as readable text",
-      "Replace account numbers with stable placeholders before the coaching prompt is built"
+      "Run Comprehend PII detection to verify account tokens are masked before the coach model scores the transcript"
     ],
     "correct": [
       0,
