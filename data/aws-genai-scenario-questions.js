@@ -90,7 +90,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "explain": "Observability on model calls supports SLOs and cost control.",
     "obj": "4.3",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-scenario-0005",
     "sub": "4.3.5"
   },
@@ -166,7 +166,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "explain": "Managed KB ingestion with retries handles difficult PDFs; monitor failures.",
     "obj": "1.3",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-scenario-0009",
     "sub": "1.3.2"
   },
@@ -223,7 +223,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "explain": "Structured eval on representative 10-K samples validates prompt/retrieval changes.",
     "obj": "5.1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-scenario-0012",
     "sub": "5.1.5"
   }

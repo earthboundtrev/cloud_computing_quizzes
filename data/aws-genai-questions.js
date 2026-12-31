@@ -31,7 +31,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "API Gateway + Lambda/container calling Bedrock = serverless, scalable; add caching and throttling as needed.",
     "obj": "2.2",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-main-0017",
     "sub": "2.2.3"
   },
@@ -85,7 +85,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Provisioned Throughput = dedicated capacity, predictable latency; SageMaker = custom models with dedicated instances.",
     "obj": "2.2",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-main-0026",
     "sub": "2.2.1"
   },
@@ -103,7 +103,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "X-Ray = trace requests across services; CloudWatch = logs and metrics; use both for observability.",
     "obj": "4.3",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-main-0027",
     "sub": "4.3.2"
   },
@@ -211,7 +211,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Bedrock emits metrics (Invocations, InvocationLatency, etc.); use for monitoring and alarms.",
     "obj": "4.3",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-main-0039",
     "sub": "4.3.3"
   },
@@ -265,7 +265,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Validation = run test cases against the agent; ensure it behaves as expected before release.",
     "obj": "2.1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-main-0042",
     "sub": "2.1.6"
   },
@@ -283,7 +283,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Blue/green or canary = release new version to a subset; validate before full rollout.",
     "obj": "2.2",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-main-0044",
     "sub": "2.2.1"
   },
@@ -355,7 +355,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Evaluate quality (relevance, correctness), safety (guardrails), and operational metrics (latency, cost).",
     "obj": "5.1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-main-0050",
     "sub": "5.1.4"
   },
@@ -499,7 +499,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Streaming = process chunks as they arrive; improves perceived latency and UX for long answers.",
     "obj": "2.4",
     "level": 2,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-main-0060",
     "sub": "2.4.2"
   },
@@ -589,7 +589,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Prompt caching stores a repeated prefix; subsequent requests reuse it for lower latency and cost.",
     "obj": "4.1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-main-0065",
     "sub": "4.1.3"
   },
@@ -841,7 +841,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Version and alias let you test in DRAFT then point LIVE to the new version for safe rollout.",
     "obj": "2.1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-main-0079",
     "sub": "2.1.6"
   },
@@ -1075,7 +1075,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Create new versions of a guardrail, test, then point invocations to the new version.",
     "obj": "3.1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-main-0093",
     "sub": "3.1.1"
   },
@@ -1291,7 +1291,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Route by % traffic (e.g., 90% model A, 10% model B) to compare quality or latency.",
     "obj": "2.2",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-main-0106",
     "sub": "2.2.1"
   },
@@ -1327,7 +1327,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Provisioned concurrency or warm-up keeps runtimes ready; reduces cold start latency.",
     "obj": "2.2",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-main-0108",
     "sub": "2.2.1"
   },
@@ -1363,7 +1363,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Canary = send a fraction of traffic to new version; monitor; then roll out fully.",
     "obj": "2.2",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-main-0110",
     "sub": "2.2.1"
   },
@@ -1417,7 +1417,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Monitor InvocationLatency, errors, token counts, and throttles for health and cost.",
     "obj": "4.3",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-main-0121",
     "sub": "4.3.4"
   },
@@ -1435,7 +1435,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Evaluate outputs (relevance, safety) and use Guardrails; log for analysis (with PII redaction).",
     "obj": "4.3",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-main-0122",
     "sub": "4.3.5"
   },
@@ -1453,7 +1453,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "X-Ray traces the full request path and segment latency across services.",
     "obj": "4.3",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-main-0123",
     "sub": "4.3.6"
   },
@@ -1471,7 +1471,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Logging can include request/response; redact or restrict for compliance.",
     "obj": "4.3",
     "level": 2,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-main-0124",
     "sub": "4.3.2"
   },
@@ -1507,7 +1507,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Measure retrieval relevance and whether the answer is grounded in the retrieved context.",
     "obj": "5.1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-main-0126",
     "sub": "5.1.3"
   },
@@ -1525,7 +1525,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Compare quality metrics, latency, and cost to choose the best model or prompt.",
     "obj": "5.1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-main-0127",
     "sub": "5.1.6"
   },
@@ -1543,7 +1543,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Operational dashboard = traffic, latency, errors, tokens, and cost for capacity and health.",
     "obj": "4.3",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-main-0128",
     "sub": "4.3.3"
   },
@@ -1561,7 +1561,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Bedrock has TPS limits; handle throttling with backoff or reserve capacity with Provisioned Throughput.",
     "obj": "4.3",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
     "id": "genai-main-0129",
     "sub": "4.3.4"
   }
