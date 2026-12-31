@@ -692,7 +692,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "id": "genai-ramp-041",
     "mode": "exam",
     "topic": "Troubleshoot GenAI apps",
-    "obj": "1.6",
+    "obj": "5.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html",
     "q": "Production users see the prior product name after operators promoted a new Prompt Management version. CloudWatch shows the runtime still passes the old version ARN. What troubleshooting step should engineers take FIRST?",
@@ -1997,11 +1997,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-<<<<<<< HEAD
-    "explain": "Finance needs dimensioned usage: allocation tags plus separating batch versus on-demand inference paths—not hiding telemetry or forcing chat through batch. Strongest distractor: \"Merge workloads onto one untagged IAM role to simplify monthly reports\" — this option does not meet the scenario requirements.",
-=======
-    "explain": "Finance needs distinct cost allocation tags on batch and chat, then Cost Explorer filters on those activated tags.",
->>>>>>> 416e38bb2e1ae9130fd5efcdd6d04ccf103282d7
+    "explain": "Finance needs distinct cost allocation tags on batch and chat, then Cost Explorer filters on those activated tags. Strongest distractor: \"Merge workloads onto one untagged IAM role to simplify monthly reports\" — untagged roles hide the batch versus chat split finance asked to report.",
     "type": "multi",
     "sub": "4.1.2"
   },
