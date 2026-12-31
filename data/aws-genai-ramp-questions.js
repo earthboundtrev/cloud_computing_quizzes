@@ -3280,12 +3280,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Engineering debates fixed-size chunks versus semantic splits for API reference docs where code blocks must stay intact. Broken samples in retrieved context caused wrong SDK answers last sprint. What ingestion approach best protects code fidelity?",
     "options": [
       "Configure chunking that respects structure—such as markdown or hierarchical boundaries—so code blocks stay whole",
-      "Disable overlap and split each document at exactly five hundred characters regardless of syntax while keeping overlap small enough for the retrieve latency budget",
+      "Split each document at exactly five hundred characters with no chunk overlap, even when the cut runs through a code sample",
       "Store code samples in S3 tags while ingesting narrative text so vectors skip executable lines",
       "Ingest the repository as one chunk per file so retrieve returns the full source file"
     ],
     "correct": 0,
-    "explain": "Structure-aware chunking keeps logical units like code fences intact, improving retrieval quality for technical references. Strongest distractor: \"Disable overlap and split each document at exactly five hundred characters regardless of syntax while keeping overlap small enough for the retrieve latency budget\" — blind five-hundred-character splits cut through code blocks and break SDK samples that must stay intact.",
+    "explain": "Structure-aware chunking keeps logical units like code fences intact, improving retrieval quality for technical references. Strongest distractor: \"Split each document at exactly five hundred characters with no chunk overlap, even when the cut runs through a code sample\" — blind five-hundred-character splits cut through code blocks and break SDK samples that must stay intact.",
     "sub": "1.5.1"
   },
   {
@@ -3985,17 +3985,17 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "reviewed13": true,
     "q": "Analysts ask compound questions such as \"compare Q2 churn in EMEA versus last year and list the pricing memo.\" Single-shot retrieve returns one memo chunk and misses the churn table. Latency budget allows one extra Bedrock call. Which TWO query-handling steps help? (Pick 2)",
     "options": [
-      "Decompose the question into churn and memo subqueries, retrieve each, then generate from the combined passages",
+      "Decompose the compound question into separate churn and memo subqueries",
       "Raise numberOfResults to 200 so both the table and memo appear somewhere in an oversized prompt",
       "Disable retrieval and ask the model to recall last year of churn from parametric memory",
       "Rewrite each analyst question to a single keyword so compound requests never reach the retriever",
-      "Spend the extra Bedrock call on a query rewrite that splits churn metrics from the pricing memo"
+      "Retrieve each subquery on its own and generate the answer from the combined passages"
     ],
     "correct": [
       0,
       4
     ],
-    "explain": "Decompose the compound question, then use the extra call to rewrite it into churn and memo subqueries before retrieve. Strongest distractor: \"Raise numberOfResults to 200 so both the table and memo appear somewhere in an oversized prompt\" — huge top-k floods context and still may miss the right table.",
+    "explain": "Decomposition isolates each evidence need, and separate retrieves plus a combined generation use the extra call without flooding context. Strongest distractor: \"Raise numberOfResults to 200 so both the table and memo appear somewhere in an oversized prompt\" — huge top-k floods context and still may miss the right table.",
     "type": "multi"
   },
   {
