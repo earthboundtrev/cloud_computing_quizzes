@@ -128,7 +128,7 @@ window.QUESTION_BANK_AWS_GENAI = [
   {
     "mode": "exam",
     "topic": "Agentic AI integrations",
-    "q": "Agent memory (session state) in Bedrock Agents is used to:",
+    "q": "Agent memory (session state) in Bedrock Agents (Agents Classic) is used to:",
     "options": [
       "Store embeddings for the current utterance and drop prior turns",
       "Persist conversation context across turns in the agent session",
@@ -182,7 +182,7 @@ window.QUESTION_BANK_AWS_GENAI = [
   {
     "mode": "exam",
     "topic": "Agentic AI integrations",
-    "q": "Prepared prompts (prompt templates) in Bedrock Agents help with:",
+    "q": "Prepared prompts (prompt templates) in Bedrock Agents (Agents Classic) help with:",
     "options": [
       "Invocation logging with no reusable prompt variables",
       "Consistent reusable prompt structure with named template variables",
@@ -469,7 +469,7 @@ window.QUESTION_BANK_AWS_GENAI = [
   },
   {
     "mode": "exam",
-    "topic": "Foundation model selection",
+    "topic": "FM API integrations",
     "q": "For long-running embedding or video generation jobs that should not block the caller, which Bedrock invocation style fits best?",
     "options": [
       "Synchronous InvokeModel for every short interactive chat turn in the UI.",
@@ -479,11 +479,11 @@ window.QUESTION_BANK_AWS_GENAI = [
     ],
     "correct": 1,
     "explain": "Asynchronous inference suits supported long-running embedding and video workloads; standard text summarization typically uses synchronous InvokeModel or Converse.",
-    "obj": "1.2",
+    "obj": "2.4",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
     "id": "genai-main-0063",
-    "sub": "1.2.1"
+    "sub": "2.4.1"
   },
   {
     "mode": "exam",
