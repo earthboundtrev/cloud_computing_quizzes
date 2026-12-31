@@ -10,7 +10,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Enable response streaming and leave the agent system prompt empty"
     ],
     "correct": 1,
-    "explain": "Instructions and guardrails shape agent behavior; use them for consistency and safety. Strongest distractor: \"Rely on the default foundation-model temperature and skip agent instructions\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Instructions and guardrails shape agent behavior; use them for consistency and safety.",
     "obj": "2.1",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
@@ -28,7 +28,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Nightly Bedrock batch jobs polled by the browser for interactive chat"
     ],
     "correct": 1,
-    "explain": "API Gateway + Lambda/container calling Bedrock = serverless, scalable; add caching and throttling as needed. Strongest distractor: \"A single EC2 instance with a hard-coded InvokeModel loop and no autoscaling\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "API Gateway + Lambda/container calling Bedrock = serverless, scalable; add caching and throttling as needed.",
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
@@ -46,7 +46,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Run Bedrock Agents exclusively through JumpStart solution templates"
     ],
     "correct": 1,
-    "explain": "JumpStart = deploy pre-built models (including LLMs) and fine-tune; alternative to Bedrock for bring-your-own. Strongest distractor: \"Host Bedrock Guardrails inside the SageMaker JumpStart model catalog\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "JumpStart = deploy pre-built models (including LLMs) and fine-tune; alternative to Bedrock for bring-your-own.",
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
@@ -64,7 +64,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Bind the agent to a single embedding model with no tool schema attached"
     ],
     "correct": 1,
-    "explain": "Agent can use both Knowledge Base (retrieval) and action groups (tools); configured in the agent. Strongest distractor: \"Call action groups and ignore Knowledge Base retrieve results on each turn\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Agent can use both Knowledge Base (retrieval) and action groups (tools); configured in the agent.",
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
@@ -82,7 +82,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Bedrock batch inference jobs polled hourly for interactive chat completions"
     ],
     "correct": 1,
-    "explain": "Provisioned Throughput = dedicated capacity, predictable latency; SageMaker = custom models with dedicated instances. Strongest distractor: \"On-demand InvokeModel with Lambda concurrency capped at one worker\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Provisioned Throughput = dedicated capacity, predictable latency; SageMaker = custom models with dedicated instances.",
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
@@ -100,7 +100,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Knowledge Base sync job history without invocation traces"
     ],
     "correct": 1,
-    "explain": "X-Ray = trace requests across services; CloudWatch = logs and metrics; use both for observability. Strongest distractor: \"CloudWatch Logs alone with no distributed traces across the API path\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "X-Ray = trace requests across services; CloudWatch = logs and metrics; use both for observability.",
     "obj": "4.3",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
@@ -118,7 +118,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Keyword search with embeddings omitted from the Knowledge Base"
     ],
     "correct": 1,
-    "explain": "Hybrid = keyword + vector; improves retrieval when exact terms or semantics matter. Strongest distractor: \"Two embedding models queried in parallel with no lexical index\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Hybrid = keyword + vector; improves retrieval when exact terms or semantics matter.",
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
@@ -136,7 +136,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Log action-group traces without retaining dialogue state"
     ],
     "correct": 1,
-    "explain": "Session state = store conversation history and context so the agent has memory across turns. Strongest distractor: \"Store embeddings for the current utterance and drop prior turns\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Session state = store conversation history and context so the agent has memory across turns.",
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
@@ -154,7 +154,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Provisioned Throughput workers that must hold GPU memory for hours"
     ],
     "correct": 1,
-    "explain": "Lambda = event-driven, scales automatically; ensure inference fits within 15 min timeout and memory limits. Strongest distractor: \"Long-running Bedrock batch jobs that exceed the Lambda timeout window\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Lambda = event-driven, scales automatically; ensure inference fits within 15 min timeout and memory limits.",
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
@@ -172,7 +172,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Filter by S3 storage class instead of document metadata field values"
     ],
     "correct": 1,
-    "explain": "Metadata filters = narrow retrieval to chunks that match key-value filters; improves relevance. Strongest distractor: \"Filter retrieve results by document byte size after ranking completes on the index\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Metadata filters = narrow retrieval to chunks that match key-value filters; improves relevance.",
     "obj": "1.4",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
@@ -190,7 +190,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Action groups that embed a new instruction string per request"
     ],
     "correct": 1,
-    "explain": "Prepared prompts = templates with placeholders; standardize and reuse prompt structure. Strongest distractor: \"Invocation logging with no reusable prompt variables\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Prepared prompts = templates with placeholders; standardize and reuse prompt structure.",
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
@@ -208,7 +208,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Guardrail version numbers without latency or error series"
     ],
     "correct": 1,
-    "explain": "Bedrock emits metrics (Invocations, InvocationLatency, etc.); use for monitoring and alarms. Strongest distractor: \"S3 bucket size and Glacier restore counts for prompt archives\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Bedrock emits metrics (Invocations, InvocationLatency, etc.); use for monitoring and alarms.",
     "obj": "4.3",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
@@ -226,7 +226,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Updates Guardrail policies and leaves the Knowledge Base vector index unchanged"
     ],
     "correct": 1,
-    "explain": "Ingestion = read from data source, chunk, embed, store in vector store; run on schedule or on-demand. Strongest distractor: \"Deletes source objects from S3 after a successful embedding write completes\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Ingestion = read from data source, chunk, embed, store in vector store; run on schedule or on-demand.",
     "obj": "1.4",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
@@ -244,7 +244,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Attach action groups in production without a validation run"
     ],
     "correct": 1,
-    "explain": "Validation = run test cases against the agent; ensure it behaves as expected before release. Strongest distractor: \"Estimate monthly Bedrock spend before any functional test cases\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Validation = run test cases against the agent; ensure it behaves as expected before release.",
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
@@ -262,7 +262,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Force interactive chat onto Bedrock batch inference queues"
     ],
     "correct": 1,
-    "explain": "Blue/green or canary = release new version to a subset; validate before full rollout. Strongest distractor: \"Cut token cost by sending every request to the smallest model\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Blue/green or canary = release new version to a subset; validate before full rollout.",
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
@@ -280,7 +280,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Asynchronous batch jobs as the required path for multi-turn chat"
     ],
     "correct": 1,
-    "explain": "Converse API = multi-turn chat; send message history, optional tool config; simpler than raw InvokeModel for chat. Strongest distractor: \"Single-turn InvokeModel bodies with a vendor-specific JSON schema per model\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Converse API = multi-turn chat; send message history, optional tool config; simpler than raw InvokeModel for chat.",
     "obj": "2.4",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
@@ -298,7 +298,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Shrink prompts by discarding citation metadata after retrieve"
     ],
     "correct": 1,
-    "explain": "Re-ranking = score retrieved chunks (e.g., with a cross-encoder) and keep top-k; better context for the FM. Strongest distractor: \"Raise token spend by sending every retrieved chunk to the model\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Re-ranking = score retrieved chunks (e.g., with a cross-encoder) and keep top-k; better context for the FM.",
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
@@ -316,7 +316,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Writing CloudWatch logs after the model returns a final answer"
     ],
     "correct": 1,
-    "explain": "Orchestration = agent loop: reason, retrieve (if KB), call tools, reason again until final response. Strongest distractor: \"Streaming tokens from a single InvokeModel call with no tools\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Orchestration = agent loop: reason, retrieve (if KB), call tools, reason again until final response.",
     "obj": "2.1",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
@@ -334,7 +334,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Output token counts without relevance or safety review"
     ],
     "correct": 1,
-    "explain": "Evaluate quality (relevance, correctness), safety (guardrails), and operational metrics (latency, cost). Strongest distractor: \"P95 latency with no quality, safety, or user-feedback signals\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Evaluate quality (relevance, correctness), safety (guardrails), and operational metrics (latency, cost).",
     "obj": "5.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
@@ -352,7 +352,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "A single synchronous InvokeModel call from a user-facing chat API"
     ],
     "correct": 1,
-    "explain": "Batch = process many inputs asynchronously; lower priority, cost-effective for bulk workloads. Strongest distractor: \"Interactive chat sessions that need sub-second first-token latency\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Batch = process many inputs asynchronously; lower priority, cost-effective for bulk workloads.",
     "obj": "4.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
@@ -370,7 +370,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Selecting an embedding model based on citation font size in the UI"
     ],
     "correct": 1,
-    "explain": "Source attribution = cite retrieved chunks; improves trust and allows users to verify. Strongest distractor: \"Lowering embedding storage cost by dropping source document identifiers\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Source attribution = cite retrieved chunks; improves trust and allows users to verify.",
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
@@ -388,7 +388,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Requiring serverless functions even for long-lived GPU workers"
     ],
     "correct": 1,
-    "explain": "Containers = portable; run on ECS, EKS, SageMaker, or Lambda (container support) for consistent deployment. Strongest distractor: \"Forcing every Bedrock caller onto Lambda with no container image\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Containers = portable; run on ECS, EKS, SageMaker, or Lambda (container support) for consistent deployment.",
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
@@ -400,13 +400,13 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "FM API integrations",
     "q": "What is the main benefit of using the Converse API instead of raw InvokeModel for chat?",
     "options": [
-      "Lower per-token prices because Converse bypasses Bedrock usage billing entirely. The action in this option does not meet the constraint stated in main-0058.",
+      "Lower per-token prices because Converse bypasses Bedrock usage billing entirely",
       "Simpler message format and built-in support for multi-turn, tools, and streaming",
       "Faster embeddings because Converse skips the InvokeModel control plane APIs",
       "Mandatory batch inference for every multi-turn chat session in production"
     ],
     "correct": 1,
-    "explain": "Converse API uses a unified message format and handles history, tools, and streaming more easily. Strongest distractor: \"Lower per-token prices because Converse bypasses Bedrock usage billing entirely. The action in this option does not meet the constraint stated in main-0058.\" — that choice does not implement the control the stem requires",
+    "explain": "Converse API uses a unified message format and handles history, tools, and streaming more easily.",
     "obj": "2.4",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
@@ -424,7 +424,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "On-Demand and Provisioned Throughput bill and scale the same way"
     ],
     "correct": 1,
-    "explain": "On-Demand = pay per use, no commitment; Provisioned = reserve capacity for predictable throughput. Strongest distractor: \"On-Demand requires a signed capacity contract before the first token\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "On-Demand = pay per use, no commitment; Provisioned = reserve capacity for predictable throughput.",
     "obj": "1.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
@@ -442,7 +442,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Disable Guardrails so stream chunks skip policy evaluation"
     ],
     "correct": 1,
-    "explain": "Streaming = process chunks as they arrive; improves perceived latency and UX for long answers. Strongest distractor: \"Wait until the full completion arrives before rendering any tokens\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Streaming = process chunks as they arrive; improves perceived latency and UX for long answers.",
     "obj": "2.4",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
@@ -454,13 +454,13 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Foundation model selection",
     "q": "Which Bedrock capability lets you pin a foundation model version and shift traffic without changing client application code?",
     "options": [
-      "Changing only the Region in each InvokeModel request with no inference profile. The action in this option does not meet the constraint stated in main-0061.",
+      "Changing only the Region in each InvokeModel request with no inference profile.",
       "An application inference profile that routes to a chosen foundation model or version.",
       "A hard-coded model ID string embedded only in custom model containers on ECS.",
       "Embedding selection limited to third-party models hosted outside Bedrock."
     ],
     "correct": 1,
-    "explain": "Application inference profiles point callers at a model or version; Bedrock does not offer a separate “model alias” resource like some other services. Strongest distractor: \"Changing only the Region in each InvokeModel request with no inference profile. The action in this option does not meet the constraint stated in main-0061.\" — that choice does not implement the control the stem requires",
+    "explain": "Application inference profiles point callers at a model or version; Bedrock does not offer a separate “model alias” resource like some other services.",
     "obj": "1.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
@@ -474,11 +474,11 @@ window.QUESTION_BANK_AWS_GENAI = [
     "options": [
       "Synchronous InvokeModel for every short interactive chat turn in the UI.",
       "Asynchronous InvokeModel for supported modalities such as embeddings and video generation.",
-      "InvokeModelWithResponseStream for overnight PDF summarization batch workloads in S3. Capacity mode alone does not satisfy the measurement and safety constraints in main-0063.",
+      "InvokeModelWithResponseStream for overnight PDF summarization batch workloads in S3.",
       "ConverseStream for offline bulk embedding of millions of archive records."
     ],
     "correct": 1,
-    "explain": "Asynchronous inference suits supported long-running embedding and video workloads; standard text summarization typically uses synchronous InvokeModel or Converse. Strongest distractor: \"Synchronous InvokeModel for every short interactive chat turn in the UI.\" — that choice does not implement the control the stem requires",
+    "explain": "Asynchronous inference suits supported long-running embedding and video workloads; standard text summarization typically uses synchronous InvokeModel or Converse.",
     "obj": "1.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
@@ -496,7 +496,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Use asynchronous InvokeModel and discard cached prefixes"
     ],
     "correct": 1,
-    "explain": "Prompt caching stores a repeated prefix; subsequent requests reuse it for lower latency and cost. Strongest distractor: \"Switch every repeated prompt to a larger foundation model\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Prompt caching stores a repeated prefix; subsequent requests reuse it for lower latency and cost.",
     "obj": "4.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
@@ -514,7 +514,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "A Lambda function that returns embeddings without a data source"
     ],
     "correct": 1,
-    "explain": "Knowledge Bases support S3 and other data sources; sync and chunk during ingestion. Strongest distractor: \"A DynamoDB table as the required Knowledge Base data source\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Knowledge Bases support S3 and other data sources; sync and chunk during ingestion.",
     "obj": "1.4",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
@@ -532,7 +532,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Which embedding model ID the Knowledge Base is allowed to call at query time"
     ],
     "correct": 1,
-    "explain": "Top-k = how many chunks to pass to the model; tune for relevance vs. context window and noise. Strongest distractor: \"Monthly Bedrock cost with no effect on retrieved context window size\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Top-k = how many chunks to pass to the model; tune for relevance vs. context window and noise.",
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
@@ -550,7 +550,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Semantic and fixed-size chunking produce identical chunk boundaries"
     ],
     "correct": 1,
-    "explain": "Semantic = split by meaning/paragraphs; fixed-size = by character/token count; both have tradeoffs. Strongest distractor: \"Fixed-size chunking is the sole strategy Bedrock Knowledge Bases support\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Semantic = split by meaning/paragraphs; fixed-size = by character/token count; both have tradeoffs.",
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
@@ -568,7 +568,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Force numberOfResults to one even when the top chunk is off-topic"
     ],
     "correct": 1,
-    "explain": "Better chunking, better embeddings, re-ranking, and metadata filters improve retrieval quality. Strongest distractor: \"Switch to a larger generation model and leave retrieval unchanged\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Better chunking, better embeddings, re-ranking, and metadata filters improve retrieval quality.",
     "obj": "1.5",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
@@ -586,7 +586,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "By a CloudWatch alarm that restarts the generation model"
     ],
     "correct": 1,
-    "explain": "Ingestion can run on schedule or on-demand; some connectors support event-driven sync. Strongest distractor: \"Once at Knowledge Base creation with no later ingestion runs\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Ingestion can run on schedule or on-demand; some connectors support event-driven sync.",
     "obj": "1.4",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
@@ -604,7 +604,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Are the largest source documents ranked by byte length"
     ],
     "correct": 1,
-    "explain": "Similarity search = compare query embedding to stored vectors; return nearest neighbors. Strongest distractor: \"Match query keywords and ignore embedding distance scores\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Similarity search = compare query embedding to stored vectors; return nearest neighbors.",
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
@@ -622,7 +622,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "It lets Guardrails reuse document vectors as denied-topic text"
     ],
     "correct": 1,
-    "explain": "Query and document embeddings must come from the same (or compatible) model for correct similarity. Strongest distractor: \"It lowers embedding cost by mixing incompatible vector spaces\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Query and document embeddings must come from the same (or compatible) model for correct similarity.",
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
@@ -640,7 +640,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Sending a single unrelated document as the entire context window"
     ],
     "correct": 1,
-    "explain": "Strong retrieval + source attribution and “answer only from context” prompts reduce hallucination. Strongest distractor: \"Raising temperature so the model invents more fluent citations\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Strong retrieval + source attribution and “answer only from context” prompts reduce hallucination.",
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
@@ -658,7 +658,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Prompt caching for repeated retrieve queries"
     ],
     "correct": 1,
-    "explain": "OpenSearch Serverless supports vector and hybrid search for RAG. Strongest distractor: \"Keyword search with vector indexes disabled on the collection\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "OpenSearch Serverless supports vector and hybrid search for RAG.",
     "obj": "1.4",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
@@ -676,7 +676,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Chunk metadata fields and no retrieved passage bodies in the prompt"
     ],
     "correct": 1,
-    "explain": "Prompt = user question + retrieved text as context so the model can ground its answer. Strongest distractor: \"The user question with retrieved chunks stripped from the prompt body\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Prompt = user question + retrieved text as context so the model can ground its answer.",
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
@@ -694,7 +694,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "A single foundation model ID shared by every action group"
     ],
     "correct": 1,
-    "explain": "Action group = OpenAPI schema (parameters, paths) + Lambda or API backend for the agent to call. Strongest distractor: \"The Knowledge Base vector index and no callable API schema\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Action group = OpenAPI schema (parameters, paths) + Lambda or API backend for the agent to call.",
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
@@ -712,7 +712,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Streams the tool JSON to the client without another model reasoning call"
     ],
     "correct": 1,
-    "explain": "Tool output is fed back into the model so it can reason and optionally call more tools or respond. Strongest distractor: \"Ignores the tool payload and continues with the original user text\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Tool output is fed back into the model so it can reason and optionally call more tools or respond.",
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
@@ -730,7 +730,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "InvokeModel is the supported path for tool use and agents are chat-only"
     ],
     "correct": 1,
-    "explain": "Agents orchestrate multiple steps (reason, retrieve, call tools); single invoke is one call. Strongest distractor: \"No functional difference beyond the API operation name\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Agents orchestrate multiple steps (reason, retrieve, call tools); single invoke is one call.",
     "obj": "2.1",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
@@ -748,7 +748,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Turning on response streaming automatically when an alias is created"
     ],
     "correct": 1,
-    "explain": "Version and alias let you test in DRAFT then point LIVE to the new version for safe rollout. Strongest distractor: \"Cutting token cost by pinning production traffic to the DRAFT agent version\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Version and alias let you test in DRAFT then point LIVE to the new version for safe rollout.",
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
@@ -766,7 +766,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Writes the stack trace to S3 and skips further model reasoning"
     ],
     "correct": 1,
-    "explain": "Tool errors are returned to the model; it can adapt the response or try another action. Strongest distractor: \"Ignores the Lambda error and fabricates a successful tool result\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Tool errors are returned to the model; it can adapt the response or try another action.",
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
@@ -784,7 +784,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "The CloudWatch log group name used for invocation logs"
     ],
     "correct": 1,
-    "explain": "Instructions define the agent's role, rules, and how to use tools/KB for consistent behavior. Strongest distractor: \"The foundation model display name and the AWS Region code\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Instructions define the agent's role, rules, and how to use tools/KB for consistent behavior.",
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
@@ -802,7 +802,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "API Gateway usage plans that throttle Bedrock InvokeModel calls"
     ],
     "correct": 1,
-    "explain": "Prepared data sources = Knowledge Bases (or similar) attached to the agent for retrieval. Strongest distractor: \"Lambda layers that store prompt templates for the agent runtime\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Prepared data sources = Knowledge Bases (or similar) attached to the agent for retrieval.",
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
@@ -820,7 +820,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Attach every Knowledge Base in the account to the agent"
     ],
     "correct": 1,
-    "explain": "Limit tools (action groups), scope instructions, and apply Guardrails to keep agent in bounds. Strongest distractor: \"Bind the agent to one foundation model and grant AdministratorAccess\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Limit tools (action groups), scope instructions, and apply Guardrails to keep agent in bounds.",
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
@@ -838,7 +838,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Token streaming from ConverseStream with no tool or retrieval loop"
     ],
     "correct": 1,
-    "explain": "Agentic = agent decides when to retrieve, call tools, and respond over multiple turns. Strongest distractor: \"A single InvokeModel call that returns one completion to the client\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Agentic = agent decides when to retrieve, call tools, and respond over multiple turns.",
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
@@ -856,7 +856,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Apply topic policies and ignore content-filter strength"
     ],
     "correct": 1,
-    "explain": "Thresholds control how sensitive the filter is; higher = more strict. Strongest distractor: \"Block harmful content at a fixed threshold you cannot change\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Thresholds control how sensitive the filter is; higher = more strict.",
     "obj": "3.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
@@ -874,7 +874,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Redact PII and leave denied-topic text unchanged"
     ],
     "correct": 1,
-    "explain": "Denied topics = content matching those topics can be blocked or filtered. Strongest distractor: \"Write denied-topic matches to CloudWatch and still return the answer\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Denied topics = content matching those topics can be blocked or filtered.",
     "obj": "3.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
@@ -892,7 +892,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "A VPC endpoint with no content inspection on model output"
     ],
     "correct": 1,
-    "explain": "Guardrails PII filter can detect and redact (e.g., mask) PII in input/output. Strongest distractor: \"S3 default encryption on the prompt archive bucket\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Guardrails PII filter can detect and redact (e.g., mask) PII in input/output.",
     "obj": "3.1",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
@@ -910,7 +910,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Knowledge Base sync jobs, and not on generation or Converse requests"
     ],
     "correct": 1,
-    "explain": "Guardrails are applied when invoking models or when using agents; attach per flow. Strongest distractor: \"A single foundation model ID selected in the Bedrock console\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Guardrails are applied when invoking models or when using agents; attach per flow.",
     "obj": "3.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
@@ -928,7 +928,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Scan S3 objects at ingest and skip runtime input/output checks"
     ],
     "correct": 1,
-    "explain": "Word filters = block (or replace) specific words/phrases in content. Strongest distractor: \"Write matching phrases to logs and return the original text\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Word filters = block (or replace) specific words/phrases in content.",
     "obj": "3.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
@@ -946,7 +946,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Evaluate allowed topics on model output and skip user input checks"
     ],
     "correct": 1,
-    "explain": "Allowed topics = allowlist; content outside can be blocked to keep the model on-topic. Strongest distractor: \"Log off-topic turns and still return unrestricted model output text\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Allowed topics = allowlist; content outside can be blocked to keep the model on-topic.",
     "obj": "3.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
@@ -959,12 +959,12 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "Using multiple guardrails (e.g., one for PII, one for content):",
     "options": [
       "Use one guardrail per invocation; combine PII, content, word, and topic policies in that resource",
-      "Chain separate guardrail IDs on each InvokeModel call for every policy type in the account stack. That control leaves out the specific identity, privacy, or logging requirement in main-0092.",
+      "Chain separate guardrail IDs on each InvokeModel call for every policy type in the account stack",
       "Keep one guardrail per AWS account and share it across apps without versioning",
       "Attach Guardrails to agents and skip them on Converse and InvokeModel chat calls"
     ],
     "correct": 0,
-    "explain": "Each InvokeModel, Converse, or Agent call applies at most one guardrail identifier/version. Combine policies in that guardrail instead of chaining multiple guardrail resources. Strongest distractor: \"Chain separate guardrail IDs on each InvokeModel call for every policy type in the account stack. That control leaves out the specific identity, privacy, or logging requirement in main-0092.\" — that choice does not implement the control the stem requires",
+    "explain": "Each InvokeModel, Converse, or Agent call applies at most one guardrail identifier/version. Combine policies in that guardrail instead of chaining multiple guardrail resources.",
     "obj": "3.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-use.html",
@@ -982,7 +982,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Version denied topics and skip content-filter updates until launch"
     ],
     "correct": 1,
-    "explain": "Create new versions of a guardrail, test, then point invocations to the new version. Strongest distractor: \"Keep a single immutable guardrail with no draft or numbered versions\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Create new versions of a guardrail, test, then point invocations to the new version.",
     "obj": "3.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
@@ -1000,7 +1000,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Apply to agent aliases and not to model invocation payloads"
     ],
     "correct": 1,
-    "explain": "You can use a CMK in KMS for Bedrock encryption at rest; you manage key policy. Strongest distractor: \"Customer-managed keys are unsupported for Bedrock encryption\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "You can use a CMK in KMS for Bedrock encryption at rest; you manage key policy.",
     "obj": "3.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
@@ -1012,13 +1012,13 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Data security privacy",
     "q": "Least privilege for Bedrock usually means:",
     "options": [
-      "Grant bedrock:* on * to every developer role in the production account for speed. The action in this option does not meet the constraint stated in main-0096.",
+      "Grant bedrock:* on * to every developer role in the production account for speed",
       "IAM policies that allow only needed actions (e.g., InvokeModel for specific models)",
       "Rely on VPC security groups and omit Bedrock IAM invoke actions entirely",
       "Use Guardrails as a substitute for IAM InvokeModel permissions on models"
     ],
     "correct": 1,
-    "explain": "Limit IAM to specific models and actions (e.g., invoke only required model IDs). Strongest distractor: \"Grant bedrock:* on * to every developer role in the production account for speed. The action in this option does not meet the constraint stated in main-0096.\" — that choice does not implement the control the stem requires",
+    "explain": "Limit IAM to specific models and actions (e.g., invoke only required model IDs).",
     "obj": "3.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
@@ -1036,7 +1036,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "CloudWatch dashboards that keep InvokeModel traffic on the internet"
     ],
     "correct": 1,
-    "explain": "PrivateLink = private endpoint in your VPC; traffic stays within AWS network. Strongest distractor: \"Public Bedrock hostnames with API keys embedded in mobile apps\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "PrivateLink = private endpoint in your VPC; traffic stays within AWS network.",
     "obj": "3.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
@@ -1054,7 +1054,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "CloudWatch CPU metrics on the client Lambda function"
     ],
     "correct": 1,
-    "explain": "CloudTrail logs API calls (who, what, when) for audit and compliance. Strongest distractor: \"Guardrails intervention metrics as the audit trail of API callers\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "CloudTrail logs API calls (who, what, when) for audit and compliance.",
     "obj": "3.2",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
@@ -1072,7 +1072,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Residency is enforced by attaching a customer managed KMS key"
     ],
     "correct": 1,
-    "explain": "Invoke in the region where you need residency; data is processed in that region. Strongest distractor: \"Prompt data is copied to every commercial Region on each invoke\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Invoke in the region where you need residency; data is processed in that region.",
     "obj": "3.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
@@ -1090,7 +1090,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "VPC endpoint policies, and not AWS Organizations SCP denies"
     ],
     "correct": 1,
-    "explain": "SCPs in Organizations can allow/deny Bedrock (or regions) for member accounts. Strongest distractor: \"A single IAM user policy inside one member account in the OU\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "SCPs in Organizations can allow/deny Bedrock (or regions) for member accounts.",
     "obj": "3.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
@@ -1108,7 +1108,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Attach Guardrails and treat PCI evidence and IAM reviews as optional"
     ],
     "correct": 1,
-    "explain": "Use security controls and refer to AWS compliance documentation for PCI scope. Strongest distractor: \"Bedrock is out of scope for PCI workloads in every commercial Region worldwide\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Use security controls and refer to AWS compliance documentation for PCI scope.",
     "obj": "3.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
@@ -1126,7 +1126,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Bedrock batch inference as the public chat front door"
     ],
     "correct": 1,
-    "explain": "API Gateway = rate limiting, API keys/auth, and a single endpoint for your GenAI API. Strongest distractor: \"Lower token cost by caching completions in the browser\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "API Gateway = rate limiting, API keys/auth, and a single endpoint for your GenAI API.",
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
@@ -1144,7 +1144,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Switch the long-running job to on-demand interactive chat completions"
     ],
     "correct": 1,
-    "explain": "Step Functions can orchestrate multi-step or long-running inference beyond Lambda limits. Strongest distractor: \"Keep the call inside one Lambda invocation past the configured timeout\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Step Functions can orchestrate multi-step or long-running inference beyond Lambda limits.",
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
@@ -1162,7 +1162,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Bedrock hosts embeddings and SageMaker cannot run any embedding model jobs"
     ],
     "correct": 1,
-    "explain": "Bedrock = managed multi-tenant FMs; SageMaker = your infrastructure, your model, more control. Strongest distractor: \"Bedrock and SageMaker expose the same training, hosting, and tuning controls\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Bedrock = managed multi-tenant FMs; SageMaker = your infrastructure, your model, more control.",
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
@@ -1180,7 +1180,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Buy Provisioned Throughput for one model and skip production traffic splitting"
     ],
     "correct": 1,
-    "explain": "Route by % traffic (e.g., 90% model A, 10% model B) to compare quality or latency. Strongest distractor: \"Deploy one model and compare playground screenshots by hand after launch\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Route by % traffic (e.g., 90% model A, 10% model B) to compare quality or latency.",
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
@@ -1198,7 +1198,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "CloudWatch dashboards exported as the infrastructure definition of record"
     ],
     "correct": 1,
-    "explain": "Define API Gateway, Lambda, IAM roles, and Bedrock permissions in IaC for reproducibility. Strongest distractor: \"Click-ops in the Bedrock console with no CloudFormation or Terraform stack\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Define API Gateway, Lambda, IAM roles, and Bedrock permissions in IaC for reproducibility.",
     "obj": "2.2",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
@@ -1216,7 +1216,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Moving interactive chat traffic onto Bedrock batch inference overnight"
     ],
     "correct": 1,
-    "explain": "Provisioned concurrency or warm-up keeps runtimes ready; reduces cold start latency. Strongest distractor: \"Raising Lambda memory and leaving the function cold between chat requests\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Provisioned concurrency or warm-up keeps runtimes ready; reduces cold start latency.",
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
@@ -1234,7 +1234,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Load the fine-tuned model as a Knowledge Base data source"
     ],
     "correct": 1,
-    "explain": "Custom/fine-tuned models run on SageMaker endpoints or in your own containers. Strongest distractor: \"Import the SageMaker weights into Bedrock with no hosting endpoint\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Custom/fine-tuned models run on SageMaker endpoints or in your own containers.",
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
@@ -1252,7 +1252,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Use asynchronous InvokeModel for the canary release and skip health checks"
     ],
     "correct": 1,
-    "explain": "Canary = send a fraction of traffic to new version; monitor; then roll out fully. Strongest distractor: \"Ship one version to 100% of traffic as soon as unit tests pass in CI\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Canary = send a fraction of traffic to new version; monitor; then roll out fully.",
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
@@ -1270,7 +1270,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Use Bedrock batch inference as the compute tier for live interactive chat"
     ],
     "correct": 1,
-    "explain": "Lambda = event-driven, < 15 min; ECS = long-running, more control, stateful. Strongest distractor: \"Use Lambda for every Bedrock caller, including multi-hour stateful workers\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Lambda = event-driven, < 15 min; ECS = long-running, more control, stateful.",
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
@@ -1288,7 +1288,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Guardrail version IDs with no invocation performance data"
     ],
     "correct": 1,
-    "explain": "Monitor InvocationLatency, errors, token counts, and throttles for health and cost. Strongest distractor: \"Monthly invoice totals with no latency or throttle series\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Monitor InvocationLatency, errors, token counts, and throttles for health and cost.",
     "obj": "4.3",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
@@ -1306,7 +1306,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Move evaluation traffic onto Bedrock batch jobs and ignore chat quality"
     ],
     "correct": 1,
-    "explain": "Evaluate outputs (relevance, safety) and use Guardrails; log for analysis (with PII redaction). Strongest distractor: \"Raise max_tokens so longer answers hide quality and grounding issues\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Evaluate outputs (relevance, safety) and use Guardrails; log for analysis (with PII redaction).",
     "obj": "4.3",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
@@ -1324,7 +1324,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Error counts with no per-hop latency on the request path"
     ],
     "correct": 1,
-    "explain": "X-Ray traces the full request path and segment latency across services. Strongest distractor: \"Bedrock console screenshots of the selected model ID\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "X-Ray traces the full request path and segment latency across services.",
     "obj": "4.3",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
@@ -1342,7 +1342,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Invocation logging is available for agents and not for Converse requests"
     ],
     "correct": 1,
-    "explain": "Logging can include request/response; redact or restrict for compliance. Strongest distractor: \"Bedrock writes full prompts to CloudWatch Logs by default on each invoke\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Logging can include request/response; redact or restrict for compliance.",
     "obj": "4.3",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
@@ -1360,7 +1360,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "CloudTrail event volume without a linked Bedrock CloudWatch metric filter."
     ],
     "correct": 1,
-    "explain": "Monitor InvocationClientErrors (and related Bedrock invocation metrics) for client/API failure rates. Strongest distractor: \"X-Ray trace count only, with no Amazon Bedrock namespace metrics.\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Monitor InvocationClientErrors (and related Bedrock invocation metrics) for client/API failure rates.",
     "obj": "4.3",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/monitoring.html",
@@ -1378,7 +1378,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Monthly embedding storage cost for the Knowledge Base vector collection"
     ],
     "correct": 1,
-    "explain": "Measure retrieval relevance and whether the answer is grounded in the retrieved context. Strongest distractor: \"P95 generate latency as the sole RAG quality score for the assistant\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Measure retrieval relevance and whether the answer is grounded in the retrieved context.",
     "obj": "5.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
@@ -1396,7 +1396,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Output token counts as the A/B winner criterion"
     ],
     "correct": 1,
-    "explain": "Compare quality metrics, latency, and cost to choose the best model or prompt. Strongest distractor: \"Token price per model with no quality or latency comparison\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Compare quality metrics, latency, and cost to choose the best model or prompt.",
     "obj": "5.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
@@ -1414,7 +1414,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "The production model ID as the dashboard headline metric for operators"
     ],
     "correct": 1,
-    "explain": "Operational dashboard = traffic, latency, errors, tokens, and cost for capacity and health. Strongest distractor: \"A single offline evaluation score with no live traffic or cost metrics\" — It does not satisfy the compliance, logging, and latency constraints described in the stem.",
+    "explain": "Operational dashboard = traffic, latency, errors, tokens, and cost for capacity and health.",
     "obj": "4.3",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
@@ -1426,13 +1426,13 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Monitoring systems",
     "q": "Bedrock throttling (rate limits) means:",
     "options": [
-      "Throttling is a billing alert and does not limit Bedrock request rate in the Region. The action in this option does not meet the constraint stated in main-0129.",
+      "Throttling is a billing alert and does not limit Bedrock request rate in the Region",
       "Requests may be limited per second; use exponential backoff or Provisioned Throughput",
       "Throttling applies to Bedrock batch jobs and not to on-demand chat APIs",
       "Throttling applies to streaming APIs and not to synchronous InvokeModel"
     ],
     "correct": 1,
-    "explain": "Bedrock has TPS limits; handle throttling with backoff or reserve capacity with Provisioned Throughput. Strongest distractor: \"Throttling is a billing alert and does not limit Bedrock request rate in the Region. The action in this option does not meet the constraint stated in main-0129.\" — that choice does not implement the control the stem requires",
+    "explain": "Bedrock has TPS limits; handle throttling with backoff or reserve capacity with Provisioned Throughput.",
     "obj": "4.3",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
