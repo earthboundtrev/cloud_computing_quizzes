@@ -903,11 +903,8 @@
       var it = out.items[k];
       var tomb = out.tombstones[k] || 0;
       if (it && (it.rev || 0) <= tomb) return;
-      var incomingIt = other.items[k];
-      var incomingRev = incomingIt ? (incomingIt.rev || 0) : 0;
-      if (it && it.phase === 'ladder' && (it.rev || 0) > incomingRev) return;
+      if (it && it.phase === 'ladder') return;
       out.mastered[k] = true;
-      if (it && it.phase === 'ladder') promoteMasteredDestItem(out, k);
     });
     Object.keys(out.mastered).forEach(function (k) {
       if (out.mastered[k] !== true) {
@@ -920,8 +917,6 @@
         delete out.mastered[k];
         return;
       }
-      if (it && it.phase === 'ladder') promoteMasteredDestItem(out, k);
-      it = out.items[k];
       if (it && it.phase === 'ladder') delete out.mastered[k];
     });
     applyReplacedMasteredMigrations(out, [local, incoming]);

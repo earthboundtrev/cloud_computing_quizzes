@@ -1538,12 +1538,9 @@ test('SRS mastered map survives persist load export import TZ', function () {
   });
 });
 
-test('SRS mergeItems promotes mastered over active ladder item', function () {
+test('SRS mergeItems drops stale mastered on active ladder item', function () {
   const srs = loadSrs();
-  srs.setDeps({
-    knownQuizIds: srsTestKnownQuizIds(),
-    now: () => Date.parse('2026-11-02T12:00:00Z')
-  });
+  srs.setDeps({ knownQuizIds: srsTestKnownQuizIds() });
   const a = {
     v: 1,
     items: { 't:q': { step: 1, due: '2026-11-03', rev: 5, phase: 'ladder', lastReviewed: '2026-11-02' } },
@@ -1555,8 +1552,7 @@ test('SRS mergeItems promotes mastered over active ladder item', function () {
     mastered: { 't:q': true }
   };
   const m = srs.mergeItems(a, b);
-  assert(m.mastered['t:q'] === true, 'incoming mastered kept when local item is still ladder');
-  assert(m.items['t:q'].phase === 'mastered_check', 'ladder item promoted to mastered_check');
+  assert(!m.mastered['t:q'], 'mastered not resurrected over ladder item');
 });
 
 test('SRS pruneBankIds writes tombstone', function () {
