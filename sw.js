@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const CACHE_NAME = 'cloudcram-v96';
+const CACHE_NAME = 'cloudcram-v97';
 
 const PRECACHE_PATHS = [
   '/index.html',
@@ -141,6 +141,12 @@ const PRECACHE_PATHS = [
   '/exams-pass-defaults.js',
   '/exams-persist.js',
   '/exams-ui.js',
+  '/daily-plan-engine.js',
+  '/daily-plan-hub.js',
+  '/daily-plan-launch.js',
+  '/daily-plan-session.js',
+  '/daily-plan-track.js',
+  '/daily-plan-ui.js',
   '/post-exam.js',
   '/push-local-settings.js',
   '/reminder-copy.js',

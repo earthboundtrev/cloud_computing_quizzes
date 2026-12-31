@@ -42,7 +42,15 @@
     { id: 'cloudcram_quiz_ui', match: 'prefix', prefix: 'cloudcram_quiz_ui_', keepOnUpdate: false, deleteOnDelete: true, note: 'Transient in-quiz UI state; cleared on Update app' },
     { id: 'cloudcram_native_import_card_dismissed', match: 'exact', key: 'cloudcram_native_import_card_dismissed', keepOnUpdate: true, deleteOnDelete: true, note: 'Android native import card dismiss (#111, #116)' },
     { id: 'cloudcram_readiness_v1', match: 'exact', key: 'cloudcram_readiness_v1', keepOnUpdate: true, deleteOnDelete: true, note: 'Readiness daily snapshots byDay (#100)' },
-    { id: 'cloudcram_exams_v1', match: 'exact', key: 'cloudcram_exams_v1', keepOnUpdate: true, deleteOnDelete: true, note: 'Exam date and target score per cert (#97)' }
+    { id: 'cloudcram_exams_v1', match: 'exact', key: 'cloudcram_exams_v1', keepOnUpdate: true, deleteOnDelete: true, note: 'Exam date and target score per cert (#97)' },
+    {
+      id: 'cloudcram_plan_session_v1',
+      match: 'exact',
+      key: 'cloudcram_plan_session_v1',
+      keepOnUpdate: false,
+      deleteOnDelete: true,
+      note: 'Session plan stash for ?mode=plan launch (#101)'
+    }
   ];
 
   var IDB_DATABASES = [

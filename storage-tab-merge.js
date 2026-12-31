@@ -343,6 +343,7 @@
     }
     if (msg.type === 'game-answer') {
       pendingGameAnswers.push(msg);
+      markStorageMergeSideEffect('cloudcram_game_v1');
       return;
     }
     if (msg.type === 'profile-attempt') {
@@ -848,15 +849,54 @@
     return true;
   }
 
+  var storageMergeNotifyTimer = null;
+  var storageMergeCoalesceKeys = Object.create(null);
+
+  function scheduleStorageMergeSideEffects() {
+    if (storageMergeNotifyTimer) return;
+    storageMergeNotifyTimer = setTimeout(function () {
+      storageMergeNotifyTimer = null;
+      var keys = storageMergeCoalesceKeys;
+      storageMergeCoalesceKeys = Object.create(null);
+      if (keys[READINESS_STORAGE_KEY] || keys[EXAMS_STORAGE_KEY] || keys.cloudcram_game_v1) {
+        if (typeof window !== 'undefined' && window.CloudCramGame && window.CloudCramGame.notifyUiFromStorage) {
+          window.CloudCramGame.notifyUiFromStorage();
+        }
+      }
+    }, 80);
+  }
+
+  function markStorageMergeSideEffect(key) {
+    storageMergeCoalesceKeys[key] = 1;
+    scheduleStorageMergeSideEffects();
+  }
+
   function handleStorageEvent(ev, localStorage, locks) {
     if (!ev || !ev.key) return;
+    if (ev.newValue === ev.oldValue) return;
     if (ev.key === READINESS_STORAGE_KEY) {
       var rd = getReadinessPersistApi();
       if (rd && rd.mergeStorageEvent && ev.newValue) {
         var mergedReady = rd.mergeStorageEvent(ev);
         if (mergedReady && localStorage && !writesBlocked()) {
           try {
-            localStorage.setItem(READINESS_STORAGE_KEY, mergedReady);
+            var curReady = localStorage.getItem(READINESS_STORAGE_KEY);
+            var skipReady = false;
+            if (curReady && rd.stateFromRaw) {
+              try {
+                skipReady =
+                  JSON.stringify(rd.stateFromRaw(mergedReady)) ===
+                  JSON.stringify(rd.stateFromRaw(curReady));
+              } catch (eEqReady) {
+                skipReady = mergedReady === curReady;
+              }
+            } else {
+              skipReady = mergedReady === curReady;
+            }
+            if (!skipReady) {
+              localStorage.setItem(READINESS_STORAGE_KEY, mergedReady);
+              markStorageMergeSideEffect(READINESS_STORAGE_KEY);
+            }
           } catch (eRd) {}
         }
       }
@@ -868,7 +908,11 @@
         var mergedExams = ex.mergeStorageEvent(ev);
         if (mergedExams && localStorage && !writesBlocked()) {
           try {
-            localStorage.setItem(EXAMS_STORAGE_KEY, mergedExams);
+            var curEx = localStorage.getItem(EXAMS_STORAGE_KEY);
+            if (mergedExams !== curEx) {
+              localStorage.setItem(EXAMS_STORAGE_KEY, mergedExams);
+              markStorageMergeSideEffect(EXAMS_STORAGE_KEY);
+            }
           } catch (eEx) {}
         }
       }

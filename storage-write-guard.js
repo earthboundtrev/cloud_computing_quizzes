@@ -21,6 +21,16 @@
           if (window.BrainDump && typeof window.BrainDump.closeConnection === 'function') {
             window.BrainDump.closeConnection();
           }
+          try {
+            if (
+              window.CloudCramDailyPlanLaunch &&
+              typeof window.CloudCramDailyPlanLaunch.clear === 'function'
+            ) {
+              window.CloudCramDailyPlanLaunch.clear();
+            } else {
+              sessionStorage.removeItem('cloudcram_plan_session_v1');
+            }
+          } catch (ePlan) {}
         }
       };
     } catch (e) {}

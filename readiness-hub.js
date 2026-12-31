@@ -330,13 +330,20 @@
       var ls = typeof localStorage !== 'undefined' ? localStorage : null;
       var locks = typeof navigator !== 'undefined' ? navigator.locks : null;
       if (!ls) return Promise.resolve(null);
-      return persist.recordDailySnapshot({
-        quizId: quizId,
-        dateStr: todayStr(nowMs),
-        readiness: r,
-        localStorage: ls,
-        locks: locks
-      });
+      return persist
+        .recordDailySnapshot({
+          quizId: quizId,
+          dateStr: todayStr(nowMs),
+          readiness: r,
+          localStorage: ls,
+          locks: locks
+        })
+        .catch(function (errSnap) {
+          if (typeof console !== 'undefined' && console.warn) {
+            console.warn('[CloudCramReadinessHub] recordDailySnapshot failed', errSnap);
+          }
+          return null;
+        });
     } catch (eSnap) {
       return Promise.resolve(null);
     }
@@ -350,6 +357,7 @@
     buildExamRuns: buildExamRuns,
     buildExamRunRecord: buildExamRunRecord,
     normalizeExamRunRecord: normalizeExamRunRecord,
+    domainLabelMap: domainLabelMap,
     domainRowsForUi: domainRowsForUi,
     weakestDomainPresentation: weakestDomainPresentation,
     maybeRecordDailySnapshot: maybeRecordDailySnapshot,
