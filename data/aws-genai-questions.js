@@ -794,20 +794,20 @@ window.QUESTION_BANK_AWS_GENAI = [
   {
     "mode": "exam",
     "topic": "Agentic AI integrations",
-    "q": "Prepared data sources for a Bedrock Agents (Agents Classic) agent refer to:",
+    "q": "For a multi-turn Bedrock Agents Classic support bot, session context and prior user answers should persist across turns without re-sending the entire transcript from the client each time. What Bedrock feature stores that conversational state?",
     "options": [
-      "Lambda layers that store prompt templates for the agent runtime",
-      "Knowledge Bases (or other data sources) the agent can query",
-      "S3 access logs collected after each completed agent session",
-      "API Gateway usage plans that throttle Bedrock InvokeModel calls"
+      "Agent session state and memory configuration tied to the agent session identifier",
+      "Knowledge Base ingestion schedules that chunk PDFs overnight",
+      "CloudFront cache behaviors in front of the agent alias URL",
+      "S3 bucket lifecycle rules that expire chat log objects after seven days"
     ],
-    "correct": 1,
-    "explain": "Prepared data sources = Knowledge Bases (or similar) attached to the agent for retrieval.",
+    "correct": 0,
+    "explain": "Agents Classic session state and memory settings retain conversational context across turns within a session.",
     "obj": "2.1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents-session-state.html",
     "id": "genai-main-0082",
-    "sub": "2.1.6"
+    "sub": "2.1.1"
   },
   {
     "mode": "exam",

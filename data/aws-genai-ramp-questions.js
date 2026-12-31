@@ -103,16 +103,16 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "topic": "Prompt engineering governance",
     "obj": "1.6",
     "level": 5,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/custom-models.html",
-    "q": "A legal team needs consistent tone and domain terminology on a supported FM; few-shot prompts are insufficient. BEST approach?",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html",
+    "q": "A legal team needs more consistent tone from a supported FM but wants to iterate on wording and few-shot examples in a governed workspace before changing model weights. BEST first approach?",
     "options": [
       "Increase temperature so the base model improvises the missing domain style",
-      "Fine-tune a supported model with labeled examples in S3 (Custom Model)",
+      "Iteratively refine Prompt Management versions with evaluation jobs on labeled legal Q&A pairs",
       "Delete the Knowledge Base and rely on parametric memory for domain terms",
       "Add a Guardrails word filter that rewrites answers into the target style"
     ],
     "correct": 1,
-    "explain": "Customization/fine-tuning adapts model weights for domain style when prompting alone plateaus.",
+    "explain": "Iterative prompt enhancement uses versioned prompts plus evaluation before resorting to customization.",
     "sub": "1.6.5"
   },
   {
@@ -712,16 +712,16 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "topic": "Application integration patterns",
     "obj": "2.5",
     "level": 5,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/flows.html",
-    "q": "A Bedrock Flow must call Lambda for enrichment, then retrieve from a Knowledge Base, then invoke a model. Operators need the Lambda step inside the managed workflow. Where is Lambda invoked?",
+    "ref": "https://docs.amplify.aws/react/frontend/ai/conversation/",
+    "q": "A product team published an OpenAPI contract for its internal assistant API and wants a React chat UI generated from that schema instead of hand-coding every form field. What should they use?",
     "options": [
-      "As a Flow node integrated in the Bedrock Flow definition",
-      "From the user browser with Bedrock credentials in JavaScript",
-      "From an S3 event notification with no Flow definition",
-      "From a CloudFront Function that calls Bedrock at the edge"
+      "AWS Amplify Gen AI UI generated from the OpenAPI-first backend contract",
+      "Hard-code React forms by copying each OpenAPI field name into JSX without codegen",
+      "Embed long-lived Bedrock IAM keys in the browser bundle to call InvokeModel directly",
+      "Host the OpenAPI PDF in S3 and ask users to read field names before chatting"
     ],
     "correct": 0,
-    "explain": "Flows support multiple node types including Lambda and KB retrieval in one workflow. Strongest distractor: \"From the user browser with Bedrock credentials in JavaScript\" — this option does not meet the scenario requirements.",
+    "explain": "Amplify Gen AI supports OpenAPI-first interfaces that generate UI components aligned to the backend contract. Strongest distractor: \"Hard-code React forms by copying each OpenAPI field name into JSX without codegen\" — manual forms drift from the contract the team asked to generate from OpenAPI.",
     "sub": "2.5.2"
   },
   {
@@ -956,16 +956,16 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "topic": "Troubleshoot GenAI apps",
     "obj": "5.2",
     "level": 5,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html",
-    "q": "Agent returns hallucinated API parameters though OpenAPI schema is attached. FIRST fix?",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html",
+    "q": "A seasonal marketing prompt was retired in Prompt Management, but nightly deploys still inject the old version ARN into Lambda environment variables. What ongoing maintenance prevents drift?",
     "options": [
-      "Validate action group schema, Prepare agent, and tighten instructions to use schema fields only",
-      "Remove Guardrails so malformed tool calls skip policy checks during the agent loop in production",
-      "Delete the Knowledge Base so the agent stops retrieving documents during tool loops",
-      "Switch the agent to a random Region after each failed action-group Lambda call"
+      "Automated config checks that runtime version ARNs match the latest approved Prompt Management production version",
+      "Delete every DRAFT prompt weekly so operators cannot compare old and new wording",
+      "Disable Prompt Management versioning so only one live string exists without history",
+      "Hard-code retired prompt text in git and never update Lambda environment variables"
     ],
     "correct": 0,
-    "explain": "Schema mismatches and stale agent state often cause bad tool arguments; Prepare refreshes compiled config.",
+    "explain": "Prompt maintenance pairs version lifecycle in Prompt Management with deployment pipelines that reference the approved production version ARN.",
     "sub": "5.2.5"
   },
   {
@@ -975,20 +975,20 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "type": "multi",
     "obj": "2.3",
     "level": 5,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles.html",
-    "q": "Multi-Region active-active chat with one codebase model identifier. Use which TWO? (Pick 2)",
+    "ref": "https://docs.aws.amazon.com/outposts/latest/userguide/what-is-outposts.html",
+    "q": "A manufacturing plant runs critical MES apps on AWS Outposts while field tablets on a 5G private network need sub-10 ms access to a Gen AI helper. Which TWO integration patterns apply? (Pick 2)",
     "options": [
-      "Inference profile configured for cross-Region routing",
-      "Identical Guardrail and KB Region strategy aligned to data residency",
-      "A hard-coded laptop IP allow list on the public Bedrock endpoint",
-      "A single Region deployment that ignores failover requirements",
-      "Root access keys stored in environment variables on each host"
+      "Interface VPC endpoints for Bedrock from the Outposts VPC so inference stays on the local network path",
+      "AWS Wavelength Zones at the carrier edge for low-latency mobile access to the same Regional Bedrock endpoints",
+      "Public InvokeModel calls from tablets over the internet with no private connectivity",
+      "Disable VPC endpoints so all Outposts traffic hairpins through a consumer ISP",
+      "Store inference prompts only on each tablet with no centralized governance"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Inference profiles simplify multi-Region routing; data/guardrail placement must still respect residency.",
+    "explain": "Outposts workloads reach Bedrock through VPC endpoints on the local Outposts network; Wavelength extends the same Regional services to 5G edge locations for low-latency clients.",
     "sub": "2.3.4"
   },
   {
@@ -1033,16 +1033,16 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "topic": "Application integration patterns",
     "obj": "2.5",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/flows.html",
-    "q": "Non-technical reviewers need to adjust branching logic without redeploying Java. Prefer:",
+    "ref": "https://docs.amplify.aws/react/deploy-and-host/",
+    "q": "Frontend engineers ship an Amplify-hosted Gen AI chat that must stay aligned with an OpenAPI-described backend after each sprint. What deployment pattern keeps the UI contract in sync?",
     "options": [
-      "Bedrock Flows managed in console with versioned deployments",
-      "Recompile a monolith each week and paste flow logic into user-data",
-      "Edit minified JavaScript in production with no flow version",
-      "Disable change control so flow edits ship without review"
+      "Amplify CI/CD pipeline redeploying the app when the OpenAPI spec changes in the repo",
+      "Email the OpenAPI JSON to testers and manually paste fields into production JSX",
+      "Disable Amplify previews so OpenAPI updates never trigger rebuilds",
+      "Store the OpenAPI file only on a developer laptop with no shared pipeline"
     ],
     "correct": 0,
-    "explain": "Flows expose visual orchestration with lifecycle management separate from app binaries.",
+    "explain": "Amplify hosting pipelines rebuild the OpenAPI-first UI when the spec or generated components change.",
     "sub": "2.5.2"
   },
   {
@@ -1834,20 +1834,20 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "type": "multi",
     "obj": "2.5",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/flows.html",
-    "q": "Product wants a visual workflow: classify intent → retrieve from KB → invoke model → branch on confidence score. Which TWO components are native? (Pick 2)",
+    "ref": "https://docs.amplify.aws/react/frontend/ai/conversation/",
+    "q": "A portal team will expose a partner-facing Gen AI assistant with an OpenAPI-first contract and Amplify-hosted UI. Which TWO building blocks fit? (Pick 2)",
     "options": [
-      "Bedrock Flows nodes for prompt, knowledge base retrieval, and conditions",
-      "Prompt Management templates referenced from flow nodes",
-      "AWS Step Functions Standard workflows as the only supported orchestrator",
-      "Manual cron on EC2 to chain shell scripts calling curl to InvokeModel",
-      "S3 event notifications alone without any generative orchestration layer"
+      "OpenAPI schema defining the assistant HTTP contract consumed by Amplify UI generation",
+      "Amplify Gen AI conversation components wired to the OpenAPI backend",
+      "Bedrock Flows as the only way to render a React chat surface",
+      "Hard-coded IAM user keys in the Amplify front end for InvokeModel",
+      "Skipping the OpenAPI spec and documenting endpoints in a wiki only"
     ],
     "correct": [
       0,
       1
     ],
-    "explain": "Flows orchestrates generative steps; Prompt Management supplies versioned templates inside flows.",
+    "explain": "OpenAPI-first contracts plus Amplify Gen AI UI components implement partner chat without bespoke form code.",
     "sub": "2.5.2"
   },
   {
@@ -2508,21 +2508,21 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "topic": "Enterprise integration",
     "obj": "2.3",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/quotas.html",
-    "q": "A shared-services account will front Bedrock for twelve application teams via PrivateLink. Projected InvokeModel traffic exceeds current TPS quota before the enterprise go-live date. Which THREE steps should platform engineering take? (Select THREE.)",
+    "ref": "https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html",
+    "q": "Platform engineering will route every team Bedrock call through a central API Gateway in the shared-services account and deploy gateway plus Lambda proxy updates through CI/CD before go-live. Which THREE steps fit? (Select THREE.)",
     "options": [
-      "Dashboard Bedrock throttle and error metrics per calling account in CloudWatch",
-      "Add exponential backoff guidance and SDK retries in the shared client library",
-      "Sample InvokeModel in CloudWatch Application Signals at 10% instead of enabling full API audit trails",
-      "Store refreshable IAM user access keys in AppConfig for each team to paste into local Bedrock SDK profiles",
-      "File quota increase cases with projected traffic graphs per Region and model ID"
+      "CodePipeline stages that deploy the Gen AI gateway Lambda proxy and API stage to production after tests pass",
+      "IAM resource policies on the gateway allowing only linked workload accounts to invoke the central route",
+      "Publish separate API keys per developer laptop and skip organizational IAM for cross-account gateway access",
+      "Skip automated tests so gateway routes can change manually in the console each Friday",
+      "CloudWatch alarms on 4xx/5xx and latency for the central Gen AI gateway stage"
     ],
     "correct": [
       0,
       1,
       4
     ],
-    "explain": "Shared PrivateLink front ends need observability, client retry discipline, and proactive quota increases—not reduced audit or shared secrets. Strongest distractor: \"Sample InvokeModel in CloudWatch Application Signals at 10% instead of enabling full API audit trails\" — sampled telemetry does not replace throttle dashboards and CloudTrail evidence platform engineering needs before go-live.",
+    "explain": "CI/CD to the central Gen AI gateway pairs automated deploys with least-privilege invoke policies and observability on the shared entry point. Strongest distractor: \"Publish separate API keys per developer laptop and skip organizational IAM for cross-account gateway access\" — shared long-lived keys bypass the governed gateway pattern.",
     "type": "multi",
     "sub": "2.3.5"
   },
