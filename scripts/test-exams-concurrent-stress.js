@@ -9,6 +9,25 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const mergePath = path.join(ROOT, 'storage-tab-merge.js');
+
+function futureLocalYmd(daysAhead) {
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() + daysAhead);
+  return (
+    d.getFullYear() +
+    '-' +
+    String(d.getMonth() + 1).padStart(2, '0') +
+    '-' +
+    String(d.getDate()).padStart(2, '0')
+  );
+}
+
+const EXAM_FUTURE_A = futureLocalYmd(180);
+const EXAM_FUTURE_B = futureLocalYmd(200);
+const EXAM_FUTURE_C = futureLocalYmd(210);
+const EXAM_FUTURE_D = futureLocalYmd(230);
+const EXAM_FUTURE_E = futureLocalYmd(250);
 const STRESS_RUNS = Math.max(20, parseInt(process.env.STRESS_RUNS || '20', 10) || 20);
 
 function assert(cond, msg) {
@@ -66,7 +85,7 @@ async function stressParallelThreeWrites() {
     silenceBroadcast();
     const ls = new LocalStorageMock();
     const locks = makeSharedLocksMock();
-    const dates = ['2027-01-01', '2027-02-02', '2027-03-03'];
+    const dates = [EXAM_FUTURE_A, EXAM_FUTURE_B, EXAM_FUTURE_C];
     await Promise.all(
       dates.map(function (dateYmd, t) {
         return persist.setExamTarget({
@@ -81,7 +100,7 @@ async function stressParallelThreeWrites() {
     );
     const state = persist.stateFromRaw(ls.getItem(key));
     const active = persist.getActiveRecord(state, 'az900');
-    assert(active && active.date === '2027-03-03', 'run ' + run + ' latest setAt must win, got ' + (active && active.date));
+    assert(active && active.date === EXAM_FUTURE_C, 'run ' + run + ' latest setAt must win, got ' + (active && active.date));
     pass++;
   }
   return pass;
@@ -97,7 +116,7 @@ async function stressTombstoneBeatsStale() {
     const locks = makeSharedLocksMock();
     await persist.setExamTarget({
       quizId: 'oci',
-      dateYmd: '2027-04-01',
+      dateYmd: EXAM_FUTURE_D,
       targetPct: 68,
       setAt: '2026-01-01',
       localStorage: ls,
@@ -111,7 +130,7 @@ async function stressTombstoneBeatsStale() {
     });
     await persist.setExamTarget({
       quizId: 'oci',
-      dateYmd: '2027-05-01',
+      dateYmd: EXAM_FUTURE_E,
       targetPct: 68,
       setAt: '2026-01-02',
       localStorage: ls,
