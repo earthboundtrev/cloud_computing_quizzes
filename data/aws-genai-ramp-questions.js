@@ -290,7 +290,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Enable model access in the target Region and ensure the inference profile and Regional endpoint match the model",
       "Confirm the model is offered in us-east-1, call the matching Regional endpoint or inference profile, and grant IAM/SCP InvokeModel for that Region",
-      "Attach a Guardrail and invoke a model ID that is not offered in the requested Region or inference profile for chat",
+      "Attach a Guardrail and invoke a model ID that is not offered in the requested Region or inference profile for chat without updating the Regional endpoint configuration",
       "Disable CloudTrail so AccessDenied errors from the wrong Regional endpoint stop appearing in application logs"
     ],
     "correct": 1,
@@ -368,7 +368,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "options": [
       "Run template tests against the new prompt version and compare outputs with the prior approved version",
       "Request quota increase and add exponential backoff/retry; consider provisioned capacity",
-      "Delete the Knowledge Base to reduce retrieve calls during the marketing launch window",
+      "Delete the Knowledge Base to reduce retrieve calls during the marketing launch window and retrain the foundation model on SKU samples",
       "Switch to the smallest model even when the production task needs the current model"
     ],
     "correct": 0,
@@ -830,7 +830,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Replay a golden question set and diff answers against the retrieved passages for unsupported clauses",
       "Increase temperature until AccessDeniedException errors stop appearing in client logs",
       "Delete the VPC so Bedrock calls leave the private network and use public endpoints",
-      "Disable CloudWatch so AccessDenied metrics are not recorded for the chat API"
+      "Disable CloudWatch so AccessDenied metrics are not recorded for the chat API while latency and throttle dashboards remain green"
     ],
     "correct": 0,
     "explain": "Hallucinated clause numbers are a GenAI failure mode that latency dashboards miss; a golden-set diff against retrieved passages finds unsupported claims. Strongest distractor: \"Delete the VPC so Bedrock calls leave the private network and use public endpoints\" — request volume does not show whether answers invent clauses.",
@@ -883,9 +883,9 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "After a Prompt Management deployment, CloudWatch Logs Insights shows the runtime still invoking an older prompt version ARN during peak traffic. Template regression tests exist but were not wired into the CI gate. What prompt-maintenance step should engineers take FIRST?",
     "options": [
       "Point the application runtime at the newly deployed Prompt Management version ARN and block CI promotion when logs show an older ARN",
-      "Remove Guardrails so malformed tool calls skip policy checks during the agent loop in production",
-      "Delete the Knowledge Base so the agent stops retrieving documents during tool loops",
-      "Switch the agent to a random Region after each failed action-group Lambda call"
+      "Remove Guardrails so malformed tool calls skip policy checks during the agent loop in production and CloudWatch logs stay clean",
+      "Delete the Knowledge Base so the agent stops retrieving documents during tool loops and prompt version drift self-corrects",
+      "Switch the agent to a random Region after each failed action-group Lambda call and keep invoking the older prompt version ARN"
     ],
     "correct": 0,
     "explain": "Prompt maintenance requires the runtime to reference the approved version ARN with CI gates that catch stale references. Strongest distractor: \"Switch the agent to a random Region after each failed action-group Lambda call\" — Region hopping does not fix a stale prompt version ARN in the runtime configuration.",
@@ -1379,7 +1379,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Account A hosts the app; Account B owns the Bedrock custom model and KMS keys. How should Account A invoke the custom model?",
     "options": [
       "Share the model through AWS RAM, copy it into Account A in the target Region, and grant bedrock:InvokeModel plus KMS decrypt on the caller role",
-      "Use a resource policy on the custom model plus KMS grants so Account A can InvokeModel without an AWS RAM share in the organization",
+      "Use a resource policy on the custom model plus KMS grants so Account A can InvokeModel without an AWS RAM share in the organization while keeping caller IAM unchanged",
       "Copy model artifacts to a public S3 bucket in Account A for unauthenticated cross-account downloads by the app",
       "Disable encryption on the custom model in Account B to skip KMS key policies on cross-account invoke calls"
     ],
@@ -2271,7 +2271,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Disable retrieve metrics and review vector-store health only during the next quarterly capacity meeting after the peak window"
     ],
     "correct": 0,
-    "explain": "Vector-store reliability needs query latency, connection, and index-health alarms; a successful sync does not prove the query path is healthy. Strongest distractor: \"Ignore connection timeouts because the nightly data-source sync job continues to report SUCCESS\" — sync success does not measure retrieve latency or connection failures.",
+    "explain": "Vector-store reliability needs query latency, connection, and index-health alarms; a successful sync does not prove the query path is healthy. Strongest distractor: \"Discount connection timeouts because the nightly data-source sync job continues to report SUCCESS\" — sync success does not measure retrieve latency or connection failures.",
     "sub": "4.3.5"
   },
   {
@@ -2751,7 +2751,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Sample ten random chats per month in a spreadsheet with no Bedrock evaluation jobs or drift dashboards"
     ],
     "correct": 1,
-    "explain": "At scale, responsible AI needs ongoing evaluation samples and drift monitoring—not one-time guardrails or tiny manual samples. Strongest distractor: \"Ignore user feedback because Guardrails block denied topics configured at initial production launch regardless of drift\" — static Guardrails do not detect fairness drift in sizing recommendations across ten million users.",
+    "explain": "At scale, responsible AI needs ongoing evaluation samples and drift monitoring—not one-time guardrails or tiny manual samples. Strongest distractor: \"Discount user feedback because Guardrails block denied topics configured at initial production launch regardless of drift\" — static Guardrails do not detect fairness drift in sizing recommendations across ten million users.",
     "sub": "3.4.2"
   },
   {
@@ -4267,9 +4267,9 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A catalog Knowledge Base can choose Titan Text Embeddings V2 at 256, 512, or 1024 dimensions. Finance wants lower vector storage, but recall on long technical queries must stay within two points of the current 1024-dimension index. What should the team do?",
     "options": [
       "Benchmark 256 and 512 dimensions on the labeled technical query set and keep the smallest index that holds recall within two points",
-      "Switch to 256 dimensions in production immediately and measure recall after catalog freeze",
-      "Keep 1024 dimensions and delete half the catalog so storage falls before any retrieval evaluation",
-      "Switch to 256 dimensions in production immediately and measure recall after catalog launch"
+      "Switch to 256 dimensions in production immediately and measure recall after catalog freeze while labeled technical query benchmarks stay undefined",
+      "Keep 1024 dimensions and delete half the catalog so storage falls before any retrieval evaluation on long technical queries",
+      "Switch to 256 dimensions in production immediately and measure recall after catalog launch while skipping the two-point recall tolerance check"
     ],
     "correct": 0,
     "explain": "Embedding dimension is a measured tradeoff; labeled recall tests decide whether a smaller index is safe. Strongest distractor: \"Switch to 256 dimensions in production immediately and measure recall after catalog freeze\" — production misses are a late and costly way to discover a recall regression."
@@ -4367,12 +4367,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A domain LoRA adapter trained in SageMaker must be deployed beside a Bedrock base model. The team needs registry versions, a canary, and rollback if toxicity rises. Bedrock custom-model import is not approved yet. Which deployment path fits?",
     "options": [
       "Register the LoRA artifact in SageMaker Model Registry, canary a real-time endpoint, and roll back on the toxicity alarm",
-      "Replace the Bedrock base model in production with the untested adapter and forgo the rollback plan",
-      "Swap the production base model for the untested adapter the same day training completes",
-      "Copy adapter weights into the client application bundle and run inference on each user device"
+      "Replace the Bedrock base model in production with the untested adapter and forgo the rollback plan when toxicity alarms fire",
+      "Swap the production base model for the untested adapter the same day training completes while SageMaker Model Registry versioning stays unused",
+      "Copy adapter weights into the client application bundle and run inference on each user device while SageMaker endpoint canaries stay disabled"
     ],
     "correct": 0,
-    "explain": "SageMaker registry, canary, and rollback cover adapter lifecycle when Bedrock import is not approved. Strongest distractor: \"Copy adapter weights into the client application bundle and run inference on each user device\" — skipping registry and canary removes the rollback path toxicity alarms need."
+    "explain": "SageMaker registry, canary, and rollback cover adapter lifecycle when Bedrock import is not approved. Strongest distractor: \"Copy adapter weights into the client application bundle and run inference on each user device without SageMaker endpoint canaries\" — skipping registry and canary removes the rollback path toxicity alarms need."
   },
   {
     "id": "genai-ramp-207",
@@ -5318,8 +5318,8 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A holding company has six Bedrock accounts with different prompt approval rules. Risk wants one governance standard: approved models, logged invocations, and a named owner per workload. What organizational control should they publish?",
     "options": [
       "A corporate GenAI standard that lists approved models, logging requirements, and a workload owner for each account",
-      "Suggest each Bedrock account drafts private GenAI rules and waits for risk sign-off",
-      "Suggest each Bedrock account invent its own GenAI rules and email them to risk teams after audit",
+      "Suggest each Bedrock account drafts private GenAI rules and waits for risk sign-off while no corporate logging or model-approval standard is published",
+      "Suggest each Bedrock account invent its own GenAI rules and email them to risk teams after audit and leave workload owner names out of the corporate standard",
       "A single shared IAM user for all six accounts to simplify ownership records"
     ],
     "correct": 0,
@@ -6020,9 +6020,9 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "After weekly prompt edits, a Bedrock support assistant started omitting reboot steps that reviewers still require. Leads want each revision to learn from low-rated chats while keeping a fixed three-step troubleshooting format. Which iterative prompt practice fits?",
     "options": [
       "Feed low-rated chat transcripts back into the template as counter-examples and keep the three-step output specification",
-      "Drop the three-step format whenever ratings fall so authors can publish longer narratives",
-      "Raise temperature after each low rating so wording varies even when reboot steps disappear",
-      "Publish draft prompts to production when playground output looks fluent with no rating review"
+      "Drop the three-step format whenever ratings fall so authors can publish longer narratives and never fold counter-examples from low-rated chats into revisions",
+      "Raise temperature after each low rating so wording varies even when reboot steps disappear from support answers",
+      "Publish draft prompts to production when playground output looks fluent with no rating review of the three-step troubleshooting format"
     ],
     "correct": 0,
     "explain": "Iterative prompt enhancement uses real failure examples while preserving the output contract reviewers depend on. Strongest distractor: \"Drop the three-step format whenever ratings fall so authors can publish longer narratives\" — removing the format destroys the reboot structure support leads asked to keep."
@@ -6076,9 +6076,9 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "A plant-floor assistant calls a Regional Bedrock endpoint over a site-to-site VPN. WAN outages can last hours. Product wants degraded mode with queued work instead of silent wrong answers. Which resilience pattern fits documented AWS practice?",
     "options": [
       "Buffer failed InvokeModel requests in SQS, surface a cached safe response when available, and retry with backoff when VPN health returns",
-      "Copy foundation model weights onto each tablet and run inference locally with a shared plant-floor password",
-      "Raise InvokeModel timeout values so calls block until the VPN recovers before any user sees an error",
-      "Fail open to a public InvokeModel endpoint whenever the VPN monitor reports packet loss"
+      "Copy foundation model weights onto each tablet and run inference locally with a shared plant-floor password while IAM and KMS stay centralized in the Region",
+      "Raise InvokeModel timeout values so calls block until the VPN recovers before any user sees an error and queued work is discarded",
+      "Fail open to a public InvokeModel endpoint whenever the VPN monitor reports packet loss while SQS buffering stays off for failed InvokeModel requests"
     ],
     "correct": 0,
     "explain": "Queue-and-retry with explicit degraded UX preserves governance while Regional Bedrock stays authoritative when the link is up. Strongest distractor: \"Copy foundation model weights onto each tablet and run inference locally with a shared plant-floor password\" — unmanaged local weights break centralized IAM, KMS, and model approval controls."
@@ -6119,9 +6119,9 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "An Agents Classic support bot must recall the customer's open case number across a twelve-hour chat even when the Lambda orchestrator cold-starts. Which memory design fits?",
     "options": [
       "Enable agent memory so session attributes persist across turns instead of relying on ephemeral Lambda process memory",
-      "Store the case number only in the user browser and trust the client to resend it after every cold start",
-      "Encode the case number inside the foundation model weights so cold starts cannot forget it",
-      "Clear conversation history after each turn so long sessions do not accumulate stored context"
+      "Store the case number only in the user browser and trust the client to resend it after every cold start when Lambda cold-starts discard process memory",
+      "Encode the case number inside the foundation model weights so cold starts cannot forget it and agent memory stays disabled",
+      "Clear conversation history after each turn so long sessions do not accumulate stored context across twelve-hour support chats"
     ],
     "correct": 0,
     "explain": "Agents Classic memory keeps session attributes across turns and cold starts instead of volatile process state. Strongest distractor: \"Store the case number only in the user browser and trust the client to resend it after every cold start\" — client-only state is tamperable and breaks when users switch devices mid-case."
@@ -6138,9 +6138,9 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "An internal support assistant must cite answers from a corporate wiki export in SharePoint Online and archived PDFs in S3. Compliance requires tenant-scoped access and incremental sync when authors edit pages. What should architects configure?",
     "options": [
       "One Bedrock Knowledge Base with a SharePoint Online connector for the wiki and an S3 data source for PDFs, with IAM-scoped retrieval per team",
-      "Copy every wiki page into a public S3 bucket weekly and point RetrieveAndGenerate at the bucket ACL",
-      "Fine-tune a foundation model on exported HTML and stop syncing the live wiki entirely",
-      "Store wiki HTML in DynamoDB items without embeddings and call InvokeModel with manual copy-paste context"
+      "Copy every wiki page into a public S3 bucket weekly and point RetrieveAndGenerate at the bucket ACL while SharePoint tenant scopes and incremental sync stay unconfigured",
+      "Fine-tune a foundation model on exported HTML and stop syncing the live wiki entirely so SharePoint edits never refresh retrieval",
+      "Store wiki HTML in DynamoDB items that lack embeddings and call InvokeModel with manual copy-paste context from operators each business day"
     ],
     "correct": 0,
     "explain": "Knowledge Bases connect managed document stores and wikis with incremental sync and scoped retrieval. Strongest distractor: \"Copy every wiki page into a public S3 bucket weekly and point RetrieveAndGenerate at the bucket ACL\" — public copies break tenant isolation and defeat incremental governed connectors."
@@ -6176,8 +6176,8 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "Support sees empty invoice totals after a Prompt Management edit. CloudWatch shows successful InvokeModel calls. The template references {{tax_rate}} but the runtime passes taxRate only. What troubleshooting step should engineers take FIRST?",
     "options": [
       "Diff the template variables against the runtime payload and replay a golden invoice set with the corrected variable map",
-      "Fine-tune the foundation model on invoice PDFs because template variables cannot affect numeric totals",
-      "Raise temperature so missing totals appear less often during manual spot checks",
+      "Fine-tune the foundation model on invoice PDFs because template variables cannot affect numeric totals even when CloudWatch shows clean InvokeModel calls",
+      "Raise temperature so missing totals appear less often during manual spot checks before aligning the taxRate variable map first",
       "Delete prior prompt versions so engineers cannot compare the variable regression offline"
     ],
     "correct": 0,
