@@ -6152,7 +6152,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "1.6",
     "sub": "1.6.5",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management-versions.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management-deploy.html",
     "reviewed13": true,
     "q": "Invoice table extraction in Prompt Management v12 fails evaluation on missing total rows. Product wants the next numbered version to refine structured fields and output-format instructions from evaluation feedback before the production alias moves. What should authors do next?",
     "options": [
