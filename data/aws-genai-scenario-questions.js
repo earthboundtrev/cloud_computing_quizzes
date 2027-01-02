@@ -141,7 +141,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
       "Macie/Comprehend PII detection on ingest + Bedrock Guardrails at inference",
       "Run Macie bucket scans weekly on ingest storage and rely on spreadsheet reviews with no Guardrails PII masking on model responses",
       "Disable invocation logging and skip Guardrails PII filters on model responses",
-      "Share the account root credentials with the vendor that hosts the public chatbot"
+      "Store the chatbot administrator password in a shared wiki page so vendor engineers can troubleshoot sessions faster"
     ],
     "correct": 0,
     "explain": "Macie/Comprehend on ingest plus Guardrails at inference block PII in both directions. Strongest distractor: \"Run Macie bucket scans weekly on ingest storage and rely on spreadsheet reviews with no Guardrails PII masking on model responses\" — Macie on ingest alone does not block PII appearing in generated responses.",
@@ -157,7 +157,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "Data validation pipelines",
     "q": "Complex PDF diagrams fail ingestion. Resilient processing uses:",
     "options": [
-      "Ignore failed PDF ingest jobs and leave diagrams out of the Knowledge Base index",
+      "Ignore failed PDF ingest jobs and keep diagram pages outside the Knowledge Base index",
       "Bedrock Knowledge Bases with OCR/layout parsing, DLQ/retry on failed documents",
       "Delete the source S3 bucket when a diagram PDF fails to parse during ingestion",
       "Accept plain-text uploads and reject PDFs that contain diagrams or scanned pages"

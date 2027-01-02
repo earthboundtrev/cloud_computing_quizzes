@@ -58,9 +58,9 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "When a Bedrock Agents Classic agent uses a Knowledge Base, it:",
     "options": [
-      "Call action groups and forgo Knowledge Base retrieve results on each turn",
+      "Route every user turn through action groups while the Knowledge Base retrieve step stays disabled in the agent graph",
       "Can retrieve from the Knowledge Base and optionally call action groups",
-      "Stream tokens and forgo both retrieval and tool invocation for the session",
+      "Stream tokens to the client while retrieval and tool invocation stay disabled for the entire agent session",
       "Bind the agent to a single embedding model with no tool schema attached"
     ],
     "correct": 1,
@@ -115,7 +115,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Two embedding models queried in parallel with no lexical index",
       "Keyword (e.g., BM25) and semantic (vector) search",
       "Dense vector search with keyword indexes disabled",
-      "Keyword search with dense vectors left out of the Knowledge Base index"
+      "Keyword search backed by a lexical index while dense vectors are not written to the Knowledge Base vector store"
     ],
     "correct": 1,
     "explain": "Hybrid = keyword + vector; improves retrieval when exact terms or semantics matter.",
@@ -130,7 +130,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "Agent memory (session state) in Bedrock Agents (Agents Classic) is used to:",
     "options": [
-      "Store embeddings for the current utterance and leave prior turns out of session state",
+      "Store embeddings for the current utterance only while prior dialogue turns are not persisted in session state",
       "Persist conversation context across turns in the agent session",
       "Cache the last model completion and ignore session identifiers",
       "Log action-group traces without retaining dialogue state"
@@ -640,7 +640,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Sending a single unrelated document as the entire context window"
     ],
     "correct": 1,
-    "explain": "Strong retrieval + source attribution and “answer only from context” prompts reduce hallucination.",
+    "explain": "Strong retrieval + source attribution and “answer only from context” prompts reduce hallucination. Strongest distractor: \"Increasing top-p and leaving retrieved passages out of the prompt\" — retrieval context must be in the prompt for grounded answers.",
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
@@ -1140,7 +1140,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "options": [
       "Keep the call inside one Lambda invocation past the configured timeout",
       "Step Functions + Lambda (or ECS/Fargate) to orchestrate long runs",
-      "Put API Gateway in front and leave the Lambda timeout value unchanged",
+      "Put API Gateway in front and keep the Lambda timeout value unchanged while throttling continues",
       "Switch the long-running job to on-demand interactive chat completions"
     ],
     "correct": 1,
