@@ -372,7 +372,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Switch to the smallest model even when the production task needs the current model"
     ],
     "correct": 0,
-    "explain": "Prompt-maintenance failures need template tests and version comparison before broader model changes. Strongest distractor: \"Delete the Knowledge Base to reduce retrieve calls during the marketing launch window\" — a template regression is diagnosed with prompt tests, not custom-model retraining.",
+    "explain": "Prompt-maintenance failures need template tests and version comparison before broader model changes. Strongest distractor: \"Delete the Knowledge Base to reduce retrieve calls during the marketing launch window and retrain the foundation model on SKU samples\" — a template regression is diagnosed with prompt tests, not custom-model retraining.",
     "sub": "5.2.5",
     "reviewed13": true
   },
@@ -888,7 +888,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Switch the agent to a random Region after each failed action-group Lambda call and keep invoking the older prompt version ARN"
     ],
     "correct": 0,
-    "explain": "Prompt maintenance requires the runtime to reference the approved version ARN with CI gates that catch stale references. Strongest distractor: \"Switch the agent to a random Region after each failed action-group Lambda call\" — Region hopping does not fix a stale prompt version ARN in the runtime configuration.",
+    "explain": "Prompt maintenance requires the runtime to reference the approved version ARN with CI gates that catch stale references. Strongest distractor: \"Switch the agent to a random Region after each failed action-group Lambda call and keep invoking the older prompt version ARN\" — Region hopping does not fix a stale prompt version ARN in the runtime configuration.",
     "sub": "5.2.5",
     "reviewed13": true
   },
@@ -1988,7 +1988,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Remove Guardrails so the model answers deletion questions from parametric memory"
     ],
     "correct": 0,
-    "explain": "Per-customer tagging plus targeted sync/removal supports erasure without wiping unrelated data.",
+    "explain": "Per-customer tagging plus targeted sync/removal supports erasure without wiping unrelated data. Strongest distractor: \"Wait for the next full re-embed of all buckets regardless of tenant scope or deadline\" — full re-embeds cannot meet a twenty-four-hour per-customer erasure SLA.",
     "sub": "5.2.2",
     "reviewed13": true
   },
@@ -4062,7 +4062,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       0,
       1
     ],
-    "explain": "Edge-case replay plus field-drop alarms catch prompt regressions that fluent previews miss. Strongest distractor: \"A rule that prompt authors self-certify quality in chat and skip replay of known edge failures\" — self-certification does not exercise the empty-attachment failures already seen."
+    "explain": "Edge-case replay plus field-drop alarms catch prompt regressions that fluent previews miss. Strongest distractor: \"A rule that prompt authors self-certify quality in chat and forgo replay of known edge failures\" — self-certification does not exercise the empty-attachment failures already seen."
   },
   {
     "id": "genai-ramp-192",
@@ -4272,7 +4272,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Switch to 256 dimensions in production immediately and measure recall after catalog launch while skipping the two-point recall tolerance check"
     ],
     "correct": 0,
-    "explain": "Embedding dimension is a measured tradeoff; labeled recall tests decide whether a smaller index is safe. Strongest distractor: \"Switch to 256 dimensions in production immediately and measure recall after catalog freeze\" — production misses are a late and costly way to discover a recall regression."
+    "explain": "Embedding dimension is a measured tradeoff; labeled recall tests decide whether a smaller index is safe. Strongest distractor: \"Switch to 256 dimensions in production immediately and measure recall after catalog freeze while labeled technical query benchmarks stay undefined\" — production misses are a late and costly way to discover a recall regression."
   },
   {
     "id": "genai-ramp-202",
@@ -4372,7 +4372,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Copy adapter weights into the client application bundle and run inference on each user device while SageMaker endpoint canaries stay disabled"
     ],
     "correct": 0,
-    "explain": "SageMaker registry, canary, and rollback cover adapter lifecycle when Bedrock import is not approved. Strongest distractor: \"Copy adapter weights into the client application bundle and run inference on each user device without SageMaker endpoint canaries\" — skipping registry and canary removes the rollback path toxicity alarms need."
+    "explain": "SageMaker registry, canary, and rollback cover adapter lifecycle when Bedrock import is not approved. Strongest distractor: \"Copy adapter weights into the client application bundle and run inference on each user device while SageMaker endpoint canaries stay disabled\" — skipping registry and canary removes the rollback path toxicity alarms need."
   },
   {
     "id": "genai-ramp-207",
@@ -5323,7 +5323,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "A single shared IAM user for all six accounts to simplify ownership records"
     ],
     "correct": 0,
-    "explain": "An organization standard with owners and logging rules creates consistent oversight. Strongest distractor: \"Suggest each Bedrock account drafts private GenAI rules and waits for risk sign-off\" — optional local rules recreate the inconsistent governance risk already found."
+    "explain": "An organization standard with owners and logging rules creates consistent oversight. Strongest distractor: \"Suggest each Bedrock account drafts private GenAI rules and waits for risk sign-off while no corporate logging or model-approval standard is published\" — optional local rules recreate the inconsistent governance risk already found."
   },
   {
     "id": "genai-ramp-253",
@@ -5639,7 +5639,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Watch end-to-end travel-planner latency and drop tool-call failure metrics from dashboards"
     ],
     "correct": 0,
-    "explain": "Tool-level metrics and baselines make multi-agent loops visible. Strongest distractor: \"Log tool calls to a shared spreadsheet after each failure instead of structured metrics in CloudWatch\" — aggregate latency does not identify the hotel-tool loop."
+    "explain": "Tool-level metrics and baselines make multi-agent loops visible. Strongest distractor: \"Log tool calls to a shared spreadsheet after each failure in place of structured metrics in CloudWatch\" — aggregate latency does not identify the hotel-tool loop."
   },
   {
     "id": "genai-ramp-269",
@@ -5701,7 +5701,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Raise Bedrock temperature so slower retrieve results still produce fluent answers for end users"
     ],
     "correct": 0,
-    "explain": "Vector-store health metrics and a mapping rollback address the retrieve regression. Strongest distractor: \"Ignore rejected searches because Knowledge Base sync jobs still report SUCCESS in the Bedrock console\" — successful sync does not mean query latency or rejects are healthy."
+    "explain": "Vector-store health metrics and a mapping rollback address the retrieve regression. Strongest distractor: \"Discount rejected searches because Knowledge Base sync jobs still report SUCCESS in the Bedrock console\" — successful sync does not mean query latency or rejects are healthy."
   },
   {
     "id": "genai-ramp-272",
@@ -6025,7 +6025,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Publish draft prompts to production when playground output looks fluent with no rating review of the three-step troubleshooting format"
     ],
     "correct": 0,
-    "explain": "Iterative prompt enhancement uses real failure examples while preserving the output contract reviewers depend on. Strongest distractor: \"Drop the three-step format whenever ratings fall so authors can publish longer narratives\" — removing the format destroys the reboot structure support leads asked to keep."
+    "explain": "Iterative prompt enhancement uses real failure examples while preserving the output contract reviewers depend on. Strongest distractor: \"Drop the three-step format whenever ratings fall so authors can publish longer narratives and never fold counter-examples from low-rated chats into revisions\" — removing the format destroys the reboot structure support leads asked to keep."
   },
   {
     "id": "genai-ramp-149",
@@ -6081,7 +6081,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Fail open to a public InvokeModel endpoint whenever the VPN monitor reports packet loss while SQS buffering stays off for failed InvokeModel requests"
     ],
     "correct": 0,
-    "explain": "Queue-and-retry with explicit degraded UX preserves governance while Regional Bedrock stays authoritative when the link is up. Strongest distractor: \"Copy foundation model weights onto each tablet and run inference locally with a shared plant-floor password\" — unmanaged local weights break centralized IAM, KMS, and model approval controls."
+    "explain": "Queue-and-retry with explicit degraded UX preserves governance while Regional Bedrock stays authoritative when the link is up. Strongest distractor: \"Copy foundation model weights onto each tablet and run inference locally with a shared plant-floor password while IAM and KMS stay centralized in the Region\" — unmanaged local weights break centralized IAM, KMS, and model approval controls."
   },
   {
     "id": "genai-ramp-291",
@@ -6124,7 +6124,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Clear conversation history after each turn so long sessions do not accumulate stored context across twelve-hour support chats"
     ],
     "correct": 0,
-    "explain": "Agents Classic memory keeps session attributes across turns and cold starts instead of volatile process state. Strongest distractor: \"Store the case number only in the user browser and trust the client to resend it after every cold start\" — client-only state is tamperable and breaks when users switch devices mid-case."
+    "explain": "Agents Classic memory keeps session attributes across turns and cold starts instead of volatile process state. Strongest distractor: \"Store the case number only in the user browser and trust the client to resend it after every cold start when Lambda cold-starts discard process memory\" — client-only state is tamperable and breaks when users switch devices mid-case."
   },
   {
     "id": "genai-ramp-293",
@@ -6143,7 +6143,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Store wiki HTML in DynamoDB items that lack embeddings and call InvokeModel with manual copy-paste context from operators each business day"
     ],
     "correct": 0,
-    "explain": "Knowledge Bases connect managed document stores and wikis with incremental sync and scoped retrieval. Strongest distractor: \"Copy every wiki page into a public S3 bucket weekly and point RetrieveAndGenerate at the bucket ACL\" — public copies break tenant isolation and defeat incremental governed connectors."
+    "explain": "Knowledge Bases connect managed document stores and wikis with incremental sync and scoped retrieval. Strongest distractor: \"Copy every wiki page into a public S3 bucket weekly and point RetrieveAndGenerate at the bucket ACL while SharePoint tenant scopes and incremental sync stay unconfigured\" — public copies break tenant isolation and defeat incremental governed connectors."
   },
   {
     "id": "genai-ramp-294",
@@ -6162,7 +6162,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Paste prompts into Lambda environment variables with no version history in place of Prompt Management versions"
     ],
     "correct": 0,
-    "explain": "Prompt Management deployment gates pair regression-tested versions with IAM-controlled promotion and retained sign-off evidence. Strongest distractor: \"Paste prompts into Lambda environment variables with no version history rather than Prompt Management versions\" — environment variables remove versioned approval evidence legal requested."
+    "explain": "Prompt Management deployment gates pair regression-tested versions with IAM-controlled promotion and retained sign-off evidence. Strongest distractor: \"Paste prompts into Lambda environment variables with no version history in place of Prompt Management versions\" — environment variables remove versioned approval evidence legal requested."
   },
   {
     "id": "genai-ramp-295",
@@ -6181,7 +6181,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
       "Delete prior prompt versions so engineers cannot compare the variable regression offline"
     ],
     "correct": 0,
-    "explain": "Prompt troubleshooting starts by aligning template variables with runtime payloads and replaying golden invoices. Strongest distractor: \"Fine-tune the foundation model on invoice PDFs because template variables cannot affect numeric totals\" — the model succeeded; the blank totals come from an unset template variable."
+    "explain": "Prompt troubleshooting starts by aligning template variables with runtime payloads and replaying golden invoices. Strongest distractor: \"Fine-tune the foundation model on invoice PDFs because template variables cannot affect numeric totals even when CloudWatch shows clean InvokeModel calls\" — the model succeeded; the blank totals come from an unset template variable."
   },
   {
     "id": "genai-ramp-288",
