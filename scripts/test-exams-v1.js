@@ -12,6 +12,27 @@ const vm = require('vm');
 
 const ROOT = path.join(__dirname, '..');
 
+/** Local-calendar YYYY-MM-DD `daysAhead` days after today (exam-target wall-clock tests). */
+function futureLocalYmd(daysAhead) {
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() + daysAhead);
+  return (
+    d.getFullYear() +
+    '-' +
+    String(d.getMonth() + 1).padStart(2, '0') +
+    '-' +
+    String(d.getDate()).padStart(2, '0')
+  );
+}
+
+const EXAM_FUTURE_A = futureLocalYmd(180);
+const EXAM_FUTURE_B = futureLocalYmd(200);
+const EXAM_FUTURE_C = futureLocalYmd(220);
+const EXAM_FUTURE_D = futureLocalYmd(240);
+const EXAM_FUTURE_E = futureLocalYmd(260);
+const EXAM_FUTURE_G = futureLocalYmd(300);
+
 function loadPersist() {
   delete require.cache[require.resolve(path.join(ROOT, 'exams-persist.js'))];
   return require(path.join(ROOT, 'exams-persist.js'));
@@ -105,7 +126,7 @@ pending.push(
     return persist
       .setExamTarget({
         quizId: 'az900',
-        dateYmd: '2027-06-01',
+        dateYmd: EXAM_FUTURE_C,
         targetPct: 72,
         setAt: '2026-06-01',
         localStorage: ls,
@@ -113,10 +134,10 @@ pending.push(
       })
       .then(function () {
         let state = persist.stateFromRaw(ls.getItem(persist.STORAGE_KEY));
-        assert.strictEqual(persist.getActiveRecord(state, 'az900').date, '2027-06-01');
+        assert.strictEqual(persist.getActiveRecord(state, 'az900').date, EXAM_FUTURE_C);
         return persist.setExamTarget({
           quizId: 'az900',
-          dateYmd: '2027-07-04',
+          dateYmd: EXAM_FUTURE_D,
           targetPct: 80,
           setAt: '2026-06-02',
           localStorage: ls,
@@ -181,26 +202,26 @@ pending.push(
 
 pending.push(
   test('merge later setAt wins per quiz', function () {
-    const a = { date: '2027-01-01', targetPct: 70, setAt: '2026-01-01' };
-    const b = { date: '2027-02-01', targetPct: 75, setAt: '2026-01-02' };
+    const a = { date: EXAM_FUTURE_A, targetPct: 70, setAt: '2026-01-01' };
+    const b = { date: EXAM_FUTURE_B, targetPct: 75, setAt: '2026-01-02' };
     const merged = persist.mergeQuizEntry(a, b);
-    assert.strictEqual(merged.date, '2027-02-01');
+    assert.strictEqual(merged.date, EXAM_FUTURE_B);
   })
 );
 
 pending.push(
   test('same-day edit incoming wins tie on setAt', function () {
-    const stale = { date: '2027-01-01', targetPct: 70, setAt: '2026-06-01' };
-    const newer = { date: '2027-06-15', targetPct: 80, setAt: '2026-06-01' };
+    const stale = { date: EXAM_FUTURE_A, targetPct: 70, setAt: '2026-06-01' };
+    const newer = { date: EXAM_FUTURE_G, targetPct: 80, setAt: '2026-06-01' };
     const merged = persist.mergeQuizEntry(stale, newer);
-    assert.strictEqual(merged.date, '2027-06-15');
+    assert.strictEqual(merged.date, EXAM_FUTURE_G);
   })
 );
 
 pending.push(
   test('same-day storage merge keeps tombstone over stale set', function () {
     const oldVal = JSON.stringify({
-      az900: { date: '2027-01-01', targetPct: 70, setAt: '2026-06-01' }
+      az900: { date: EXAM_FUTURE_A, targetPct: 70, setAt: '2026-06-01' }
     });
     const newVal = JSON.stringify({
       az900: { cleared: true, setAt: '2026-06-01' }
@@ -213,7 +234,7 @@ pending.push(
 
 pending.push(
   test('tombstone beats stale set', function () {
-    const stale = { date: '2027-01-01', targetPct: 70, setAt: '2026-01-01' };
+    const stale = { date: EXAM_FUTURE_A, targetPct: 70, setAt: '2026-01-01' };
     const tomb = { cleared: true, setAt: '2026-01-02' };
     const merged = persist.mergeQuizEntry(stale, tomb);
     assert.strictEqual(merged.cleared, true);
@@ -228,7 +249,7 @@ pending.push(
 
 pending.push(
   test('downgrade-safe legacy JSON does not throw', function () {
-    const legacy = { az900: { date: '2027-01-01', targetPct: 70, setAt: '2026-01-01' } };
+    const legacy = { az900: { date: EXAM_FUTURE_A, targetPct: 70, setAt: '2026-01-01' } };
     assert.doesNotThrow(function () {
       persist.stateFromRaw(JSON.stringify(legacy));
     });
@@ -242,7 +263,7 @@ pending.push(
     assert.ok(registry.shouldKeepOnUpdate(key));
     assert.ok(registry.shouldDeleteOnDelete(key));
     const ls = new LocalStorageMock();
-    ls.setItem(key, JSON.stringify({ az900: { date: '2027-01-01', targetPct: 70, setAt: '2026-01-01' } }));
+    ls.setItem(key, JSON.stringify({ az900: { date: EXAM_FUTURE_A, targetPct: 70, setAt: '2026-01-01' } }));
     const exp = registry.collectExportableLocalStorage(ls);
     assert.ok(Object.prototype.hasOwnProperty.call(exp, key));
     registry.clearLocalStorageForDelete(ls);
@@ -287,11 +308,11 @@ pending.push(
 pending.push(
   test('import normalizes out-of-range targetPct on load', function () {
     const norm = persist.normalizeState({
-      az900: { date: '2027-01-01', targetPct: 150, setAt: '2026-01-01' }
+      az900: { date: EXAM_FUTURE_A, targetPct: 150, setAt: '2026-01-01' }
     });
     assert.strictEqual(persist.getActiveRecord(norm, 'az900').targetPct, 100);
     const low = persist.normalizeState({
-      az900: { date: '2027-01-01', targetPct: -5, setAt: '2026-01-01' }
+      az900: { date: EXAM_FUTURE_A, targetPct: -5, setAt: '2026-01-01' }
     });
     assert.strictEqual(persist.getActiveRecord(low, 'az900').targetPct, 0);
   })
@@ -318,7 +339,7 @@ pending.push(
     return persist
       .setExamTarget({
         quizId: 'az900',
-        dateYmd: '2027-06-01',
+        dateYmd: EXAM_FUTURE_C,
         targetPct: 72,
         setAt: '2026-06-01',
         localStorage: ls,
@@ -343,7 +364,7 @@ pending.push(
     return p
       .setExamTarget({
         quizId: 'az900',
-        dateYmd: '2027-06-01',
+        dateYmd: EXAM_FUTURE_C,
         targetPct: 72,
         setAt: '2026-06-01',
         localStorage: ls,
@@ -379,7 +400,7 @@ pending.push(
       storageKey: persist.STORAGE_KEY,
       patch: {
         quizId: 'az900',
-        record: { date: '2027-01-01', targetPct: 70, setAt: '2026-01-01' }
+        record: { date: EXAM_FUTURE_A, targetPct: 70, setAt: '2026-01-01' }
       }
     });
     assert.strictEqual(merge.peekKeyedRecords(persist.STORAGE_KEY).length, 1);
@@ -404,7 +425,7 @@ function runBroadcastAfterWriteTests() {
   return p
     .setExamTarget({
       quizId: 'az900',
-      dateYmd: '2027-06-01',
+      dateYmd: EXAM_FUTURE_C,
       targetPct: 72,
       setAt: '2026-06-01',
       localStorage: lsOk,
@@ -419,7 +440,7 @@ function runBroadcastAfterWriteTests() {
       return p
         .setExamTarget({
           quizId: 'az900',
-          dateYmd: '2027-08-01',
+          dateYmd: EXAM_FUTURE_E,
           targetPct: 80,
           setAt: '2026-06-02',
           localStorage: lsFail,

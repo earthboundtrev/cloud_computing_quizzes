@@ -147,6 +147,7 @@ jobs:
         node scripts/test-aws-genai-migration.js
         node scripts/test-repeated-sentence-lint.js
         node scripts/test-aws-genai-retired-srs.js
+        node scripts/test-aws-genai-import-retired-mastery.js
         node scripts/lint-aws-genai-bank-pollution.js --ci
         node scripts/lint-aws-genai-refs.js --ci
         node scripts/test-quiz-engine-retired-boot.js
@@ -156,6 +157,9 @@ jobs:
         node scripts/test-srs-retired-replace-mastered.js
         node scripts/test-srs-merge-retired-mastered.js
         node scripts/test-aws-genai-boot-review-ux.js
+        node scripts/test-aws-genai-skills.js
+        node scripts/lint-aws-genai-explain.js --ci
+        node scripts/lint-aws-genai-links.js --ci
 
     - name: Check service worker precache
       run: node scripts/check-sw-precache.js

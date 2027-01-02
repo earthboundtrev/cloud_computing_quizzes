@@ -12,13 +12,25 @@ const { execFileSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
 const re = require('../readiness-engine.js');
+const catalogPath = path.join(ROOT, 'readiness-catalog.js');
 
+const committed = fs.readFileSync(catalogPath, 'utf8');
 execFileSync(process.execPath, [path.join(__dirname, 'build-readiness-catalog.js')], {
   cwd: ROOT,
   stdio: 'pipe',
 });
+const generated = fs.readFileSync(catalogPath, 'utf8');
+if (committed !== generated) {
+  fs.writeFileSync(catalogPath, committed, 'utf8');
+  console.error(
+    'readiness-catalog.js is out of date (committed file differs from scripts/build-readiness-catalog.js).',
+  );
+  console.error('Run: node scripts/build-readiness-catalog.js');
+  console.error('Then commit readiness-catalog.js with your bank/tag changes.');
+  process.exit(1);
+}
 
-const src = fs.readFileSync(path.join(ROOT, 'readiness-catalog.js'), 'utf8');
+const src = committed;
 const vm = require('vm');
 const ctx = { window: {} };
 vm.runInNewContext(src, ctx);

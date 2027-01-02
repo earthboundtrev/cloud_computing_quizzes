@@ -5,8 +5,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "To keep agent behavior consistent and controllable, you should:",
     "options": [
       "Rely on the default foundation-model temperature and skip agent instructions",
-      "Configure instructions (system prompt) and guardrails",
-      "Attach one action group and omit Guardrails on the agent alias",
+      "Configure agent instructions through the system prompt and Guardrails",
+      "Attach one action group and leave Guardrails off the agent alias",
       "Enable response streaming and leave the agent system prompt empty"
     ],
     "correct": 1,
@@ -14,7 +14,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.1",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0012"
+    "id": "genai-main-0012",
+    "sub": "2.1.3"
   },
   {
     "mode": "exam",
@@ -22,7 +23,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "For a production GenAI app that must scale with traffic, a common pattern is:",
     "options": [
       "A single EC2 instance with a hard-coded InvokeModel loop and no autoscaling",
-      "API Gateway + Lambda (or container) invoking Bedrock",
+      "API Gateway plus Lambda or a container service that invokes Bedrock",
       "A SageMaker notebook endpoint that operators start by hand each morning",
       "Nightly Bedrock batch jobs polled by the browser for interactive chat"
     ],
@@ -30,8 +31,9 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "API Gateway + Lambda/container calling Bedrock = serverless, scalable; add caching and throttling as needed.",
     "obj": "2.2",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
-    "id": "genai-main-0017"
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "id": "genai-main-0017",
+    "sub": "2.2.1"
   },
   {
     "mode": "exam",
@@ -41,23 +43,24 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Host Bedrock Guardrails inside the SageMaker JumpStart model catalog",
       "Deploy and fine-tune open-source FMs (e.g., Llama) on SageMaker",
       "Replace Knowledge Base ingestion with JumpStart canvas dashboards",
-      "Run Bedrock Agents exclusively through JumpStart solution templates"
+      "Run Bedrock Agents Classic workloads exclusively through JumpStart solution templates"
     ],
     "correct": 1,
     "explain": "JumpStart = deploy pre-built models (including LLMs) and fine-tune; alternative to Bedrock for bring-your-own.",
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0018"
+    "id": "genai-main-0018",
+    "sub": "2.2.1"
   },
   {
     "mode": "exam",
     "topic": "Agentic AI integrations",
-    "q": "When a Bedrock Agent uses a Knowledge Base, it:",
+    "q": "When a Bedrock Agents Classic agent uses a Knowledge Base, it:",
     "options": [
-      "Call action groups and ignore Knowledge Base retrieve results on each turn",
+      "Route every user turn through action groups while the Knowledge Base retrieve step stays disabled in the agent graph",
       "Can retrieve from the Knowledge Base and optionally call action groups",
-      "Stream tokens and skip both retrieval and tool invocation for the session",
+      "Stream tokens to the client while retrieval and tool invocation stay disabled for the entire agent session",
       "Bind the agent to a single embedding model with no tool schema attached"
     ],
     "correct": 1,
@@ -65,7 +68,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0023"
+    "id": "genai-main-0023",
+    "sub": "2.1.1"
   },
   {
     "mode": "exam",
@@ -81,8 +85,9 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Provisioned Throughput = dedicated capacity, predictable latency; SageMaker = custom models with dedicated instances.",
     "obj": "2.2",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
-    "id": "genai-main-0026"
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "id": "genai-main-0026",
+    "sub": "2.2.1"
   },
   {
     "mode": "exam",
@@ -90,7 +95,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "To trace and debug Bedrock invocations in production, you can use:",
     "options": [
       "CloudWatch Logs alone with no distributed traces across the API path",
-      "AWS X-Ray (and CloudWatch) for tracing and metrics",
+      "AWS X-Ray traces plus CloudWatch metrics for the Bedrock API path",
       "Guardrails intervention counts as the only production debug signal",
       "Knowledge Base sync job history without invocation traces"
     ],
@@ -98,8 +103,9 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "X-Ray = trace requests across services; CloudWatch = logs and metrics; use both for observability.",
     "obj": "4.3",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
-    "id": "genai-main-0027"
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "id": "genai-main-0027",
+    "sub": "4.3.1"
   },
   {
     "mode": "exam",
@@ -109,21 +115,22 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Two embedding models queried in parallel with no lexical index",
       "Keyword (e.g., BM25) and semantic (vector) search",
       "Dense vector search with keyword indexes disabled",
-      "Keyword search with embeddings omitted from the Knowledge Base"
+      "Keyword search backed by a lexical index while dense vectors are not written to the Knowledge Base vector store"
     ],
     "correct": 1,
     "explain": "Hybrid = keyword + vector; improves retrieval when exact terms or semantics matter.",
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-main-0029"
+    "id": "genai-main-0029",
+    "sub": "1.5.4"
   },
   {
     "mode": "exam",
     "topic": "Agentic AI integrations",
-    "q": "Agent memory (session state) in Bedrock Agents is used to:",
+    "q": "Agent memory (session state) in Bedrock Agents (Agents Classic) is used to:",
     "options": [
-      "Store embeddings for the current utterance and drop prior turns",
+      "Store embeddings for the current utterance only while prior dialogue turns are not persisted in session state",
       "Persist conversation context across turns in the agent session",
       "Cache the last model completion and ignore session identifiers",
       "Log action-group traces without retaining dialogue state"
@@ -133,7 +140,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0030"
+    "id": "genai-main-0030",
+    "sub": "2.1.1"
   },
   {
     "mode": "exam",
@@ -150,11 +158,12 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0034"
+    "id": "genai-main-0034",
+    "sub": "2.2.1"
   },
   {
     "mode": "exam",
-    "topic": "Retrieval mechanisms",
+    "topic": "Vector store solutions",
     "q": "Metadata filtering in a Knowledge Base query allows you to:",
     "options": [
       "Filter retrieve results by document byte size after ranking completes on the index",
@@ -164,18 +173,19 @@ window.QUESTION_BANK_AWS_GENAI = [
     ],
     "correct": 1,
     "explain": "Metadata filters = narrow retrieval to chunks that match key-value filters; improves relevance.",
-    "obj": "1.5",
+    "obj": "1.4",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-main-0036"
+    "id": "genai-main-0036",
+    "sub": "1.4.2"
   },
   {
     "mode": "exam",
     "topic": "Agentic AI integrations",
-    "q": "Prepared prompts (prompt templates) in Bedrock Agents help with:",
+    "q": "Prepared prompts (prompt templates) in Bedrock Agents (Agents Classic) help with:",
     "options": [
       "Invocation logging with no reusable prompt variables",
-      "Consistent, reusable prompt structure and variables",
+      "Consistent reusable prompt structure with named template variables",
       "Response streaming with a different prompt body on every call",
       "Action groups that embed a new instruction string per request"
     ],
@@ -184,7 +194,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0037"
+    "id": "genai-main-0037",
+    "sub": "2.1.2"
   },
   {
     "mode": "exam",
@@ -192,7 +203,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "CloudWatch metrics for Bedrock can include:",
     "options": [
       "S3 bucket size and Glacier restore counts for prompt archives",
-      "Invocation count, latency, errors (by model, account)",
+      "Invocation count, latency, and errors by model and account",
       "OpenSearch shard counts with no Bedrock invocation metrics",
       "Guardrail version numbers without latency or error series"
     ],
@@ -200,12 +211,13 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Bedrock emits metrics (Invocations, InvocationLatency, etc.); use for monitoring and alarms.",
     "obj": "4.3",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
-    "id": "genai-main-0039"
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "id": "genai-main-0039",
+    "sub": "4.3.1"
   },
   {
     "mode": "exam",
-    "topic": "Retrieval mechanisms",
+    "topic": "Vector store solutions",
     "q": "When ingestion runs for a Bedrock Knowledge Base, it:",
     "options": [
       "Deletes source objects from S3 after a successful embedding write completes",
@@ -215,10 +227,11 @@ window.QUESTION_BANK_AWS_GENAI = [
     ],
     "correct": 1,
     "explain": "Ingestion = read from data source, chunk, embed, store in vector store; run on schedule or on-demand.",
-    "obj": "1.5",
+    "obj": "1.4",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-main-0041"
+    "id": "genai-main-0041",
+    "sub": "1.4.5"
   },
   {
     "mode": "exam",
@@ -226,7 +239,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "Agent validation in Bedrock helps:",
     "options": [
       "Estimate monthly Bedrock spend before any functional test cases",
-      "Test the agent (e.g., test cases) before deployment",
+      "Test the agent with documented test cases before deployment",
       "Confirm streaming works and skip tool and Knowledge Base tests",
       "Attach action groups in production without a validation run"
     ],
@@ -234,8 +247,9 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Validation = run test cases against the agent; ensure it behaves as expected before release.",
     "obj": "2.1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
-    "id": "genai-main-0042"
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "id": "genai-main-0042",
+    "sub": "2.1.3"
   },
   {
     "mode": "exam",
@@ -251,12 +265,13 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Blue/green or canary = release new version to a subset; validate before full rollout.",
     "obj": "2.2",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
-    "id": "genai-main-0044"
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "id": "genai-main-0044",
+    "sub": "2.2.1"
   },
   {
     "mode": "exam",
-    "topic": "Foundation model selection",
+    "topic": "FM API integrations",
     "q": "Converse API in Bedrock provides:",
     "options": [
       "Single-turn InvokeModel bodies with a vendor-specific JSON schema per model",
@@ -266,10 +281,11 @@ window.QUESTION_BANK_AWS_GENAI = [
     ],
     "correct": 1,
     "explain": "Converse API = multi-turn chat; send message history, optional tool config; simpler than raw InvokeModel for chat.",
-    "obj": "1.2",
+    "obj": "2.4",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-main-0046"
+    "id": "genai-main-0046",
+    "sub": "2.4.1"
   },
   {
     "mode": "exam",
@@ -278,7 +294,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "options": [
       "Raise token spend by sending every retrieved chunk to the model",
       "Improve relevance by scoring and selecting the best chunks",
-      "Cut retrieve latency by dropping scores and keeping random chunks",
+      "Cut retrieve latency by discarding relevance scores and keeping random chunks",
       "Shrink prompts by discarding citation metadata after retrieve"
     ],
     "correct": 1,
@@ -286,12 +302,13 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0047"
+    "id": "genai-main-0047",
+    "sub": "1.5.4"
   },
   {
     "mode": "exam",
     "topic": "Agentic AI integrations",
-    "q": "Orchestration in a Bedrock Agent refers to:",
+    "q": "Orchestration in a Bedrock Agents Classic agent refers to:",
     "options": [
       "Streaming tokens from a single InvokeModel call with no tools",
       "Coordinating model calls, retrieval, and tool use in a loop",
@@ -303,11 +320,12 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.1",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0048"
+    "id": "genai-main-0048",
+    "sub": "2.1.2"
   },
   {
     "mode": "exam",
-    "topic": "Monitoring systems",
+    "topic": "Evaluation systems",
     "q": "Evaluating a GenAI application in production should include:",
     "options": [
       "P95 latency with no quality, safety, or user-feedback signals",
@@ -317,14 +335,15 @@ window.QUESTION_BANK_AWS_GENAI = [
     ],
     "correct": 1,
     "explain": "Evaluate quality (relevance, correctness), safety (guardrails), and operational metrics (latency, cost).",
-    "obj": "4.3",
+    "obj": "5.1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
-    "id": "genai-main-0050"
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "id": "genai-main-0050",
+    "sub": "5.1.2"
   },
   {
     "mode": "exam",
-    "topic": "Foundation model selection",
+    "topic": "Application performance",
     "q": "Batch inference in Bedrock is suited for:",
     "options": [
       "Interactive chat sessions that need sub-second first-token latency",
@@ -334,19 +353,20 @@ window.QUESTION_BANK_AWS_GENAI = [
     ],
     "correct": 1,
     "explain": "Batch = process many inputs asynchronously; lower priority, cost-effective for bulk workloads.",
-    "obj": "1.2",
+    "obj": "4.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
-    "id": "genai-main-0051"
+    "id": "genai-main-0051",
+    "sub": "4.2.3"
   },
   {
     "mode": "exam",
     "topic": "Retrieval mechanisms",
     "q": "Source attribution in RAG responses helps with:",
     "options": [
-      "Lowering embedding storage cost by dropping source document identifiers",
+      "Lowering embedding storage cost by leaving source document identifiers out of stored vectors",
       "Showing which documents supported the answer (trust, compliance)",
-      "Reducing retrieve latency by omitting citation payloads from the API",
+      "Reducing retrieve latency by leaving citation payloads out of the API response",
       "Selecting an embedding model based on citation font size in the UI"
     ],
     "correct": 1,
@@ -354,7 +374,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-main-0052"
+    "id": "genai-main-0052",
+    "sub": "1.5.3"
   },
   {
     "mode": "exam",
@@ -371,11 +392,12 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0054"
+    "id": "genai-main-0054",
+    "sub": "2.2.2"
   },
   {
     "mode": "exam",
-    "topic": "Foundation model selection",
+    "topic": "FM API integrations",
     "q": "What is the main benefit of using the Converse API instead of raw InvokeModel for chat?",
     "options": [
       "Lower per-token prices because Converse bypasses Bedrock usage billing entirely",
@@ -385,10 +407,11 @@ window.QUESTION_BANK_AWS_GENAI = [
     ],
     "correct": 1,
     "explain": "Converse API uses a unified message format and handles history, tools, and streaming more easily.",
-    "obj": "1.2",
+    "obj": "2.4",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-main-0058"
+    "id": "genai-main-0058",
+    "sub": "2.4.2"
   },
   {
     "mode": "comparison",
@@ -405,11 +428,12 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "1.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
-    "id": "genai-main-0059"
+    "id": "genai-main-0059",
+    "sub": "1.2.1"
   },
   {
     "mode": "exam",
-    "topic": "Foundation model selection",
+    "topic": "FM API integrations",
     "q": "When invoking a model with streaming, the client should:",
     "options": [
       "Wait until the full completion arrives before rendering any tokens",
@@ -419,10 +443,11 @@ window.QUESTION_BANK_AWS_GENAI = [
     ],
     "correct": 1,
     "explain": "Streaming = process chunks as they arrive; improves perceived latency and UX for long answers.",
-    "obj": "1.2",
+    "obj": "2.4",
     "level": 2,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
-    "id": "genai-main-0060"
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "id": "genai-main-0060",
+    "sub": "2.4.2"
   },
   {
     "mode": "exam",
@@ -435,15 +460,16 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Embedding selection limited to third-party models hosted outside Bedrock."
     ],
     "correct": 1,
-    "explain": "Application inference profiles point callers at a model or version; Bedrock does not offer a separate “model alias” resource like some other services.",
+    "explain": "Application inference profiles point callers at a model or version; Bedrock does not offer a separate “model alias” resource like some other services. Strongest distractor: \"Changing only the Region in each InvokeModel request with no inference profile.\" — interactive Bedrock callers should use inference profiles or Regional model IDs, not hard-coded container-only strings that bypass profile routing.",
     "obj": "1.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0061"
+    "id": "genai-main-0061",
+    "sub": "1.2.2"
   },
   {
     "mode": "exam",
-    "topic": "Foundation model selection",
+    "topic": "FM API integrations",
     "q": "For long-running embedding or video generation jobs that should not block the caller, which Bedrock invocation style fits best?",
     "options": [
       "Synchronous InvokeModel for every short interactive chat turn in the UI.",
@@ -453,31 +479,33 @@ window.QUESTION_BANK_AWS_GENAI = [
     ],
     "correct": 1,
     "explain": "Asynchronous inference suits supported long-running embedding and video workloads; standard text summarization typically uses synchronous InvokeModel or Converse.",
-    "obj": "1.2",
+    "obj": "2.4",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-main-0063"
+    "id": "genai-main-0063",
+    "sub": "2.4.1"
   },
   {
     "mode": "exam",
-    "topic": "Foundation model selection",
+    "topic": "Cost optimization",
     "q": "To reduce latency for repeated prompts, you can use:",
     "options": [
       "Switch every repeated prompt to a larger foundation model",
-      "Prompt caching (cache common prefix) where supported",
+      "Prompt caching of the common prefix where the model supports it",
       "Move repeated chat traffic onto Bedrock batch inference",
       "Use asynchronous InvokeModel and discard cached prefixes"
     ],
     "correct": 1,
     "explain": "Prompt caching stores a repeated prefix; subsequent requests reuse it for lower latency and cost.",
-    "obj": "1.2",
+    "obj": "4.1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
-    "id": "genai-main-0065"
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "id": "genai-main-0065",
+    "sub": "4.1.1"
   },
   {
     "mode": "exam",
-    "topic": "Retrieval mechanisms",
+    "topic": "Vector store solutions",
     "q": "A Knowledge Base data source can be:",
     "options": [
       "A DynamoDB table as the required Knowledge Base data source",
@@ -487,10 +515,11 @@ window.QUESTION_BANK_AWS_GENAI = [
     ],
     "correct": 1,
     "explain": "Knowledge Bases support S3 and other data sources; sync and chunk during ingestion.",
-    "obj": "1.5",
+    "obj": "1.4",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-main-0066"
+    "id": "genai-main-0066",
+    "sub": "1.4.5"
   },
   {
     "mode": "exam",
@@ -507,7 +536,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-main-0067"
+    "id": "genai-main-0067",
+    "sub": "1.5.3"
   },
   {
     "mode": "comparison",
@@ -524,7 +554,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
-    "id": "genai-main-0068"
+    "id": "genai-main-0068",
+    "sub": "1.5.1"
   },
   {
     "mode": "exam",
@@ -541,11 +572,12 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "1.5",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-main-0069"
+    "id": "genai-main-0069",
+    "sub": "1.5.4"
   },
   {
     "mode": "exam",
-    "topic": "Retrieval mechanisms",
+    "topic": "Vector store solutions",
     "q": "Knowledge Base sync (ingestion) can be triggered:",
     "options": [
       "Once at Knowledge Base creation with no later ingestion runs",
@@ -555,10 +587,11 @@ window.QUESTION_BANK_AWS_GENAI = [
     ],
     "correct": 1,
     "explain": "Ingestion can run on schedule or on-demand; some connectors support event-driven sync.",
-    "obj": "1.5",
+    "obj": "1.4",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-main-0070"
+    "id": "genai-main-0070",
+    "sub": "1.4.5"
   },
   {
     "mode": "exam",
@@ -575,7 +608,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-main-0071"
+    "id": "genai-main-0071",
+    "sub": "1.5.3"
   },
   {
     "mode": "exam",
@@ -592,7 +626,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-main-0072"
+    "id": "genai-main-0072",
+    "sub": "1.5.2"
   },
   {
     "mode": "exam",
@@ -601,15 +636,16 @@ window.QUESTION_BANK_AWS_GENAI = [
     "options": [
       "Raising temperature so the model invents more fluent citations",
       "Retrieving relevant context and asking the model to cite sources",
-      "Increasing top-p and omitting retrieved passages from the prompt",
+      "Increasing top-p and leaving retrieved passages out of the prompt",
       "Sending a single unrelated document as the entire context window"
     ],
     "correct": 1,
-    "explain": "Strong retrieval + source attribution and “answer only from context” prompts reduce hallucination.",
+    "explain": "Strong retrieval + source attribution and “answer only from context” prompts reduce hallucination. Strongest distractor: \"Increasing top-p and leaving retrieved passages out of the prompt\" — retrieval context must be in the prompt for grounded answers.",
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0073"
+    "id": "genai-main-0073",
+    "sub": "1.5.3"
   },
   {
     "mode": "comparison",
@@ -626,7 +662,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "1.4",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-main-0074"
+    "id": "genai-main-0074",
+    "sub": "1.4.1"
   },
   {
     "mode": "exam",
@@ -643,7 +680,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0075"
+    "id": "genai-main-0075",
+    "sub": "1.5.6"
   },
   {
     "mode": "exam",
@@ -660,7 +698,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0076"
+    "id": "genai-main-0076",
+    "sub": "2.1.6"
   },
   {
     "mode": "exam",
@@ -677,12 +716,13 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0077"
+    "id": "genai-main-0077",
+    "sub": "2.1.6"
   },
   {
     "mode": "comparison",
     "topic": "Agentic AI integrations",
-    "q": "Bedrock Agent vs. single InvokeModel call:",
+    "q": "Bedrock Agents Classic agent vs. single InvokeModel call:",
     "options": [
       "No functional difference beyond the API operation name",
       "Agent can do multi-step reasoning, retrieval, and tool use",
@@ -694,7 +734,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.1",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0078"
+    "id": "genai-main-0078",
+    "sub": "2.1.2"
   },
   {
     "mode": "exam",
@@ -710,8 +751,9 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Version and alias let you test in DRAFT then point LIVE to the new version for safe rollout.",
     "obj": "2.1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
-    "id": "genai-main-0079"
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "id": "genai-main-0079",
+    "sub": "2.1.3"
   },
   {
     "mode": "exam",
@@ -728,7 +770,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0080"
+    "id": "genai-main-0080",
+    "sub": "2.1.6"
   },
   {
     "mode": "exam",
@@ -745,7 +788,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0081"
+    "id": "genai-main-0081",
+    "sub": "2.1.3"
   },
   {
     "mode": "exam",
@@ -762,7 +806,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0082"
+    "id": "genai-main-0082",
+    "sub": "2.1.2"
   },
   {
     "mode": "exam",
@@ -779,7 +824,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0083"
+    "id": "genai-main-0083",
+    "sub": "2.1.3"
   },
   {
     "mode": "comparison",
@@ -796,7 +842,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0084"
+    "id": "genai-main-0084",
+    "sub": "2.1.2"
   },
   {
     "mode": "exam",
@@ -804,7 +851,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "Guardrail content filter thresholds (e.g., for violence) let you:",
     "options": [
       "Block harmful content at a fixed threshold you cannot change",
-      "Set none/low/medium/high to tune sensitivity",
+      "Set Guardrails content-filter strength to none, low, medium, or high",
       "Allow harmful content through unless IAM denies InvokeModel",
       "Apply topic policies and ignore content-filter strength"
     ],
@@ -813,7 +860,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0086"
+    "id": "genai-main-0086",
+    "sub": "3.1.2"
   },
   {
     "mode": "comparison",
@@ -830,7 +878,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0087"
+    "id": "genai-main-0087",
+    "sub": "3.1.1"
   },
   {
     "mode": "exam",
@@ -838,7 +887,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "To redact PII in model output before showing the user, you use:",
     "options": [
       "S3 default encryption on the prompt archive bucket",
-      "Guardrails PII filter with redact action",
+      "Enable a Guardrails PII filter that uses the redact action",
       "IAM policies that deny s3:GetObject on training data",
       "A VPC endpoint with no content inspection on model output"
     ],
@@ -847,7 +896,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.1",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0088"
+    "id": "genai-main-0088",
+    "sub": "3.1.2"
   },
   {
     "mode": "exam",
@@ -864,7 +914,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0089"
+    "id": "genai-main-0089",
+    "sub": "3.1.4"
   },
   {
     "mode": "exam",
@@ -872,7 +923,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "Blocked word lists in Guardrails:",
     "options": [
       "Write matching phrases to logs and return the original text",
-      "Block input or output containing those phrases",
+      "Block input or output that contains those configured phrases",
       "Apply word lists as denied topics and skip exact phrase matches",
       "Scan S3 objects at ingest and skip runtime input/output checks"
     ],
@@ -881,7 +932,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0090"
+    "id": "genai-main-0090",
+    "sub": "3.1.2"
   },
   {
     "mode": "exam",
@@ -898,7 +950,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0091"
+    "id": "genai-main-0091",
+    "sub": "3.1.1"
   },
   {
     "mode": "comparison",
@@ -915,7 +968,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-use.html",
-    "id": "genai-main-0092"
+    "id": "genai-main-0092",
+    "sub": "3.1.4"
   },
   {
     "mode": "exam",
@@ -931,8 +985,9 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Create new versions of a guardrail, test, then point invocations to the new version.",
     "obj": "3.1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
-    "id": "genai-main-0093"
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "id": "genai-main-0093",
+    "sub": "3.1.2"
   },
   {
     "mode": "exam",
@@ -949,7 +1004,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0095"
+    "id": "genai-main-0095",
+    "sub": "3.2.1"
   },
   {
     "mode": "exam",
@@ -958,7 +1014,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "options": [
       "Grant bedrock:* on * to every developer role in the production account for speed",
       "IAM policies that allow only needed actions (e.g., InvokeModel for specific models)",
-      "Rely on VPC security groups and omit Bedrock IAM invoke actions entirely",
+      "Rely on VPC security groups and leave Bedrock IAM invoke actions unset entirely",
       "Use Guardrails as a substitute for IAM InvokeModel permissions on models"
     ],
     "correct": 1,
@@ -966,7 +1022,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0096"
+    "id": "genai-main-0096",
+    "sub": "3.2.1"
   },
   {
     "mode": "comparison",
@@ -983,7 +1040,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0097"
+    "id": "genai-main-0097",
+    "sub": "3.2.1"
   },
   {
     "mode": "exam",
@@ -991,7 +1049,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "q": "To audit who invoked which Bedrock model, use:",
     "options": [
       "Guardrails intervention metrics as the audit trail of API callers",
-      "CloudTrail (Bedrock API calls are logged)",
+      "CloudTrail, because Bedrock API calls are logged for the account",
       "X-Ray traces with CloudTrail disabled in the account",
       "CloudWatch CPU metrics on the client Lambda function"
     ],
@@ -1000,7 +1058,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.2",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0098"
+    "id": "genai-main-0098",
+    "sub": "3.2.1"
   },
   {
     "mode": "exam",
@@ -1017,7 +1076,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0099"
+    "id": "genai-main-0099",
+    "sub": "3.2.1"
   },
   {
     "mode": "exam",
@@ -1034,24 +1094,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0100"
-  },
-  {
-    "mode": "exam",
-    "topic": "Data security privacy",
-    "q": "To allow a Lambda in account A to invoke Bedrock in account B:",
-    "options": [
-      "IAM permissions in account A with no Bedrock resource policy in account B",
-      "Resource policy on Bedrock in B allowing A + IAM in A allowing invoke",
-      "VPC peering between A and B with no Bedrock resource-based invoke policy",
-      "A shared Guardrail ID and no cross-account InvokeModel grant on the model"
-    ],
-    "correct": 1,
-    "explain": "Cross-account: resource policy on Bedrock (B) allows A; IAM in A allows Lambda to call Bedrock.",
-    "obj": "3.2",
-    "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0101"
+    "id": "genai-main-0100",
+    "sub": "3.2.1"
   },
   {
     "mode": "comparison",
@@ -1068,7 +1112,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "3.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0102"
+    "id": "genai-main-0102",
+    "sub": "3.2.1"
   },
   {
     "mode": "exam",
@@ -1085,7 +1130,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-main-0103"
+    "id": "genai-main-0103",
+    "sub": "2.2.1"
   },
   {
     "mode": "exam",
@@ -1094,7 +1140,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "options": [
       "Keep the call inside one Lambda invocation past the configured timeout",
       "Step Functions + Lambda (or ECS/Fargate) to orchestrate long runs",
-      "Put API Gateway in front and leave the Lambda timeout value unchanged",
+      "Put API Gateway in front and keep the Lambda timeout value unchanged while throttling continues",
       "Switch the long-running job to on-demand interactive chat completions"
     ],
     "correct": 1,
@@ -1102,7 +1148,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0104"
+    "id": "genai-main-0104",
+    "sub": "2.2.1"
   },
   {
     "mode": "comparison",
@@ -1119,7 +1166,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0105"
+    "id": "genai-main-0105",
+    "sub": "2.2.1"
   },
   {
     "mode": "exam",
@@ -1135,8 +1183,9 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Route by % traffic (e.g., 90% model A, 10% model B) to compare quality or latency.",
     "obj": "2.2",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
-    "id": "genai-main-0106"
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "id": "genai-main-0106",
+    "sub": "2.2.1"
   },
   {
     "mode": "exam",
@@ -1153,7 +1202,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.2",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0107"
+    "id": "genai-main-0107",
+    "sub": "2.2.1"
   },
   {
     "mode": "exam",
@@ -1169,8 +1219,9 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Provisioned concurrency or warm-up keeps runtimes ready; reduces cold start latency.",
     "obj": "2.2",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
-    "id": "genai-main-0108"
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "id": "genai-main-0108",
+    "sub": "2.2.1"
   },
   {
     "mode": "exam",
@@ -1187,7 +1238,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0109"
+    "id": "genai-main-0109",
+    "sub": "2.2.1"
   },
   {
     "mode": "exam",
@@ -1203,8 +1255,9 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Canary = send a fraction of traffic to new version; monitor; then roll out fully.",
     "obj": "2.2",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
-    "id": "genai-main-0110"
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "id": "genai-main-0110",
+    "sub": "2.2.1"
   },
   {
     "mode": "comparison",
@@ -1221,7 +1274,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "obj": "2.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-main-0111"
+    "id": "genai-main-0111",
+    "sub": "2.2.2"
   },
   {
     "mode": "exam",
@@ -1237,8 +1291,9 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Monitor InvocationLatency, errors, token counts, and throttles for health and cost.",
     "obj": "4.3",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
-    "id": "genai-main-0121"
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "id": "genai-main-0121",
+    "sub": "4.3.2"
   },
   {
     "mode": "exam",
@@ -1254,8 +1309,9 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Evaluate outputs (relevance, safety) and use Guardrails; log for analysis (with PII redaction).",
     "obj": "4.3",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
-    "id": "genai-main-0122"
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "id": "genai-main-0122",
+    "sub": "4.3.6"
   },
   {
     "mode": "comparison",
@@ -1271,8 +1327,9 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "X-Ray traces the full request path and segment latency across services.",
     "obj": "4.3",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
-    "id": "genai-main-0123"
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "id": "genai-main-0123",
+    "sub": "4.3.1"
   },
   {
     "mode": "exam",
@@ -1288,8 +1345,9 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Logging can include request/response; redact or restrict for compliance.",
     "obj": "4.3",
     "level": 2,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
-    "id": "genai-main-0124"
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "id": "genai-main-0124",
+    "sub": "4.3.3"
   },
   {
     "mode": "exam",
@@ -1303,14 +1361,15 @@ window.QUESTION_BANK_AWS_GENAI = [
     ],
     "correct": 1,
     "explain": "Monitor InvocationClientErrors (and related Bedrock invocation metrics) for client/API failure rates.",
-    "obj": "4.3",
+    "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/monitoring.html",
-    "id": "genai-main-0125"
+    "id": "genai-main-0125",
+    "sub": "4.3.6"
   },
   {
     "mode": "exam",
-    "topic": "Monitoring systems",
+    "topic": "Evaluation systems",
     "q": "Evaluating RAG quality might include:",
     "options": [
       "P95 generate latency as the sole RAG quality score for the assistant",
@@ -1320,27 +1379,29 @@ window.QUESTION_BANK_AWS_GENAI = [
     ],
     "correct": 1,
     "explain": "Measure retrieval relevance and whether the answer is grounded in the retrieved context.",
-    "obj": "4.3",
+    "obj": "5.1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
-    "id": "genai-main-0126"
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "id": "genai-main-0126",
+    "sub": "5.1.6"
   },
   {
     "mode": "exam",
-    "topic": "Monitoring systems",
+    "topic": "Evaluation systems",
     "q": "A/B test results for two models should compare:",
     "options": [
       "Token price per model with no quality or latency comparison",
-      "Quality (e.g., relevance), latency, and cost",
+      "Quality metrics such as relevance, together with latency and cost",
       "P95 latency and skip relevance or cost on the golden set",
       "Output token counts as the A/B winner criterion"
     ],
     "correct": 1,
     "explain": "Compare quality metrics, latency, and cost to choose the best model or prompt.",
-    "obj": "4.3",
+    "obj": "5.1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
-    "id": "genai-main-0127"
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "id": "genai-main-0127",
+    "sub": "5.1.1"
   },
   {
     "mode": "exam",
@@ -1356,8 +1417,9 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Operational dashboard = traffic, latency, errors, tokens, and cost for capacity and health.",
     "obj": "4.3",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
-    "id": "genai-main-0128"
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "id": "genai-main-0128",
+    "sub": "4.3.3"
   },
   {
     "mode": "comparison",
@@ -1373,7 +1435,8 @@ window.QUESTION_BANK_AWS_GENAI = [
     "explain": "Bedrock has TPS limits; handle throttling with backoff or reserve capacity with Provisioned Throughput.",
     "obj": "4.3",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
-    "id": "genai-main-0129"
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "id": "genai-main-0129",
+    "sub": "4.3.6"
   }
 ];

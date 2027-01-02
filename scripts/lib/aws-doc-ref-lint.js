@@ -5,6 +5,7 @@ const { REF_REDIRECT_DENYLIST } = require('./aws-genai-ref-redirect-denylist');
 const ALLOWED_HOSTS = Object.create(null);
 ALLOWED_HOSTS['docs.aws.amazon.com'] = true;
 ALLOWED_HOSTS['aws.amazon.com'] = true;
+ALLOWED_HOSTS['docs.amplify.aws'] = true;
 
 const EXAM_GUIDE_PATH_PREFIX = '/aws-certification/latest/ai-practitioner-01/';
 

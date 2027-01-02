@@ -7,20 +7,21 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "options": [
       "One shared OpenSearch index with no tenant ACLs or IAM scoping on retrieve calls",
       "Separate Bedrock Knowledge Bases (or collections) per tenant with IAM-scoped access and KMS encryption",
-      "A public S3 bucket of manuals that every tenant reads with long-lived IAM access keys",
-      "On-device models on employee laptops that call Bedrock with keys stored in browser JavaScript and no tenant isolation"
+      "One shared IAM role with bedrock:InvokeModel on every model and every Knowledge Base, reused by all tenant microservices from a common Secrets Manager secret",
+      "One shared RetrieveAndGenerate endpoint with tenant_id only in the client query string and no per-tenant Knowledge Base or IAM boundary"
     ],
     "correct": 1,
-    "explain": "Per-tenant KB/index boundaries + IAM/KMS enforce isolation at scale.",
+    "explain": "Per-tenant KB/index boundaries + IAM/KMS enforce isolation at scale. Strongest distractor: \"One shared IAM role with bedrock:InvokeModel on every model and every Knowledge Base, reused by all tenant microservices from a common Secrets Manager secret\" — a shared role and secret collapses tenant boundaries at scale.",
     "obj": "1.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-scenario-0001"
+    "id": "genai-scenario-0001",
+    "sub": "1.1.1"
   },
   {
     "mode": "scenario",
     "caseStudyId": "multi-tenant-rag",
-    "topic": "Data validation pipelines",
+    "topic": "Vector store solutions",
     "q": "When customers upload revised PDFs, embeddings should update:",
     "options": [
       "Rebuild the entire Knowledge Base platform nightly even when few PDFs changed in S3",
@@ -30,10 +31,11 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     ],
     "correct": 1,
     "explain": "Incremental ingestion keeps embeddings current without full rebuilds.",
-    "obj": "1.3",
+    "obj": "1.4",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-scenario-0002"
+    "id": "genai-scenario-0002",
+    "sub": "1.4.5"
   },
   {
     "mode": "scenario",
@@ -51,7 +53,8 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "obj": "3.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-scenario-0003"
+    "id": "genai-scenario-0003",
+    "sub": "3.1.2"
   },
   {
     "mode": "scenario",
@@ -69,12 +72,13 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "obj": "3.2",
     "level": 2,
     "ref": "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools.html",
-    "id": "genai-scenario-0004"
+    "id": "genai-scenario-0004",
+    "sub": "3.2.1"
   },
   {
     "mode": "scenario",
     "caseStudyId": "multi-tenant-rag",
-    "topic": "Foundation model selection",
+    "topic": "Monitoring systems",
     "q": "Latency and token cost spikes should be tracked via:",
     "options": [
       "CloudWatch metrics on Bedrock invocations + application tracing",
@@ -84,10 +88,11 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     ],
     "correct": 0,
     "explain": "Observability on model calls supports SLOs and cost control.",
-    "obj": "1.2",
+    "obj": "4.3",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
-    "id": "genai-scenario-0005"
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/monitoring.html",
+    "id": "genai-scenario-0005",
+    "sub": "4.3.2"
   },
   {
     "mode": "scenario",
@@ -105,25 +110,27 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "obj": "1.1",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html",
-    "id": "genai-scenario-0006"
+    "id": "genai-scenario-0006",
+    "sub": "1.1.1"
   },
   {
     "mode": "scenario",
     "caseStudyId": "apex-financial-rag",
-    "topic": "FM API integrations",
+    "topic": "Retrieval mechanisms",
     "q": "Summaries miss nuance despite relevant chunks. What improves quality FIRST?",
     "options": [
       "Lower temperature and leave chunking, metadata filters, and retrieval settings unchanged",
       "Tune chunking, metadata filters, and hybrid retrieval; refine system prompts with domain instructions",
       "Remove Guardrails so the model can invent missing summary details from parametric memory on each turn",
-      "Shrink the context window so retrieved chunks are dropped before the generation call"
+      "Shrink the context window so retrieved chunks never reach the generation call"
     ],
     "correct": 1,
     "explain": "Retrieval quality and prompt design drive financial nuance more than temperature alone.",
-    "obj": "2.4",
+    "obj": "1.5",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
-    "id": "genai-scenario-0007"
+    "id": "genai-scenario-0007",
+    "sub": "1.5.4"
   },
   {
     "mode": "scenario",
@@ -132,16 +139,17 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "q": "PII must be blocked in prompts and responses. Which combination applies?",
     "options": [
       "Macie/Comprehend PII detection on ingest + Bedrock Guardrails at inference",
-      "Publish filing PDFs to a public website so reviewers can spot PII by hand each week",
+      "Run Macie bucket scans weekly on ingest storage and rely on spreadsheet reviews with no Guardrails PII masking on model responses",
       "Disable invocation logging and skip Guardrails PII filters on model responses",
-      "Share the account root credentials with the vendor that hosts the public chatbot"
+      "Apply Bedrock Guardrails PII filters to prompts while returning model responses to users unfiltered"
     ],
     "correct": 0,
-    "explain": "Detect PII in data pipeline; guardrails block sensitive content at generation.",
+    "explain": "Macie/Comprehend on ingest plus Guardrails at inference block PII in both directions. Strongest distractor: \"Apply Bedrock Guardrails PII filters to prompts while returning model responses to users unfiltered\" — input filtering alone does not block PII in generated responses.",
     "obj": "3.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
-    "id": "genai-scenario-0008"
+    "id": "genai-scenario-0008",
+    "sub": "3.2.2"
   },
   {
     "mode": "scenario",
@@ -149,7 +157,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "topic": "Data validation pipelines",
     "q": "Complex PDF diagrams fail ingestion. Resilient processing uses:",
     "options": [
-      "Ignore failed PDF ingest jobs and leave diagrams out of the Knowledge Base index",
+      "Ignore failed PDF ingest jobs and keep diagram pages outside the Knowledge Base index",
       "Bedrock Knowledge Bases with OCR/layout parsing, DLQ/retry on failed documents",
       "Delete the source S3 bucket when a diagram PDF fails to parse during ingestion",
       "Accept plain-text uploads and reject PDFs that contain diagrams or scanned pages"
@@ -158,8 +166,9 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "explain": "Managed KB ingestion with retries handles difficult PDFs; monitor failures.",
     "obj": "1.3",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
-    "id": "genai-scenario-0009"
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "id": "genai-scenario-0009",
+    "sub": "1.3.2"
   },
   {
     "mode": "scenario",
@@ -177,7 +186,8 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "obj": "3.3",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/logging-using-cloudtrail.html",
-    "id": "genai-scenario-0010"
+    "id": "genai-scenario-0010",
+    "sub": "3.3.2"
   },
   {
     "mode": "scenario",
@@ -195,7 +205,8 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "obj": "3.2",
     "level": 3,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/security-iam.html",
-    "id": "genai-scenario-0011"
+    "id": "genai-scenario-0011",
+    "sub": "3.2.1"
   },
   {
     "mode": "scenario",
@@ -212,7 +223,8 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
     "explain": "Structured eval on representative 10-K samples validates prompt/retrieval changes.",
     "obj": "5.1",
     "level": 3,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html",
-    "id": "genai-scenario-0012"
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "id": "genai-scenario-0012",
+    "sub": "5.1.3"
   }
 ];
