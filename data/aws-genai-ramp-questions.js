@@ -834,7 +834,7 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     ],
     "correct": 0,
     "explain": "Hallucinated clause numbers are a GenAI failure mode that latency dashboards miss; a golden-set diff against retrieved passages finds unsupported claims. Strongest distractor: \"Route Bedrock calls through Provisioned Throughput only and treat PT utilization charts as proof answers cite real clauses\" — capacity metrics do not show whether answers invent clause numbers.",
-    "sub": "4.3.6",
+    "sub": "1.5.3",
     "reviewed13": true
   },
   {
@@ -3593,19 +3593,19 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "level": 4,
     "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/bda.html",
     "reviewed13": true,
-    "q": "A manufacturer stores repair videos, scanned work orders, and parts tables that a Bedrock assistant must search. Text-only ingest drops torque values printed on forms. The pipeline must stay in us-east-2. Which TWO processing choices fit? (Pick 2)",
+    "q": "A manufacturer stores repair videos, scanned work orders, and parts tables that a Bedrock assistant must search. Text-only ingest drops torque values printed on forms. Customer content must stay within the United States. Which TWO processing choices fit? (Pick 2)",
     "options": [
       "Use Bedrock Data Automation plus Transcribe for video audio, then normalize tables before Knowledge Base ingest",
       "Index filenames only while video, scans, and tables stay outside the embedding job so the pipeline stays text-only",
       "Ask technicians to retype each work order into chat so multimodal source files stay outside the automation pipeline",
       "Send raw video bytes to a text embedding model and hope torque values appear in the vector metadata",
-      "Keep the multimodal pipeline in us-east-2 so extracted work-order text never leaves the Region"
+      "Run Data Automation through the US geography cross-Region inference profile so processed work-order content stays within the United States"
     ],
     "correct": [
       0,
       4
     ],
-    "explain": "Multimodal pipelines need Data Automation and transcription before retrieval can see form fields. Strongest distractor: \"Send raw video bytes to a text embedding model and hope torque values appear in the vector metadata\" — filename search cannot recover torque values printed on scanned forms.",
+    "explain": "Multimodal pipelines need Data Automation and transcription before retrieval can see form fields; BDA uses a US geography cross-Region inference profile while keeping customer content in the United States. Strongest distractor: \"Send raw video bytes to a text embedding model and hope torque values appear in the vector metadata\" — filename search cannot recover torque values printed on scanned forms.",
     "type": "multi"
   },
   {
