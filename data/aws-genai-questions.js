@@ -6,7 +6,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "options": [
       "Rely on the default foundation-model temperature and skip agent instructions",
       "Configure agent instructions through the system prompt and Guardrails",
-      "Attach one action group and omit Guardrails on the agent alias",
+      "Attach one action group and leave Guardrails off the agent alias",
       "Enable response streaming and leave the agent system prompt empty"
     ],
     "correct": 1,
@@ -58,9 +58,9 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "When a Bedrock Agents Classic agent uses a Knowledge Base, it:",
     "options": [
-      "Call action groups and ignore Knowledge Base retrieve results on each turn",
+      "Call action groups and forgo Knowledge Base retrieve results on each turn",
       "Can retrieve from the Knowledge Base and optionally call action groups",
-      "Stream tokens and skip both retrieval and tool invocation for the session",
+      "Stream tokens and forgo both retrieval and tool invocation for the session",
       "Bind the agent to a single embedding model with no tool schema attached"
     ],
     "correct": 1,
@@ -115,7 +115,7 @@ window.QUESTION_BANK_AWS_GENAI = [
       "Two embedding models queried in parallel with no lexical index",
       "Keyword (e.g., BM25) and semantic (vector) search",
       "Dense vector search with keyword indexes disabled",
-      "Keyword search with embeddings omitted from the Knowledge Base"
+      "Keyword search with dense vectors left out of the Knowledge Base index"
     ],
     "correct": 1,
     "explain": "Hybrid = keyword + vector; improves retrieval when exact terms or semantics matter.",
@@ -130,7 +130,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Agentic AI integrations",
     "q": "Agent memory (session state) in Bedrock Agents (Agents Classic) is used to:",
     "options": [
-      "Store embeddings for the current utterance and drop prior turns",
+      "Store embeddings for the current utterance and leave prior turns out of session state",
       "Persist conversation context across turns in the agent session",
       "Cache the last model completion and ignore session identifiers",
       "Log action-group traces without retaining dialogue state"
@@ -294,7 +294,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "options": [
       "Raise token spend by sending every retrieved chunk to the model",
       "Improve relevance by scoring and selecting the best chunks",
-      "Cut retrieve latency by dropping scores and keeping random chunks",
+      "Cut retrieve latency by discarding relevance scores and keeping random chunks",
       "Shrink prompts by discarding citation metadata after retrieve"
     ],
     "correct": 1,
@@ -364,9 +364,9 @@ window.QUESTION_BANK_AWS_GENAI = [
     "topic": "Retrieval mechanisms",
     "q": "Source attribution in RAG responses helps with:",
     "options": [
-      "Lowering embedding storage cost by dropping source document identifiers",
+      "Lowering embedding storage cost by leaving source document identifiers out of stored vectors",
       "Showing which documents supported the answer (trust, compliance)",
-      "Reducing retrieve latency by omitting citation payloads from the API",
+      "Reducing retrieve latency by leaving citation payloads out of the API response",
       "Selecting an embedding model based on citation font size in the UI"
     ],
     "correct": 1,
@@ -636,7 +636,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "options": [
       "Raising temperature so the model invents more fluent citations",
       "Retrieving relevant context and asking the model to cite sources",
-      "Increasing top-p and omitting retrieved passages from the prompt",
+      "Increasing top-p and leaving retrieved passages out of the prompt",
       "Sending a single unrelated document as the entire context window"
     ],
     "correct": 1,
@@ -1014,7 +1014,7 @@ window.QUESTION_BANK_AWS_GENAI = [
     "options": [
       "Grant bedrock:* on * to every developer role in the production account for speed",
       "IAM policies that allow only needed actions (e.g., InvokeModel for specific models)",
-      "Rely on VPC security groups and omit Bedrock IAM invoke actions entirely",
+      "Rely on VPC security groups and leave Bedrock IAM invoke actions unset entirely",
       "Use Guardrails as a substitute for IAM InvokeModel permissions on models"
     ],
     "correct": 1,

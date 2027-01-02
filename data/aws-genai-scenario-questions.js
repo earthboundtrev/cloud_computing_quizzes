@@ -122,7 +122,7 @@ window.QUESTION_BANK_AWS_GENAI_SCENARIOS = [
       "Lower temperature and leave chunking, metadata filters, and retrieval settings unchanged",
       "Tune chunking, metadata filters, and hybrid retrieval; refine system prompts with domain instructions",
       "Remove Guardrails so the model can invent missing summary details from parametric memory on each turn",
-      "Shrink the context window so retrieved chunks are dropped before the generation call"
+      "Shrink the context window so retrieved chunks never reach the generation call"
     ],
     "correct": 1,
     "explain": "Retrieval quality and prompt design drive financial nuance more than temperature alone.",
