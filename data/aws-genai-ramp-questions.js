@@ -883,12 +883,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "After a Prompt Management deployment, CloudWatch Logs Insights shows the runtime still invoking an older prompt version ARN during peak traffic. Template regression tests exist but were not wired into the CI gate. What prompt-maintenance step should engineers take FIRST?",
     "options": [
       "Point the application runtime at the newly deployed Prompt Management version ARN and block CI promotion when logs show an older ARN",
-      "Create a new Prompt Management version in staging while the production alias still targets the previous version ARN during peak traffic",
-      "Move the production alias to the latest DRAFT version in the console before CloudWatch shows which ARN the runtime invokes",
+      "Create a new Prompt Management version in staging while the production application still targets the previous version ARN during peak traffic",
+      "Point the production application configuration at the unversioned draft prompt before CloudWatch shows which ARN the runtime invokes",
       "Roll back the application Lambda deployment package while the runtime configuration keeps referencing the older prompt version ARN"
     ],
     "correct": 0,
-    "explain": "Prompt maintenance requires the runtime to reference the approved version ARN with CI gates that catch stale references. Strongest distractor: \"Create a new Prompt Management version in staging while the production alias still targets the previous version ARN during peak traffic\" — a new staging version does not fix a production runtime still bound to an old ARN.",
+    "explain": "Prompt maintenance requires the runtime to reference the approved version ARN with CI gates that catch stale references. Strongest distractor: \"Create a new Prompt Management version in staging while the production application still targets the previous version ARN during peak traffic\" — a new staging version does not fix a production runtime still bound to an old ARN.",
     "sub": "5.2.5",
     "reviewed13": true
   },
@@ -6152,13 +6152,13 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "1.6",
     "sub": "1.6.5",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management-version-create.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management-deploy.html",
     "reviewed13": true,
-    "q": "Invoice table extraction in Prompt Management v12 fails evaluation on missing total rows. Product wants the next numbered version to refine structured fields and output-format instructions from evaluation feedback before the production alias moves. What should authors do next?",
+    "q": "Invoice table extraction in Prompt Management v12 fails evaluation on missing total rows. Product wants the next numbered version to refine structured fields and output-format instructions from evaluation feedback before the application switches to the new version ARN. What should authors do next?",
     "options": [
-      "Open a new Prompt Management draft version, tighten table-field and JSON output instructions from failing eval rows, and re-run the golden set before alias promotion",
+      "Modify and save the Prompt Management working draft, tighten table-field and JSON output instructions from failing eval rows, re-run the golden set, and create a new version.",
       "Edit the production prompt body in Lambda environment variables and redeploy the function while the Prompt Management version ID stays the same",
-      "Raise temperature on v12 so formatted tables look fluent in the playground, then point the production alias at that same version",
+      "Raise temperature on v12 so formatted tables look fluent in the playground, then keep the production application on that same version",
       "Paste evaluator comments into team chat and promote the current version when reviewers agree the tone sounds acceptable"
     ],
     "correct": 0,
