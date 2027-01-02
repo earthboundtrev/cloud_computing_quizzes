@@ -883,12 +883,12 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "q": "After a Prompt Management deployment, CloudWatch Logs Insights shows the runtime still invoking an older prompt version ARN during peak traffic. Template regression tests exist but were not wired into the CI gate. What prompt-maintenance step should engineers take FIRST?",
     "options": [
       "Point the application runtime at the newly deployed Prompt Management version ARN and block CI promotion when logs show an older ARN",
-      "Lower Guardrails intervention strength so malformed tool JSON still returns user-visible answers during peak",
-      "Disable Knowledge Base retrieve in the agent loop so prompt ARN drift is easier to read in logs",
-      "Add cross-Region failover for action-group Lambdas while keeping the older prompt version ARN in the runtime config"
+      "Create a new Prompt Management version in staging while the production alias still targets the previous version ARN during peak traffic",
+      "Move the production alias to the latest DRAFT version in the console before CloudWatch shows which ARN the runtime invokes",
+      "Roll back the application Lambda deployment package while the runtime configuration keeps referencing the older prompt version ARN"
     ],
     "correct": 0,
-    "explain": "Prompt maintenance requires the runtime to reference the approved version ARN with CI gates that catch stale references. Strongest distractor: \"Add cross-Region failover for action-group Lambdas while keeping the older prompt version ARN in the runtime config\" — failover does not fix a stale prompt version ARN in the runtime configuration.",
+    "explain": "Prompt maintenance requires the runtime to reference the approved version ARN with CI gates that catch stale references. Strongest distractor: \"Create a new Prompt Management version in staging while the production alias still targets the previous version ARN during peak traffic\" — a new staging version does not fix a production runtime still bound to an old ARN.",
     "sub": "5.2.5",
     "reviewed13": true
   },
@@ -4047,22 +4047,22 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "1.6",
     "sub": "1.6.4",
     "level": 5,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management.html",
+    "ref": "https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html",
     "reviewed13": true,
     "type": "multi",
-    "q": "Support teams reuse one Bedrock prompt template for refund and shipping intents. Parameters must stay typed, defaults documented, and production values changed only through approved Prompt Management versions. Which TWO governance practices fit prompt template operations? (Pick 2)",
+    "q": "Prompt authors ship weekly Bedrock template edits. Edge cases include empty attachments and mixed-language tickets. CloudWatch already stores invocation logs. Which TWO QA practices keep prompt quality from drifting? (Pick 2)",
     "options": [
-      "Define template variables with typed defaults in Prompt Management and block deploy when required parameters are missing",
-      "Store parameter defaults on engineer laptops and paste values into production invokes during incidents",
-      "Publish a versioned template change log with approver identity and run golden-set regression on each parameter schema change",
-      "Let on-call engineers edit template JSON in the invoke payload during incidents and do not record a new version",
-      "Reuse unrelated parameter names across refund and shipping templates so one regression harness covers both intents"
+      "A Step Functions suite that replays empty-attachment and mixed-language cases against each candidate version",
+      "CloudWatch alarms when required JSON fields disappear from extraction outputs after a prompt deploy",
+      "Require prompt authors to self-certify quality in chat with no replay of known edge failures",
+      "A rule that prompt authors self-certify quality in chat and approve releases when known edge failures are not exercised in automated replay",
+      "Promoting DRAFT prompts directly to production whenever the console preview looks fluent"
     ],
     "correct": [
       0,
-      2
+      1
     ],
-    "explain": "Typed parameters, regression on schema changes, and versioned promotion keep shared templates governable. Strongest distractor: \"Store parameter defaults on engineer laptops and paste values into production invokes during incidents\" — undocumented laptop defaults bypass the approval and versioning controls compliance expects."
+    "explain": "Edge-case replay plus field-drop alarms catch prompt regressions that fluent previews miss. Strongest distractor: \"A rule that prompt authors self-certify quality in chat and approve releases when known edge failures are not exercised in automated replay\" — self-certification does not exercise the empty-attachment failures already seen."
   },
   {
     "id": "genai-ramp-192",
@@ -6152,17 +6152,17 @@ window.QUESTION_BANK_AWS_GENAI_RAMP = [
     "obj": "1.6",
     "sub": "1.6.5",
     "level": 4,
-    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+    "ref": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management-versions.html",
     "reviewed13": true,
-    "q": "A claims-assistant prompt version must keep refusal rates on denied-benefit questions above the legal threshold. Versions live in Prompt Management and promotion needs an automated quality gate. What should the team implement?",
+    "q": "Invoice table extraction in Prompt Management v12 fails evaluation on missing total rows. Product wants the next numbered version to refine structured fields and output-format instructions from evaluation feedback before the production alias moves. What should authors do next?",
     "options": [
-      "Run a Bedrock evaluation on the denied-benefit golden set and block promotion when refusal rate falls below legal's threshold",
-      "Ask attorneys to spot-check five playground answers after each prompt edit and do not store scores beside the version",
-      "Promote the prompt when playground tone looks empathetic even if refusal metrics were not computed on the denied-benefit golden set",
-      "Run the evaluation job with Guardrails disabled so scores reflect unconstrained tone, not policy refusals"
+      "Open a new Prompt Management draft version, tighten table-field and JSON output instructions from failing eval rows, and re-run the golden set before alias promotion",
+      "Edit the production prompt body in Lambda environment variables and redeploy the function while the Prompt Management version ID stays the same",
+      "Raise temperature on v12 so formatted tables look fluent in the playground, then point the production alias at that same version",
+      "Paste evaluator comments into team chat and promote the current version when reviewers agree the tone sounds acceptable"
     ],
     "correct": 0,
-    "explain": "Stored evaluation results against a legal golden set gate promotion before refusals regress. Strongest distractor: \"Ask attorneys to spot-check five playground answers after each prompt edit and do not store scores beside the version\" — playground spot checks do not produce stored refusal metrics tied to the version."
+    "explain": "Iterative refinement belongs in the next versioned template with structured output rules informed by eval misses, then verified on the golden set. Strongest distractor: \"Edit the production prompt body in Lambda environment variables and redeploy the function while the Prompt Management version ID stays the same\" — environment edits break the numbered-version feedback loop the team asked for."
   },
   {
     "id": "genai-ramp-295",
